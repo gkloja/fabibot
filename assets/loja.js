@@ -596,6 +596,7 @@
     const container = $('#previewMedia');
     disposeCommunityVideos(container);
     container.querySelectorAll('video').forEach(video => { video.pause(); video.removeAttribute('src'); video.load(); });
+    container.querySelectorAll('audio').forEach(audio => { audio.pause(); audio.removeAttribute('src'); audio.load(); });
   }
 
   function showPreviewMedia(tab) {
@@ -646,6 +647,81 @@
       }
       return;
     }
+    if (tab === 'example' && state.source === 'live' && item.temAudio && item.arquivoAudio) {
+      const chat = document.createElement('div');
+      chat.className = 'whatsapp-demo';
+      chat.setAttribute('role', 'group');
+      chat.setAttribute('aria-label', 'Demonstração simulada de figurinha animada com áudio');
+
+      const header = document.createElement('div');
+      header.className = 'whatsapp-demo__header';
+      const avatar = document.createElement('span');
+      avatar.className = 'whatsapp-demo__avatar';
+      avatar.textContent = 'F';
+      const headerText = document.createElement('span');
+      headerText.className = 'whatsapp-demo__header-text';
+      const headerTitle = document.createElement('strong');
+      headerTitle.textContent = 'Conversa';
+      const headerSubtitle = document.createElement('small');
+      headerSubtitle.textContent = 'prévia simulada';
+      headerText.append(headerTitle, headerSubtitle);
+      header.append(avatar, headerText);
+
+      const body = document.createElement('div');
+      body.className = 'whatsapp-demo__body';
+      const date = document.createElement('span');
+      date.className = 'whatsapp-demo__date';
+      date.textContent = 'HOJE · DEMONSTRAÇÃO';
+      const bubble = document.createElement('div');
+      bubble.className = 'whatsapp-demo__bubble';
+      const stickerWrap = document.createElement('div');
+      stickerWrap.className = 'whatsapp-demo__sticker-wrap';
+      const image = document.createElement('img');
+      image.className = 'whatsapp-demo__sticker';
+      image.src = api.mediaUrl(item);
+      image.alt = 'Figurinha animada: ' + item.nome;
+      image.addEventListener('error', () => {
+        if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(image)) {
+          $('#previewMediaNote').textContent = 'Não foi possível carregar o WebP original nesta demonstração.';
+        }
+      }, { once: true });
+      const watermark = document.createElement('span');
+      watermark.className = 'watermark whatsapp-demo__watermark';
+      watermark.setAttribute('aria-hidden', 'true');
+      watermark.textContent = 'FABI BOT';
+      stickerWrap.append(image, watermark);
+
+      const audioLabel = document.createElement('span');
+      audioLabel.className = 'whatsapp-demo__audio-label';
+      audioLabel.textContent = '♫ ÁUDIO ORIGINAL' + (item.audioSeconds ? ' · ' + item.audioSeconds.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' s' : '');
+      const audio = document.createElement('audio');
+      audio.className = 'whatsapp-demo__audio';
+      audio.controls = true;
+      audio.preload = 'metadata';
+      audio.controlsList = 'nodownload noplaybackrate';
+      audio.src = api.mediaUrl(item, 'audio');
+      audio.setAttribute('aria-label', 'Áudio original da figurinha');
+      audio.addEventListener('play', () => {
+        if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(audio)) {
+          $('#previewMediaNote').textContent = 'Áudio original reproduzindo junto com o WebP animado. O som começa após tocar em play.';
+        }
+      });
+      audio.addEventListener('error', () => {
+        if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(audio)) {
+          $('#previewMediaNote').textContent = 'A animação está disponível, mas o navegador não conseguiu reproduzir o áudio OGG/Opus.';
+        }
+      }, { once: true });
+
+      bubble.append(stickerWrap, audioLabel, audio);
+      body.append(date, bubble);
+      const footer = document.createElement('div');
+      footer.className = 'whatsapp-demo__footer';
+      footer.textContent = 'SIMULAÇÃO · WEBP + ÁUDIO ORIGINAIS';
+      chat.append(header, body, footer);
+      container.appendChild(chat);
+      $('#previewMediaNote').textContent = 'Demonstração simulada: o WebP original fica animado; toque em play para ouvir o áudio original ao mesmo tempo.';
+      return;
+    }
     if (item.source === 'community' && media.preview && !prefersStill()) {
       const video = document.createElement('video');
       video.dataset.communitySrc = media.preview;
@@ -671,6 +747,7 @@
     const source = state.source === 'live' ? api.mediaUrl(item) : media.poster;
     if (source) {
       const image = document.createElement('img');
+      image.className = 'preview-sticker-original';
       image.src = source;
       image.alt = item.nome;
       image.addEventListener('error', () => {
@@ -714,12 +791,14 @@
       }
     }
     $('#previewStatus').textContent = state.source !== 'live' ? 'Prévia do pacote local. O checkout exige conexão ativa com o catálogo do bot.' : '';
-    $('#exampleTab').disabled = !api.staticMedia(item, state.index).example;
+    const productMedia = api.staticMedia(item, state.index);
+    const audioDemoAvailable = state.source === 'live' && item.temAudio && !!item.arquivoAudio;
+    $('#exampleTab').disabled = !(productMedia.example || audioDemoAvailable);
     $('#previewAddToCart').setAttribute('aria-pressed', String(state.cart.has('sticker:' + item.id)));
     $('#previewAddToCart').textContent = state.cart.has('sticker:' + item.id) ? 'No carrinho · ' + priceLabel(item) : 'Adicionar ao carrinho · ' + priceLabel(item);
     updateSavedCount();
     updateCartButtons();
-    const initialTab = api.staticMedia(item, state.index).example ? 'example' : 'preview';
+    const initialTab = productMedia.example || audioDemoAvailable ? 'example' : 'preview';
     showPreviewMedia(initialTab);
     if (!$('#previewDialog').open) $('#previewDialog').showModal();
     document.body.classList.add('modal-open');
