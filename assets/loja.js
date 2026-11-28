@@ -647,7 +647,7 @@
       }
       return;
     }
-    if (tab === 'example' && state.source === 'live' && item.temAudio && item.arquivoAudio) {
+    if (tab === 'example' && item.temAudio && item.arquivoAudio) {
       const chat = document.createElement('div');
       chat.className = 'whatsapp-demo';
       chat.setAttribute('role', 'group');
@@ -792,7 +792,7 @@
     }
     $('#previewStatus').textContent = state.source !== 'live' ? 'Prévia do pacote local. O checkout exige conexão ativa com o catálogo do bot.' : '';
     const productMedia = api.staticMedia(item, state.index);
-    const audioDemoAvailable = state.source === 'live' && item.temAudio && !!item.arquivoAudio;
+    const audioDemoAvailable = item.temAudio && !!item.arquivoAudio;
     $('#exampleTab').disabled = !(productMedia.example || audioDemoAvailable);
     $('#previewAddToCart').setAttribute('aria-pressed', String(state.cart.has('sticker:' + item.id)));
     $('#previewAddToCart').textContent = state.cart.has('sticker:' + item.id) ? 'No carrinho · ' + priceLabel(item) : 'Adicionar ao carrinho · ' + priceLabel(item);

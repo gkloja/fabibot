@@ -219,7 +219,7 @@ code { color: var(--green); font-size: .95em; }
 .preview-tabs button.active { color: var(--bg); background: var(--green); border-color: var(--green); }
 .preview-media { min-height: 280px; aspect-ratio: 1; max-height: 480px; border-radius: 12px; overflow: hidden; background: #fff; display: flex; align-items: center; justify-content: center; }
 .preview-media video, .preview-media img { width: 100%; max-height: 100%; height: 100%; object-fit: contain; }
-.preview-media img.preview-sticker-original { width: min(160px, 92%); height: auto; max-height: 160px; object-fit: contain; image-rendering: auto; }
+.preview-media img.preview-sticker-original { width: min(128px, 92%); height: auto; max-height: 128px; object-fit: contain; image-rendering: auto; }
 .whatsapp-demo { position: relative; align-self: stretch; width: 100%; height: 100%; min-height: 280px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; box-sizing: border-box; color: #172016; background: #dfe6d9; background-image: radial-gradient(#ffffff55 1px, transparent 1px); background-size: 14px 14px; }
 .whatsapp-demo__header { position: absolute; z-index: 2; inset: 0 0 auto; min-height: 48px; display: flex; align-items: center; gap: 9px; padding: 0 13px; color: #f4fff7; background: #075e54; box-sizing: border-box; }
 .whatsapp-demo__avatar { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #b6ff5b; color: #17341d; font-size: 13px; font-weight: 900; }
@@ -229,8 +229,8 @@ code { color: var(--green); font-size: .95em; }
 .whatsapp-demo__body { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; width: 100%; height: 100%; min-height: 0; overflow: auto; box-sizing: border-box; padding: 60px 12px 48px; }
 .whatsapp-demo__date { align-self: center; padding: 4px 8px; border-radius: 999px; color: #526257; background: #ffffffbf; font-size: 7px; font-weight: 900; letter-spacing: .08em; }
 .whatsapp-demo__bubble { max-width: calc(100% - 16px); padding: 8px; border-radius: 4px 13px 13px 13px; background: #fff; box-shadow: 0 2px 8px #1c321c26; }
-.whatsapp-demo__sticker-wrap { position: relative; display: grid; place-items: center; width: 160px; max-width: 100%; height: 160px; overflow: hidden; }
-.preview-media img.whatsapp-demo__sticker { display: block; width: 160px; max-width: 100%; height: 160px; max-height: 160px; object-fit: contain; image-rendering: auto; }
+.whatsapp-demo__sticker-wrap { position: relative; display: grid; place-items: center; width: 128px; max-width: 100%; height: 128px; overflow: hidden; }
+.preview-media img.whatsapp-demo__sticker { display: block; width: 128px; max-width: 100%; height: 128px; max-height: 128px; object-fit: contain; image-rendering: auto; }
 .whatsapp-demo .whatsapp-demo__watermark { font-size: 11px !important; letter-spacing: .08em; }
 .whatsapp-demo__audio-label { display: block; margin: 5px 0 2px; color: #526d3d; font-size: 8px; font-weight: 900; letter-spacing: .06em; }
 .whatsapp-demo__audio { display: block; width: min(270px, 100%); height: 40px; }
@@ -489,8 +489,9 @@ code { color: var(--green); font-size: .95em; }
 @media (max-width: 600px) {
   .whatsapp-demo { min-height: 200px; }
   .whatsapp-demo__body { padding-top: 57px; }
-  .whatsapp-demo__sticker-wrap { width: 140px; height: 140px; }
-  .preview-media img.whatsapp-demo__sticker { width: 140px; height: 140px; max-height: 140px; }
+  .preview-media img.preview-sticker-original { width: min(112px, 92%); max-height: 112px; }
+  .whatsapp-demo__sticker-wrap { width: 112px; height: 112px; }
+  .preview-media img.whatsapp-demo__sticker { width: 112px; height: 112px; max-height: 112px; }
   .cart-button { gap: 5px; }
   .cart-button > span { display: none; }
   .cart-button .icon { width: 18px; height: 18px; }
