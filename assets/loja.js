@@ -612,7 +612,7 @@
     $('#previewTab').setAttribute('aria-pressed', String(tab === 'preview'));
     $('#exampleTab').classList.toggle('active', tab === 'example');
     $('#exampleTab').setAttribute('aria-pressed', String(tab === 'example'));
-    if (tab === 'example' && media.example) {
+    if (tab === 'example' && media.example && !(item.temAudio && item.arquivoAudio)) {
       const video = document.createElement('video');
       video.controls = true;
       video.controlsList = 'nodownload noplaybackrate';
