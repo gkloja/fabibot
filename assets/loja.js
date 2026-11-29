@@ -37,6 +37,7 @@
   const formatMoney = cents => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const prefersStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection && navigator.connection.saveData);
   let communityVideoObserver = null;
+  let catalogVideoObserver = null;
   let catalogGeneration = 0;
   const syncDialogLock = () => document.body.classList.toggle('modal-open', Boolean(document.querySelector('dialog[open]')));
 
@@ -116,21 +117,46 @@
     });
   }
   function startCatalogMotionVideos(scope) {
-    scope.querySelectorAll('video[data-catalog-motion]').forEach(video => {
+    const videos = [...scope.querySelectorAll('video[data-catalog-motion]')];
+    if (!videos.length) return;
+    const activate = video => {
+      if (!video.dataset.catalogSrc) return;
       video.muted = true;
       video.autoplay = true;
       video.loop = true;
       video.playsInline = true;
+      if (!video.getAttribute('src')) {
+        video.src = video.dataset.catalogSrc;
+        video.load();
+      }
       try {
         const playback = video.play();
         if (playback && typeof playback.catch === 'function') playback.catch(() => {});
       } catch (_) { /* O pôster continua visível se o navegador impedir a reprodução. */ }
-    });
+    };
+    const deactivate = video => {
+      if (!video.getAttribute('src')) return;
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    };
+    if (!('IntersectionObserver' in window)) {
+      videos.forEach(activate);
+      return;
+    }
+    if (!catalogVideoObserver) catalogVideoObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.isIntersecting ? activate(entry.target) : deactivate(entry.target));
+    }, { rootMargin: '180px 0px', threshold: 0.01 });
+    videos.forEach(video => catalogVideoObserver.observe(video));
+  }
+  function disposeCatalogVideos(scope) {
+    if (!catalogVideoObserver || !scope) return;
+    scope.querySelectorAll('video[data-catalog-motion]').forEach(video => catalogVideoObserver.unobserve(video));
   }
   function catalogMotionHTML(item, media, className, alt, hidden = false) {
     if (!item || !item.isAnimated || prefersStill() || !media || !media.preview) return '';
     const poster = media.poster || '';
-    return '<video class="' + escape(className) + '" src="' + escape(media.preview) + '"' + (poster ? ' poster="' + escape(poster) + '"' : '') + ' muted autoplay loop playsinline preload="metadata"' + (hidden ? ' aria-hidden="true"' : ' aria-label="Prévia animada de ' + escape(alt || item.nome) + '"') + ' data-catalog-motion></video>';
+    return '<video class="' + escape(className) + '" data-catalog-src="' + escape(media.preview) + '"' + (poster ? ' poster="' + escape(poster) + '"' : '') + ' muted autoplay loop playsinline preload="none"' + (hidden ? ' aria-hidden="true"' : ' aria-label="Prévia animada de ' + escape(alt || item.nome) + '"') + ' data-catalog-motion></video>';
   }
   function cartStickerIds() {
     const ids = new Set();
@@ -534,6 +560,7 @@
     const visible = items.slice(0, state.limit);
     const grid = $('#catalogGrid');
     disposeCommunityVideos(grid);
+    disposeCatalogVideos(grid);
     grid.innerHTML = visible.map(cardHTML).join('');
     grid.setAttribute('aria-busy', String(state.loading));
     $('#catalogEmpty').hidden = items.length !== 0;
@@ -572,6 +599,7 @@
     const target = $('#popularityLeaders');
     if (!target) return;
     disposeCommunityVideos(target);
+    disposeCatalogVideos(target);
     const metrics = [
       { key: 'compras', label: 'Mais compradas', icon: 'cart' },
       { key: 'favoritos', label: 'Mais queridas', icon: 'heart' },
@@ -621,6 +649,7 @@
       .map(entry => entry.item);
     const collage = $('#heroCollage');
     disposeCommunityVideos(collage);
+    disposeCatalogVideos(collage);
     if (!selected.length) {
       collage.innerHTML = '<div class="hero-card hero-card-main">' + fallbackHTML('O próximo play vem do catálogo.') + '</div>';
     } else {
