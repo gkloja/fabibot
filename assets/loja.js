@@ -211,7 +211,7 @@
       if (state.filter === 'animated' && !item.isAnimated) return false;
       if (state.filter === 'favorites' && !state.favorites.has(item.id)) return false;
       if (state.category !== 'all' && item.categoria !== state.category) return false;
-      return !query || fold([item.nome, item.id, item.author, item.packname, ...item.tags].join(' ')).includes(query);
+      return !query || fold([item.nome, item.id, item.author, item.packname, item.descricao, item.personagem, ...item.tags].join(' ')).includes(query);
     }).sort((a, b) => {
       if (state.sort === 'random') return (a.visitOrder - b.visitOrder) || a.id.localeCompare(b.id, 'pt-BR', { numeric: true });
       if (state.sort === 'popular') return ((b.compras || 0) * 1000000 + (b.favoritos || 0) * 1000 + (b.visualizacoes || 0)) - ((a.compras || 0) * 1000000 + (a.favoritos || 0) * 1000 + (a.visualizacoes || 0)) || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true });

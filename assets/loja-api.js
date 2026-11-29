@@ -104,6 +104,9 @@
         id, nome: cleanText(row.nome || 'Figurinha ' + id), arquivo, arquivoAudio: audio,
         categoria: cleanText(row.categoria || 'geral', 60), destaque: row.destaque === true,
         tags: Array.isArray(row.tags) ? row.tags.slice(0, 30).map(tag => cleanText(tag, 60)) : [],
+        descricao: cleanText(row.descricao || row.description || '', 300),
+        personagem: cleanText(row.personagem || '', 120),
+        atualizadoEm: cleanText(row.atualizadoEm, 40),
         author: cleanText(row.author || row.packname || 'Fabi Bot', 80),
         packname: cleanText(row.packname || 'Fabi Loja', 80),
         temAudio: bool(row.temAudio) && !!audio, isAnimated: bool(row.isAnimated),
@@ -122,10 +125,33 @@
     return result;
   }
 
+  async function snapshotCatalog() {
+    try { return normalizeCatalog(await jsonRequest(localUrl(config.snapshotPath))); }
+    catch (_) { return []; }
+  }
+
   async function catalog() {
-    try { return { items: normalizeCatalog(await jsonRequest(proxyUrl('/figurinhas_loja.json'))), source: 'live', loadedAt: Date.now(), error: '' }; }
+    try {
+      const liveItems = normalizeCatalog(await jsonRequest(proxyUrl('/figurinhas_loja.json')));
+      const snapshotItems = await snapshotCatalog();
+      const snapshotById = new Map(snapshotItems.map(item => [item.id, item]));
+      const items = liveItems.map(item => {
+        const snapshot = snapshotById.get(item.id);
+        if (!snapshot) return item;
+        const genericName = !item.nome || item.nome === 'Figurinha ' + item.id || /^Figurinha fig_\d+$/i.test(item.nome);
+        return Object.assign({}, item, {
+          nome: genericName ? snapshot.nome : item.nome,
+          categoria: item.categoria === 'geral' && snapshot.categoria !== 'geral' ? snapshot.categoria : item.categoria,
+          tags: item.tags.length ? item.tags : snapshot.tags,
+          descricao: item.descricao || snapshot.descricao,
+          personagem: item.personagem || snapshot.personagem,
+          atualizadoEm: item.atualizadoEm || snapshot.atualizadoEm
+        });
+      });
+      return { items, source: 'live', loadedAt: Date.now(), error: '' };
+    }
     catch (error) {
-      try { return { items: normalizeCatalog(await jsonRequest(localUrl(config.snapshotPath))), source: 'snapshot', loadedAt: Date.now(), error: error.message }; }
+      try { return { items: await snapshotCatalog(), source: 'snapshot', loadedAt: Date.now(), error: error.message }; }
       catch (_) { return { items: [], source: 'error', loadedAt: Date.now(), error: error.message }; }
     }
   }
@@ -214,7 +240,7 @@
       const allowed = typeof mediaPath === 'string' && (key === 'example'
         ? /^exemplo\/fig_\d{4}\.mp4$/i.test(mediaPath)
         : /^assets\/figurinhas-preview\/fig_\d{4}\.(?:webp|mp4)$/i.test(mediaPath));
-      if (allowed) result[key] = localUrl(mediaPath);
+      if (allowed) result[key] = localUrl(mediaPath + '?v=20261129-media-fix1');
     }
     return result;
   }
