@@ -799,7 +799,7 @@
       return;
     }
     // A prévia oficial em MP4 é mais nítida que o WebP animado em telas grandes.
-    if (tab === 'preview' && item.source !== 'community' && media.preview) {
+    if (tab === 'preview' && item.source !== 'community' && media.preview && item.isAnimated) {
       const video = document.createElement('video');
       video.muted = true;
       video.loop = true;
