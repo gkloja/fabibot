@@ -246,6 +246,10 @@
       "destination": "/api/figurinhas-seo?mode=sitemap"
     },
     {
+      "source": "/figurinhas/categoria/:slug",
+      "destination": "/api/figurinhas-seo?mode=category&slug=:slug"
+    },
+    {
       "source": "/figurinhas/:id",
       "destination": "/api/figurinhas-seo?id=:id"
     },
