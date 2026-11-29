@@ -240,7 +240,7 @@
       const allowed = typeof mediaPath === 'string' && (key === 'example'
         ? /^exemplo\/fig_\d{4}\.mp4$/i.test(mediaPath)
         : /^assets\/figurinhas-preview\/fig_\d{4}\.(?:webp|mp4)$/i.test(mediaPath));
-      if (allowed) result[key] = localUrl(mediaPath + '?v=20261129-media-fix1');
+      if (allowed) result[key] = localUrl(mediaPath + '?v=20261129-media-fix2');
     }
     return result;
   }

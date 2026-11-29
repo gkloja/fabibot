@@ -19,8 +19,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./assets/loja.css?v=20261129b">
   <script defer src="./assets/loja-config.js?v=20261125e"></script>
-  <script defer src="./assets/loja-api.js?v=20261129catalogfix"></script>
-  <script defer src="./assets/loja.js?v=20261129catalogfix"></script>
+  <script defer src="./assets/loja-api.js?v=20261129catalogfix2"></script>
+  <script defer src="./assets/loja.js?v=20261129catalogfix2"></script>
 </head>
 <body>
   <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -121,7 +121,22 @@
     </div></section>
   </main>
 
-  <footer class="footer"><div class="shell footer-inner"><a class="brand" href="./"><img src="./assets/fabi-logo.webp?v=20261125e" alt="" width="36" height="36"><span>FABI<span class="brand-bot">BOT</span><small>FIGURINHAS</small></span></a><p>Sua próxima reação favorita está aqui.</p><nav aria-label="Links do rodapé"><a href="./contato.html">Contato</a><a href="./privacidade.html">Privacidade</a><a href="./termos.html">Termos</a></nav><small>© <span id="currentYear">2026</span> Fabi Bot · Projeto independente.</small></div></footer>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="./" aria-label="Fabi Bot — início"><img src="./assets/fabi-logo.webp?v=20261125e" alt="" width="36" height="36"><span>FABI<span class="brand-bot">BOT</span><small>FIGURINHAS</small></span></a>
+        <p>Sua próxima reação favorita está aqui.</p>
+        <div class="footer-trust"><span>PIX via Mercado Pago</span><span>Entrega no WhatsApp</span><span>Projeto independente</span></div>
+      </div>
+      <div class="footer-grid">
+        <section class="footer-column"><h3>Explorar</h3><a href="/figurinhas">Figurinhas com áudio</a><a href="/criar-figurinha">Criar figurinha</a><a href="/grupos#explorar">Grupos e comunidades</a><a href="/">Página inicial</a></section>
+        <section class="footer-column"><h3>Recursos e guias</h3><a href="/comandos">Comandos da Fabi</a><a href="/como-conectar-bot-whatsapp">Como conectar</a><a href="/como-proteger-grupo-whatsapp">Proteger grupo</a><a href="/downloads">Downloads</a></section>
+        <section class="footer-column"><h3>Comunidade</h3><a href="/grupos">Catálogo Fabi Grupos</a><a href="/bot-para-grupos-whatsapp/">Bot para grupos</a><a href="https://wa.me/5592985715119" target="_blank" rel="noopener">Chamar a Fabi no WhatsApp</a><a href="/contato">Falar com a equipe</a></section>
+        <section class="footer-column"><h3>Transparência</h3><a href="/sobre">Sobre a Fabi Bot</a><a href="/contato">Contato e suporte</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de uso</a></section>
+      </div>
+      <div class="footer-bottom"><small>© <span id="currentYear">2026</span> Fabi Bot · Feito para transformar conversa em reação.</small><span>Não somos afiliados, patrocinados ou endossados pelo WhatsApp ou pela Meta.</span><a href="#heroTitle">Voltar ao topo ↑</a></div>
+    </div>
+  </footer>
 
   <dialog class="pack-dialog" id="packDialog" aria-labelledby="packDialogTitle"><div class="pack-dialog__shell"><header class="pack-dialog__header"><div><p class="eyebrow">CONHEÇA O PACK</p><h2 id="packDialogTitle">Pack de figurinhas</h2><p id="packDialogMeta" class="pack-dialog__meta"></p></div><button class="icon-button" type="button" id="closePack" aria-label="Fechar detalhes do pack"><svg class="icon"><use href="#i-close"/></svg></button></header><div class="pack-dialog__intro"><p id="packDialogDescription"></p><div id="packDialogBadges" class="pack-dialog__badges"></div></div><div class="pack-dialog__layout"><section><div class="pack-dialog__section-head"><span>FIGURINHAS DO PACK</span><small>Toque para ver</small></div><div id="packDialogShowcase" class="pack-dialog__showcase"></div><p id="packDialogAvailability" class="pack-dialog__availability" role="status"></p></section><aside class="pack-dialog__buy"><p class="eyebrow">CONDIÇÃO ESPECIAL</p><span class="pack-dialog__save">15% DE ECONOMIA</span><strong id="packDialogPrice">R$ 0,00</strong><small>sobre a soma das figurinhas avulsas</small><button class="button button-full" type="button" id="packDialogAdd">Adicionar pack ao carrinho</button><p>Você recebe todas as figurinhas originais no WhatsApp depois do PIX aprovado.</p></aside></div></div></dialog>
   <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle"><div class="preview-shell"><div class="preview-media-side"><div class="preview-top"><span class="eyebrow">VEJA ANTES DE COMPRAR</span><button class="icon-button" type="button" id="closePreview" aria-label="Fechar prévia"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="preview-tabs" role="group" aria-label="Tipo de prévia"><button type="button" id="previewTab" aria-pressed="false">Figurinha</button><button type="button" class="active" id="exampleTab" aria-pressed="true">No WhatsApp</button></div><div class="preview-media" id="previewMedia"></div><p id="previewMediaNote" class="preview-media-note">Demonstração: animação original e áudio; toque em play para ouvir.</p></div><div class="preview-info-side"><p class="eyebrow" id="previewId">FIGURINHA</p><h2 id="previewTitle">Sua reação</h2><div id="previewBadges" class="preview-badges"></div><p id="previewMeta" class="preview-meta"></p><p class="preview-help">A prévia pode ser uma simulação com a mídia original ou um vídeo de exemplo. Toque em play para ouvir; no WhatsApp, o áudio acompanha a figurinha.</p><div class="watermark-notice"><strong>Marca da vitrine.</strong> “Fabi Bot” aparece apenas sobre a prévia para proteger a galeria. A figurinha enviada pelo WhatsApp é o arquivo original, sem marca-d’água.</div><button class="button button-full" type="button" id="previewAddToCart">Adicionar ao carrinho · R$ 0,20</button><button class="preview-save text-button" type="button" id="previewSave" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>Salvar nas favoritas</button><div class="preview-status" id="previewStatus" role="status" aria-live="polite"></div></div></div></dialog>
