@@ -608,6 +608,7 @@
     const media = api.staticMedia(item, state.index);
     const container = $('#previewMedia');
     container.replaceChildren();
+    container.classList.remove('has-whatsapp-demo');
     $('#previewTab').classList.toggle('active', tab === 'preview');
     $('#previewTab').setAttribute('aria-pressed', String(tab === 'preview'));
     $('#exampleTab').classList.toggle('active', tab === 'example');
@@ -693,33 +694,91 @@
 
       const audioLabel = document.createElement('span');
       audioLabel.className = 'whatsapp-demo__audio-label';
-      audioLabel.textContent = '♫ ÁUDIO ORIGINAL' + (item.audioSeconds ? ' · ' + item.audioSeconds.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' s' : '');
+      audioLabel.textContent = 'SOM ORIGINAL' + (item.audioSeconds ? ' · ' + item.audioSeconds.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' s' : '');
+      const player = document.createElement('div');
+      player.className = 'whatsapp-demo__player';
+      const playButton = document.createElement('button');
+      playButton.className = 'whatsapp-demo__play';
+      playButton.type = 'button';
+      const setPlayButton = (playing, label) => {
+        playButton.innerHTML = (playing ? '<span class="whatsapp-demo__pause-icon" aria-hidden="true">Ⅱ</span>' : icon('play')) + '<span>' + label + '</span>';
+        playButton.setAttribute('aria-label', label);
+      };
+      setPlayButton(false, 'Ouvir áudio');
+      const progress = document.createElement('input');
+      progress.className = 'whatsapp-demo__progress';
+      progress.type = 'range';
+      progress.min = '0';
+      progress.max = '1000';
+      progress.value = '0';
+      progress.disabled = true;
+      progress.setAttribute('aria-label', 'Progresso do áudio');
+      const time = document.createElement('output');
+      time.className = 'whatsapp-demo__time';
+      time.setAttribute('aria-live', 'off');
+      const formatTime = value => {
+        const seconds = Math.max(0, Math.floor(Number(value) || 0));
+        return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+      };
       const audio = document.createElement('audio');
-      audio.className = 'whatsapp-demo__audio';
-      audio.controls = true;
       audio.preload = 'metadata';
-      audio.controlsList = 'nodownload noplaybackrate';
       audio.src = api.mediaUrl(item, 'audio');
-      audio.setAttribute('aria-label', 'Áudio original da figurinha');
-      audio.addEventListener('play', () => {
-        if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(audio)) {
-          $('#previewMediaNote').textContent = 'Áudio original reproduzindo junto com o WebP animado. O som começa após tocar em play.';
+      audio.hidden = true;
+      audio.tabIndex = -1;
+      audio.setAttribute('aria-hidden', 'true');
+      const syncProgress = () => {
+        const duration = Number.isFinite(audio.duration) ? audio.duration : (Number(item.audioSeconds) || 0);
+        const current = Number(audio.currentTime) || 0;
+        progress.value = String(duration > 0 ? Math.round(Math.min(1, current / duration) * 1000) : 0);
+        progress.disabled = !Number.isFinite(audio.duration) || audio.duration <= 0;
+        time.textContent = formatTime(current) + ' / ' + formatTime(duration);
+      };
+      playButton.addEventListener('click', () => {
+        if (!audio.paused) { audio.pause(); return; }
+        const playback = audio.play();
+        if (playback && typeof playback.catch === 'function') playback.catch(() => {
+          if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(audio)) {
+            setPlayButton(false, 'Tentar novamente');
+            $('#previewMediaNote').textContent = 'O navegador bloqueou a reprodução. Toque em “Tentar novamente” para ouvir o áudio original.';
+          }
+        });
+      });
+      progress.addEventListener('input', () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (Number(progress.value) / 1000) * audio.duration;
+          syncProgress();
         }
       });
+      audio.addEventListener('loadedmetadata', syncProgress);
+      audio.addEventListener('durationchange', syncProgress);
+      audio.addEventListener('timeupdate', syncProgress);
+      audio.addEventListener('play', () => {
+        setPlayButton(true, 'Pausar áudio');
+        if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(audio)) {
+          $('#previewMediaNote').textContent = 'Áudio original reproduzindo junto com o WebP animado.';
+        }
+      });
+      audio.addEventListener('pause', () => setPlayButton(false, audio.ended ? 'Ouvir novamente' : 'Ouvir áudio'));
+      audio.addEventListener('ended', () => { syncProgress(); setPlayButton(false, 'Ouvir novamente'); });
       audio.addEventListener('error', () => {
         if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(audio)) {
+          playButton.disabled = true;
+          setPlayButton(false, 'Áudio indisponível');
           $('#previewMediaNote').textContent = 'A animação está disponível, mas o navegador não conseguiu reproduzir o áudio OGG/Opus.';
         }
       }, { once: true });
+      player.append(playButton, progress, time, audio);
 
-      bubble.append(stickerWrap, audioLabel, audio);
+      bubble.append(stickerWrap, audioLabel, player);
       body.append(date, bubble);
       const footer = document.createElement('div');
       footer.className = 'whatsapp-demo__footer';
       footer.textContent = 'SIMULAÇÃO · WEBP + ÁUDIO ORIGINAIS';
       chat.append(header, body, footer);
+      container.classList.add('has-whatsapp-demo');
       container.appendChild(chat);
-      $('#previewMediaNote').textContent = 'Demonstração simulada: o WebP original fica animado; toque em play para ouvir o áudio original ao mesmo tempo.';
+      syncProgress();
+      $('#previewMediaNote').textContent = 'Demonstração simulada: o WebP original fica animado; toque em “Ouvir áudio” para escutar o original.';
       return;
     }
     if (item.source === 'community' && media.preview && !prefersStill()) {
