@@ -97,6 +97,24 @@
       ? '<img class="' + escape(className) + '" src="' + escape(image) + '" alt="' + escape(alt || item.nome) + '" loading="lazy" decoding="async" data-sticker-id="' + escape(item.id) + '">'
       : '<span class="pack-sticker-placeholder" aria-hidden="true">' + icon('play') + '</span>';
   }
+  function stickerVisualHTML(item, view, className, alt) {
+    if (item && item.isAnimated && view.media && view.media.preview) {
+      return '<video class="' + escape(className) + '" src="' + escape(view.media.preview) + '"' + (view.image ? ' poster="' + escape(view.image) + '"' : '') + ' muted autoplay loop playsinline preload="auto" aria-label="Prévia animada de ' + escape(alt || item.nome) + '" data-pack-motion></video>';
+    }
+    return stickerImageHTML(item, view.image, className, alt);
+  }
+  function startPackMotionVideos(scope) {
+    scope.querySelectorAll('video[data-pack-motion]').forEach(video => {
+      video.muted = true;
+      video.autoplay = true;
+      video.loop = true;
+      video.playsInline = true;
+      try {
+        const playback = video.play();
+        if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+      } catch (_) { /* O pôster continua visível se o navegador impedir a reprodução. */ }
+    });
+  }
   function cartStickerIds() {
     const ids = new Set();
     state.cart.forEach(key => {
@@ -363,7 +381,7 @@
     const members = packMembers(pack);
     const miniatures = members.slice(0, 5).map((item, index) => {
       const itemView = stickerMedia(item);
-      return '<span class="pack-cover-sticker pack-cover-sticker--' + ((index % 5) + 1) + '">' + stickerImageHTML(item, itemView.image, 'pack-cover-sticker__image', '') + '</span>';
+      return '<span class="pack-cover-sticker pack-cover-sticker--' + ((index % 5) + 1) + '">' + stickerVisualHTML(item, itemView, 'pack-cover-sticker__image', '') + '</span>';
     }).join('');
     const background = image
       ? '<img class="pack-cover-background" src="' + escape(image) + '" alt="" loading="lazy" decoding="async" data-sticker-id="' + escape(cover.id) + '" data-fallback="' + escape(coverMedia.poster || '') + '"><span class="pack-cover-shade" aria-hidden="true"></span>'
@@ -394,7 +412,7 @@
   function packStickerHTML(item, index) {
     const view = stickerMedia(item);
     const badges = [item.temAudio ? 'som' : '', item.isAnimated ? 'animada' : ''].filter(Boolean).join(' · ');
-    return '<button class="pack-detail-sticker" type="button" data-action="pack-sticker-preview" data-id="' + escape(item.id) + '" aria-label="Abrir prévia de ' + escape(item.nome) + '"><span class="pack-detail-sticker__media">' + stickerImageHTML(item, view.image, 'pack-detail-sticker__image', item.nome) + '<span class="pack-detail-sticker__number">' + String(index + 1).padStart(2, '0') + '</span>' + (item.isAnimated ? '<span class="pack-detail-sticker__motion">' + icon('play') + '</span>' : '') + '</span><strong>' + escape(item.nome) + '</strong><small>' + escape(badges || 'estática') + '</small></button>';
+    return '<button class="pack-detail-sticker" type="button" data-action="pack-sticker-preview" data-id="' + escape(item.id) + '" aria-label="Abrir prévia de ' + escape(item.nome) + '"><span class="pack-detail-sticker__media">' + stickerVisualHTML(item, view, 'pack-detail-sticker__image', item.nome) + '<span class="pack-detail-sticker__number">' + String(index + 1).padStart(2, '0') + '</span>' + (item.isAnimated ? '<span class="pack-detail-sticker__motion">' + icon('play') + '</span>' : '') + '</span><strong>' + escape(item.nome) + '</strong><small>' + escape(badges || 'estática') + '</small></button>';
   }
 
   function renderPacks() {
@@ -432,6 +450,7 @@
       if (button.matches('[role="tab"]')) { button.classList.toggle('active', active); button.setAttribute('aria-selected', String(active)); }
     });
     bindImageFallbacks($('#packGrid'));
+    startPackMotionVideos($('#packGrid'));
     updateCartButtons();
     updateSavedCount();
   }
@@ -469,6 +488,7 @@
     $('#packDialogAdd').dataset.packId = pack.id;
     updatePackDialogAction();
     bindImageFallbacks($('#packDialogShowcase'));
+    startPackMotionVideos($('#packDialogShowcase'));
     if (!dialog.open) dialog.showModal();
     document.body.classList.add('modal-open');
     $('#closePack').focus();
