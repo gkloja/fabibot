@@ -18,7 +18,7 @@
   const storeWhatsapp = String(config.storeWhatsapp || '5592985715119').replace(/\D/g, '');
   let favoriteToken = '';
   try { favoriteToken = localStorage.getItem(favoriteTokenKey) || ''; if (!/^[a-zA-Z0-9_-]{16,120}$/.test(favoriteToken)) { favoriteToken = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : String(Date.now()) + Math.random().toString(36).slice(2)); localStorage.setItem(favoriteTokenKey, favoriteToken); } } catch (_) { favoriteToken = 'anon' + Date.now().toString(36); }
-  const state = { items: [], index: {}, packs: [], packsLoaded: false, catalogMode: 'stickers', filter: 'all', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, previewGeneration: 0, mediaGeneration: 0, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '' };
+  const state = { items: [], index: {}, packs: [], packsLoaded: false, catalogMode: 'stickers', filter: 'all', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '' };
   try {
     const saved = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
     if (Array.isArray(saved)) state.favorites = new Set(saved.filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(id)).slice(0, 2000));
@@ -268,7 +268,7 @@
     const media = api.staticMedia(item, state.index);
     const communityAnimated = item.source === 'community' && item.isAnimated && Boolean(media.preview) && !prefersStill();
     const animated = item.source !== 'community' && state.source === 'live' && item.isAnimated && !prefersStill();
-    const image = animated ? api.mediaUrl(item) : (media.poster || (item.source !== 'community' && state.source === 'live' ? api.mediaUrl(item) : ''));
+    const image = media.poster || (animated ? api.mediaUrl(item) : (item.source !== 'community' && state.source === 'live' ? api.mediaUrl(item) : ''));
     const isSaved = state.favorites.has(item.id);
     const inCart = state.cart.has('sticker:' + item.id);
     const fallback = media.poster || '';
@@ -471,7 +471,7 @@
       let thumbnail = '<span class="popularity-leader__media" aria-hidden="true">' + icon('play') + '</span>';
       if (!prefersStill() && item.source === 'community' && media.preview) {
         thumbnail = '<span class="popularity-leader__media"><video class="community-motion" data-community-src="' + escape(media.preview) + '"' + (poster ? ' poster="' + escape(poster) + '"' : '') + ' muted loop playsinline preload="none" aria-hidden="true" data-community-video></video></span>';
-      } else if (!prefersStill() && state.source === 'live' && item.isAnimated) {
+      } else if (!poster && !prefersStill() && state.source === 'live' && item.isAnimated) {
         thumbnail = '<span class="popularity-leader__media"><img src="' + escape(api.mediaUrl(item)) + '"' + (poster ? ' data-fallback="' + escape(poster) + '"' : '') + ' alt="" loading="lazy" decoding="async" data-sticker-id="' + escape(item.id) + '"></span>';
       } else if (poster) {
         thumbnail = '<span class="popularity-leader__media"><img src="' + escape(poster) + '" alt="" loading="lazy" decoding="async"></span>';
@@ -513,7 +513,7 @@
         const media = api.staticMedia(item, state.index);
         const communityMotion = item.source === 'community' && item.isAnimated && Boolean(media.preview) && !prefersStill();
         const animated = item.source !== 'community' && state.source === 'live' && item.isAnimated && !prefersStill();
-        const image = animated ? api.mediaUrl(item) : (media.poster || (item.source !== 'community' && state.source === 'live' ? api.mediaUrl(item) : ''));
+        const image = media.poster || (animated ? api.mediaUrl(item) : (item.source !== 'community' && state.source === 'live' ? api.mediaUrl(item) : ''));
         const fallback = media.poster || '';
         const previewMedia = communityMotion
           ? '<video class="community-motion" data-community-src="' + escape(media.preview) + '"' + (fallback ? ' poster="' + escape(fallback) + '"' : '') + ' muted loop playsinline preload="none" aria-hidden="true" data-community-video data-fallback-alt="' + escape(item.nome) + '"></video><span class="watermark" aria-hidden="true">FABI BOT</span>'
@@ -613,39 +613,56 @@
     $('#previewTab').setAttribute('aria-pressed', String(tab === 'preview'));
     $('#exampleTab').classList.toggle('active', tab === 'example');
     $('#exampleTab').setAttribute('aria-pressed', String(tab === 'example'));
-    if (tab === 'example' && media.example && !(item.temAudio && item.arquivoAudio)) {
+    // O vídeo de exemplo (gravado com /salvarexemplo ou gerado pelo bot) sempre
+    // tem prioridade: é nele que a figurinha e o áudio aparecem juntos.
+    if (tab === 'example' && media.example && !state.exampleVideoFailed) {
       const video = document.createElement('video');
       video.controls = true;
       video.controlsList = 'nodownload noplaybackrate';
       video.disablePictureInPicture = true;
       video.playsInline = true;
       video.autoplay = true;
-      video.muted = false;
+      video.loop = true;
+      video.muted = true;
       video.preload = 'auto';
       video.src = media.example;
-      video.setAttribute('aria-label', 'Vídeo da conversa no WhatsApp com som');
+      if (media.poster) video.poster = media.poster;
+      video.setAttribute('aria-label', 'Vídeo da figurinha no WhatsApp com o áudio original');
+      const soundButton = document.createElement('button');
+      soundButton.type = 'button';
+      soundButton.className = 'preview-sound-toggle';
+      soundButton.innerHTML = icon('sound') + '<span>Ouvir com som</span>';
+      soundButton.setAttribute('aria-label', 'Reproduzir o exemplo com o áudio original');
+      soundButton.addEventListener('click', () => {
+        video.muted = false;
+        try { video.currentTime = 0; } catch (_) { /* O vídeo pode ainda não ter metadados. */ }
+        const playback = video.play();
+        if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+        soundButton.remove();
+        $('#previewMediaNote').textContent = 'Figurinha e áudio original reproduzindo juntos, como no WhatsApp.';
+      });
       video.addEventListener('error', () => {
         if (state.current !== item || state.activeTab !== tab || state.mediaGeneration !== mediaGeneration || !container.contains(video)) return;
+        if (item.temAudio && item.arquivoAudio) {
+          state.exampleVideoFailed = true;
+          showPreviewMedia('example');
+          return;
+        }
         showPreviewMedia('preview');
-        $('#previewMediaNote').textContent = 'Não foi possível carregar o vídeo da conversa. Confira se a pasta exemplo está junto ao site; a figurinha animada continua disponível.';
+        $('#previewMediaNote').textContent = 'Não foi possível carregar o vídeo de exemplo; a figurinha animada continua disponível.';
       }, { once: true });
       container.appendChild(video);
+      container.appendChild(soundButton);
       const watermark = document.createElement('span');
       watermark.className = 'watermark video-watermark';
       watermark.setAttribute('aria-hidden', 'true');
       watermark.textContent = 'FABI BOT';
       container.appendChild(watermark);
-      $('#previewMediaNote').textContent = 'Exemplo no WhatsApp com o áudio original. Se a reprodução automática for bloqueada, toque em play no vídeo.';
+      $('#previewMediaNote').textContent = 'Exemplo no WhatsApp com a figurinha e o áudio original. Toque em “Ouvir com som” para escutar.';
       try {
         const playback = video.play();
-        if (playback && typeof playback.catch === 'function') playback.catch(() => {
-          if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(video)) {
-            $('#previewMediaNote').textContent = 'Toque em play no vídeo para assistir e ouvir o exemplo no WhatsApp.';
-          }
-        });
-      } catch (_) {
-        $('#previewMediaNote').textContent = 'Toque em play no vídeo para assistir e ouvir o exemplo no WhatsApp.';
-      }
+        if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+      } catch (_) { /* Os controles do vídeo continuam disponíveis. */ }
       return;
     }
     if (tab === 'example' && item.temAudio && item.arquivoAudio) {
@@ -781,6 +798,34 @@
       $('#previewMediaNote').textContent = 'Demonstração simulada: o WebP original fica animado; toque em “Ouvir áudio” para escutar o original.';
       return;
     }
+    // A prévia oficial em MP4 é mais nítida que o WebP animado em telas grandes.
+    if (tab === 'preview' && item.source !== 'community' && media.preview) {
+      const video = document.createElement('video');
+      video.muted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.src = media.preview;
+      if (media.poster) video.poster = media.poster;
+      video.setAttribute('aria-label', 'Figurinha original em animação: ' + item.nome);
+      video.addEventListener('error', () => {
+        if (state.current !== item || state.activeTab !== tab || state.mediaGeneration !== mediaGeneration || !container.contains(video)) return;
+        showPreviewMedia('preview');
+      }, { once: true });
+      container.appendChild(video);
+      const watermark = document.createElement('span');
+      watermark.className = 'watermark video-watermark';
+      watermark.setAttribute('aria-hidden', 'true');
+      watermark.textContent = 'FABI BOT';
+      container.appendChild(watermark);
+      try {
+        const playback = video.play();
+        if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+      } catch (_) { /* A prévia continua visível pelo pôster. */ }
+      $('#previewMediaNote').textContent = item.isAnimated ? 'Figurinha original em loop. A marca-d’água aparece apenas nesta prévia.' : 'Prévia estática da figurinha original.';
+      return;
+    }
     if (item.source === 'community' && media.preview && !prefersStill()) {
       const video = document.createElement('video');
       video.dataset.communitySrc = media.preview;
@@ -833,6 +878,7 @@
     ++state.previewGeneration;
     state.lastFocused = document.activeElement;
     state.current = item;
+    state.exampleVideoFailed = false;
     api.recordView(item.id, favoriteToken).catch(() => {});
     history.replaceState(null, '', '/figurinhas?sticker=' + encodeURIComponent(item.id));
     $('#previewId').textContent = item.id.toUpperCase();

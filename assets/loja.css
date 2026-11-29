@@ -903,3 +903,9 @@ code { color: var(--green); font-size: .95em; }
   .pack-card-bottom > strong { font-size:21px; }
   .pack-card-bottom .card-cart-button { width:100%; white-space:normal; font-size:8px; }
 }
+
+/* Vídeo de exemplo: o autoplay começa sem som (regra dos navegadores); este botão libera o áudio original. */
+.preview-sound-toggle { position: absolute; z-index: 3; right: 12px; top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid rgb(255 255 255 / 70%); border-radius: 999px; background: rgb(16 17 15 / 88%); color: #f5f5ed; font: 700 12px/1 var(--display-font, inherit); letter-spacing: .04em; cursor: pointer; box-shadow: 0 6px 18px rgb(0 0 0 / 35%); transition: background .18s ease, transform .18s ease; }
+.preview-sound-toggle:hover, .preview-sound-toggle:focus-visible { background: var(--green); color: var(--bg); transform: translateY(-1px); }
+.preview-sound-toggle .icon { width: 16px; height: 16px; }
+@media (max-width: 600px) { .preview-sound-toggle { right: 8px; top: 8px; padding: 8px 12px; font-size: 11px; } }
