@@ -877,6 +877,7 @@
       };
       const audio = document.createElement('audio');
       audio.preload = 'metadata';
+      audio.autoplay = true;
       audio.src = api.mediaUrl(item, 'audio');
       audio.hidden = true;
       audio.tabIndex = -1;
@@ -933,7 +934,23 @@
       container.classList.add('has-whatsapp-demo');
       container.appendChild(chat);
       syncProgress();
-      $('#previewMediaNote').textContent = 'Demonstração simulada: o WebP original fica animado; toque em “Ouvir áudio” para escutar o original.';
+      $('#previewMediaNote').textContent = 'Tentando iniciar a figurinha e o áudio original juntos…';
+      try {
+        const playback = audio.play();
+        if (playback && typeof playback.then === 'function') {
+          playback.then(() => {
+            if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(audio)) {
+              $('#previewMediaNote').textContent = 'Figurinha e áudio original reproduzindo juntos, como no WhatsApp.';
+            }
+          }).catch(() => {
+            if (state.current === item && state.activeTab === tab && state.mediaGeneration === mediaGeneration && container.contains(audio)) {
+              $('#previewMediaNote').textContent = 'O navegador bloqueou o áudio automático. Toque em “Ouvir áudio” para iniciar.';
+            }
+          });
+        }
+      } catch (_) {
+        $('#previewMediaNote').textContent = 'O navegador bloqueou o áudio automático. Toque em “Ouvir áudio” para iniciar.';
+      }
       return;
     }
     // A prévia oficial em MP4 é mais nítida que o WebP animado em telas grandes.
