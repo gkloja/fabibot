@@ -658,7 +658,10 @@
       watermark.setAttribute('aria-hidden', 'true');
       watermark.textContent = 'FABI BOT';
       container.appendChild(watermark);
-      $('#previewMediaNote').textContent = 'Exemplo no WhatsApp com a figurinha e o áudio original. Toque em “Ouvir com som” para escutar.';
+      const audioLongo = Number(item.audioSeconds) > 16;
+      $('#previewMediaNote').textContent = audioLongo
+        ? 'Exemplo no WhatsApp com a figurinha e os primeiros 15 s do áudio original. Toque em “Ouvir com som” para escutar.'
+        : 'Exemplo no WhatsApp com a figurinha e o áudio original. Toque em “Ouvir com som” para escutar.';
       try {
         const playback = video.play();
         if (playback && typeof playback.catch === 'function') playback.catch(() => {});
