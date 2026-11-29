@@ -18,7 +18,7 @@
   const storeWhatsapp = String(config.storeWhatsapp || '5592985715119').replace(/\D/g, '');
   let favoriteToken = '';
   try { favoriteToken = localStorage.getItem(favoriteTokenKey) || ''; if (!/^[a-zA-Z0-9_-]{16,120}$/.test(favoriteToken)) { favoriteToken = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : String(Date.now()) + Math.random().toString(36).slice(2)); localStorage.setItem(favoriteTokenKey, favoriteToken); } } catch (_) { favoriteToken = 'anon' + Date.now().toString(36); }
-  const state = { items: [], index: {}, packs: [], packsLoaded: false, catalogMode: 'stickers', filter: 'all', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '' };
+  const state = { items: [], index: {}, packs: [], packsLoaded: false, catalogMode: 'stickers', filter: 'all', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '' };
   try {
     const saved = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
     if (Array.isArray(saved)) state.favorites = new Set(saved.filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(id)).slice(0, 2000));
@@ -83,6 +83,20 @@
   function packMembers(pack) { return memberIds(pack).map(id => state.items.find(item => item.id === id)).filter(Boolean); }
   function packSinglesCents(pack) { return packMembers(pack).reduce((sum, item) => sum + priceOf(item), 0); }
   function packPriceCents(pack) { return Math.round(packSinglesCents(pack) * 0.85); }
+  function stickerMedia(item) {
+    if (!item) return { media: {}, image: '' };
+    const media = api.staticMedia(item, state.index);
+    let image = media.poster || '';
+    if (!image && state.source === 'live') {
+      try { image = api.mediaUrl(item); } catch (_) { /* A missing poster should not break the pack view. */ }
+    }
+    return { media, image };
+  }
+  function stickerImageHTML(item, image, className, alt) {
+    return image
+      ? '<img class="' + escape(className) + '" src="' + escape(image) + '" alt="' + escape(alt || item.nome) + '" loading="lazy" decoding="async" data-sticker-id="' + escape(item.id) + '">'
+      : '<span class="pack-sticker-placeholder" aria-hidden="true">' + icon('play') + '</span>';
+  }
   function cartStickerIds() {
     const ids = new Set();
     state.cart.forEach(key => {
@@ -345,11 +359,22 @@
     document.body.classList.add('modal-open');
   }
 
+  function packCollageHTML(pack, cover, coverMedia, image) {
+    const members = packMembers(pack);
+    const miniatures = members.slice(0, 5).map((item, index) => {
+      const itemView = stickerMedia(item);
+      return '<span class="pack-cover-sticker pack-cover-sticker--' + ((index % 5) + 1) + '">' + stickerImageHTML(item, itemView.image, 'pack-cover-sticker__image', '') + '</span>';
+    }).join('');
+    const background = image
+      ? '<img class="pack-cover-background" src="' + escape(image) + '" alt="" loading="lazy" decoding="async" data-sticker-id="' + escape(cover.id) + '" data-fallback="' + escape(coverMedia.poster || '') + '"><span class="pack-cover-shade" aria-hidden="true"></span>'
+      : '<span class="pack-cover-fallback">' + icon('play') + '</span>';
+    return '<div class="pack-cover">' + background + '<div class="pack-cover-collage" aria-hidden="true">' + miniatures + '</div><span class="watermark" aria-hidden="true">FABI BOT</span><span class="pack-cover-count">' + memberIds(pack).length + ' figurinhas</span><span class="pack-discount">−15%</span><span class="pack-cover-cta">Ver composição ' + icon('arrow') + '</span></div>';
+  }
+
   function packCardHTML(pack) {
     const members = packMembers(pack);
-    const cover = state.items.find(item => item.id === memberIds(pack)[0]) || state.items.find(item => item.id === pack.coverId) || members[0];
-    const media = cover ? api.staticMedia(cover, state.index) : {};
-    const image = cover ? (media.poster || (state.source === 'live' ? api.mediaUrl(cover) : '')) : '';
+    const cover = state.items.find(item => item.id === pack.coverId) || members[0];
+    const coverView = cover ? stickerMedia(cover) : { media: {}, image: '' };
     const complete = members.length === memberIds(pack).length;
     const regular = complete ? packSinglesCents(pack) : 0;
     const packPrice = Math.round(regular * 0.85);
@@ -357,14 +382,19 @@
     const animated = members.some(item => item.isAnimated);
     const inCart = state.cart.has('pack:' + pack.id);
     const edition = pack.number ? 'Edição ' + pack.number : pack.baseName;
-    return '<article class="pack-card" data-pack-id="' + escape(pack.id) + '">' +
-      '<div class="pack-cover">' + (image ? '<img src="' + escape(image) + '" alt="Capa do pack ' + escape(pack.name) + '" loading="lazy" decoding="async" data-sticker-id="' + escape(cover.id) + '" data-fallback="' + escape(media.poster || '') + '"><span class="watermark" aria-hidden="true">FABI BOT</span>' : '<span class="pack-cover-fallback">' + icon('play') + '</span>') +
-      '<span class="pack-cover-count">' + memberIds(pack).length + ' figurinhas</span><span class="pack-discount">−15%</span></div>' +
+    return '<article class="pack-card" data-action="pack-view" data-pack-id="' + escape(pack.id) + '" tabindex="0" role="button" aria-label="Ver as figurinhas do pack ' + escape(pack.name) + '">' +
+      packCollageHTML(pack, cover, coverView.media, coverView.image) +
       '<div class="pack-card-info"><div class="pack-kicker"><span>' + escape(edition) + '</span><span>' + escape(pack.category) + '</span></div>' +
       '<h3>' + escape(pack.name) + '</h3><p class="pack-description">' + escape(pack.description || 'Uma coleção pronta para levar suas reações ao WhatsApp.') + '</p>' +
       '<div class="pack-indicators"><span class="audio-badge ' + (hasAudio ? 'has-audio' : 'no-audio') + '">' + icon(hasAudio ? 'sound' : 'play') + (hasAudio ? 'COM SOM' : 'SEM ÁUDIO') + '</span><span class="pack-motion-badge">' + (animated ? icon('play') + 'ANIMADAS' : 'ESTÁTICAS') + '</span></div>' +
       '<div class="pack-price-details"><span>Soma avulsa <s>' + (complete ? formatMoney(regular) : '—') + '</s></span><span>Economize 15% <b>' + (complete ? '−' + formatMoney(regular - packPrice) : '—') + '</b></span></div>' +
       '<div class="pack-card-bottom"><strong>' + (complete ? formatMoney(packPrice) : '—') + '</strong><button class="card-cart-button" type="button" data-action="pack-add" data-pack-id="' + escape(pack.id) + '" aria-pressed="' + inCart + '"' + (!complete ? ' disabled' : '') + '>' + (inCart ? 'No carrinho ✓' : complete ? '+ Adicionar pack' : 'Itens indisponíveis') + '</button></div></div></article>';
+  }
+
+  function packStickerHTML(item, index) {
+    const view = stickerMedia(item);
+    const badges = [item.temAudio ? 'som' : '', item.isAnimated ? 'animada' : ''].filter(Boolean).join(' · ');
+    return '<button class="pack-detail-sticker" type="button" data-action="pack-sticker-preview" data-id="' + escape(item.id) + '" aria-label="Abrir prévia de ' + escape(item.nome) + '"><span class="pack-detail-sticker__media">' + stickerImageHTML(item, view.image, 'pack-detail-sticker__image', item.nome) + '<span class="pack-detail-sticker__number">' + String(index + 1).padStart(2, '0') + '</span>' + (item.isAnimated ? '<span class="pack-detail-sticker__motion">' + icon('play') + '</span>' : '') + '</span><strong>' + escape(item.nome) + '</strong><small>' + escape(badges || 'estática') + '</small></button>';
   }
 
   function renderPacks() {
@@ -404,6 +434,52 @@
     bindImageFallbacks($('#packGrid'));
     updateCartButtons();
     updateSavedCount();
+  }
+
+  function updatePackDialogAction() {
+    const button = $('#packDialogAdd');
+    const pack = state.currentPack;
+    if (!button || !pack) return;
+    const complete = packMembers(pack).length === memberIds(pack).length;
+    const inCart = state.cart.has('pack:' + pack.id);
+    button.disabled = !complete || inCart;
+    button.textContent = inCart ? 'No carrinho ✓' : complete ? 'Adicionar pack ao carrinho' : 'Itens indisponíveis';
+    button.setAttribute('aria-pressed', String(inCart));
+  }
+
+  function openPack(id) {
+    const pack = packById(id);
+    const dialog = $('#packDialog');
+    if (!pack || !dialog) return;
+    if ($('#previewDialog')?.open) $('#previewDialog').close();
+    state.currentPack = pack;
+    state.lastPackFocused = document.activeElement;
+    const members = packMembers(pack);
+    const ids = memberIds(pack);
+    const complete = members.length === ids.length;
+    const hasAudio = members.some(item => item.temAudio);
+    const animated = members.some(item => item.isAnimated);
+    $('#packDialogTitle').textContent = pack.name;
+    $('#packDialogMeta').textContent = members.length + ' de ' + ids.length + ' figurinhas disponíveis' + (pack.category ? ' · ' + pack.category : '');
+    $('#packDialogDescription').textContent = pack.description || 'Uma coleção pronta para levar suas reações ao WhatsApp.';
+    $('#packDialogBadges').innerHTML = '<span>' + icon(hasAudio ? 'sound' : 'play') + (hasAudio ? 'Com áudio' : 'Sem áudio') + '</span><span>' + (animated ? icon('play') + 'Animadas' : 'Estáticas') + '</span><span>−15% no pack</span>';
+    $('#packDialogShowcase').innerHTML = members.length ? members.map(packStickerHTML).join('') : '<div class="pack-dialog-empty">As figurinhas deste pack ainda estão sendo preparadas.</div>';
+    $('#packDialogAvailability').textContent = complete ? 'Toque em uma miniatura para abrir a prévia individual.' : 'Algumas figurinhas ainda não estão disponíveis na vitrine.';
+    $('#packDialogPrice').textContent = complete ? formatMoney(packPriceCents(pack)) : '—';
+    $('#packDialogAdd').dataset.packId = pack.id;
+    updatePackDialogAction();
+    bindImageFallbacks($('#packDialogShowcase'));
+    if (!dialog.open) dialog.showModal();
+    document.body.classList.add('modal-open');
+    $('#closePack').focus();
+  }
+
+  function closePack() {
+    syncDialogLock();
+    const focused = state.lastPackFocused;
+    state.currentPack = null;
+    state.lastPackFocused = null;
+    if (focused && focused.isConnected) focused.focus();
   }
 
   function render() {
@@ -623,7 +699,7 @@
       video.playsInline = true;
       video.autoplay = true;
       video.loop = true;
-      video.muted = true;
+      video.muted = false;
       video.preload = 'auto';
       video.src = media.example;
       if (media.poster) video.poster = media.poster;
@@ -633,13 +709,34 @@
       soundButton.className = 'preview-sound-toggle';
       soundButton.innerHTML = icon('sound') + '<span>Ouvir com som</span>';
       soundButton.setAttribute('aria-label', 'Reproduzir o exemplo com o áudio original');
+      const audioLongo = Number(item.audioSeconds) > 16;
+      const audioNote = audioLongo
+        ? 'Figurinha e áudio original reproduzindo juntos; o exemplo usa os primeiros 15 s do áudio.'
+        : 'Figurinha e áudio original reproduzindo juntos, como no WhatsApp.';
+      const mutedNote = audioLongo
+        ? 'Exemplo no WhatsApp com a figurinha e os primeiros 15 s do áudio original. Toque em “Ouvir com som” para escutar.'
+        : 'Exemplo no WhatsApp com a figurinha e o áudio original. Toque em “Ouvir com som” para escutar.';
+      const markAudioPlaying = () => {
+        if (video.muted) return false;
+        soundButton.remove();
+        $('#previewMediaNote').textContent = audioNote;
+        return true;
+      };
+      const fallBackToMuted = () => {
+        video.muted = true;
+        video.autoplay = true;
+        $('#previewMediaNote').textContent = mutedNote;
+        try {
+          const mutedPlayback = video.play();
+          if (mutedPlayback && typeof mutedPlayback.catch === 'function') mutedPlayback.catch(() => {});
+        } catch (_) { /* Os controles continuam disponíveis mesmo sem autoplay. */ }
+      };
       soundButton.addEventListener('click', () => {
         video.muted = false;
         try { video.currentTime = 0; } catch (_) { /* O vídeo pode ainda não ter metadados. */ }
         const playback = video.play();
-        if (playback && typeof playback.catch === 'function') playback.catch(() => {});
-        soundButton.remove();
-        $('#previewMediaNote').textContent = 'Figurinha e áudio original reproduzindo juntos, como no WhatsApp.';
+        if (playback && typeof playback.then === 'function') playback.then(markAudioPlaying).catch(() => { $('#previewMediaNote').textContent = 'Toque novamente em “Ouvir com som” para liberar o áudio.'; });
+        else markAudioPlaying();
       });
       video.addEventListener('error', () => {
         if (state.current !== item || state.activeTab !== tab || state.mediaGeneration !== mediaGeneration || !container.contains(video)) return;
@@ -658,14 +755,12 @@
       watermark.setAttribute('aria-hidden', 'true');
       watermark.textContent = 'FABI BOT';
       container.appendChild(watermark);
-      const audioLongo = Number(item.audioSeconds) > 16;
-      $('#previewMediaNote').textContent = audioLongo
-        ? 'Exemplo no WhatsApp com a figurinha e os primeiros 15 s do áudio original. Toque em “Ouvir com som” para escutar.'
-        : 'Exemplo no WhatsApp com a figurinha e o áudio original. Toque em “Ouvir com som” para escutar.';
+      $('#previewMediaNote').textContent = 'Tentando iniciar com o áudio original…';
       try {
         const playback = video.play();
-        if (playback && typeof playback.catch === 'function') playback.catch(() => {});
-      } catch (_) { /* Os controles do vídeo continuam disponíveis. */ }
+        if (playback && typeof playback.then === 'function') playback.then(markAudioPlaying).catch(fallBackToMuted);
+        else markAudioPlaying();
+      } catch (_) { fallBackToMuted(); }
       return;
     }
     if (tab === 'example' && item.temAudio && item.arquivoAudio) {
@@ -1311,10 +1406,22 @@
     if (!button) return;
     if (button.dataset.action === 'favorite') toggleFavorite(button.dataset.id);
     if (button.dataset.action === 'preview') openPreview(button.dataset.id);
+    if (button.dataset.action === 'pack-view') openPack(button.dataset.packId);
+    if (button.dataset.action === 'pack-sticker-preview') {
+      if ($('#packDialog')?.open) $('#packDialog').close();
+      openPreview(button.dataset.id);
+    }
     if (button.dataset.action === 'cart-add') addToCart(button.dataset.id);
     if (button.dataset.action === 'pack-add') addPackToCart(button.dataset.packId);
     if (button.dataset.action === 'cart-remove') removeFromCart(button.dataset.key);
     if (button.dataset.action === 'tutorial') openTutorial();
+  });
+  document.addEventListener('keydown', event => {
+    const card = event.target.closest('[data-action="pack-view"]');
+    if (!card || (event.key !== 'Enter' && event.key !== ' ')) return;
+    if (event.target.closest('button, a, input, select, textarea')) return;
+    event.preventDefault();
+    openPack(card.dataset.packId);
   });
   document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setFilter(button.dataset.filter)));
   $('#savedButton').addEventListener('click', () => { setFilter(state.filter === 'favorites' ? 'all' : 'favorites'); $('#catalogo').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
@@ -1354,6 +1461,18 @@
   $('#exampleTab').addEventListener('click', () => showPreviewMedia('example'));
   $('#previewSave').addEventListener('click', () => { if (state.current) toggleFavorite(state.current.id); });
   $('#previewAddToCart').addEventListener('click', () => { if (state.current) { addToCart(state.current.id); $('#previewDialog').close(); openCart(); } });
+  $('#closePack').addEventListener('click', () => $('#packDialog').close());
+  $('#packDialog').addEventListener('close', closePack);
+  $('#packDialog').addEventListener('click', event => {
+    if (event.target !== $('#packDialog')) return;
+    const rect = $('#packDialog').getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('#packDialog').close();
+  });
+  $('#packDialogAdd').addEventListener('click', () => {
+    if (!state.currentPack) return;
+    addPackToCart(state.currentPack.id);
+    updatePackDialogAction();
+  });
   $('#previewCreatorProfile')?.addEventListener('click', () => openCreatorProfile($('#previewCreatorProfile').dataset.handle));
   document.querySelectorAll('[data-share]').forEach(button => button.addEventListener('click', () => shareSticker(button.dataset.share)));
   $('#closeCreatorProfile')?.addEventListener('click', () => $('#creatorProfileDialog').close());
