@@ -115,6 +115,23 @@
       } catch (_) { /* O pôster continua visível se o navegador impedir a reprodução. */ }
     });
   }
+  function startCatalogMotionVideos(scope) {
+    scope.querySelectorAll('video[data-catalog-motion]').forEach(video => {
+      video.muted = true;
+      video.autoplay = true;
+      video.loop = true;
+      video.playsInline = true;
+      try {
+        const playback = video.play();
+        if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+      } catch (_) { /* O pôster continua visível se o navegador impedir a reprodução. */ }
+    });
+  }
+  function catalogMotionHTML(item, media, className, alt, hidden = false) {
+    if (!item || !item.isAnimated || prefersStill() || !media || !media.preview) return '';
+    const poster = media.poster || '';
+    return '<video class="' + escape(className) + '" src="' + escape(media.preview) + '"' + (poster ? ' poster="' + escape(poster) + '"' : '') + ' muted autoplay loop playsinline preload="metadata"' + (hidden ? ' aria-hidden="true"' : ' aria-label="Prévia animada de ' + escape(alt || item.nome) + '"') + ' data-catalog-motion></video>';
+  }
   function cartStickerIds() {
     const ids = new Set();
     state.cart.forEach(key => {
@@ -299,13 +316,13 @@
   function cardHTML(item) {
     const media = api.staticMedia(item, state.index);
     const communityAnimated = item.source === 'community' && item.isAnimated && Boolean(media.preview) && !prefersStill();
-    const animated = item.source !== 'community' && state.source === 'live' && item.isAnimated && !prefersStill();
-    const image = media.poster || (animated ? api.mediaUrl(item) : (item.source !== 'community' && state.source === 'live' ? api.mediaUrl(item) : ''));
+    const animated = item.source !== 'community' && state.source === 'live' && item.isAnimated && Boolean(media.preview) && !prefersStill();
+    const image = media.poster || (item.source !== 'community' && state.source === 'live' ? api.mediaUrl(item) : '');
     const isSaved = state.favorites.has(item.id);
     const inCart = state.cart.has('sticker:' + item.id);
     const fallback = media.poster || '';
-    const previewMedia = communityAnimated
-      ? '<video class="community-motion" data-community-src="' + escape(media.preview) + '"' + (fallback ? ' poster="' + escape(fallback) + '"' : '') + ' muted loop playsinline preload="none" aria-hidden="true" data-community-video data-fallback-alt="' + escape(item.nome) + '"></video><span class="watermark" aria-hidden="true">FABI BOT</span>'
+    const previewMedia = (communityAnimated || animated)
+      ? catalogMotionHTML(item, media, 'community-motion', item.nome, true) + '<span class="watermark" aria-hidden="true">FABI BOT</span>'
       : (image ? '<img src="' + escape(image) + '" alt="' + escape(item.nome) + '" width="360" height="360" loading="lazy" decoding="async" data-sticker-id="' + escape(item.id) + '" data-fallback="' + escape(fallback) + '"><span class="watermark" aria-hidden="true">FABI BOT</span>' : fallbackHTML('Prévia disponível apenas pelo backend.'));
     return '<article class="sticker-card" data-id="' + escape(item.id) + '">' +
       '<button class="card-preview" type="button" data-action="preview" data-id="' + escape(item.id) + '" aria-label="Ver prévia de ' + escape(item.nome) + '">' +
@@ -545,6 +562,7 @@
     }
     updateSavedCount();
     bindImageFallbacks(grid);
+    startCatalogMotionVideos(grid);
     bindCommunityVideos(grid);
     protectMedia(grid);
     updateCartButtons();
@@ -565,8 +583,8 @@
       const media = api.staticMedia(item, state.index);
       const poster = String(media.poster || (item.source === 'community' ? '' : (state.source === 'live' ? api.mediaUrl(item) : '')));
       let thumbnail = '<span class="popularity-leader__media" aria-hidden="true">' + icon('play') + '</span>';
-      if (!prefersStill() && item.source === 'community' && media.preview) {
-        thumbnail = '<span class="popularity-leader__media"><video class="community-motion" data-community-src="' + escape(media.preview) + '"' + (poster ? ' poster="' + escape(poster) + '"' : '') + ' muted loop playsinline preload="none" aria-hidden="true" data-community-video></video></span>';
+      if (!prefersStill() && item.isAnimated && media.preview) {
+        thumbnail = '<span class="popularity-leader__media">' + catalogMotionHTML(item, media, 'community-motion', item.nome, true) + '</span>';
       } else if (!poster && !prefersStill() && state.source === 'live' && item.isAnimated) {
         thumbnail = '<span class="popularity-leader__media"><img src="' + escape(api.mediaUrl(item)) + '"' + (poster ? ' data-fallback="' + escape(poster) + '"' : '') + ' alt="" loading="lazy" decoding="async" data-sticker-id="' + escape(item.id) + '"></span>';
       } else if (poster) {
@@ -580,6 +598,7 @@
         '<span class="popularity-leader__copy"><small>' + metric.label + '</small><em>' + escape(String(amount)) + ' ' + unit + '</em></span></button>';
     }).join('');
     bindCommunityVideos(target);
+    startCatalogMotionVideos(target);
     bindImageFallbacks(target);
   }
 
@@ -608,17 +627,18 @@
       collage.innerHTML = selected.map((item, position) => {
         const media = api.staticMedia(item, state.index);
         const communityMotion = item.source === 'community' && item.isAnimated && Boolean(media.preview) && !prefersStill();
-        const animated = item.source !== 'community' && state.source === 'live' && item.isAnimated && !prefersStill();
-        const image = media.poster || (animated ? api.mediaUrl(item) : (item.source !== 'community' && state.source === 'live' ? api.mediaUrl(item) : ''));
+        const animated = item.source !== 'community' && state.source === 'live' && item.isAnimated && Boolean(media.preview) && !prefersStill();
+        const image = media.poster || (item.source !== 'community' && state.source === 'live' ? api.mediaUrl(item) : '');
         const fallback = media.poster || '';
-        const previewMedia = communityMotion
-          ? '<video class="community-motion" data-community-src="' + escape(media.preview) + '"' + (fallback ? ' poster="' + escape(fallback) + '"' : '') + ' muted loop playsinline preload="none" aria-hidden="true" data-community-video data-fallback-alt="' + escape(item.nome) + '"></video><span class="watermark" aria-hidden="true">FABI BOT</span>'
+        const previewMedia = (communityMotion || animated)
+          ? catalogMotionHTML(item, media, 'community-motion', item.nome, true) + '<span class="watermark" aria-hidden="true">FABI BOT</span>'
           : (image ? '<img src="' + escape(image) + '" alt="' + escape(item.nome) + '" width="360" height="360" loading="eager" data-sticker-id="' + escape(item.id) + '" data-fallback="' + escape(fallback) + '"><span class="watermark" aria-hidden="true">FABI BOT</span>' : fallbackHTML(item.nome));
         return '<button class="hero-card ' + (position ? 'hero-card-back' : 'hero-card-main') + '" type="button" data-action="preview" data-id="' + escape(item.id) + '" aria-label="Ver ' + escape(item.nome) + '">' +
           previewMedia +
           '<span class="hero-card-label">' + priceLabel(item) + ' · ' + (item.temAudio ? 'COM SOM' : 'SEM ÁUDIO') + '</span></button>';
       }).join('');
       bindImageFallbacks(collage);
+      startCatalogMotionVideos(collage);
       bindCommunityVideos(collage);
     }
     $('#heroCount').textContent = state.items.length ? state.items.length + ' figurinhas · de R$ 0,10 a R$ 0,20' : 'Seu próximo meme está aqui';
