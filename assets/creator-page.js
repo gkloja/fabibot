@@ -1155,6 +1155,49 @@
     return userHandles.some(handle => creatorHandles.includes(handle));
   }
 
+  function publicCreationUrl(creationId) {
+    const id = safeCreationId(creationId);
+    if (!id) return '';
+    const isPublicOrigin = /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
+    const origin = isPublicOrigin ? location.origin : 'https://www.fabibot.com.br';
+    return origin + '/figurinhas/' + encodeURIComponent(id);
+  }
+
+  async function shareMyCreation(button, row) {
+    const url = publicCreationUrl(row && row.id);
+    if (!url) return;
+    const title = String(row.title || 'Minha figurinha').trim() || 'Minha figurinha';
+    const text = 'Olha a figurinha que eu criei na Fabi Bot: ' + title;
+    const original = button.textContent;
+    button.disabled = true;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: title + ' · Fabi Bot', text, url });
+      } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const input = document.createElement('textarea');
+        input.value = url;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand('copy');
+        input.remove();
+        if (!copied) throw new Error('copy');
+      }
+      button.textContent = navigator.share ? 'Compartilhado' : 'Link copiado';
+      window.setTimeout(() => { button.textContent = original; }, 2200);
+    } catch (error) {
+      if (error && error.name === 'AbortError') return;
+      const opened = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!opened) location.assign(url);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
   async function loadMyCreations() {
     const panel = $('#myCreationsPanel');
     const list = $('#myCreationsList');
@@ -1227,6 +1270,15 @@
 
         const actions = document.createElement('span');
         actions.className = 'my-creation-actions';
+        if (row.status === 'publicada') {
+          const share = document.createElement('button');
+          share.className = 'my-creation-link my-creation-share';
+          share.type = 'button';
+          share.textContent = 'Compartilhar';
+          share.setAttribute('aria-label', 'Compartilhar a figurinha ' + String(row.title || 'criada por você'));
+          share.addEventListener('click', () => shareMyCreation(share, row));
+          actions.appendChild(share);
+        }
         const status = document.createElement('span');
         status.className = 'my-creation-status';
         status.setAttribute('role', 'status');
