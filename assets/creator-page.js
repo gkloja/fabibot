@@ -1160,7 +1160,7 @@
     if (!id) return '';
     const isPublicOrigin = /^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
     const origin = isPublicOrigin ? location.origin : 'https://www.fabibot.com.br';
-    return origin + '/figurinhas/' + encodeURIComponent(id);
+    return origin + '/figurinhas?sticker=' + encodeURIComponent('creator_' + id);
   }
 
   async function shareMyCreation(button, row) {

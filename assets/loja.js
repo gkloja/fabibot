@@ -693,7 +693,13 @@
     state.source = result.source;
     state.loading = false;
     $('#reloadButton').disabled = false;
-    const requestedSticker = new URLSearchParams(location.search).get('sticker');
+    const querySticker = new URLSearchParams(location.search).get('sticker');
+    const pathParts = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+    const pathSticker = pathParts.length >= 2 && pathParts[0].toLowerCase() === 'figurinhas' ? decodeURIComponent(pathParts[1]) : '';
+    const rawRequestedSticker = String(querySticker || pathSticker || '').trim();
+    const requestedSticker = rawRequestedSticker.startsWith('creator_') || !rawRequestedSticker.startsWith('cria_')
+      ? rawRequestedSticker
+      : 'creator_' + rawRequestedSticker;
     let requestedStickerOpened = false;
     const renderLoadedCatalog = () => {
       const communityCount = state.items.filter(item => item.source === 'community').length;
