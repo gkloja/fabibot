@@ -135,6 +135,14 @@
     return 0;
   }
 
+  function withTimeout(promise, milliseconds, message) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = window.setTimeout(() => reject(new Error(message)), milliseconds);
+    });
+    return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timer));
+  }
+
   function setWalletStatus(text, kind = '') {
     const target = $('#creatorWalletStatus');
     if (!target) return;
@@ -154,9 +162,10 @@
     request.disabled = true;
     setWalletStatus('Carregando os dados da carteira…');
     try {
-      const wallet = window.FabiStickerApi && typeof window.FabiStickerApi.creatorWallet === 'function'
-        ? await window.FabiStickerApi.creatorWallet(state.token)
-        : await api('/wallet');
+      const walletRequest = window.FabiStickerApi && typeof window.FabiStickerApi.creatorWallet === 'function'
+        ? window.FabiStickerApi.creatorWallet(state.token)
+        : api('/wallet');
+      const wallet = await withTimeout(walletRequest, 9000, 'A carteira demorou para responder. Toque em Atualizar para tentar novamente.');
       const availableCents = walletValue(wallet, 'availableCents', 'available');
       const pendingCents = walletValue(wallet, 'pendingCents', 'pending');
       const paidCents = walletValue(wallet, 'paidCents', 'paid');
@@ -180,9 +189,10 @@
     const status = $('#creatorPixStatus');
     if (!type || !key || !state.user || !state.token) return;
     try {
-      const pix = window.FabiStickerApi && typeof window.FabiStickerApi.creatorPix === 'function'
-        ? await window.FabiStickerApi.creatorPix(state.token)
-        : await api('/wallet/pix');
+      const pixRequest = window.FabiStickerApi && typeof window.FabiStickerApi.creatorPix === 'function'
+        ? window.FabiStickerApi.creatorPix(state.token)
+        : api('/wallet/pix');
+      const pix = await withTimeout(pixRequest, 9000, 'O Pix demorou para responder. Você pode tentar novamente.');
       type.value = String(pix.pixType || pix.type || 'cpf');
       key.value = String(pix.pixKey || pix.key || '');
       if (status) status.textContent = key.value ? 'Pix cadastrado. Confira se está correto antes de solicitar.' : 'Cadastre uma chave Pix para receber manualmente.';
@@ -1164,7 +1174,7 @@
     loading.textContent = 'Buscando sua coleção…';
     list.appendChild(loading);
     try {
-      const data = await api('/my-creations');
+      const data = await withTimeout(api('/my-creations'), 9000, 'A coleção demorou para responder. Toque em Atualizar para tentar novamente.');
       if (requestId !== state.mineRequest || tokenAtStart !== state.token || userAtStart !== state.user) return;
       const rows = (Array.isArray(data.creations) ? data.creations : [])
         .filter(row => safeCreationId(row && row.id) && creatorOwns(row, state.user))

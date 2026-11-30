@@ -41,11 +41,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/creator-page.css?v=20261128a">
-  <link rel="stylesheet" href="/assets/creator-experience.css?v=20261130creator1">
+  <link rel="stylesheet" href="/assets/creator-experience.css?v=20261130creator2">
   <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
   <script defer src="/assets/loja-config.js?v=20261127a"></script>
   <script defer src="/assets/loja-api.js?v=20261130creator1"></script>
-  <script defer src="/assets/creator-page.js?v=20261130creator3"></script>
+  <script defer src="/assets/creator-page.js?v=20261130creator4"></script>
 </head>
 <body class="has-fabi-bottom-nav">
   <a class="skip-link" href="#studio">Pular para o estúdio</a>
@@ -113,6 +113,23 @@
         <span class="art-stamp">FABI BOT · CRIADORES</span>
       </div>
     </section>
+    <section class="my-creations-section creator-dashboard" id="myCreationsSection" aria-labelledby="myCreationsTitle">
+        <div class="my-creations-heading"><div><p class="eyebrow">SUA JORNADA DE CRIADOR</p><h3 id="myCreationsTitle" tabindex="-1">Crie. Publique. Ganhe.</h3><p>Suas figurinhas, escolhas e opções de resgate ficam reunidas aqui.</p></div><span class="collection-mark" aria-hidden="true">✦</span></div>
+        <div id="myCreationsGuest" class="my-creations-guest"><p>Entre na sua conta de criador para acompanhar as figurinhas que você publicou.</p><button id="myCreationsSignIn" class="button button-primary" type="button">Entrar e ver minha coleção</button></div>
+        <div id="myCreationsPanel" class="my-creations-panel" hidden>
+          <div class="my-creations-toolbar"><p id="myCreationsSummary">Sincronizando sua coleção…</p><button id="myCreationsRefresh" class="refresh-button" type="button">Atualizar</button></div>
+          <section class="creator-wallet" id="creatorWallet" aria-labelledby="creatorWalletTitle">
+            <div class="creator-wallet__intro"><p class="eyebrow">FABI CREATOR · SUA CARTEIRA</p><h4 id="creatorWalletTitle">80% por venda</h4><p>Publique, compartilhe e acompanhe o que suas ideias estão movimentando. Retirada mínima de R$ 1,00.</p><div class="creator-wallet__code-row"><span>Código de recebimento</span><strong id="creatorWalletCode">Sincronizando…</strong></div></div>
+            <div class="creator-wallet__stats" aria-label="Resumo da carteira"><div><span>Disponível</span><strong id="creatorWalletAvailable">—</strong></div><div><span>Pendente</span><strong id="creatorWalletPending">—</strong></div><div><span>Já recebido</span><strong id="creatorWalletPaid">—</strong></div><div><span>Vendas</span><strong id="creatorWalletSales">—</strong></div></div>
+            <div class="creator-wallet__actions"><button id="creatorWalletRequest" class="button button-primary" type="button" disabled>Solicitar conferência no WhatsApp</button><p id="creatorWalletStatus" role="status" aria-live="polite">Conectando à carteira…</p></div>
+            <form id="creatorPixForm" class="creator-wallet__pix" novalidate><div><strong>Onde você quer receber?</strong><p>Cadastre sua chave Pix. O dono confere a solicitação e faz o pagamento manualmente — nada é enviado automaticamente.</p></div><label>Tipo<select id="creatorPixType" name="pixType"><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="phone">Celular</option><option value="random">Chave aleatória</option></select></label><label class="creator-wallet__pix-key">Chave Pix<input id="creatorPixKey" name="pixKey" type="text" inputmode="email" autocomplete="off" maxlength="120" placeholder="Digite sua chave Pix"></label><button class="button" type="submit">Salvar Pix</button><p id="creatorPixStatus" class="creator-wallet__pix-status" role="status" aria-live="polite">Cadastre uma chave para facilitar a conferência.</p></form>
+          </section>
+          <div id="myCreationsList" class="my-creations-list" aria-live="polite" aria-busy="true"><p class="list-placeholder">Sincronizando suas criações…</p></div>
+        </div>
+      </section>
+    </section>
+
+
 
     <section class="studio-section page-wrap" id="studio" aria-labelledby="studioTitle">
       <div class="section-heading">
@@ -272,23 +289,7 @@
         <section class="community-card" aria-labelledby="latestTitle"><div class="community-card-heading"><div><h3 id="latestTitle">Recém-publicadas</h3><p>Novas reações feitas por criadores.</p></div><span class="community-icon" aria-hidden="true">✳</span></div><div id="latestList" class="community-list" aria-busy="true"><p class="list-placeholder">Buscando novidades…</p></div></section>
       </div>
 
-      <section class="my-creations-section" id="myCreationsSection" aria-labelledby="myCreationsTitle">
-        <div class="my-creations-heading"><div><p class="eyebrow">SUA JORNADA DE CRIADOR</p><h3 id="myCreationsTitle" tabindex="-1">Crie. Publique. Ganhe.</h3><p>Suas figurinhas, escolhas e opções de resgate ficam reunidas aqui.</p></div><span class="collection-mark" aria-hidden="true">✦</span></div>
-        <div id="myCreationsGuest" class="my-creations-guest"><p>Entre na sua conta de criador para acompanhar as figurinhas que você publicou.</p><button id="myCreationsSignIn" class="button button-primary" type="button">Entrar e ver minha coleção</button></div>
-        <div id="myCreationsPanel" class="my-creations-panel" hidden>
-          <div class="my-creations-toolbar"><p id="myCreationsSummary">Carregando suas figurinhas…</p><button id="myCreationsRefresh" class="refresh-button" type="button">Atualizar</button></div>
-          <section class="creator-wallet" id="creatorWallet" aria-labelledby="creatorWalletTitle">
-            <div class="creator-wallet__intro"><p class="eyebrow">FABI CREATOR · SUA CARTEIRA</p><h4 id="creatorWalletTitle">80% por venda</h4><p>Publique, compartilhe e acompanhe o que suas ideias estão movimentando. Retirada mínima de R$ 1,00.</p><div class="creator-wallet__code-row"><span>Código de recebimento</span><strong id="creatorWalletCode">Carregando…</strong></div></div>
-            <div class="creator-wallet__stats" aria-label="Resumo da carteira"><div><span>Disponível</span><strong id="creatorWalletAvailable">—</strong></div><div><span>Pendente</span><strong id="creatorWalletPending">—</strong></div><div><span>Já recebido</span><strong id="creatorWalletPaid">—</strong></div><div><span>Vendas</span><strong id="creatorWalletSales">—</strong></div></div>
-            <div class="creator-wallet__actions"><button id="creatorWalletRequest" class="button button-primary" type="button" disabled>Solicitar conferência no WhatsApp</button><p id="creatorWalletStatus" role="status" aria-live="polite">Carregando os dados da carteira…</p></div>
-            <form id="creatorPixForm" class="creator-wallet__pix" novalidate><div><strong>Onde você quer receber?</strong><p>Cadastre sua chave Pix. O dono confere a solicitação e faz o pagamento manualmente — nada é enviado automaticamente.</p></div><label>Tipo<select id="creatorPixType" name="pixType"><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="phone">Celular</option><option value="random">Chave aleatória</option></select></label><label class="creator-wallet__pix-key">Chave Pix<input id="creatorPixKey" name="pixKey" type="text" inputmode="email" autocomplete="off" maxlength="120" placeholder="Digite sua chave Pix"></label><button class="button" type="submit">Salvar Pix</button><p id="creatorPixStatus" class="creator-wallet__pix-status" role="status" aria-live="polite">Cadastre uma chave para facilitar a conferência.</p></form>
-          </section>
-          <div id="myCreationsList" class="my-creations-list" aria-live="polite" aria-busy="true"><p class="list-placeholder">Buscando sua coleção…</p></div>
-        </div>
-      </section>
-    </section>
-
-    <section class="how-section page-wrap" aria-labelledby="howTitle">
+      <section class="how-section page-wrap" aria-labelledby="howTitle">
       <div><p class="eyebrow">DO VÍDEO AO WHATSAPP</p><h2 id="howTitle">Como criar uma figurinha com áudio para WhatsApp</h2><p class="how-intro">Transforme um trecho curto em uma reação original. Ajuste a imagem no quadro quadrado 512 × 512 e confira a prévia antes de publicar.</p></div>
       <div class="how-steps"><p><b>01 · Enquadre e corte</b><span>Envie um vídeo MP4, MOV ou WebM de até 24 MB. Arraste a imagem ou ajuste zoom e posição para escolher o enquadramento quadrado 512 × 512; depois selecione de 0,5 a 10 segundos e confira o áudio.</span></p><p><b>02 · Personalize</b><span>Dê um nome, escolha uma categoria e descreva o momento em que a figurinha combina.</span></p><p><b>03 · Publique</b><span>Entre ou crie sua conta, confira a prévia e publique na comunidade Fabi Bot.</span></p></div>
     </section>
