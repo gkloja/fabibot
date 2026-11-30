@@ -111,7 +111,7 @@
     $('#myCreationsGuest').hidden = true;
     $('#myCreationsPanel').hidden = false;
     loadMyCreations();
-    loadMiniWallet();
+    loadCreatorWallet();
     loadCreatorPix();
   }
 
