@@ -1150,7 +1150,7 @@
   function shareSticker(kind, item) {
     const selected = item || state.current;
     if (!selected) return;
-    const url = location.origin + '/figurinhas/' + encodeURIComponent(selected.id);
+    const url = location.origin + '/figurinhas?sticker=' + encodeURIComponent(selected.id);
     const text = 'Olha essa figurinha da Fabi Bot: ' + selected.nome;
     const statusNode = $('#previewStatus');
     const copyLink = () => {
