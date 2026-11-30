@@ -1278,6 +1278,12 @@
           share.setAttribute('aria-label', 'Compartilhar a figurinha ' + String(row.title || 'criada por você'));
           share.addEventListener('click', () => shareMyCreation(share, row));
           actions.appendChild(share);
+          const boost = document.createElement('a');
+          boost.className = 'my-creation-link my-creation-boost';
+          boost.href = '/figurinhas?sticker=' + encodeURIComponent('creator_' + row.id) + '&boost=1';
+          boost.textContent = '✦ Turbinar';
+          boost.setAttribute('aria-label', 'Turbinar a figurinha ' + String(row.title || 'criada por você'));
+          actions.appendChild(boost);
         }
         const status = document.createElement('span');
         status.className = 'my-creation-status';

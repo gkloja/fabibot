@@ -111,7 +111,7 @@
         packname: cleanText(row.packname || 'Fabi Loja', 80),
         temAudio: bool(row.temAudio) && !!audio, isAnimated: bool(row.isAnimated),
         audioSeconds: Math.max(0, Number(row.audioSeconds) || 0), tamanho: Math.max(0, Number(row.tamanho) || 0),
-        criadoEm: cleanText(row.criadoEm, 40), priceCents: Math.max(1, Number(row.priceCents || row.precoCentavos || (bool(row.temAudio) && !!audio ? 20 : 10)) || 10),
+        criadoEm: cleanText(row.criadoEm, 40), priceCents: bool(row.temAudio) && !!audio ? 25 : 15,
         compras: Math.max(0, Number(row.compras ?? row.salesCount) || 0), favoritos: Math.max(0, Number(row.favoritos ?? row.favoriteCount) || 0), visualizacoes: Math.max(0, Number(row.visualizacoes ?? row.views) || 0),
         fingerprint: cleanText(row.criadoEm, 40) + ':' + (Number(row.tamanho) || 0),
         media: {
@@ -204,7 +204,7 @@
           tags: [ ...(Array.isArray(row.tags) ? row.tags : []), row.description || '', row.creator && (row.creator.displayName || row.creator.username) || '' ].map(tag => cleanText(tag, 60)).filter(Boolean),
           author: cleanText(row.creator && (row.creator.displayName || row.creator.username) || 'Criador Fabi', 80),
           packname: 'FabiBot Creator', temAudio: true, isAnimated: true, audioSeconds: 0, tamanho: 0,
-          criadoEm: cleanText(row.createdAt, 40), priceCents: 20,
+          criadoEm: cleanText(row.createdAt, 40), priceCents: 25,
           compras: Math.max(0, Number(row.purchases) || 0), favoritos: 0,
           visualizacoes: Math.max(0, Number(row.views) || 0), source: 'community',
           creator: row.creator && typeof row.creator === 'object' ? row.creator : {},

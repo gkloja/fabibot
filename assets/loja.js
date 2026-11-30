@@ -12,14 +12,14 @@
   const orderKey = 'fabi_sticker_pending_order_v1';
   const historyKey = 'fabi_sticker_order_history_v1';
   const themeKey = 'fabi_sticker_theme_v1';
-  const defaultPriceCents = 10;
-  const priceOf = item => Math.max(1, Number(item && item.priceCents) || (item && item.temAudio ? 20 : defaultPriceCents));
+  const defaultPriceCents = 15;
+  const priceOf = item => Math.max(1, Number(item && item.priceCents) || (item && item.temAudio ? 25 : defaultPriceCents));
   const priceLabel = item => formatMoney(priceOf(item));
   const storeWhatsapp = String(config.storeWhatsapp || '5592985715119').replace(/\D/g, '');
   let favoriteToken = '';
   try { favoriteToken = localStorage.getItem(favoriteTokenKey) || ''; if (!/^[a-zA-Z0-9_-]{16,120}$/.test(favoriteToken)) { favoriteToken = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : String(Date.now()) + Math.random().toString(36).slice(2)); localStorage.setItem(favoriteTokenKey, favoriteToken); } } catch (_) { favoriteToken = 'anon' + Date.now().toString(36); }
   const boostPlanLabels = { 1: '1 dia', 2: '2 dias', 7: '7 dias', 14: '14 dias', 30: '1 mês' };
-  const boostPlanPrices = { 1: 490, 2: 890, 7: 2490, 14: 3990, 30: 6990 };
+  const boostPlanPrices = { 1: 100, 2: 180, 7: 500, 14: 900, 30: 1500 };
   const boostOrderKey = 'fabi_sticker_pending_boost_v1';
   const state = { items: [], index: {}, packs: [], packsLoaded: false, boosts: new Map(), catalogMode: 'stickers', filter: 'all', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '', boostOrderId: '', boostPollTimer: null, boostPollAttempts: 0, boostStickerId: '' };
   try {
@@ -687,7 +687,7 @@
       startCatalogMotionVideos(collage);
       bindCommunityVideos(collage);
     }
-    $('#heroCount').textContent = state.items.length ? state.items.length + ' figurinhas · de R$ 0,10 a R$ 0,20' : 'Seu próximo meme está aqui';
+    $('#heroCount').textContent = state.items.length ? state.items.length + ' figurinhas · de R$ 0,15 a R$ 0,25' : 'Seu próximo meme está aqui';
     $('#surpriseButton').disabled = !state.items.length;
   }
 
@@ -712,6 +712,7 @@
     state.loading = false;
     $('#reloadButton').disabled = false;
     const querySticker = new URLSearchParams(location.search).get('sticker');
+    const openBoostOnLoad = new URLSearchParams(location.search).get('boost') === '1';
     const pathParts = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
     const pathSticker = pathParts.length >= 2 && pathParts[0].toLowerCase() === 'figurinhas' ? decodeURIComponent(pathParts[1]) : '';
     const rawRequestedSticker = String(querySticker || pathSticker || '').trim();
@@ -736,7 +737,8 @@
     };
     renderLoadedCatalog();
     if (requestedSticker && state.items.some(item => item.id === requestedSticker)) {
-      openPreview(requestedSticker);
+      if (openBoostOnLoad) openBoost(requestedSticker);
+      else openPreview(requestedSticker);
       requestedStickerOpened = true;
     }
     communityRequest.then(community => {
@@ -744,7 +746,8 @@
       state.items = assignVisitOrder(state.items.filter(item => item.source !== 'community').concat(community));
       renderLoadedCatalog();
       if (!requestedStickerOpened && requestedSticker && state.items.some(item => item.id === requestedSticker)) {
-        openPreview(requestedSticker);
+        if (openBoostOnLoad) openBoost(requestedSticker);
+        else openPreview(requestedSticker);
         requestedStickerOpened = true;
       }
     });
