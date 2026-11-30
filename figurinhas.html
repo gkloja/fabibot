@@ -64,11 +64,12 @@
   .creator-earnings-panel { min-width: 0; box-sizing: border-box; }
   @media (max-width: 680px) {
     .creator-earnings-panel { width: 100%; max-width: 100%; padding: 18px 16px !important; overflow: hidden !important; }
-    .creator-earnings-panel__top { min-width: 0; width: 100%; grid-template-columns: 36px minmax(0, 1fr); align-items: start; gap: 10px; }
-    .creator-earnings-panel .creator-cta__copy { min-width: 0; width: auto; padding: 0 !important; }
+    .creator-earnings-panel__top { display: flex !important; flex-direction: column !important; min-width: 0; width: 100%; align-items: stretch !important; gap: 10px; }
+    .creator-earnings-panel .creator-cta__mark { flex: 0 0 auto; align-self: flex-start; }
+    .creator-earnings-panel .creator-cta__copy { display: block !important; min-width: 0; width: 100% !important; max-width: none !important; padding: 0 !important; }
     .creator-earnings-panel .creator-cta__copy h2 { max-width: 100%; font-size: clamp(25px, 8vw, 34px); line-height: .98; overflow-wrap: anywhere; }
     .creator-earnings-panel .creator-cta__sub { max-width: none; margin-top: 9px; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; word-break: normal; }
-    .creator-earnings-panel__badge { position: relative; right: auto; top: auto; grid-column: 1 / -1; justify-self: start; width: 72px; height: 72px; margin: 2px 0 0 46px; transform: none; }
+    .creator-earnings-panel__badge { position: relative; right: auto; top: auto; align-self: flex-start; width: 72px; height: 72px; margin: 2px 0 0; transform: none; }
     .creator-earnings-panel__badge strong { font-size: 24px; }
     .creator-earnings-panel__badge span { font-size: 7px; }
     .creator-earnings-panel__steps { width: 100%; min-width: 0; grid-template-columns: 1fr; gap: 7px; margin-top: 16px; }
