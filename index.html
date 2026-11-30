@@ -9189,6 +9189,49 @@ const CFG_NOMES = {
   oliberal: "🗞️ Notícias O Liberal",
   futebol: "⚽ Notícias de Futebol (ge.globo)"
 };
+const CFG_DESCRICOES = {
+  visuUnica: "Permite que a Fabi revele mídias de visualização única para a moderação do grupo.",
+  x9: "Deixa a promoção de novos administradores disponível somente para o dono da sessão.",
+  soinsta: "Aceita links do Instagram e remove divulgações por outros serviços.",
+  sogrupo: "Permite somente links de grupos do WhatsApp, ajudando a evitar convites externos.",
+  soinstaface: "Aceita links do Instagram e do Facebook e bloqueia outros tipos de divulgação.",
+  modovoz: "Permite executar comandos falados quando esse modo estiver disponível na sessão.",
+  antipolitica: "Identifica e bloqueia mensagens sobre política para manter o foco do grupo.",
+  antirepeticoes: "Reduz mensagens repetidas ou enviadas em sequência para evitar poluição no grupo.",
+  antistatus: "Impede o compartilhamento de Status do WhatsApp dentro do grupo.",
+  soadm: "Restringe o uso dos comandos da Fabi aos administradores do grupo.",
+  antiimg: "Remove imagens enviadas no grupo, conforme as permissões da Fabi.",
+  antivideo: "Remove vídeos enviados no grupo, conforme as permissões da Fabi.",
+  antiaudio: "Remove áudios enviados no grupo, conforme as permissões da Fabi.",
+  antisticker: "Remove figurinhas enviadas no grupo, conforme as permissões da Fabi.",
+  antidoc: "Remove documentos enviados no grupo para evitar arquivos não autorizados.",
+  antictt: "Remove cartões de contato enviados no grupo.",
+  antiloc: "Remove localizações compartilhadas no grupo.",
+  antilinkgp: "Remove convites e links de grupos do WhatsApp.",
+  level: "Remove links de Canais do WhatsApp enviados no grupo.",
+  antilinkhard: "Remove links em geral, inclusive os que não pertencem ao WhatsApp.",
+  antifake: "Ajuda a bloquear números identificados pelo sistema como suspeitos ou falsos.",
+  antispam: "Detecta comportamento de spam e aplica a ação de moderação configurada.",
+  antinotas: "Bloqueia anúncios, vendas e divulgações conforme as regras do grupo.",
+  antiporno: "Reforça a proteção contra links e conteúdos pornográficos.",
+  simi1: "Ativa respostas do chatbot com a personalidade e a voz feminina da Fabi.",
+  fabidomal: "Ativa respostas do chatbot com a personalidade e a voz masculina da Fabi.",
+  fabimeme: "Ativa respostas do chatbot com uma personalidade voltada para memes e brincadeiras.",
+  autosticker: "Transforma imagens e mídias compatíveis em figurinhas automaticamente.",
+  autoSoundSticker: "Cria figurinhas sonoras a partir de áudios curtos, com limite de até 10 segundos.",
+  antigemido: "Identifica figurinhas sonoras cadastradas pelo dono como inadequadas, remove a mensagem e aplica advertências. Requer a Fabi como administradora.",
+  jogos: "Libera os jogos da Fabi no grupo. Consulte o /menujogos para ver as opções.",
+  sistemGold: "Ativa o modo RPG, com Golds, evolução e recursos do universo da Fabi.",
+  pokemonAuto: "Ativa avisos de Boss e figurinhas automáticas do sistema Pokémon.",
+  nsfw: "Verifica links suspeitos e reforça a proteção do grupo contra conteúdo adulto.",
+  registrarFIGUS: "Envia boas-vindas especiais com figurinhas para novos participantes.",
+  autodl: "Baixa automaticamente mídias compatíveis enviadas no grupo.",
+  Odelete: "Baixa vídeos enviados no grupo para facilitar o acesso ao conteúdo.",
+  autoaudio: "Converte vídeos enviados no grupo em áudio MP3, respeitando o limite do sistema.",
+  jovempan: "Recebe atualizações de notícias da Jovem Pan no grupo.",
+  oliberal: "Recebe atualizações de notícias do portal O Liberal no grupo.",
+  futebol: "Recebe notícias e atualizações de futebol do ge.globo no grupo."
+};
 // Ordem base igual ao EJS
 const CFG_ORDEM_BASE = ["sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
 // Selos: hot primeiro, depois novo (igual EJS)
@@ -9271,7 +9314,7 @@ function cfgRenderizarOpcoes(cfg0) {
     const on = !freeLocked && !!cfg0[config];
     const badge = CFG_BADGES[config] === "hot" ? '<span class="fz-cfg-badge fz-cfg-badge-hot">🔥 Hot</span>' :
                   CFG_BADGES[config] === "novo" ? '<span class="fz-cfg-badge fz-cfg-badge-novo">🆕 Novo</span>' : "";
-    const help = config === 'antigemido' ? '<small class="fabi-pokeauto-hint">Triagem local por semelhança com amostras cadastradas pelo dono e clipping digital conservador. Áudio curto ou inconclusivo não gera punição. Requer 2+ exemplos por categoria e a Fabi como administradora.</small>' : config === 'pokemonAuto' ? '<small class="fabi-pokeauto-hint">👹 Avisos de Boss e 🎴 figurinhas automáticas. Desligado por padrão; requer RPG ativo. Admins: /pokeauto ligar ou /pokeauto desligar.</small>' : config === 'autoaudio' ? '<small class="fabi-pokeauto-hint">Converte vídeos do grupo em áudio MP3 somente quando ativado. Desativado por padrão e independente de Baixar Mídia em Vídeo. Limite de 20 MB. Admins: /autoaudio.</small>' : '';
+    const help = CFG_DESCRICOES[config] ? `<small class="fabi-pokeauto-hint">${CFG_DESCRICOES[config]}</small>` : '';
     html += `<div class="fz-cfg-item ${freeLocked?'fabi-v55-pro-only':''}" id="group-${config}">
       <label for="${config}">${CFG_NOMES[config] || config} ${badge} ${freeLocked?'<span class="fabi-v55-pro-label">PRO</span>':''}</label>
       ${help}
