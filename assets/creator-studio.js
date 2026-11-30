@@ -32,6 +32,19 @@
   if (!hub || !account || !uploadCard || !accountMessage || !uploadMessage || !mineCard || !mineList || !rank) return;
 
   const state = { token: '', user: null, videoObjectUrl: '', mineRequest: 0, returnFocus: null };
+  const SESSION_USER_KEY = 'fabi_creator_user';
+  function readStoredUser() {
+    try {
+      const value = JSON.parse(localStorage.getItem(SESSION_USER_KEY) || 'null');
+      return value && typeof value === 'object' ? value : null;
+    } catch (_) { return null; }
+  }
+  function writeStoredUser(user) {
+    try {
+      if (user) localStorage.setItem(SESSION_USER_KEY, JSON.stringify(user));
+      else localStorage.removeItem(SESSION_USER_KEY);
+    } catch (_) { /* A sessão do servidor continua sendo a fonte de verdade. */ }
+  }
   try { state.token = localStorage.getItem('fabi_creator_token') || ''; } catch (_) { /* Storage is optional. */ }
 
   function setExpanded(open) {
@@ -150,6 +163,7 @@
       if (!data.token || !data.user) throw new Error('A sessão do criador não foi retornada. Tente novamente.');
       state.token = String(data.token);
       try { localStorage.setItem('fabi_creator_token', state.token); } catch (_) { /* Session still works for this tab. */ }
+      writeStoredUser(data.user);
       setUser(data.user);
       showMessage('Tudo certo. Seu estúdio está pronto.', 'ok');
     } catch (error) {
@@ -170,6 +184,7 @@
   $('#creatorLogout')?.addEventListener('click', () => {
     state.token = '';
     try { localStorage.removeItem('fabi_creator_token'); } catch (_) { /* Storage is optional. */ }
+    writeStoredUser(null);
     setUser(null);
     showMessage('Você saiu da conta.', '');
   });
@@ -186,6 +201,7 @@
     form.append('avatar', file);
     try {
       const data = await api('/auth/avatar', { method: 'POST', body: form });
+      writeStoredUser(data.user);
       setUser(data.user);
       showMessage('Foto de perfil atualizada.', 'ok');
     } catch (error) {
@@ -472,7 +488,7 @@
     if (event.key !== 'fabi_creator_token') return;
     state.token = String(event.newValue || '');
     if (state.token) restoreSession();
-    else setUser(null);
+    else { writeStoredUser(null); setUser(null); }
   });
 
   async function loadRank() {
@@ -523,14 +539,18 @@
     }
     try {
       const data = await api('/auth/me');
+      writeStoredUser(data.user);
       setUser(data.user);
     } catch (_) {
       state.token = '';
       try { localStorage.removeItem('fabi_creator_token'); } catch (_) { /* Storage is optional. */ }
+      writeStoredUser(null);
       setUser(null);
     }
   }
 
+  if (state.token && readStoredUser()) setUser(readStoredUser());
+  else if (!state.token) setUser(null);
   restoreSession();
   loadRank();
 })();

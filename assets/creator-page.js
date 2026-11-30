@@ -4,6 +4,19 @@
   const API = '/api/creator';
   const $ = (selector, root = document) => root.querySelector(selector);
   const state = { token: '', user: null, objectUrl: '', file: null, duration: null, trimStart: 0, trimEnd: 0, cropX: 0.5, cropY: 0.5, cropZoom: 1, cropAnimationFrame: 0, busy: false, published: false, returnFocus: null, mineRequest: 0, flowStep: 0, themeMode: 'system' };
+  const SESSION_USER_KEY = 'fabi_creator_user';
+  function readStoredUser() {
+    try {
+      const value = JSON.parse(localStorage.getItem(SESSION_USER_KEY) || 'null');
+      return value && typeof value === 'object' ? value : null;
+    } catch (_) { return null; }
+  }
+  function writeStoredUser(user) {
+    try {
+      if (user) localStorage.setItem(SESSION_USER_KEY, JSON.stringify(user));
+      else localStorage.removeItem(SESSION_USER_KEY);
+    } catch (_) { /* A sessão do servidor continua sendo a fonte de verdade. */ }
+  }
 
   try { state.token = localStorage.getItem('fabi_creator_token') || ''; } catch (_) { /* A sessão ainda funciona nesta aba. */ }
 
@@ -324,6 +337,7 @@
       if (!data.token || !data.user) throw new Error('Não foi possível iniciar a sessão. Tente novamente.');
       state.token = String(data.token);
       try { localStorage.setItem('fabi_creator_token', state.token); } catch (_) { /* Sessão válida nesta aba. */ }
+      writeStoredUser(data.user);
       setUser(data.user);
       authForm.reset();
       authDialog.close();
@@ -350,6 +364,7 @@
   $('#signOutButton').addEventListener('click', () => {
     state.token = '';
     try { localStorage.removeItem('fabi_creator_token'); } catch (_) { /* A sessão local é opcional. */ }
+    writeStoredUser(null);
     setUser(null);
     showMessage('Você saiu da conta. Seu vídeo ainda está preparado nesta página.', '');
   });
@@ -1276,7 +1291,7 @@
     if (event.key !== 'fabi_creator_token') return;
     state.token = String(event.newValue || '');
     if (state.token) restoreSession();
-    else setUser(null);
+    else { writeStoredUser(null); setUser(null); }
   });
 
   function renderResult(payload) {
@@ -1498,10 +1513,12 @@
     }
     try {
       const data = await api('/auth/me');
+      writeStoredUser(data.user);
       setUser(data.user);
     } catch (_) {
       state.token = '';
       try { localStorage.removeItem('fabi_creator_token'); } catch (_) { /* Ignora armazenamento bloqueado. */ }
+      writeStoredUser(null);
       setUser(null);
     }
   }
@@ -1512,7 +1529,8 @@
 
   restoreTheme();
   updateTextPreview();
-  setUser(null);
+  if (state.token && readStoredUser()) setUser(readStoredUser());
+  else if (!state.token) setUser(null);
   restoreSession();
   loadLists();
 })();
