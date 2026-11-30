@@ -110,7 +110,7 @@
     accountText.textContent = 'Sua conta está pronta. Publique quando sua prévia estiver do jeito que você quer.';
     $('#myCreationsGuest').hidden = true;
     $('#myCreationsPanel').hidden = false;
-    loadMineCreations();
+    loadMyCreations();
     loadMiniWallet();
     loadCreatorPix();
   }
