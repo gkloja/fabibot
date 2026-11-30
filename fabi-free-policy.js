@@ -13,7 +13,7 @@ const PRO_ONLY=Object.freeze([
  'antiporno','simi1','simi2','fabidomal','fabimeme','jogos',
  'autoresposta','registrarFIGUS','autodl','Odelete','jovempan','oliberal',
  'futebol','g1','gospel','anticatalogo','bangp','audios','forca_inc',
- 'bemvindo1','bemvindo2','autoMedia'
+ 'bemvindo1','bemvindo2','autoMedia','antigemido'
 ]);
 function apply(cfg){
  if(!cfg||typeof cfg!=='object')return cfg;

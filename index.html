@@ -9176,6 +9176,7 @@ const CFG_NOMES = {
   fabimeme: "🤡 Chatbot Voz Meme",
   autosticker: "🎉 Criar Figurinhas Automaticamente",
   autoSoundSticker: "🔊 Sound Sticker automático (áudio ≤10s na figurinha)",
+  antigemido: "🛡️ Antigemido — figurinhas sonoras",
   jogos: "🎮 Ativar Jogos (use o /menujogos)",
   sistemGold: "🪙 Modo RPG (use: /menurpg)",
   pokemonAuto: "🎴 Pokémon Automático · Boss + Figurinhas",
@@ -9189,7 +9190,7 @@ const CFG_NOMES = {
   futebol: "⚽ Notícias de Futebol (ge.globo)"
 };
 // Ordem base igual ao EJS
-const CFG_ORDEM_BASE = ["sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
+const CFG_ORDEM_BASE = ["sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
 // Selos: hot primeiro, depois novo (igual EJS)
 const CFG_BADGES = {
   antipolitica: "hot",
@@ -9197,6 +9198,7 @@ const CFG_BADGES = {
   antinotas: "hot",
   autosticker: "hot",
   autoSoundSticker: "hot",
+  antigemido: "novo",
   antirepeticoes: "hot",
   sogrupo: "novo",
   modovoz: "novo",
@@ -9269,7 +9271,7 @@ function cfgRenderizarOpcoes(cfg0) {
     const on = !freeLocked && !!cfg0[config];
     const badge = CFG_BADGES[config] === "hot" ? '<span class="fz-cfg-badge fz-cfg-badge-hot">🔥 Hot</span>' :
                   CFG_BADGES[config] === "novo" ? '<span class="fz-cfg-badge fz-cfg-badge-novo">🆕 Novo</span>' : "";
-    const help = config === 'pokemonAuto' ? '<small class="fabi-pokeauto-hint">👹 Avisos de Boss e 🎴 figurinhas automáticas. Desligado por padrão; requer RPG ativo. Admins: /pokeauto ligar ou /pokeauto desligar.</small>' : config === 'autoaudio' ? '<small class="fabi-pokeauto-hint">Converte vídeos do grupo em áudio MP3 somente quando ativado. Desativado por padrão e independente de Baixar Mídia em Vídeo. Limite de 20 MB. Admins: /autoaudio.</small>' : '';
+    const help = config === 'antigemido' ? '<small class="fabi-pokeauto-hint">Triagem local por semelhança com amostras cadastradas pelo dono e clipping digital conservador. Áudio curto ou inconclusivo não gera punição. Requer 2+ exemplos por categoria e a Fabi como administradora.</small>' : config === 'pokemonAuto' ? '<small class="fabi-pokeauto-hint">👹 Avisos de Boss e 🎴 figurinhas automáticas. Desligado por padrão; requer RPG ativo. Admins: /pokeauto ligar ou /pokeauto desligar.</small>' : config === 'autoaudio' ? '<small class="fabi-pokeauto-hint">Converte vídeos do grupo em áudio MP3 somente quando ativado. Desativado por padrão e independente de Baixar Mídia em Vídeo. Limite de 20 MB. Admins: /autoaudio.</small>' : '';
     html += `<div class="fz-cfg-item ${freeLocked?'fabi-v55-pro-only':''}" id="group-${config}">
       <label for="${config}">${CFG_NOMES[config] || config} ${badge} ${freeLocked?'<span class="fabi-v55-pro-label">PRO</span>':''}</label>
       ${help}
