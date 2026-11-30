@@ -242,6 +242,22 @@
       "destination": "http://br2.bronxyshost.com:4009/figurinhas_creator/:path*"
     },
     {
+      "source": "/api/figurinhas/boosts",
+      "destination": "/api/fabi-sticker-boost?route=active"
+    },
+    {
+      "source": "/api/figurinhas/boost/gerar-pix",
+      "destination": "/api/fabi-sticker-boost?route=create"
+    },
+    {
+      "source": "/api/figurinhas/boost/verificar-pagamento/:orderId",
+      "destination": "/api/fabi-sticker-boost?route=verify&orderId=:orderId"
+    },
+    {
+      "source": "/api/figurinhas/boost/webhook",
+      "destination": "/api/fabi-sticker-boost?route=webhook"
+    },
+    {
       "source": "/sitemap-figurinhas.xml",
       "destination": "/api/figurinhas-seo?mode=sitemap"
     },

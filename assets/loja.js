@@ -18,7 +18,10 @@
   const storeWhatsapp = String(config.storeWhatsapp || '5592985715119').replace(/\D/g, '');
   let favoriteToken = '';
   try { favoriteToken = localStorage.getItem(favoriteTokenKey) || ''; if (!/^[a-zA-Z0-9_-]{16,120}$/.test(favoriteToken)) { favoriteToken = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : String(Date.now()) + Math.random().toString(36).slice(2)); localStorage.setItem(favoriteTokenKey, favoriteToken); } } catch (_) { favoriteToken = 'anon' + Date.now().toString(36); }
-  const state = { items: [], index: {}, packs: [], packsLoaded: false, catalogMode: 'stickers', filter: 'all', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '' };
+  const boostPlanLabels = { 1: '1 dia', 2: '2 dias', 7: '7 dias', 14: '14 dias', 30: '1 mês' };
+  const boostPlanPrices = { 1: 490, 2: 890, 7: 2490, 14: 3990, 30: 6990 };
+  const boostOrderKey = 'fabi_sticker_pending_boost_v1';
+  const state = { items: [], index: {}, packs: [], packsLoaded: false, boosts: new Map(), catalogMode: 'stickers', filter: 'all', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '', boostOrderId: '', boostPollTimer: null, boostPollAttempts: 0, boostStickerId: '' };
   try {
     const saved = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
     if (Array.isArray(saved)) state.favorites = new Set(saved.filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(id)).slice(0, 2000));
@@ -206,6 +209,8 @@
   function filteredItems() {
     const query = fold(state.query.trim());
     return state.items.filter(item => {
+      // Destaques pagos permanecem visíveis no topo mesmo quando os filtros ativos os excluiriam.
+      if (state.boosts.has(item.id)) return true;
       if (state.filter === 'audio' && !item.temAudio) return false;
       if (state.filter === 'no-audio' && item.temAudio) return false;
       if (state.filter === 'animated' && !item.isAnimated) return false;
@@ -213,10 +218,13 @@
       if (state.category !== 'all' && item.categoria !== state.category) return false;
       return !query || fold([item.nome, item.id, item.author, item.packname, item.descricao, item.personagem, ...item.tags].join(' ')).includes(query);
     }).sort((a, b) => {
-      if (state.sort === 'random') return (a.visitOrder - b.visitOrder) || a.id.localeCompare(b.id, 'pt-BR', { numeric: true });
+      const boostedA = state.boosts.has(a.id) ? 1 : 0;
+      const boostedB = state.boosts.has(b.id) ? 1 : 0;
+      if (boostedA !== boostedB) return boostedB - boostedA;
+      if (state.sort === 'random') return ((state.boosts.get(b.id)?.startsAt || '').localeCompare(state.boosts.get(a.id)?.startsAt || '')) || (a.visitOrder - b.visitOrder) || a.id.localeCompare(b.id, 'pt-BR', { numeric: true });
       if (state.sort === 'popular') return ((b.compras || 0) * 1000000 + (b.favoritos || 0) * 1000 + (b.visualizacoes || 0)) - ((a.compras || 0) * 1000000 + (a.favoritos || 0) * 1000 + (a.visualizacoes || 0)) || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true });
-      if (state.sort === 'most-purchased') return (priceOf(b), b.compras - a.compras) || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true });
-      if (state.sort === 'most-favorited') return (b.favoritos - a.favoritos) || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true });
+      if (state.sort === 'most-purchased') return b.compras - a.compras || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true });
+      if (state.sort === 'most-favorited') return b.favoritos - a.favoritos || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true });
       if (state.sort === 'name') return a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true });
       const dateA = Date.parse(a.criadoEm) || 0;
       const dateB = Date.parse(b.criadoEm) || 0;
@@ -346,13 +354,15 @@
     const image = media.poster || (item.source !== 'community' && state.source === 'live' ? api.mediaUrl(item) : '');
     const isSaved = state.favorites.has(item.id);
     const inCart = state.cart.has('sticker:' + item.id);
+    const boosted = state.boosts.has(item.id);
     const fallback = media.poster || '';
     const previewMedia = (communityAnimated || animated)
       ? catalogMotionHTML(item, media, 'community-motion', item.nome, true) + '<span class="watermark" aria-hidden="true">FABI BOT</span>'
       : (image ? '<img src="' + escape(image) + '" alt="' + escape(item.nome) + '" width="360" height="360" loading="lazy" decoding="async" data-sticker-id="' + escape(item.id) + '" data-fallback="' + escape(fallback) + '"><span class="watermark" aria-hidden="true">FABI BOT</span>' : fallbackHTML('Prévia disponível apenas pelo backend.'));
-    return '<article class="sticker-card" data-id="' + escape(item.id) + '">' +
+    return '<article class="sticker-card' + (boosted ? ' is-boosted' : '') + '" data-id="' + escape(item.id) + '">' +
       '<button class="card-preview" type="button" data-action="preview" data-id="' + escape(item.id) + '" aria-label="Ver prévia de ' + escape(item.nome) + '">' +
       previewMedia +
+      (boosted ? '<span class="boost-card-badge" aria-label="Figurinha em destaque">✦ EM DESTAQUE</span>' : '') +
       '<span class="card-play">' + icon('play') + 'Ver exemplo</span></button>' +
       '<button class="card-save" type="button" data-action="favorite" data-id="' + escape(item.id) + '" data-name="' + escape(item.nome) + '" aria-pressed="' + isSaved + '" aria-label="' + (isSaved ? 'Remover ' : 'Salvar ') + escape(item.nome) + (isSaved ? ' das favoritas' : ' nas favoritas') + '">' + icon('heart') + '</button>' +
       '<div class="card-info"><div class="card-kicker"><span>' + (item.source === 'community' ? '<b class="source-badge community">COMUNIDADE</b>' : '<b class="source-badge official">FABI OFICIAL</b>') + '<span>' + escape(item.id.replace('_', ' #')) + '</span></span><span>' + priceLabel(item) + '</span></div>' +
@@ -360,7 +370,8 @@
       '<span class="audio-badge ' + (item.temAudio ? 'has-audio' : 'no-audio') + '">' + icon(item.temAudio ? 'sound' : 'play') + (item.temAudio ? 'COM SOM' : 'SEM ÁUDIO') + '</span>' +
       '<button class="card-cart-button" type="button" data-action="cart-add" data-id="' + escape(item.id) + '" aria-pressed="' + inCart + '">' + (inCart ? 'No carrinho ✓' : '+ Carrinho') + '</button></div>' +
       '<div class="card-stats"><span>' + icon('eye') + escape(String(item.visualizacoes || 0)) + ' visualizações</span><span>' + icon('heart') + escape(String(item.favoritos || 0)) + '</span><span>' + icon('cart') + escape(String(item.compras || 0)) + '</span></div>' +
-      '<div class="card-links"><button class="card-view-button" type="button" data-action="preview" data-id="' + escape(item.id) + '">Ver detalhes' + icon('arrow') + '</button><button class="card-share-button" type="button" data-action="share" data-id="' + escape(item.id) + '">Compartilhar</button><a class="card-seo-link" href="/figurinhas/' + encodeURIComponent(item.id) + '">Página pública</a></div></div></article>';
+      '<div class="card-links"><button class="card-view-button" type="button" data-action="preview" data-id="' + escape(item.id) + '">Ver detalhes' + icon('arrow') + '</button><button class="card-share-button" type="button" data-action="share" data-id="' + escape(item.id) + '">Compartilhar</button><a class="card-seo-link" href="/figurinhas/' + encodeURIComponent(item.id) + '">Página pública</a></div>' +
+      '<button class="boost-card-action" type="button" data-action="boost-open" data-id="' + escape(item.id) + '">' + (boosted ? 'Turbinar por mais tempo' : '✦ Turbinar esta figurinha') + '</button></div></article>';
   }
 
   function stopHoverVideos() {
@@ -631,7 +642,11 @@
   }
 
   function renderHero() {
-    const selected = state.items
+    const boosted = [...state.boosts.values()]
+      .map(boost => state.items.find(item => item.id === boost.id))
+      .filter(Boolean)
+      .slice(0, 2);
+    const recent = state.items
       .filter(item => item.source !== 'community')
       .map((item, index) => {
         const createdAt = Date.parse(item.criadoEm || '');
@@ -647,6 +662,7 @@
       })
       .slice(0, 2)
       .map(entry => entry.item);
+    const selected = boosted.length ? boosted : recent;
     const collage = $('#heroCollage');
     disposeCommunityVideos(collage);
     disposeCatalogVideos(collage);
@@ -662,8 +678,9 @@
         const previewMedia = (communityMotion || animated)
           ? catalogMotionHTML(item, media, 'community-motion', item.nome, true) + '<span class="watermark" aria-hidden="true">FABI BOT</span>'
           : (image ? '<img src="' + escape(image) + '" alt="' + escape(item.nome) + '" width="360" height="360" loading="eager" data-sticker-id="' + escape(item.id) + '" data-fallback="' + escape(fallback) + '"><span class="watermark" aria-hidden="true">FABI BOT</span>' : fallbackHTML(item.nome));
-        return '<button class="hero-card ' + (position ? 'hero-card-back' : 'hero-card-main') + '" type="button" data-action="preview" data-id="' + escape(item.id) + '" aria-label="Ver ' + escape(item.nome) + '">' +
+        return '<button class="hero-card ' + (position ? 'hero-card-back' : 'hero-card-main') + (state.boosts.has(item.id) ? ' hero-card--boosted' : '') + '" type="button" data-action="preview" data-id="' + escape(item.id) + '" aria-label="Ver ' + escape(item.nome) + '">' +
           previewMedia +
+          (state.boosts.has(item.id) ? '<span class="hero-boost-badge">✦ TURBINADA</span>' : '') +
           '<span class="hero-card-label">' + priceLabel(item) + ' · ' + (item.temAudio ? 'COM SOM' : 'SEM ÁUDIO') + '</span></button>';
       }).join('');
       bindImageFallbacks(collage);
@@ -684,11 +701,12 @@
     $('#connectionText').textContent = 'Conectando ao catálogo do bot…';
     $('#catalogGrid').setAttribute('aria-busy', 'true');
     const communityRequest = api.creatorCatalog().catch(() => []);
-    const [result, index, packs] = await Promise.all([api.catalog(), api.mediaIndex(), api.packs()]);
+    const [result, index, packs, boosts] = await Promise.all([api.catalog(), api.mediaIndex(), api.packs(), api.activeBoosts().catch(() => [])]);
     if (requestGeneration !== catalogGeneration) return;
     state.items = assignVisitOrder(result.items);
     state.index = index;
     state.packs = packs;
+    state.boosts = new Map(boosts.filter(boost => boost && typeof boost.id === 'string' && Number.isFinite(Date.parse(boost.endsAt)) && Date.parse(boost.endsAt) > Date.now()).map(boost => [boost.id, boost]));
     state.packsLoaded = true;
     state.source = result.source;
     state.loading = false;
@@ -1091,6 +1109,7 @@
     $('#exampleTab').disabled = !(productMedia.example || audioDemoAvailable);
     $('#previewAddToCart').setAttribute('aria-pressed', String(state.cart.has('sticker:' + item.id)));
     $('#previewAddToCart').textContent = state.cart.has('sticker:' + item.id) ? 'No carrinho · ' + priceLabel(item) : 'Adicionar ao carrinho · ' + priceLabel(item);
+    $('#previewBoostButton').dataset.id = item.id;
     updateSavedCount();
     updateCartButtons();
     const initialTab = productMedia.example || audioDemoAvailable ? 'example' : 'preview';
@@ -1504,9 +1523,117 @@
     }
   }
 
+  function openBoost(stickerId) {
+    const item = state.items.find(entry => entry.id === stickerId);
+    if (!item) return toast('Esta figurinha não está disponível para promoção.');
+    state.boostStickerId = item.id;
+    $('#boostSelectedSticker').textContent = item.nome + ' · ' + item.id.toUpperCase();
+    $('#previewBoostButton').dataset.id = item.id;
+    $('#boostPlanPanel').hidden = false;
+    $('#boostCheckout').hidden = true;
+    $('#boostSuccess').hidden = true;
+    const dlg = $('#boostDialog');
+    if (!dlg.open) dlg.showModal();
+    syncDialogLock();
+    $('#closeBoost').focus();
+  }
+
+  function setBoostPixVisible(confirmed) {
+    $('#boostQrImage').hidden = confirmed;
+    $('#boostPixCopy').hidden = confirmed;
+    $('#boostCopyButton').hidden = confirmed;
+    $('.boost-checkout .pix-copy-label').hidden = confirmed;
+  }
+
+  function renderBoostCheckout(result, saved = true) {
+    const orderId = String(result.orderId || '');
+    const qr = String(result.qrCode || '');
+    const copy = String(result.copyPaste || '');
+    if (!/^[a-f0-9-]{36}$/i.test(orderId) || !qr || !copy) throw new Error('O servidor não retornou um PIX válido. Nenhum destaque foi ativado.');
+    state.boostOrderId = orderId;
+    state.boostPollAttempts = 0;
+    let src = qr;
+    if (!/^(?:data:image\/|https?:\/\/)/i.test(src) && /^[A-Za-z0-9+/=]+$/.test(src)) src = 'data:image/png;base64,' + src;
+    $('#boostQrImage').src = src;
+    $('#boostQrImage').hidden = false;
+    $('#boostPixCopy').value = copy;
+    $('#boostPlanPanel').hidden = true;
+    $('#boostCheckout').hidden = false;
+    setBoostPixVisible(false);
+    $('#boostCheckoutTitle').textContent = 'Pague com PIX';
+    $('#boostCheckoutStatus').textContent = 'Escaneie o QR Code ou copie o PIX. A promoção só ativa após confirmação do Mercado Pago.';
+    if (saved) {
+      try { localStorage.setItem(boostOrderKey, JSON.stringify({ orderId, qrCode: qr, copyPaste: copy, stickerId: state.boostStickerId })); } catch (_) {}
+    }
+    if (!state.boostPollTimer) {
+      checkBoostStatus();
+      state.boostPollTimer = setInterval(checkBoostStatus, 5000);
+    }
+  }
+
+  async function checkBoostStatus() {
+    if (!state.boostOrderId || state.boostPollAttempts >= 720) { clearInterval(state.boostPollTimer); state.boostPollTimer = null; return; }
+    state.boostPollAttempts += 1;
+    try {
+      const result = await api.checkBoostPayment(state.boostOrderId);
+      if (result.approved === true && result.active === true) {
+        clearInterval(state.boostPollTimer); state.boostPollTimer = null;
+        setBoostPixVisible(true);
+        $('#boostCheckoutTitle').textContent = 'Pagamento confirmado';
+        $('#boostCheckoutStatus').textContent = 'O Mercado Pago confirmou. Sua promoção está ativa.';
+        $('#boostSuccessText').textContent = 'Válida até ' + new Date(result.endsAt).toLocaleString('pt-BR') + '.';
+        $('#boostSuccess').hidden = false;
+        state.boosts.set(state.boostStickerId, { id: state.boostStickerId, startsAt: result.startsAt, endsAt: result.endsAt });
+        render(); renderHero();
+        try { localStorage.removeItem(boostOrderKey); } catch (_) {}
+      } else if (['rejected', 'cancelled', 'refunded', 'charged_back', 'mismatch'].includes(String(result.status || ''))) {
+        clearInterval(state.boostPollTimer); state.boostPollTimer = null;
+        $('#boostCheckoutStatus').textContent = 'Este pagamento não foi aprovado. A promoção não foi ativada. Você pode voltar e gerar outro PIX.';
+      } else {
+        $('#boostCheckoutStatus').textContent = 'Aguardando confirmação do Mercado Pago…';
+      }
+    } catch (error) { $('#boostCheckoutStatus').textContent = 'Não foi possível consultar agora. Tentaremos novamente: ' + error.message; }
+  }
+
+  async function refreshActiveBoosts() {
+    try {
+      const boosts = await api.activeBoosts();
+      const next = new Map(boosts.filter(boost => boost && typeof boost.id === 'string' && Number.isFinite(Date.parse(boost.endsAt)) && Date.parse(boost.endsAt) > Date.now()).map(boost => [boost.id, boost]));
+      const changed = next.size !== state.boosts.size || [...next].some(([id, boost]) => {
+        const current = state.boosts.get(id);
+        return !current || current.endsAt !== boost.endsAt || current.startsAt !== boost.startsAt;
+      });
+      if (!changed) return;
+      state.boosts = next;
+      render();
+      renderHero();
+    } catch (_) { /* Uma falha transitória preserva os destaques já carregados. */ }
+  }
+
+  async function startBoostCheckout() {
+    if (!state.boostStickerId || state.source !== 'live') { $('#boostCheckoutStatus').textContent = 'Promoção indisponível até a conexão ativa com o catálogo.'; return; }
+    if (!$('#boostEmail').reportValidity()) return;
+    const durationDays = Number(document.querySelector('input[name="boostDuration"]:checked')?.value);
+    const requestId = makeRequestId();
+    if (!requestId) { toast('Este navegador não permite gerar o identificador seguro do PIX.'); return; }
+    $('#boostPayButton').disabled = true;
+    $('#boostCheckout').hidden = false; $('#boostPlanPanel').hidden = true;
+    $('#boostCheckoutTitle').textContent = 'Gerando PIX'; $('#boostCheckoutStatus').textContent = 'Solicitando o PIX ao Mercado Pago…';
+    try {
+      const result = await api.createBoostOrder(state.boostStickerId, durationDays, $('#boostEmail').value.trim(), requestId);
+      renderBoostCheckout(result);
+      $('#boostCheckoutStatus').textContent = 'PIX de ' + formatMoney(result.totalCents) + ' · ' + boostPlanLabels[durationDays] + '. Aguardando confirmação do Mercado Pago…';
+    } catch (error) {
+      $('#boostCheckoutTitle').textContent = 'Não foi possível gerar o PIX';
+      $('#boostCheckoutStatus').textContent = error.message + ' Nenhuma promoção foi ativada.';
+      $('#boostBack').hidden = false;
+    } finally { $('#boostPayButton').disabled = false; }
+  }
+
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-action]');
     if (!button) return;
+    if (button.dataset.action === 'boost-open') { openBoost(button.dataset.id || state.current?.id); return; }
     if (button.dataset.action === 'favorite') toggleFavorite(button.dataset.id);
     if (button.dataset.action === 'preview') openPreview(button.dataset.id);
     if (button.dataset.action === 'pack-view') openPack(button.dataset.packId);
@@ -1608,6 +1735,16 @@
   $('#copyPixButton').addEventListener('click', () => copyText($('#pixCopyPaste').value, $('#checkoutStatus'), 'PIX copiado.'));
   $('#copyRedeemButton').addEventListener('click', () => copyText($('#redeemCode').textContent, $('#checkoutStatus'), 'Código de resgate copiado.'));
   $('#closeTutorial').addEventListener('click', () => $('#tutorialDialog').close());
+  $('#closeBoost').addEventListener('click', () => $('#boostDialog').close());
+  $('#boostDialog').addEventListener('close', syncDialogLock);
+  $('#boostDialog').addEventListener('click', event => {
+    if (event.target !== $('#boostDialog')) return;
+    const rect = $('#boostDialog').getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('#boostDialog').close();
+  });
+  $('#boostPayButton').addEventListener('click', startBoostCheckout);
+  $('#boostBack').addEventListener('click', () => { $('#boostCheckout').hidden = true; $('#boostPlanPanel').hidden = false; });
+  $('#boostCopyButton').addEventListener('click', () => copyText($('#boostPixCopy').value, $('#boostCheckoutStatus'), 'PIX copiado.'));
   $('#tutorialDialog').addEventListener('close', () => { $('#tutorialVideo').pause(); $('#tutorialVideo').removeAttribute('src'); $('#tutorialVideo').load(); syncDialogLock(); });
   $('#tutorialDialog').addEventListener('click', event => { if (event.target === $('#tutorialDialog')) $('#tutorialDialog').close(); });
 
@@ -1639,6 +1776,15 @@
   $('#currentYear').textContent = String(new Date().getFullYear());
   restoreTheme();
   restorePendingOrder();
+  try {
+    const pendingBoost = JSON.parse(localStorage.getItem(boostOrderKey) || 'null');
+    if (pendingBoost && /^[a-f0-9-]{36}$/i.test(String(pendingBoost.orderId || '')) && /^[a-zA-Z0-9_-]{1,80}$/.test(String(pendingBoost.stickerId || '')) && pendingBoost.qrCode && pendingBoost.copyPaste) {
+      state.boostStickerId = pendingBoost.stickerId;
+      renderBoostCheckout(pendingBoost, false);
+      $('#boostCheckoutStatus').textContent = 'PIX pendente recuperado neste navegador. Aguardando o Mercado Pago…';
+      setTimeout(() => { if (!$('#boostDialog').open) $('#boostDialog').showModal(); syncDialogLock(); }, 80);
+    }
+  } catch (_) { /* Dados locais inválidos não impedem a galeria. */ }
   updateSavedCount();
   if (state.redeemCode) {
     setTimeout(async () => {
@@ -1656,4 +1802,5 @@
     $('#connectionText').textContent = 'Falha inesperada ao carregar a galeria: ' + error.message;
     render();
   });
+  window.setInterval(() => { if (!document.hidden) refreshActiveBoosts(); }, 60000);
 })();

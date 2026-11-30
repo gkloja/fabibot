@@ -359,5 +359,30 @@
     return jsonApi('/api/figurinhas/verificar-pagamento/' + encodeURIComponent(id), 'GET');
   }
 
-  window.FabiStickerApi = { catalog, packs, creatorCatalog, mediaIndex, normalizeCatalog, normalizePacks, proxyUrl, localUrl, mediaUrl, staticMedia, tutorialUrl, createStickerOrder, recordFavorite, recordView, checkStickerPayment, creatorIdentity, creatorWallet, creatorPix, creatorSavePix, creatorPayoutRequest, creatorClaimLink };
+  async function activeBoosts() {
+    const payload = await request('/api/figurinhas/boosts', { method: 'GET' }, 12000);
+    return Array.isArray(payload && payload.boosts) ? payload.boosts : [];
+  }
+
+  async function createBoostOrder(stickerId, durationDays, payerEmail, requestId) {
+    const id = String(stickerId || '');
+    const days = Number(durationDays);
+    const email = String(payerEmail || '').trim();
+    const idempotencyRequest = String(requestId || '');
+    if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id) || ![1, 2, 7, 14, 30].includes(days)) throw new Error('Selecione uma figurinha e um período válido.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new Error('Informe um e-mail válido para o pagamento.');
+    if (!/^[a-f0-9-]{36}$/i.test(idempotencyRequest)) throw new Error('A solicitação do PIX expirou. Tente novamente.');
+    return request('/api/figurinhas/boost/gerar-pix', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stickerId: id, durationDays: days, payerEmail: email, requestId: idempotencyRequest })
+    }, 30000);
+  }
+
+  async function checkBoostPayment(orderId) {
+    const id = String(orderId || '');
+    if (!/^[a-f0-9-]{36}$/i.test(id)) throw new Error('Identificador de promoção inválido.');
+    return request('/api/figurinhas/boost/verificar-pagamento/' + encodeURIComponent(id), { method: 'GET' }, 15000);
+  }
+
+  window.FabiStickerApi = { catalog, packs, creatorCatalog, mediaIndex, normalizeCatalog, normalizePacks, proxyUrl, localUrl, mediaUrl, staticMedia, tutorialUrl, createStickerOrder, recordFavorite, recordView, checkStickerPayment, activeBoosts, createBoostOrder, checkBoostPayment, creatorIdentity, creatorWallet, creatorPix, creatorSavePix, creatorPayoutRequest, creatorClaimLink };
 })();

@@ -33,10 +33,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./assets/loja.css?v=20261130creator1">
+  <link rel="stylesheet" href="./assets/loja.css?v=20261130boost1">
   <script defer src="./assets/loja-config.js?v=20261127a"></script>
-  <script defer src="./assets/loja-api.js?v=20261130creator1"></script>
-  <script defer src="./assets/loja.js?v=20261130creator2"></script>
+  <script defer src="./assets/loja-api.js?v=20261130boost1"></script>
+  <script defer src="./assets/loja.js?v=20261130boost1"></script>
   <script defer src="./assets/creator-studio.js?v=20261130creator2"></script>
 <style id="fabi-channel-notice-css">.fabi-channel-notice{display:flex;align-items:center;gap:13px;margin:18px auto 0;padding:13px 16px;max-width:1180px;border:1px solid #25d36666;border-radius:17px;background:linear-gradient(105deg,#0c2b1c,#10251b);color:#effff4;box-shadow:0 10px 24px #09211522}.fabi-channel-notice__icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#25d366;color:#062b18;font-weight:950}.fabi-channel-notice__copy{min-width:0;display:flex;flex-direction:column;gap:2px}.fabi-channel-notice__copy strong{font-size:14px;line-height:1.25}.fabi-channel-notice__copy span{font-size:11px;line-height:1.4;color:#c9f4d6}.fabi-channel-notice a{margin-left:auto;white-space:nowrap;border-radius:999px;padding:8px 12px;background:#25d366;color:#062b18;text-decoration:none;font-size:11px;font-weight:900}.fabi-channel-notice a:hover{filter:brightness(1.08)}@media(max-width:620px){.fabi-channel-notice{margin:14px 14px 0;align-items:flex-start;flex-wrap:wrap}.fabi-channel-notice a{margin-left:47px;margin-top:-3px}}</style>
 <style id="fabi-floating-sticker-ad-css">
@@ -148,6 +148,7 @@
     <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.5 1.6-1.5h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V21z"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="m4 4 16 16M20 4 4 20"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.6 6.6-4.2m-6.6 7 6.6 4.2"/></symbol>
+    <symbol id="i-boost" viewBox="0 0 24 24"><path d="m12 2 2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5L12 2Z"/></symbol>
   </svg>
   <a class="skip-link" href="#catalogo">Pular para as figurinhas</a>
   <header class="topbar">
@@ -327,6 +328,7 @@
         <div id="previewBadges" class="preview-badges"></div>
         <p id="previewMeta" class="preview-meta"></p>
         <button class="button button-full" type="button" id="previewAddToCart">Adicionar ao carrinho</button>
+        <button class="boost-preview-button" id="previewBoostButton" type="button" data-action="boost-open" data-id="">✦ Turbinar esta figurinha</button>
         <section class="preview-creator" id="previewCreator" hidden>
           <div class="preview-creator__avatar"><img id="previewCreatorAvatar" src="./assets/fabi-logo.webp" alt=""></div>
           <div class="preview-creator__copy"><small>CRIADO PELA COMUNIDADE</small><strong id="previewCreatorName">Criador Fabi</strong><button type="button" id="previewCreatorProfile">Ver perfil do criador <span aria-hidden="true">↗</span></button></div>
@@ -348,6 +350,33 @@
   </dialog>
   <dialog class="creator-profile-dialog" id="creatorProfileDialog" aria-labelledby="creatorProfileTitle"><div class="creator-profile-shell"><div class="creator-profile-head"><div><p class="eyebrow">GENTE POR TRÁS DAS REAÇÕES</p><h2 id="creatorProfileTitle">Quem criou<span>.</span></h2><p class="creator-profile-intro">Ideias originais da comunidade Fabi Creator.</p></div><button class="icon-button" type="button" id="closeCreatorProfile" aria-label="Fechar perfil"><svg class="icon"><use href="#i-close"/></svg></button></div><section class="creator-profile-hero"><div class="creator-profile-avatar-wrap"><img id="creatorProfileDialogAvatar" src="./assets/fabi-logo.webp" alt=""><span>FABI<br>CREATOR</span></div><div class="creator-profile-identity"><small class="creator-profile-kicker">CRIADOR DA COMUNIDADE</small><strong id="creatorProfileDialogName">Criador Fabi</strong><span class="creator-profile-handle" id="creatorProfileDialogHandle">@criador</span><p id="creatorProfileDialogBio">Ideias que viram reação.</p><small class="creator-profile-member-since" id="creatorProfileMemberSince"></small></div></section><div class="creator-profile-metrics" aria-label="Estatísticas do criador"><div><strong id="creatorProfileCreationsStat">0</strong><span>criações</span></div><div><strong id="creatorProfilePurchasesStat">0</strong><span>escolhas</span></div><div><strong id="creatorProfileViewsStat">0</strong><span>visualizações</span></div></div><section class="creator-profile-creations"><div class="creator-profile-section-title"><span>REAÇÕES QUE CRIOU</span><b id="creatorProfileCount">0</b></div><p class="creator-profile-section-note">Toque em uma figurinha para abrir a prévia. As métricas consideram as criações públicas carregadas nesta vitrine.</p><div id="creatorProfileGrid" class="creator-profile-grid"></div></section></div></dialog>
   <dialog class="cart-dialog" id="cartDialog" aria-labelledby="cartTitle"><div class="cart-shell"><div class="cart-header"><div><p class="eyebrow">SUA SELEÇÃO</p><h2 id="cartTitle">CARRINHO<span>.</span></h2></div><button class="icon-button" type="button" id="closeCart" aria-label="Fechar carrinho"><svg class="icon"><use href="#i-close"/></svg></button></div><div class="cart-items" id="cartItems"></div><div class="cart-empty" id="cartEmpty"><p>Seu carrinho está vazio.</p><button class="button button-secondary" type="button" id="continueShopping">Escolher figurinhas</button></div><div class="cart-summary" id="cartSummary" hidden><div><span id="cartQuantityText">0 figurinhas</span><strong id="cartTotal">R$ 0,00</strong></div><p>Estimativa: avulsas R$ 0,10 sem áudio / R$ 0,20 com áudio; packs com 15% de desconto. Até 40 figurinhas por pedido.</p><label class="payer-email-label" for="payerEmail">E-mail para identificar o pagamento</label><input id="payerEmail" class="payer-email" type="email" autocomplete="email" maxlength="254" placeholder="voce@exemplo.com" required><button class="button button-full" type="button" id="checkoutButton">Gerar PIX Mercado Pago</button><p class="checkout-disclaimer">Esta soma é apenas uma estimativa. O servidor calcula o total definitivo do PIX. Nenhuma cobrança é criada até você tocar no botão.</p></div><section class="checkout-panel" id="checkoutPanel" hidden aria-live="polite"><button class="inline-button checkout-back" type="button" id="backToCart">← Voltar ao carrinho</button><h3 id="checkoutTitle">Pague com PIX</h3><p id="checkoutStatus">Gerando seu PIX…</p><img class="pix-qr" id="pixQrImage" alt="QR Code PIX do Mercado Pago" hidden><label class="pix-copy-label" for="pixCopyPaste">PIX copia e cola</label><textarea id="pixCopyPaste" readonly rows="4"></textarea><button class="button button-secondary button-full" type="button" id="copyPixButton"><svg class="icon"><use href="#i-copy"/></svg>Copiar código PIX</button><div class="redeem-code-box" id="redeemCodeBox" hidden><p class="redeem-success-title">Pagamento confirmado. Suas figurinhas estão liberadas.</p><strong id="redeemCode"></strong><p class="redeem-instruction">Toque em <b>Obter figurinhas</b> e, no WhatsApp, toque em enviar. O bot reconhecerá o código e mandará suas figurinhas nesta conversa.</p><a class="button button-full redeem-primary" id="sendRedeemToWhatsApp" href="https://wa.me/5592985715119" target="_blank" rel="noopener">Receber minhas figurinhas<svg class="icon"><use href="#i-arrow"/></svg></a><button class="button button-secondary button-full tutorial-trigger" type="button" data-action="tutorial"><svg class="icon"><use href="#i-play"/></svg>Ver tutorial de resgate</button><button class="button button-secondary button-full redeem-copy" type="button" id="copyRedeemButton"><svg class="icon"><use href="#i-copy"/></svg>Copiar código</button><a class="inline-button support-link" href="https://wa.me/5521989047220?text=Preciso%20de%20ajuda%20com%20minha%20compra%20de%20figurinhas" target="_blank" rel="noopener">Falar com suporte</a><small>O código funciona uma única vez e fica salvo neste navegador. Se o WhatsApp não abrir automaticamente, copie o código e envie no privado da Fabi Bot.</small></div></section></div></dialog>
+  <dialog class="boost-dialog" id="boostDialog" aria-labelledby="boostTitle">
+    <div class="boost-shell">
+      <div class="cart-header"><div><p class="eyebrow">MAIS OLHOS NA SUA REAÇÃO</p><h2 id="boostTitle">TURBINE<span>.</span></h2></div><button class="icon-button" type="button" id="closeBoost" aria-label="Fechar promoção"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <section id="boostPlanPanel">
+        <p class="boost-intro">Sua figurinha ganha prioridade nas listas e pode ocupar a vitrine principal. O destaque começa somente quando o Mercado Pago confirmar o PIX.</p>
+        <div class="boost-selected" id="boostSelectedSticker"></div>
+        <fieldset class="boost-plans"><legend>Escolha o período</legend>
+          <label><input type="radio" name="boostDuration" value="1" checked><span><b>24 horas</b><small>1 dia</small><strong>R$ 4,90</strong></span></label>
+          <label><input type="radio" name="boostDuration" value="2"><span><b>Fim de semana</b><small>2 dias</small><strong>R$ 8,90</strong></span></label>
+          <label class="boost-plan-featured"><input type="radio" name="boostDuration" value="7"><span><i>MAIS ESCOLHIDO</i><b>Uma semana</b><small>7 dias</small><strong>R$ 24,90</strong></span></label>
+          <label><input type="radio" name="boostDuration" value="14"><span><b>Duas semanas</b><small>14 dias</small><strong>R$ 39,90</strong></span></label>
+          <label><input type="radio" name="boostDuration" value="30"><span><b>Um mês</b><small>30 dias</small><strong>R$ 69,90</strong></span></label>
+        </fieldset>
+        <label class="payer-email-label" for="boostEmail">E-mail para identificar o pagamento</label><input id="boostEmail" class="payer-email" type="email" autocomplete="email" maxlength="254" placeholder="voce@exemplo.com" required>
+        <button class="button button-full" type="button" id="boostPayButton">Continuar para o PIX</button>
+        <p class="boost-disclaimer">Pagamento processado pelo Mercado Pago. A promoção tem duração consecutiva e não é liberada por envio de comprovante.</p>
+      </section>
+      <section class="boost-checkout" id="boostCheckout" hidden aria-live="polite">
+        <button class="inline-button" type="button" id="boostBack">← Voltar aos períodos</button>
+        <h3 id="boostCheckoutTitle">Gerando PIX</h3><p id="boostCheckoutStatus">Solicitando pagamento seguro…</p>
+        <img class="pix-qr" id="boostQrImage" alt="QR Code PIX da promoção" hidden>
+        <label class="pix-copy-label" for="boostPixCopy">PIX copia e cola</label><textarea id="boostPixCopy" readonly rows="4"></textarea>
+        <button class="button button-secondary button-full" type="button" id="boostCopyButton"><svg class="icon"><use href="#i-copy"/></svg>Copiar PIX</button>
+        <div class="boost-success" id="boostSuccess" hidden><strong>✦ Figurinha em destaque!</strong><span id="boostSuccessText"></span></div>
+      </section>
+    </div>
+  </dialog>
   <dialog class="tutorial-dialog" id="tutorialDialog" aria-labelledby="tutorialTitle"><div class="tutorial-shell"><div class="cart-header"><div><p class="eyebrow">PASSO A PASSO</p><h2 id="tutorialTitle">COMO RECEBER<span>.</span></h2></div><button class="icon-button" type="button" id="closeTutorial" aria-label="Fechar tutorial"><svg class="icon"><use href="#i-close"/></svg></button></div><p class="tutorial-intro">Após o PIX aprovado, toque em “Receber minhas figurinhas” e envie a mensagem no privado da Fabi Bot.</p><video id="tutorialVideo" controls playsinline preload="metadata" controlsList="nodownload noplaybackrate" disablepictureinpicture poster=""></video></div></dialog>
   <div class="toast-stack" id="toastStack" role="status" aria-live="polite" aria-atomic="true"></div>
   <noscript><div class="no-script">Ative o JavaScript para carregar o catálogo e usar os controles de figurinhas.</div></noscript>
