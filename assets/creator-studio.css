@@ -379,6 +379,13 @@
   cursor: pointer;
 }
 .creator-hub .creator-mine__heading button:hover { color: var(--green); }
+.creator-hub .creator-mini-wallet { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 10px 11px; border: 1px solid #b6ff5b44; border-radius: 12px; background: linear-gradient(105deg, #b6ff5b12, #6d5dfc16); }
+.creator-hub .creator-mini-wallet div { display: grid; gap: 3px; min-width: 0; }
+.creator-hub .creator-mini-wallet small { color: var(--green); font-size: 8px; font-weight: 950; letter-spacing: .12em; }
+.creator-hub .creator-mini-wallet strong { color: var(--text); font-size: 13px; }
+.creator-hub .creator-mini-wallet span { overflow: hidden; color: var(--muted); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.creator-hub .creator-mini-wallet a { flex: 0 0 auto; color: var(--green); font-size: 9px; font-weight: 900; text-decoration: none; }
+.creator-hub .creator-mini-wallet a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .creator-hub .creator-mine__list { display: grid; gap: 7px; margin-top: 10px; }
 .creator-hub .creator-mine__item {
   display: grid;

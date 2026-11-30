@@ -106,11 +106,12 @@
     uploadCard.classList.remove('creator-hidden');
     mineCard.classList.remove('creator-hidden');
     $('#creatorProfileName').textContent = '@' + username;
-    $('#creatorProfilePoints').textContent = (Number(state.user.points) || 0) + ' pontos · suas criações ficam neste estúdio';
+    $('#creatorProfilePoints').textContent = (Number(state.user.points) || 0) + ' pontos · 80% por venda · sua carteira fica aqui';
     $('#creatorAvatar').src = state.user.avatarUrl || './assets/fabi-logo.webp';
     if (headerAvatar) headerAvatar.src = state.user.avatarUrl || './assets/fabi-logo.webp';
     if (headerLabel) headerLabel.textContent = '@' + username;
     loadMineCreations();
+    loadMiniWallet();
   }
 
   async function api(path, options = {}) {
@@ -391,6 +392,30 @@
       mineList.innerHTML = '<p class="creator-muted">' + escapeHTML(error.message || 'Não foi possível carregar suas criações.') + '</p><button class="creator-mine__refresh" type="button" data-refresh-mine="true">Tentar novamente</button>';
     } finally {
       if (requestId === state.mineRequest) mineList.setAttribute('aria-busy', 'false');
+    }
+  }
+
+  async function loadMiniWallet() {
+    const target = $('#creatorMiniWalletStatus');
+    if (!target || !state.user || !state.token) return;
+    const available = $('#creatorMiniWalletAvailable');
+    const sales = $('#creatorMiniWalletSales');
+    const paid = $('#creatorMiniWalletPaid');
+    const money = cents => (Math.max(0, Number(cents) || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    [available, sales, paid].forEach(node => { if (node) node.textContent = '—'; });
+    target.textContent = 'Carregando carteira…';
+    try {
+      const wallet = window.FabiStickerApi && typeof window.FabiStickerApi.creatorWallet === 'function'
+        ? await window.FabiStickerApi.creatorWallet(state.token)
+        : await api('/wallet');
+      const cents = Math.max(0, Number(wallet.availableCents ?? wallet.available) || 0);
+      const code = String(wallet.code || wallet.creatorCode || '').trim();
+      if (available) available.textContent = money(cents);
+      if (sales) sales.textContent = String(wallet.salesCount ?? wallet.sales ?? 0);
+      if (paid) paid.textContent = money(wallet.paidCents ?? wallet.paid ?? 0);
+      target.textContent = (code ? 'Código ' + code + ' · ' : '') + (cents >= 100 ? 'Você já pode solicitar a conferência manual.' : 'Acumule R$ 1,00 para solicitar a conferência.');
+    } catch (error) {
+      target.textContent = error.status === 404 ? 'Ganhe 80% por venda · carteira em ativação' : 'Ganhe 80% por venda · abra o painel completo';
     }
   }
 

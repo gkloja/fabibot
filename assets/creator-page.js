@@ -97,7 +97,9 @@
     accountText.textContent = 'Sua conta está pronta. Publique quando sua prévia estiver do jeito que você quer.';
     $('#myCreationsGuest').hidden = true;
     $('#myCreationsPanel').hidden = false;
-    loadMyCreations();
+    loadMineCreations();
+    loadMiniWallet();
+    loadCreatorPix();
   }
 
   async function api(path, options) {
@@ -108,6 +110,120 @@
     const payload = await response.json().catch(() => ({ error: 'Resposta inválida do servidor.' }));
     if (!response.ok || payload.ok === false) throw new Error(payload.error || 'Não foi possível concluir. Tente novamente.');
     return payload;
+  }
+
+  function formatWalletMoney(value) {
+    const cents = Math.max(0, Number(value) || 0);
+    return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function walletValue(wallet, ...keys) {
+    for (const key of keys) if (wallet && wallet[key] !== undefined && wallet[key] !== null) return wallet[key];
+    return 0;
+  }
+
+  function setWalletStatus(text, kind = '') {
+    const target = $('#creatorWalletStatus');
+    if (!target) return;
+    target.textContent = String(text || '');
+    target.className = kind ? 'is-' + kind : '';
+  }
+
+  async function loadCreatorWallet() {
+    const code = $('#creatorWalletCode');
+    const available = $('#creatorWalletAvailable');
+    const pending = $('#creatorWalletPending');
+    const paid = $('#creatorWalletPaid');
+    const sales = $('#creatorWalletSales');
+    const request = $('#creatorWalletRequest');
+    if (!code || !state.user || !state.token) return;
+    [available, pending, paid, sales].forEach(node => { if (node) node.textContent = '—'; });
+    request.disabled = true;
+    setWalletStatus('Carregando os dados da carteira…');
+    try {
+      const wallet = window.FabiStickerApi && typeof window.FabiStickerApi.creatorWallet === 'function'
+        ? await window.FabiStickerApi.creatorWallet(state.token)
+        : await api('/wallet');
+      const availableCents = walletValue(wallet, 'availableCents', 'available');
+      const pendingCents = walletValue(wallet, 'pendingCents', 'pending');
+      const paidCents = walletValue(wallet, 'paidCents', 'paid');
+      code.textContent = String(wallet.code || wallet.creatorCode || '—');
+      if (available) available.textContent = formatWalletMoney(availableCents);
+      if (pending) pending.textContent = formatWalletMoney(pendingCents);
+      if (paid) paid.textContent = formatWalletMoney(paidCents);
+      if (sales) sales.textContent = String(wallet.salesCount ?? wallet.sales ?? 0);
+      request.disabled = Number(availableCents) < 100;
+      setWalletStatus(Number(availableCents) >= 100 ? 'Você já pode solicitar a conferência manual do pagamento.' : 'O pagamento é feito manualmente após a conferência, a partir de R$ 1,00 disponível.');
+      request.dataset.availableCents = String(Number(availableCents) || 0);
+    } catch (error) {
+      code.textContent = 'Indisponível';
+      setWalletStatus(error.status === 404 ? 'A carteira será ativada assim que o serviço de vendas estiver conectado.' : (error.message || 'Não foi possível carregar a carteira.'), 'error');
+    }
+  }
+
+  async function loadCreatorPix() {
+    const type = $('#creatorPixType');
+    const key = $('#creatorPixKey');
+    const status = $('#creatorPixStatus');
+    if (!type || !key || !state.user || !state.token) return;
+    try {
+      const pix = window.FabiStickerApi && typeof window.FabiStickerApi.creatorPix === 'function'
+        ? await window.FabiStickerApi.creatorPix(state.token)
+        : await api('/wallet/pix');
+      type.value = String(pix.pixType || pix.type || 'cpf');
+      key.value = String(pix.pixKey || pix.key || '');
+      if (status) status.textContent = key.value ? 'Pix cadastrado. Confira se está correto antes de solicitar.' : 'Cadastre uma chave Pix para receber manualmente.';
+    } catch (error) {
+      if (status) status.textContent = error.status === 404 ? 'O cadastro de Pix será ativado junto com a carteira de vendas.' : (error.message || 'Não foi possível carregar o Pix.');
+    }
+  }
+
+  async function saveCreatorPix(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const type = $('#creatorPixType');
+    const key = $('#creatorPixKey');
+    const status = $('#creatorPixStatus');
+    const button = form.querySelector('button[type="submit"]');
+    const pixKey = String(key?.value || '').trim();
+    if (!pixKey || pixKey.length < 3) { if (status) status.textContent = 'Informe uma chave Pix válida.'; return; }
+    if (button) { button.disabled = true; button.textContent = 'Salvando…'; }
+    try {
+      const pix = window.FabiStickerApi && typeof window.FabiStickerApi.creatorSavePix === 'function'
+        ? await window.FabiStickerApi.creatorSavePix(state.token, type?.value, pixKey)
+        : await api('/wallet/pix', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pixType: type?.value || 'cpf', pixKey }) });
+      key.value = String(pix.pixKey || pix.key || pixKey);
+      if (status) { status.textContent = 'Pix salvo com segurança. O pagamento continua sendo feito manualmente pelo dono.'; status.className = 'is-ok'; }
+    } catch (error) {
+      if (status) { status.textContent = error.message || 'Não foi possível salvar seu Pix.'; status.className = 'is-error'; }
+    } finally {
+      if (button) { button.disabled = false; button.textContent = 'Salvar Pix'; }
+    }
+  }
+
+  async function requestCreatorWalletPayment() {
+    const button = $('#creatorWalletRequest');
+    if (!button || button.disabled || !state.token) return;
+    if (!String($('#creatorPixKey')?.value || '').trim()) {
+      setWalletStatus('Cadastre sua chave Pix antes de solicitar a conferência manual.', 'error');
+      $('#creatorPixKey')?.focus();
+      return;
+    }
+    const original = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Preparando mensagem…';
+    try {
+      const data = window.FabiStickerApi && typeof window.FabiStickerApi.creatorPayoutRequest === 'function'
+        ? await window.FabiStickerApi.creatorPayoutRequest(state.token)
+        : await api('/wallet/payout-request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ channel: 'whatsapp', recipient: '5521989047220' }) });
+      const url = String(data.whatsappUrl || data.claimUrl || '').trim();
+      if (!url || !/^https:\/\/(?:wa\.me|api\.whatsapp\.com|web\.whatsapp\.com)\//i.test(url)) throw new Error('O servidor não retornou um link seguro para o WhatsApp.');
+      location.assign(url);
+    } catch (error) {
+      setWalletStatus(error.message || 'Não foi possível preparar a solicitação manual.', 'error');
+      button.disabled = false;
+      button.textContent = original;
+    }
   }
 
   function openAuth(tab) {
@@ -275,10 +391,11 @@
     $('#publishCategorySummary').textContent = $('#categoryInput').value || 'comunidade';
     $('#publishDescriptionSummary').textContent = $('#descriptionInput').value.trim() || 'Sem descrição';
 
-    previewCard.hidden = !state.file;
-    previewCard.classList.toggle('is-review', reviewReady);
-    if (reviewReady) reviewPreviewSlot.append(previewCard);
-    else if (previewCard.parentElement !== previewHome) previewHome.insertBefore(previewCard, previewHomeAnchor);
+    // A prévia é exclusiva da etapa 1. Ao avançar, o vídeo deixa de ocupar a tela;
+    // a etapa 2 mostra apenas o resumo e a etapa 3 mostra os dados de revisão.
+    previewCard.hidden = !state.file || step !== 1 || state.busy || state.published;
+    previewCard.classList.remove('is-review');
+    if (previewCard.parentElement !== previewHome) previewHome.insertBefore(previewCard, previewHomeAnchor);
     $('#previewEyebrow').textContent = reviewReady ? 'ETAPA 03 · REVISÃO' : 'PRÉVIA LOCAL';
     $('#previewTitle').textContent = reviewReady ? 'Confira sua figurinha' : 'Enquadre sua figurinha';
     $('#previewFootnote').textContent = reviewReady
@@ -1150,6 +1267,8 @@
   }
 
   $('#myCreationsRefresh').addEventListener('click', loadMyCreations);
+  $('#creatorWalletRequest')?.addEventListener('click', requestCreatorWalletPayment);
+  $('#creatorPixForm')?.addEventListener('submit', saveCreatorPix);
   $('#myCreationsSignIn').addEventListener('click', () => openAuth('login'));
 
   window.addEventListener('storage', event => {
@@ -1266,6 +1385,7 @@
     state.busy = true;
     button.disabled = true;
     openUploadProgress();
+    const uploadStartedAt = Date.now();
     setProgress('Preparando sua figurinha', 4, false);
     showMessage('', '');
     let publishedResult = null;
@@ -1277,6 +1397,8 @@
       showMessage(error.message || 'Não foi possível publicar agora. Tente novamente.', 'error');
       moveToStep(formMessage, formMessage);
     } finally {
+      const remainingProgressTime = Math.max(0, 650 - (Date.now() - uploadStartedAt));
+      if (remainingProgressTime) await new Promise(resolve => setTimeout(resolve, remainingProgressTime));
       closeUploadProgress();
       state.busy = false;
       updateFlow();

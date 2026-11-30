@@ -284,6 +284,66 @@
     return payload.user && typeof payload.user === 'object' ? payload.user : null;
   }
 
+  async function creatorWallet(token) {
+    const value = String(token || '').trim();
+    if (!value) throw new Error('Entre na sua conta de criador para ver a carteira.');
+    const response = await fetch('/api/creator/wallet', {
+      headers: { Authorization: 'Bearer ' + value },
+      cache: 'no-store'
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(payload.error || 'A carteira ainda não está disponível.');
+      error.status = response.status;
+      throw error;
+    }
+    return payload.wallet && typeof payload.wallet === 'object' ? payload.wallet : payload;
+  }
+
+  async function creatorPix(token) {
+    const value = String(token || '').trim();
+    if (!value) throw new Error('Entre na sua conta de criador para ver o Pix cadastrado.');
+    const response = await fetch('/api/creator/wallet/pix', {
+      headers: { Authorization: 'Bearer ' + value },
+      cache: 'no-store'
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(payload.error || 'Não foi possível carregar os dados Pix.');
+      error.status = response.status;
+      throw error;
+    }
+    return payload.pix && typeof payload.pix === 'object' ? payload.pix : payload;
+  }
+
+  async function creatorSavePix(token, pixType, pixKey) {
+    const value = String(token || '').trim();
+    if (!value) throw new Error('Entre na sua conta de criador para cadastrar seu Pix.');
+    const response = await fetch('/api/creator/wallet/pix', {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer ' + value, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pixType: String(pixType || 'cpf'), pixKey: String(pixKey || '').trim() }),
+      cache: 'no-store'
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Não foi possível salvar seu Pix.');
+    return payload.pix && typeof payload.pix === 'object' ? payload.pix : payload;
+  }
+
+  async function creatorPayoutRequest(token) {
+    const value = String(token || '').trim();
+    if (!value) throw new Error('Entre na sua conta de criador para solicitar a conferência do pagamento.');
+    const response = await fetch('/api/creator/wallet/payout-request', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + value, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel: 'whatsapp', recipient: config.supportWhatsapp }),
+      cache: 'no-store'
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || 'Não foi possível preparar sua solicitação manual.');
+    return payload;
+  }
+
   async function creatorClaimLink(creationId, token) {
     const id = String(creationId || '').replace(/[^a-zA-Z0-9_-]/g, '');
     if (!id || !token) throw new Error('Entre no seu perfil de criador para receber esta figurinha.');
@@ -299,5 +359,5 @@
     return jsonApi('/api/figurinhas/verificar-pagamento/' + encodeURIComponent(id), 'GET');
   }
 
-  window.FabiStickerApi = { catalog, packs, creatorCatalog, mediaIndex, normalizeCatalog, normalizePacks, proxyUrl, localUrl, mediaUrl, staticMedia, tutorialUrl, createStickerOrder, recordFavorite, recordView, checkStickerPayment, creatorIdentity, creatorClaimLink };
+  window.FabiStickerApi = { catalog, packs, creatorCatalog, mediaIndex, normalizeCatalog, normalizePacks, proxyUrl, localUrl, mediaUrl, staticMedia, tutorialUrl, createStickerOrder, recordFavorite, recordView, checkStickerPayment, creatorIdentity, creatorWallet, creatorPix, creatorSavePix, creatorPayoutRequest, creatorClaimLink };
 })();

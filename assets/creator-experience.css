@@ -120,6 +120,31 @@
 .refresh-button { padding: 7px 10px; border: 1px solid #dce6d6; border-radius: 999px; background: #fff; color: #4c7740; font-size: 9px; font-weight: 900; cursor: pointer; }
 .refresh-button:hover { border-color: #75b852; }
 .my-creations-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+.creator-wallet { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr); gap: 15px; margin-top: 15px; padding: 17px; border: 1px solid #b6ff5b55; border-radius: 17px; background: linear-gradient(120deg, #102719, #172b20 62%, #241c46); color: #f5fff2; box-shadow: 0 16px 38px rgba(14, 40, 22, .12); }
+.creator-wallet__intro h4 { margin: 3px 0 5px; color: #fff; font-family: "Barlow Condensed", Impact, sans-serif; font-size: 28px; line-height: .95; letter-spacing: -.02em; }
+.creator-wallet__intro > p:not(.eyebrow) { max-width: 430px; margin: 0; color: #c0d2c0; font-size: 9px; line-height: 1.55; }
+.creator-wallet .eyebrow { margin: 0 0 5px; color: #b6ff5b; font-size: 8px; font-weight: 950; letter-spacing: .15em; }
+.creator-wallet__code-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 13px; color: #b9cab7; font-size: 8px; }
+.creator-wallet__code-row strong { padding: 6px 9px; border: 1px solid #b6ff5b55; border-radius: 7px; background: #07130b; color: #cfff92; font: 900 12px ui-monospace, monospace; letter-spacing: .08em; }
+.creator-wallet__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.creator-wallet__stats div { display: grid; gap: 3px; min-width: 0; padding: 9px; border: 1px solid #ffffff18; border-radius: 11px; background: #ffffff0b; }
+.creator-wallet__stats span { color: #b9cab7; font-size: 8px; }
+.creator-wallet__stats strong { overflow: hidden; color: #fff; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.creator-wallet__actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding-top: 3px; }
+.creator-wallet__actions .button { min-height: 35px; margin: 0; padding: 8px 12px; font-size: 9px; }
+.creator-wallet__actions p { margin: 0; color: #b9cab7; font-size: 8px; line-height: 1.45; }
+.creator-wallet__actions p.is-error { color: #ffc6ca; }
+.creator-wallet__actions p.is-ok { color: #dfffbd; }
+.creator-wallet__pix { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 120px minmax(180px, 1fr) auto; align-items: end; gap: 9px; padding-top: 12px; border-top: 1px solid #ffffff18; }
+.creator-wallet__pix > div { align-self: start; }
+.creator-wallet__pix strong { display: block; color: #fff; font-size: 10px; }
+.creator-wallet__pix p { margin: 3px 0 0; color: #b9cab7; font-size: 8px; line-height: 1.45; }
+.creator-wallet__pix label { display: grid; gap: 4px; color: #b9cab7; font-size: 8px; }
+.creator-wallet__pix input, .creator-wallet__pix select { width: 100%; min-height: 32px; padding: 7px 8px; border: 1px solid #ffffff25; border-radius: 8px; background: #07130b; color: #fff; font: inherit; }
+.creator-wallet__pix .button { min-height: 32px; margin: 0; padding: 7px 10px; font-size: 9px; }
+.creator-wallet__pix-status { grid-column: 1 / -1; color: #c0d2c0 !important; }
+.creator-wallet__pix-status.is-error { color: #ffc6ca !important; }
+.creator-wallet__pix-status.is-ok { color: #dfffbd !important; }
 .my-creation { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-width: 0; padding: 9px; border: 1px solid #e5eadf; border-radius: 13px; background: #fbfcf9; }
 .my-creation-poster,.my-creation-placeholder { display: grid; place-items: center; width: 54px; height: 54px; overflow: hidden; border: 1px solid #e3e9dd; border-radius: 11px; background: #edf4e8; color: #579340; font-size: 17px; font-weight: 900; }
 .my-creation-poster { object-fit: cover; }
@@ -248,6 +273,7 @@
 :root[data-theme="dark"] .my-creation-link { border-color: #3b5d38; background: #1b2c1c; color: #c6f4a4; }
 :root[data-theme="dark"] .my-creation-action:hover:not(:disabled),
 :root[data-theme="dark"] .my-creation-link:hover { background: #243c25; }
+:root[data-theme="dark"] .creator-wallet { border-color: #486c3f; }
 :root[data-theme="dark"] .faq-list details { border-color: #2b3a2e; background: #151f18; }
 :root[data-theme="dark"] .faq-list summary { color: #e6f0e2; }
 :root[data-theme="dark"] .faq-list details p { color: #a9b6a4; }
@@ -271,6 +297,10 @@
   .hall-item { grid-template-columns: 28px 42px minmax(0, 1fr) auto; }
   .hall-points { grid-column: 4; grid-row: 1; }
   .my-creations-list { grid-template-columns: 1fr; }
+  .creator-wallet { grid-template-columns: 1fr; }
+  .creator-wallet__actions { align-items: flex-start; flex-direction: column; }
+  .creator-wallet__pix { grid-template-columns: 1fr; align-items: stretch; }
+  .creator-wallet__pix .button { width: max-content; }
   .faq-section { grid-template-columns: 1fr; gap: 17px; }
   .my-creations-guest { align-items: flex-start; flex-direction: column; }
 }

@@ -41,11 +41,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/creator-page.css?v=20261128a">
-  <link rel="stylesheet" href="/assets/creator-experience.css?v=20261128e">
+  <link rel="stylesheet" href="/assets/creator-experience.css?v=20261130creator1">
   <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
   <script defer src="/assets/loja-config.js?v=20261127a"></script>
-  <script defer src="/assets/loja-api.js?v=20261127c"></script>
-  <script defer src="/assets/creator-page.js?v=20261128i"></script>
+  <script defer src="/assets/loja-api.js?v=20261130creator1"></script>
+  <script defer src="/assets/creator-page.js?v=20261130creator1"></script>
 </head>
 <body class="has-fabi-bottom-nav">
   <a class="skip-link" href="#studio">Pular para o estúdio</a>
@@ -273,10 +273,16 @@
       </div>
 
       <section class="my-creations-section" id="myCreationsSection" aria-labelledby="myCreationsTitle">
-        <div class="my-creations-heading"><div><p class="eyebrow">SUA JORNADA DE CRIADOR</p><h3 id="myCreationsTitle" tabindex="-1">Minha coleção</h3><p>Suas figurinhas, escolhas e opções de resgate ficam reunidas aqui.</p></div><span class="collection-mark" aria-hidden="true">✦</span></div>
+        <div class="my-creations-heading"><div><p class="eyebrow">SUA JORNADA DE CRIADOR</p><h3 id="myCreationsTitle" tabindex="-1">Crie. Publique. Ganhe.</h3><p>Suas figurinhas, escolhas e opções de resgate ficam reunidas aqui.</p></div><span class="collection-mark" aria-hidden="true">✦</span></div>
         <div id="myCreationsGuest" class="my-creations-guest"><p>Entre na sua conta de criador para acompanhar as figurinhas que você publicou.</p><button id="myCreationsSignIn" class="button button-primary" type="button">Entrar e ver minha coleção</button></div>
         <div id="myCreationsPanel" class="my-creations-panel" hidden>
           <div class="my-creations-toolbar"><p id="myCreationsSummary">Carregando suas figurinhas…</p><button id="myCreationsRefresh" class="refresh-button" type="button">Atualizar</button></div>
+          <section class="creator-wallet" id="creatorWallet" aria-labelledby="creatorWalletTitle">
+            <div class="creator-wallet__intro"><p class="eyebrow">FABI CREATOR · SUA CARTEIRA</p><h4 id="creatorWalletTitle">80% por venda</h4><p>Publique, compartilhe e acompanhe o que suas ideias estão movimentando. Retirada mínima de R$ 1,00.</p><div class="creator-wallet__code-row"><span>Código de recebimento</span><strong id="creatorWalletCode">Carregando…</strong></div></div>
+            <div class="creator-wallet__stats" aria-label="Resumo da carteira"><div><span>Disponível</span><strong id="creatorWalletAvailable">—</strong></div><div><span>Pendente</span><strong id="creatorWalletPending">—</strong></div><div><span>Já recebido</span><strong id="creatorWalletPaid">—</strong></div><div><span>Vendas</span><strong id="creatorWalletSales">—</strong></div></div>
+            <div class="creator-wallet__actions"><button id="creatorWalletRequest" class="button button-primary" type="button" disabled>Solicitar conferência no WhatsApp</button><p id="creatorWalletStatus" role="status" aria-live="polite">Carregando os dados da carteira…</p></div>
+            <form id="creatorPixForm" class="creator-wallet__pix" novalidate><div><strong>Onde você quer receber?</strong><p>Cadastre sua chave Pix. O dono confere a solicitação e faz o pagamento manualmente — nada é enviado automaticamente.</p></div><label>Tipo<select id="creatorPixType" name="pixType"><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="phone">Celular</option><option value="random">Chave aleatória</option></select></label><label class="creator-wallet__pix-key">Chave Pix<input id="creatorPixKey" name="pixKey" type="text" inputmode="email" autocomplete="off" maxlength="120" placeholder="Digite sua chave Pix"></label><button class="button" type="submit">Salvar Pix</button><p id="creatorPixStatus" class="creator-wallet__pix-status" role="status" aria-live="polite">Cadastre uma chave para facilitar a conferência.</p></form>
+          </section>
           <div id="myCreationsList" class="my-creations-list" aria-live="polite" aria-busy="true"><p class="list-placeholder">Buscando sua coleção…</p></div>
         </div>
       </section>

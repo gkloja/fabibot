@@ -360,7 +360,7 @@
       '<span class="audio-badge ' + (item.temAudio ? 'has-audio' : 'no-audio') + '">' + icon(item.temAudio ? 'sound' : 'play') + (item.temAudio ? 'COM SOM' : 'SEM ÁUDIO') + '</span>' +
       '<button class="card-cart-button" type="button" data-action="cart-add" data-id="' + escape(item.id) + '" aria-pressed="' + inCart + '">' + (inCart ? 'No carrinho ✓' : '+ Carrinho') + '</button></div>' +
       '<div class="card-stats"><span>' + icon('eye') + escape(String(item.visualizacoes || 0)) + ' visualizações</span><span>' + icon('heart') + escape(String(item.favoritos || 0)) + '</span><span>' + icon('cart') + escape(String(item.compras || 0)) + '</span></div>' +
-      '<div class="card-links"><button class="card-view-button" type="button" data-action="preview" data-id="' + escape(item.id) + '">Ver detalhes' + icon('arrow') + '</button><a class="card-seo-link" href="/figurinhas/' + encodeURIComponent(item.id) + '">Página pública</a></div></div></article>';
+      '<div class="card-links"><button class="card-view-button" type="button" data-action="preview" data-id="' + escape(item.id) + '">Ver detalhes' + icon('arrow') + '</button><button class="card-share-button" type="button" data-action="share" data-id="' + escape(item.id) + '">Compartilhar</button><a class="card-seo-link" href="/figurinhas/' + encodeURIComponent(item.id) + '">Página pública</a></div></div></article>';
   }
 
   function stopHoverVideos() {
@@ -1141,17 +1141,28 @@
     document.body.classList.add('modal-open');
   }
 
-  function shareSticker(kind) {
-    if (!state.current) return;
-    const url = location.origin + '/figurinhas/' + encodeURIComponent(state.current.id);
-    const text = 'Olha essa figurinha da Fabi Bot: ' + state.current.nome;
-    if (kind === 'copy') return copyText(url, $('#previewStatus'), 'Link copiado.');
+  function shareSticker(kind, item) {
+    const selected = item || state.current;
+    if (!selected) return;
+    const url = location.origin + '/figurinhas/' + encodeURIComponent(selected.id);
+    const text = 'Olha essa figurinha da Fabi Bot: ' + selected.nome;
+    const statusNode = $('#previewStatus');
+    const copyLink = () => {
+      if (statusNode) return copyText(url, statusNode, 'Link copiado.');
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(url).then(() => toast('Link da figurinha copiado.')).catch(() => toast('Não foi possível copiar automaticamente o link.'));
+      const textarea = document.createElement('textarea');
+      textarea.value = url; textarea.setAttribute('readonly', ''); textarea.className = 'copy-fallback';
+      document.body.appendChild(textarea); textarea.select();
+      const copied = document.execCommand('copy'); textarea.remove();
+      toast(copied ? 'Link da figurinha copiado.' : 'Não foi possível copiar automaticamente o link.');
+    };
+    if (kind === 'copy') return copyLink();
     const fallbackShare = () => {
-      if (!navigator.share) return copyText(url, $('#previewStatus'), 'A janela foi bloqueada; link copiado para compartilhar.');
+      if (!navigator.share) return copyLink();
       try {
-        const pending = navigator.share({ title: state.current.nome + ' | Fabi Bot', text, url });
-        if (pending && typeof pending.catch === 'function') pending.catch(error => { if (error.name !== 'AbortError') copyText(url, $('#previewStatus'), 'Link copiado.'); });
-      } catch (error) { if (error.name !== 'AbortError') copyText(url, $('#previewStatus'), 'Link copiado.'); }
+        const pending = navigator.share({ title: selected.nome + ' | Fabi Bot', text, url });
+        if (pending && typeof pending.catch === 'function') pending.catch(error => { if (error.name !== 'AbortError') copyLink(); });
+      } catch (error) { if (error.name !== 'AbortError') copyLink(); }
     };
     const openShareWindow = shareUrl => {
       let opened = null;
@@ -1501,6 +1512,10 @@
     if (button.dataset.action === 'pack-add') addPackToCart(button.dataset.packId);
     if (button.dataset.action === 'cart-remove') removeFromCart(button.dataset.key);
     if (button.dataset.action === 'tutorial') openTutorial();
+    if (button.dataset.action === 'share') {
+      const item = state.items.find(entry => entry.id === button.dataset.id);
+      shareSticker('native', item);
+    }
   });
   document.addEventListener('keydown', event => {
     const card = event.target.closest('[data-action="pack-view"]');

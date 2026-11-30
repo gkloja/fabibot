@@ -165,6 +165,8 @@ h2 span { color: var(--green); }
 .card-seo-link:hover { color:var(--green); }
 .card-view-button { color: var(--text); font-size: 9px; padding: 4px 0; display: flex; align-items: center; gap: 6px; }
 .card-view-button .icon { width: 14px; height: 14px; color: var(--green); }
+.card-share-button { padding: 4px 0; color: var(--green); font-size: 8px; font-weight: 800; white-space: nowrap; }
+.card-share-button:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .media-fallback { height: 100%; width: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; padding: 15px; background: var(--surface-raised); color: var(--muted); text-align: center; font-size: 11px; }
 .media-fallback .icon { width: 30px; height: 30px; color: var(--green); }
 .skeleton { background: linear-gradient(90deg, #242820, #33382c, #242820); background-size: 250% 100%; animation: shimmer 1.5s infinite linear; }
@@ -1037,3 +1039,6 @@ code { color: var(--green); font-size: .95em; }
 .preview-sound-toggle:hover, .preview-sound-toggle:focus-visible { background: var(--green); color: var(--bg); transform: translateY(-1px); }
 .preview-sound-toggle .icon { width: 16px; height: 16px; }
 @media (max-width: 600px) { .preview-sound-toggle { right: 8px; top: 8px; padding: 8px 12px; font-size: 11px; } }
+
+.creator-earnings-banner{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:22px;margin-top:20px;padding:20px 23px;border:1px solid #b6ff5b55;border-radius:22px;background:linear-gradient(105deg,#102719,#172b20 60%,#241c46);color:#f5fff2;box-shadow:0 17px 46px #0b160d26}.creator-earnings-banner__mark{display:grid;place-items:center;width:82px;height:82px;border:1px solid #b6ff5b77;border-radius:24px;background:#b6ff5b16;color:#b6ff5b;font:800 38px/.8 "Barlow Condensed",Impact,sans-serif;transform:rotate(-5deg)}.creator-earnings-banner__mark span{font-size:18px}.creator-earnings-banner .eyebrow{margin:0 0 5px;color:#b6ff5b;font-size:9px;font-weight:950;letter-spacing:.14em}.creator-earnings-banner h2{margin:0;color:#fff;font-size:clamp(21px,3vw,31px);letter-spacing:-.045em}.creator-earnings-banner p:not(.eyebrow){max-width:650px;margin:7px 0 0;color:#bfd1bf;font-size:11px;line-height:1.5}.creator-earnings-banner .button{white-space:nowrap;margin:0;background:#b6ff5b;color:#101b0f}.creator-earnings-banner .button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+@media(max-width:700px){.creator-earnings-banner{grid-template-columns:62px minmax(0,1fr);gap:14px;margin-inline:14px;padding:16px}.creator-earnings-banner__mark{width:58px;height:58px;border-radius:17px;font-size:29px}.creator-earnings-banner__mark span{font-size:14px}.creator-earnings-banner .button{grid-column:2;justify-self:start;padding:10px 13px;font-size:11px}}
