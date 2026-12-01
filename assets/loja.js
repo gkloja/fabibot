@@ -420,7 +420,7 @@
     video.onerror = () => {
       if (video.dataset.fallbackUsed) return;
       video.dataset.fallbackUsed = '1';
-      video.src = './assets/tutorial-codigo-whatsapp.mp4';
+      video.src = '/assets/tutorial-codigo-whatsapp.mp4';
       video.load();
     };
     video.dataset.fallbackUsed = '';
@@ -1101,7 +1101,7 @@
       creatorBox.hidden = item.source !== 'community';
       if (item.source === 'community') {
         const creator = item.creator || {};
-        $('#previewCreatorAvatar').src = creator.avatarUrl || './assets/fabi-logo.webp';
+        $('#previewCreatorAvatar').src = creator.avatarUrl || '/assets/fabi-logo.webp';
         $('#previewCreatorName').textContent = item.author || creator.displayName || creator.username || 'Criador Fabi';
         $('#previewCreatorProfile').dataset.handle = creator.handle || creator.username || item.creatorSlug || '';
       }
@@ -1144,7 +1144,7 @@
     const purchases = items.reduce((total, item) => total + Math.max(0, Number(item.compras) || 0), 0);
     const handleText = String(creator.handle || creator.username || first.creatorSlug || '').replace(/^@/, '');
     const createdAt = Date.parse(creator.createdAt);
-    $('#creatorProfileDialogAvatar').src = creator.avatarUrl || './assets/fabi-logo.webp';
+    $('#creatorProfileDialogAvatar').src = creator.avatarUrl || '/assets/fabi-logo.webp';
     $('#creatorProfileDialogAvatar').alt = 'Foto de ' + (first.author || creator.displayName || creator.username || 'criador');
     $('#creatorProfileDialogName').textContent = first.author || creator.displayName || creator.username || 'Criador Fabi';
     $('#creatorProfileDialogHandle').textContent = handleText ? '@' + handleText : 'Comunidade Fabi Creator';

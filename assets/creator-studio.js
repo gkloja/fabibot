@@ -109,7 +109,7 @@
       uploadCard.classList.add('creator-hidden');
       account.classList.remove('creator-hidden');
       mineCard.classList.add('creator-hidden');
-      if (headerAvatar) headerAvatar.src = './assets/fabi-logo.webp';
+      if (headerAvatar) headerAvatar.src = '/assets/fabi-logo.webp';
       if (headerLabel) headerLabel.textContent = 'Meu perfil';
       return;
     }
@@ -120,8 +120,8 @@
     mineCard.classList.remove('creator-hidden');
     $('#creatorProfileName').textContent = '@' + username;
     $('#creatorProfilePoints').textContent = (Number(state.user.points) || 0) + ' pontos · 80% por venda · sua carteira fica aqui';
-    $('#creatorAvatar').src = state.user.avatarUrl || './assets/fabi-logo.webp';
-    if (headerAvatar) headerAvatar.src = state.user.avatarUrl || './assets/fabi-logo.webp';
+    $('#creatorAvatar').src = state.user.avatarUrl || '/assets/fabi-logo.webp';
+    if (headerAvatar) headerAvatar.src = state.user.avatarUrl || '/assets/fabi-logo.webp';
     if (headerLabel) headerLabel.textContent = '@' + username;
     loadMineCreations();
     loadMiniWallet();
