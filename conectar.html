@@ -2052,12 +2052,33 @@ body {
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.fabiVincularOneSignalConectar = async function (OneSignal) {
+    if (!OneSignal || typeof OneSignal.login !== 'function') return false;
+    try {
+      const local = getSessaoLocal() || {};
+      let externalId = String(local.oneSignalExternalId || local.registroId || '').trim();
+      if (!externalId) {
+        const response = await fetch(apiUrl(withAuth('/api/me')), { credentials: 'include', cache: 'no-store' });
+        if (response.ok) {
+          const payload = await response.json();
+          const user = payload && (payload.user || payload);
+          externalId = String((user && (user.oneSignalExternalId || user.registroId)) || '').trim();
+        }
+      }
+      if (!externalId) return false;
+      await OneSignal.login(externalId);
+      return true;
+    } catch (error) {
+      console.warn('Não foi possível vincular o OneSignal à conta:', error);
+      return false;
+    }
+  };
   OneSignalDeferred.push(async function (OneSignal) {
     try {
       await OneSignal.init({
         appId: "6ba779b7-14c6-4a31-b955-0c8567a9039b",
         safari_web_id: "web.onesignal.auto.5136aa20-d33c-4de6-8d7f-c3f8c4b264dc",
-        serviceWorkerPath: "OneSignalSDKWorker.js",
+        serviceWorkerPath: "sw.js",
         serviceWorkerParam: { scope: "/" },
         allowLocalhostAsSecureOrigin: true,
         notifyButton: {
@@ -2067,7 +2088,7 @@ body {
           slidedown: {
             prompts: [{
               type: "push",
-              autoPrompt: true,
+              autoPrompt: false,
               text: {
                 actionMessage: "Ative avisos da Fabi Bot: sessão offline, aluguel e feed.",
                 acceptButton: "Sim, quero",
@@ -2083,20 +2104,6 @@ body {
         }
       });
       console.log("✅ OneSignal Fabi Bot (conectar) inicializado");
-      // Liga inscrição ao usuário logado (push individual de aluguel / sessão)
-      try {
-        let raw = localStorage.getItem('fabi_session') || localStorage.getItem('neconecta_user_session');
-        if (raw) {
-          const s = JSON.parse(raw);
-          const ext = String((s && (s.id || s.numero || s.email)) || '').trim();
-          if (ext && OneSignal.login) {
-            await OneSignal.login(ext);
-            console.log('✅ OneSignal.login (conectar) →', ext);
-          }
-        }
-      } catch (e2) {
-        console.warn('OneSignal.login (conectar):', e2);
-      }
     } catch (e) {
       console.warn("OneSignal init:", e);
     }
@@ -2394,6 +2401,19 @@ body.dark-mode .fb-session-actions .btn{
                 <button type="button" class="fb61-next-step__secondary" id="fb61NextSecondary" hidden></button>
             </div>
         </section>
+
+        <aside class="fb62-notify-card" id="fbNotifyCard" data-state="need" aria-labelledby="fbNotifyCardTitle">
+            <div class="fb62-notify-card__copy">
+                <span class="fb62-notify-card__eyebrow">UM PASSO IMPORTANTE</span>
+                <h2 id="fbNotifyCardTitle">Ative os avisos da sua Fabi</h2>
+                <p id="fbNotifyCardText">Receba avisos importantes, como sessão offline ou aluguel perto do vencimento, neste navegador.</p>
+                <p class="fb62-notify-card__note" id="fbNotifyCardNote">O pedido de permissão só aparece quando você tocar no botão. Você pode mudar essa escolha nas configurações do navegador.</p>
+            </div>
+            <div class="fb62-notify-card__action">
+                <button type="button" id="fbNotifyCardAction">Ativar avisos</button>
+                <span id="fbNotifyCardStatus" role="status" aria-live="polite">Verificando sua inscrição…</span>
+            </div>
+        </aside>
 
         <!-- V25: área de ajuda priorizando YouTube + microdemonstração -->
 <section class="fb57-plans" id="escolher-fabi" aria-labelledby="fb57Title">
@@ -5897,6 +5917,16 @@ $(document).ready(function() {
     </div>
 </footer>
 
+<style id="fb62-notify-ux-style">
+.fb62-notify-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:22px;margin:16px 0 30px;padding:22px 24px;border:1px solid rgba(74,222,128,.32);border-radius:22px;background:radial-gradient(ellipse at 90% 0%,rgba(34,197,94,.17),transparent 48%),linear-gradient(135deg,#0d261f,#101b2c);color:#f1f5f9;box-shadow:0 16px 40px rgba(0,0,0,.12)}
+.fb62-notify-card__eyebrow{font-size:10px;font-weight:900;letter-spacing:.13em;color:#86efac}.fb62-notify-card h2{margin:6px 0 7px;font-size:clamp(18px,2.2vw,23px);font-weight:900;color:#fff}.fb62-notify-card p{margin:0;color:#cbd5e1;font-size:14px;line-height:1.5}.fb62-notify-card .fb62-notify-card__note{margin-top:7px;color:#94a3b8;font-size:12px}
+.fb62-notify-card__action{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:190px}.fb62-notify-card__action button{min-height:48px;padding:11px 18px;border:0;border-radius:13px;background:linear-gradient(135deg,#34d399,#86efac);color:#062b1b;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(34,197,94,.18)}.fb62-notify-card__action button:hover{filter:brightness(1.05);transform:translateY(-1px)}.fb62-notify-card__action button:focus-visible{outline:3px solid #fff;outline-offset:3px}.fb62-notify-card__action button:disabled{cursor:default;transform:none;opacity:.82}.fb62-notify-card__action span{font-size:11px;line-height:1.35;text-align:center;color:#bbf7d0}
+.fb62-notify-card[data-state="on"]{border-color:rgba(52,211,153,.55);background:linear-gradient(135deg,#0b3026,#10212d)}.fb62-notify-card[data-state="denied"]{border-color:rgba(251,191,36,.5);background:linear-gradient(135deg,#35240f,#18202d)}.fb62-notify-card[data-state="unsupported"]{border-color:rgba(148,163,184,.3);background:linear-gradient(135deg,#172033,#111827)}
+body.light-mode .fb62-notify-card{background:linear-gradient(135deg,#e9fff3,#f1f7ff);color:#102a24;border-color:#a6dec2}.light-mode .fb62-notify-card h2{color:#103a2c}.light-mode .fb62-notify-card p{color:#36584d}.light-mode .fb62-notify-card .fb62-notify-card__note{color:#60776f}.light-mode .fb62-notify-card__action span{color:#176444}
+@media(max-width:680px){.fb62-notify-card{grid-template-columns:1fr;gap:15px;padding:18px;border-radius:18px}.fb62-notify-card__action{align-items:stretch;min-width:0}.fb62-notify-card__action span{text-align:left}}
+@media(prefers-reduced-motion:reduce){.fb62-notify-card__action button:hover{transform:none}}
+</style>
+
 <!-- Notificações: botão compacto -->
 <div class="fb-float-notify-wrap is-visible" id="fbFloatNotifyWrap">
   <div class="fb-float-bubble" id="fbFloatBubble" style="display:none;">
@@ -5932,10 +5962,17 @@ $(document).ready(function() {
   var btn = document.getElementById('fbFloatNotify');
   var bubble = document.getElementById('fbFloatBubble');
   var help = document.getElementById('fbNotifyHelp');
+  var card = document.getElementById('fbNotifyCard');
+  var cardTitle = document.getElementById('fbNotifyCardTitle');
+  var cardText = document.getElementById('fbNotifyCardText');
+  var cardNote = document.getElementById('fbNotifyCardNote');
+  var cardAction = document.getElementById('fbNotifyCardAction');
+  var cardStatus = document.getElementById('fbNotifyCardStatus');
   if (!btn || !wrap) return;
 
   var osReady = null;
   var busy = false;
+  var accountLinked = null;
 
   function toast(msg, tipo) {
     try {
@@ -5956,7 +5993,56 @@ $(document).ready(function() {
     return 'default';
   }
 
+  function pushSupported() {
+    return typeof window.Notification !== 'undefined' && !!(navigator.serviceWorker && window.PushManager);
+  }
+
+  function updateCard(state) {
+    if (!card || !cardAction || state === 'hidden') return;
+    card.dataset.state = state;
+    cardAction.hidden = false;
+    cardAction.disabled = false;
+    if (state === 'on') {
+      cardTitle.textContent = accountLinked === false ? 'Avisos ativos — entre na sua conta' : 'Avisos ativados neste navegador';
+      cardText.textContent = accountLinked === false
+        ? 'A inscrição push está ativa, mas não conseguimos vinculá-la à conta da sua sessão. Entre na conta correta para receber avisos pessoais.'
+        : 'Este navegador confirmou a inscrição para receber avisos importantes, como sessão offline ou aluguel perto do vencimento.';
+      cardNote.textContent = accountLinked === false ? 'Acesse sua conta e volte a esta página para associar a inscrição.' : 'Você pode alterar essa escolha nas configurações do navegador.';
+      cardAction.textContent = accountLinked === false ? 'Entrar na minha conta' : 'Avisos ativados';
+      cardAction.disabled = accountLinked !== false;
+      cardAction.onclick = accountLinked === false ? function () { location.href = 'login.html?redirect=conectar.html'; } : null;
+      cardStatus.textContent = accountLinked === false ? 'Inscrição ativa; conta ainda não vinculada.' : 'Inscrição confirmada.';
+    } else if (state === 'denied') {
+      cardTitle.textContent = 'Permissão bloqueada pelo navegador';
+      cardText.textContent = 'O navegador não permite abrir o pedido novamente. Veja os passos para liberar a permissão nas configurações do site.';
+      cardNote.textContent = 'Depois de permitir, volte aqui e toque em “Concluir ativação”.';
+      cardAction.textContent = 'Como liberar';
+      cardStatus.textContent = 'A permissão está bloqueada.';
+    } else if (state === 'unsupported') {
+      cardTitle.textContent = 'Notificações indisponíveis neste navegador';
+      cardText.textContent = 'Este navegador ou modo de navegação não oferece suporte a notificações push da Fabi Bot.';
+      cardNote.textContent = 'Tente em um navegador atualizado e com notificações habilitadas.';
+      cardAction.hidden = true;
+      cardStatus.textContent = 'Push não suportado neste ambiente.';
+    } else if (state === 'pending') {
+      cardTitle.textContent = 'Quase lá: confirme sua inscrição';
+      cardText.textContent = 'A permissão do navegador foi concedida, mas o serviço ainda não confirmou a inscrição push.';
+      cardNote.textContent = 'Tente mais uma vez; a inscrição só será considerada ativa após a confirmação.';
+      cardAction.textContent = 'Tentar novamente';
+      cardStatus.textContent = 'Inscrição ainda não confirmada.';
+    } else {
+      cardTitle.textContent = 'Ative os avisos da sua Fabi';
+      cardText.textContent = nativePerm() === 'granted'
+        ? 'A permissão do navegador já está liberada; falta concluir a inscrição push para este navegador.'
+        : 'Receba avisos importantes, como sessão offline ou aluguel perto do vencimento, neste navegador.';
+      cardNote.textContent = 'O pedido de permissão só aparece quando você tocar no botão. Você pode mudar essa escolha nas configurações do navegador.';
+      cardAction.textContent = nativePerm() === 'granted' ? 'Concluir ativação' : 'Ativar avisos';
+      cardStatus.textContent = nativePerm() === 'granted' ? 'Permissão liberada; inscrição pendente.' : 'Ainda não há inscrição confirmada.';
+    }
+  }
+
   function setUI(state) {
+    updateCard(state);
     wrap.classList.add('is-visible');
     btn.classList.remove('fb-float-on', 'fb-float-denied', 'fb-float-pulse');
     var label = btn.querySelector('.fb-float-label');
@@ -5964,7 +6050,7 @@ $(document).ready(function() {
     var icon = btn.querySelector('.fb-bell-wrap i');
     var dot = btn.querySelector('.fb-dot');
 
-    if (state === 'hidden') {
+    if (state === 'hidden' || state === 'unsupported') {
       wrap.classList.remove('is-visible');
       wrap.style.display = 'none';
       return;
@@ -6014,8 +6100,9 @@ $(document).ready(function() {
         }
       } catch (e) {}
 
-      if (optedIn || perm === 'granted') setUI('on');
+      if (!pushSupported()) setUI('unsupported');
       else if (perm === 'denied') setUI('denied');
+      else if (optedIn) setUI('on');
       else setUI('need');
     } catch (e) {
       setUI('need');
@@ -6024,12 +6111,9 @@ $(document).ready(function() {
 
   async function loginUser(OneSignal) {
     try {
-      var raw = localStorage.getItem('fabi_session') || localStorage.getItem('neconecta_user_session');
-      if (!raw || !OneSignal || !OneSignal.login) return;
-      var s = JSON.parse(raw);
-      var ext = String((s && (s.id || s.numero || s.email)) || '').trim();
-      if (ext) await OneSignal.login(ext);
-    } catch (e) {}
+      accountLinked = await window.fabiVincularOneSignalConectar(OneSignal);
+      return accountLinked;
+    } catch (e) { accountLinked = false; return false; }
   }
 
   async function pedirPermissao() {
@@ -6043,86 +6127,54 @@ $(document).ready(function() {
         setUI('denied');
         return;
       }
+      if (!pushSupported()) {
+        setUI('unsupported');
+        return;
+      }
 
       var OneSignal = osReady;
-      // Espera OneSignal um pouco se ainda não veio
-      if (!OneSignal && window.OneSignalDeferred) {
-        await new Promise(function (resolve) {
-          var done = false;
-          window.OneSignalDeferred.push(async function (OS) {
-            osReady = OS;
-            OneSignal = OS;
-            done = true;
-            resolve();
-          });
-          setTimeout(function () { if (!done) resolve(); }, 2500);
-        });
-        OneSignal = osReady || OneSignal;
+      if (!OneSignal) {
+        setUI('need');
+        toast('O serviço de notificações ainda está carregando. Tente novamente em instantes.', 'info');
+        return;
       }
 
-      toast('Abrindo pedido de notificação…', 'info');
-
-      var ok = false;
-
-      // 1) OneSignal Slidedown forçado (mesmo quem recusou antes)
-      if (OneSignal && OneSignal.Slidedown) {
-        try {
-          if (typeof OneSignal.Slidedown.promptPush === 'function') {
-            await OneSignal.Slidedown.promptPush({ force: true });
-            ok = true;
-          }
-        } catch (e1) {
-          console.warn('Slidedown.promptPush', e1);
+      if (perm !== 'granted') {
+        if (!OneSignal.Notifications || typeof OneSignal.Notifications.requestPermission !== 'function') {
+          throw new Error('Não foi possível abrir a permissão de notificações neste navegador.');
         }
+        await OneSignal.Notifications.requestPermission();
       }
-
-      // 2) OneSignal Notifications API
-      if (!ok && OneSignal && OneSignal.Notifications) {
-        try {
-          if (typeof OneSignal.Notifications.requestPermission === 'function') {
-            await OneSignal.Notifications.requestPermission(true);
-            ok = true;
-          }
-        } catch (e2) {
-          console.warn('Notifications.requestPermission', e2);
-        }
-      }
-
-      // 3) Nativo do navegador (sempre tenta se ainda default)
-      if (nativePerm() === 'default' && typeof Notification !== 'undefined' && Notification.requestPermission) {
-        try {
-          var r = await Notification.requestPermission();
-          ok = ok || r === 'granted';
-        } catch (e3) {
-          console.warn('Notification.requestPermission', e3);
-        }
-      }
-
-      if (OneSignal) await loginUser(OneSignal);
-      await refreshFromOS(OneSignal);
 
       perm = nativePerm();
-      if (perm === 'granted') {
-        toast('Notificações ativas! Você será avisado se a sessão cair.', 'success');
-        try {
-          if (OneSignal && typeof Notification !== 'undefined') {
-            // feedback visual imediato
-            new Notification('Fabi Bot', {
-              body: 'Pronto! Avisos de sessão e aluguel ativados.',
-              icon: '/icon-192.png'
-            });
-          }
-        } catch (e) {}
-      } else if (perm === 'denied') {
+      if (perm === 'denied') {
         if (help) help.classList.add('open');
         setUI('denied');
         toast('Permissão negada. Siga os passos na tela para liberar.', 'error');
-      } else {
-        toast('Se o pedido não apareceu, verifique se o site está em HTTPS e tente de novo.', 'info');
+        return;
+      }
+      if (perm !== 'granted') {
         setUI('need');
+        toast('A permissão não foi concedida. Você pode tentar novamente quando quiser.', 'info');
+        return;
+      }
+
+      if (typeof OneSignal.setConsentGiven === 'function') await OneSignal.setConsentGiven(true);
+      await loginUser(OneSignal);
+      var pushSubscription = OneSignal.User && OneSignal.User.PushSubscription;
+      if (!pushSubscription || typeof pushSubscription.optIn !== 'function') {
+        throw new Error('O serviço não confirmou a inscrição push. Tente novamente.');
+      }
+      await pushSubscription.optIn();
+      await refreshFromOS(OneSignal);
+      if (pushSubscription.optedIn) toast('Inscrição confirmada! Os avisos estão ativos neste navegador.', 'success');
+      else {
+        setUI('pending');
+        toast('A permissão foi dada, mas a inscrição ainda não foi confirmada. Tente novamente.', 'info');
       }
     } catch (err) {
       console.error('pedirPermissao', err);
+      setUI(nativePerm() === 'denied' ? 'denied' : 'pending');
       toast('Erro ao pedir notificação. Recarregue a página e tente outra vez.', 'error');
     } finally {
       busy = false;
@@ -6135,6 +6187,14 @@ $(document).ready(function() {
     e.preventDefault();
     e.stopPropagation();
     pedirPermissao();
+  });
+  window.fabiAtivarNotificacoes = pedirPermissao;
+  if (cardAction) cardAction.addEventListener('click', function () {
+    if (card.dataset.state === 'denied') {
+      if (help) help.classList.add('open');
+      return;
+    }
+    if (card.dataset.state !== 'on') pedirPermissao();
   });
 
   var closeBtn = document.getElementById('fbBubbleClose');
@@ -6157,13 +6217,14 @@ $(document).ready(function() {
   }
 
   // Estado inicial
-  if (nativePerm() === 'granted') setUI('on');
+  if (!pushSupported()) setUI('unsupported');
   else if (nativePerm() === 'denied') setUI('denied');
   else setUI('need');
 
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.OneSignalDeferred.push(async function (OneSignal) {
     osReady = OneSignal;
+    accountLinked = await loginUser(OneSignal);
     await refreshFromOS(OneSignal);
     try {
       if (OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.addEventListener) {
@@ -6393,13 +6454,8 @@ body.light-mode .fb25-yt-card-alt .fb26-yt-watch { color:#1557ac; }
   }catch(err){target.textContent='⚠️ Não foi possível consultar vagas; o servidor validará a disponibilidade ao cadastrar.';btn.disabled=false;}
  }
  window.fabi58InscreverAviso=function(){
-   if(!window.OneSignalDeferred || !Array.isArray(window.OneSignalDeferred)){
-     alert('As notificações não estão disponíveis neste navegador. Acompanhe o canal oficial.');return;
-   }
-   window.OneSignalDeferred.push(async function(OneSignal){
-     try{await OneSignal.Notifications.requestPermission();alert('Se você autorizou as notificações, receberá os próximos avisos da Fabi Bot. Acompanhe também o canal oficial.');}
-     catch{alert('Não foi possível ativar as notificações. Acompanhe o canal oficial.');}
-   });
+   if (typeof window.fabiAtivarNotificacoes === 'function') return window.fabiAtivarNotificacoes();
+   alert('O serviço de notificações ainda está carregando. Tente novamente em instantes.');
  };
  document.addEventListener('DOMContentLoaded',()=>{
   const query=new URLSearchParams(location.search);
