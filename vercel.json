@@ -267,7 +267,7 @@
     },
     {
       "source": "/figurinhas/:id",
-      "destination": "/figurinhas.html?sticker=:id"
+      "destination": "/api/figurinhas-seo?id=:id"
     },
     {
       "source": "/sitemap-grupos.xml",
