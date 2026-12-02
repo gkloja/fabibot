@@ -242,6 +242,10 @@
       "destination": "http://br2.bronxyshost.com:4009/figurinhas_creator/:path*"
     },
     {
+      "source": "/figurinhas_media/:path*",
+      "destination": "http://br2.bronxyshost.com:4009/figurinhas_media/:path*"
+    },
+    {
       "source": "/api/figurinhas/boosts",
       "destination": "/api/fabi-sticker-boost?route=active"
     },
