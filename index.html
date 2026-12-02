@@ -9214,9 +9214,9 @@ const CFG_DESCRICOES = {
   antispam: "Detecta comportamento de spam e aplica a ação de moderação configurada.",
   antinotas: "Bloqueia anúncios, vendas e divulgações conforme as regras do grupo.",
   antiporno: "Reforça a proteção contra links e conteúdos pornográficos.",
-  simi1: "Ativa respostas do chatbot com a personalidade e a voz feminina da Fabi.",
-  fabidomal: "Ativa respostas do chatbot com a personalidade e a voz masculina da Fabi.",
-  fabimeme: "Ativa respostas do chatbot com uma personalidade voltada para memes e brincadeiras.",
+  simi1: "Ativa respostas do chatbot com a personalidade e a voz feminina da Fabi. Ao ativar, os outros chatbots são desligados automaticamente.",
+  fabidomal: "Ativa respostas do chatbot com a personalidade e a voz masculina da Fabi. Ao ativar, os outros chatbots são desligados automaticamente.",
+  fabimeme: "Ativa respostas do chatbot com uma personalidade voltada para memes e brincadeiras. Ao ativar, os outros chatbots são desligados automaticamente.",
   autosticker: "Transforma imagens e mídias compatíveis em figurinhas automaticamente.",
   autoSoundSticker: "Cria figurinhas sonoras a partir de áudios curtos, com limite de até 10 segundos.",
   antigemido: "Identifica figurinhas sonoras cadastradas pelo dono como inadequadas, remove a mensagem e aplica advertências. Requer a Fabi como administradora.",
@@ -9224,7 +9224,7 @@ const CFG_DESCRICOES = {
   sistemGold: "Ativa o modo RPG, com Golds, evolução e recursos do universo da Fabi.",
   pokemonAuto: "Ativa avisos de Boss e figurinhas automáticas do sistema Pokémon.",
   nsfw: "Verifica links suspeitos e reforça a proteção do grupo contra conteúdo adulto.",
-  registrarFIGUS: "Envia boas-vindas especiais com figurinhas para novos participantes.",
+  registrarFIGUS: "Envia boas-vindas especiais com figurinhas para novos participantes. Ao ativar, os outros modos de boas-vindas são desligados automaticamente.",
   autodl: "Baixa automaticamente mídias compatíveis enviadas no grupo.",
   Odelete: "Baixa vídeos enviados no grupo para facilitar o acesso ao conteúdo.",
   autoaudio: "Converte vídeos enviados no grupo em áudio MP3, respeitando o limite do sistema.",
@@ -9261,6 +9261,56 @@ const CFG_ORDEM = (function () {
     return CFG_ORDEM_BASE.indexOf(a) - CFG_ORDEM_BASE.indexOf(b);
   });
 })();
+
+const CFG_CHATBOT_EXCLUSIVO = Object.freeze(["simi1", "fabidomal", "fabimeme"]);
+const CFG_BEMVINDO_EXCLUSIVO = Object.freeze(["registrarFIGUS", "bemvindo1", "bemvindo2"]);
+function cfgBuscarCheckboxConfig(nome) {
+  for (const checkbox of document.querySelectorAll('#configForm .config-checkbox')) {
+    if (checkbox.dataset.configName === nome) return checkbox;
+  }
+  return null;
+}
+function cfgAtualizarStatusCheckbox(checkbox) {
+  if (!checkbox) return;
+  const status = document.getElementById('status-' + checkbox.dataset.configName);
+  if (status) {
+    status.textContent = checkbox.checked ? 'Ativo' : 'Inativo';
+    status.className = 'fz-cfg-status ' + (checkbox.checked ? 'on' : 'off');
+  }
+}
+function cfgGrupoExclusivo(nome) {
+  if (CFG_CHATBOT_EXCLUSIVO.includes(nome)) return CFG_CHATBOT_EXCLUSIVO;
+  if (CFG_BEMVINDO_EXCLUSIVO.includes(nome)) return CFG_BEMVINDO_EXCLUSIVO;
+  return null;
+}
+function cfgSelecionarExclusivoUi(grupo, selecionado) {
+  const snapshot = [];
+  if (!grupo) return snapshot;
+  grupo.forEach(nome => {
+    const checkbox = cfgBuscarCheckboxConfig(nome);
+    if (!checkbox) return;
+    snapshot.push({ checkbox, checked: checkbox.checked });
+    checkbox.checked = nome === selecionado;
+    cfgAtualizarStatusCheckbox(checkbox);
+  });
+  return snapshot;
+}
+function cfgRestaurarExclusivosUi(snapshot) {
+  (snapshot || []).forEach(item => {
+    if (!item || !item.checkbox) return;
+    item.checkbox.checked = item.checked;
+    cfgAtualizarStatusCheckbox(item.checkbox);
+  });
+}
+function cfgNormalizarExclusivosUi() {
+  [CFG_CHATBOT_EXCLUSIVO, CFG_BEMVINDO_EXCLUSIVO].forEach(grupo => {
+    const selecionado = grupo.find(nome => {
+      const checkbox = cfgBuscarCheckboxConfig(nome);
+      return !!(checkbox && checkbox.checked);
+    });
+    if (selecionado) cfgSelecionarExclusivoUi(grupo, selecionado);
+  });
+}
 
 function cfgAplicarPlanoV55(plano){
  cfgPlanoAtualV55=plano==='free'?'free':'pro';
@@ -9308,10 +9358,18 @@ function cfgRenderizarOpcoes(cfg0) {
   const grid = document.getElementById("checkboxGrid");
   if (!grid) return;
   const wellcome = Array.isArray(cfg0.wellcome) ? cfg0.wellcome : [{}, {}];
+  const chatbotAtivo = CFG_CHATBOT_EXCLUSIVO.find(config => !!cfg0[config]) || null;
+  const bemvindoAtivo = cfg0.registrarFIGUS ? 'registrarFIGUS' :
+    (wellcome[0] && wellcome[0].bemvindo1) ? 'bemvindo1' :
+    (wellcome[1] && wellcome[1].bemvindo2) ? 'bemvindo2' : null;
   let html = "";
   CFG_ORDEM.forEach(config => {
     const freeLocked=cfgPlanoAtualV55==='free' && !CFG_FREE_V55.has(config);
-    const on = !freeLocked && !!cfg0[config];
+    const on = !freeLocked && (CFG_CHATBOT_EXCLUSIVO.includes(config)
+      ? chatbotAtivo === config
+      : config === 'registrarFIGUS'
+        ? bemvindoAtivo === 'registrarFIGUS'
+        : !!cfg0[config]);
     const badge = CFG_BADGES[config] === "hot" ? '<span class="fz-cfg-badge fz-cfg-badge-hot">🔥 Hot</span>' :
                   CFG_BADGES[config] === "novo" ? '<span class="fz-cfg-badge fz-cfg-badge-novo">🆕 Novo</span>' : "";
     const help = CFG_DESCRICOES[config] ? `<small class="fabi-pokeauto-hint">${CFG_DESCRICOES[config]}</small>` : '';
@@ -9328,10 +9386,11 @@ function cfgRenderizarOpcoes(cfg0) {
       </div>
     </div>`;
   });
-  const bv1 = cfgPlanoAtualV55!=='free' && !!(wellcome[0] && wellcome[0].bemvindo1);
-  const bv2 = cfgPlanoAtualV55!=='free' && !!(wellcome[1] && wellcome[1].bemvindo2);
+  const bv1 = cfgPlanoAtualV55!=='free' && bemvindoAtivo === 'bemvindo1';
+  const bv2 = cfgPlanoAtualV55!=='free' && bemvindoAtivo === 'bemvindo2';
   html += `<div class="fz-cfg-item ${cfgPlanoAtualV55==='free'?'fabi-v55-pro-only':''}" id="group-bemvindo1">
     <label for="bemvindo1">🎶 Boas-Vindas com Áudio</label>
+    <small class="fabi-pokeauto-hint">Ativar este modo desliga automaticamente as boas-vindas por texto/imagem e por figurinhas.</small>
     <div class="fz-cfg-item-row">
       <label class="fz-cfg-switch">
         <input type="checkbox" name="bemvindo1" id="bemvindo1" class="config-checkbox"
@@ -9343,6 +9402,7 @@ function cfgRenderizarOpcoes(cfg0) {
   </div>
   <div class="fz-cfg-item ${cfgPlanoAtualV55==='free'?'fabi-v55-pro-only':''}" id="group-bemvindo2">
     <label for="bemvindo2">📝 Boas-Vindas com Texto e Imagem</label>
+    <small class="fabi-pokeauto-hint">Ativar este modo desliga automaticamente as boas-vindas por áudio e por figurinhas.</small>
     <div class="fz-cfg-item-row">
       <label class="fz-cfg-switch">
         <input type="checkbox" name="bemvindo2" id="bemvindo2" class="config-checkbox"
@@ -9574,6 +9634,7 @@ async function cfgSalvarTodas() {
     if (typeof Swal !== "undefined") Swal.fire("Atenção", "Selecione um grupo.", "warning");
     return;
   }
+  cfgNormalizarExclusivosUi();
   const body = { grupoID, ...cfgAuthBody() };
   document.querySelectorAll("#checkboxGrid .config-checkbox:not(:disabled)").forEach(cb => {
     body[cb.dataset.configName] = cb.checked ? "on" : "off";
@@ -10110,6 +10171,7 @@ function cfgToastRapido(icon, title) {
     }
 }
 function cfgPainelIniciarListeners() {
+    cfgNormalizarExclusivosUi();
     document.querySelectorAll('#configForm .config-checkbox').forEach(checkbox => {
         if (checkbox.dataset.cfgBound === '1') return;
         checkbox.dataset.cfgBound = '1';
@@ -10127,6 +10189,11 @@ function cfgPainelIniciarListeners() {
                 cfgToastRapido('error', 'Selecione um grupo primeiro');
                 return;
             }
+
+            const grupoExclusivo = isChecked ? cfgGrupoExclusivo(configName) : null;
+            const estadoExclusivoAnterior = grupoExclusivo
+                ? cfgSelecionarExclusivoUi(grupoExclusivo, configName)
+                : [];
 
             const statusSpan = document.getElementById('status-' + configName);
             if (statusSpan) {
@@ -10162,6 +10229,7 @@ function cfgPainelIniciarListeners() {
                     statusSpan.textContent = this.checked ? 'Ativo' : 'Inativo';
                     statusSpan.className = 'fz-cfg-status ' + (this.checked ? 'on' : 'off');
                 }
+                cfgRestaurarExclusivosUi(estadoExclusivoAnterior);
                 cfgToastRapido('error', (e && e.message) ? e.message : 'Falha ao salvar configuração');
             });
         });
