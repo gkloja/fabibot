@@ -1,0 +1,26 @@
+# Correção da Loja Pokémon (backend externo)
+
+O backend `connect.js` fica no servidor SFTP e não faz parte deste repositório GitHub. Este arquivo registra o escopo e o resultado da alteração remota; não é um patch executável.
+
+## Alterações aplicadas
+
+- `resources.golds` agora projeta o valor global de Golds, evitando manter a cópia antiga quando a propriedade já existia.
+- Os preços de Pokébolas, itens e pesquisas Pokémon foram multiplicados por 10 no backend, mantendo o backend como fonte dos valores cobrados:
+
+| Item | Preço anterior | Preço aplicado |
+|---|---:|---:|
+| 5 Poké Balls | 180 | 1.800 |
+| 2 Great Balls | 330 | 3.300 |
+| 1 Ultra Ball | 480 | 4.800 |
+| Ticket de Treino | 630 | 6.300 |
+| +2 Energia | 260 | 2.600 |
+| Pesquisa comum | 1.000 | 10.000 |
+| Pesquisa incomum | 2.100 | 21.000 |
+| Pesquisa rara | 5.100 | 51.000 |
+| Pesquisa épica | 12.750 | 127.500 |
+
+## Verificação e limites
+
+A alteração remota foi feita após validar cada trecho de origem uma única vez e passar `node --check`. O arquivo remoto foi relido e conferido por SHA-256 (`a46acaa8d3d346d0d4745604829675a7c440cf094ff505784f157bb03f7846b5`). Foi mantido backup remoto `connect.js.pre-pokemon-balance-2c97f444.bak`.
+
+Nenhum dado de usuário, saldo persistido, compra ou transação foi alterado. A atualização do arquivo no servidor foi confirmada; não foi possível confirmar por SFTP se o processo ativo recarregou o arquivo ou se é necessário reiniciar o serviço. O frontend está na branch `manus/pokemon-balance-prices-20261203` deste repositório.
