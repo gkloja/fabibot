@@ -2316,6 +2316,25 @@ footer{ position:relative; z-index:1 !important; padding-bottom:calc(84px + env(
   </div>
 
   <div id="viewHome">
+    <section class="empire-hero" aria-labelledby="empireHeroTitle">
+      <div class="eh-copy">
+        <div class="eh-eyebrow"><span class="eh-live-dot"></span> FABI BOT <b>/</b> GOLD EMPIRE LIVE</div>
+        <h1 id="empireHeroTitle">Construa um império.<br><em>Faça cada Gold valer.</em></h1>
+        <p>Seu saldo, seus grupos e sua reputação em uma central premium sincronizada com o WhatsApp.</p>
+        <div class="eh-actions">
+          <button type="button" class="btn btn-gold eh-play" data-open-game="tiger">Entrar na Arena <span>↗</span></button>
+          <button type="button" class="btn btn-ghost" id="heroBuyGolds">Comprar Golds</button>
+        </div>
+        <div class="eh-proof"><span>◈</span> Saldo protegido por grupo <i></i> <span>◷</span> Atualização em tempo real</div>
+      </div>
+      <div class="eh-orbit" aria-hidden="true">
+        <div class="eh-halo halo-a"></div><div class="eh-halo halo-b"></div>
+        <div class="eh-coin"><span>G</span><small>GOLD</small></div>
+        <div class="eh-chip chip-one"><b>+ RANK</b><small>suba hoje</small></div>
+        <div class="eh-chip chip-two"><b>LIVE</b><small>economia ativa</small></div>
+        <div class="eh-stars">✦　·　✧　·　✦</div>
+      </div>
+    </section>
 <div class="banner cq-ban">
       <div style="flex:1;min-width:180px">
         <div class="page-kicker">Gold Empire · Live</div>
@@ -2779,6 +2798,24 @@ footer{ position:relative; z-index:1 !important; padding-bottom:calc(84px + env(
 }
 [data-theme="light"] .ge-season-toast .stat{background:rgba(15,23,42,.04);border-color:rgba(15,23,42,.08)}
 [data-theme="light"] .ge-season-toast .btn-ghost{color:#334155;border-color:rgba(15,23,42,.12)}
+
+/* === GOLD EMPIRE 2026 / premium command-center layer === */
+.empire-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);align-items:center;min-height:330px;overflow:hidden;margin:2px 0 18px;padding:38px 42px;border:1px solid rgba(234,215,162,.22);border-radius:30px;background:linear-gradient(115deg,rgba(25,30,34,.97),rgba(14,17,23,.94) 58%,rgba(36,29,17,.92));box-shadow:0 30px 80px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.08)}
+.empire-hero:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 8% 110%,rgba(79,212,168,.14),transparent 38%),radial-gradient(ellipse at 90% 16%,rgba(234,215,162,.18),transparent 32%)}
+.empire-hero:after{content:'';position:absolute;z-index:-1;right:0;bottom:0;width:58%;height:100%;opacity:.23;background:linear-gradient(135deg,transparent 22%,rgba(234,215,162,.15) 22.3%,transparent 22.7%),linear-gradient(45deg,transparent 38%,rgba(79,212,168,.13) 38.3%,transparent 38.7%);background-size:76px 76px;mask-image:linear-gradient(90deg,transparent,black)}
+.eh-copy{position:relative;z-index:3;max-width:590px}.eh-eyebrow{display:flex;align-items:center;gap:8px;color:var(--gold2);font:700 10px/1 var(--mono);letter-spacing:1.45px}.eh-eyebrow b{color:rgba(234,215,162,.4);font-weight:500}.eh-live-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(79,212,168,.12),0 0 16px var(--mint);animation:blink 1.8s infinite}
+.empire-hero h1{margin:17px 0 12px;color:#fff;font:700 clamp(34px,4.2vw,58px)/.94 var(--display);letter-spacing:-1.3px;text-wrap:balance}.empire-hero h1 em{font-style:italic;color:var(--gold2);font-weight:600}.empire-hero p{max-width:470px;color:#b4b7b1;font-size:14px;line-height:1.7}.eh-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.eh-actions .btn{width:auto;padding:13px 18px;border-radius:12px}.eh-play span{display:inline-block;margin-left:8px;font-size:16px;transition:transform .2s}.eh-play:hover span{transform:translate(3px,-3px)}.eh-proof{display:flex;align-items:center;gap:9px;margin-top:22px;color:#858e87;font:600 9px/1.2 var(--mono);letter-spacing:.15px;text-transform:uppercase}.eh-proof span{color:var(--gold2);font-size:13px}.eh-proof i{width:4px;height:4px;border-radius:50%;background:rgba(234,215,162,.35)}
+.eh-orbit{position:relative;min-height:250px;display:grid;place-items:center}.eh-halo{position:absolute;border-radius:50%;border:1px solid rgba(234,215,162,.25);transform:rotate(-18deg)}.halo-a{width:248px;height:116px;box-shadow:0 0 36px rgba(212,179,106,.12);animation:ehSpin 16s linear infinite}.halo-b{width:176px;height:176px;border-color:rgba(79,212,168,.25);transform:rotate(33deg);animation:ehSpin 21s linear infinite reverse}.eh-coin{position:relative;z-index:2;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;color:#2c210e;background:radial-gradient(circle at 32% 25%,#fff1b9 0 9%,#ead7a2 28%,#bd8b2d 66%,#704d16 100%);border:5px solid rgba(255,239,174,.42);box-shadow:0 0 0 8px rgba(212,179,106,.08),0 20px 44px rgba(0,0,0,.44),inset -12px -13px 22px rgba(80,45,0,.24),inset 8px 8px 16px rgba(255,255,255,.38);transform:rotate(-12deg);animation:ehFloat 4.8s ease-in-out infinite}.eh-coin span{font:700 65px/.7 var(--display);text-shadow:1px 2px rgba(255,255,255,.35)}.eh-coin small{margin-top:-4px;font:800 8px/1 var(--mono);letter-spacing:2px}.eh-chip{position:absolute;z-index:4;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid rgba(234,215,162,.2);border-radius:12px;background:rgba(16,19,23,.84);backdrop-filter:blur(10px);box-shadow:0 12px 26px rgba(0,0,0,.28)}.eh-chip b{font:800 10px var(--mono);color:var(--gold2);letter-spacing:.5px}.eh-chip small{color:#8f988f;font-size:9px}.chip-one{top:33px;right:4px}.chip-two{bottom:28px;left:3px}.chip-two b{color:var(--mint)}.eh-stars{position:absolute;right:23px;bottom:8px;color:rgba(234,215,162,.55);font-size:13px;letter-spacing:4px}
+@keyframes ehFloat{0%,100%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(-7deg) translateY(-8px)}}@keyframes ehSpin{to{transform:rotate(342deg)}}
+/* visual hierarchy: cards feel like a product, not a list */
+.viewApp .banner.cq-ban{border-color:rgba(234,215,162,.16);background:linear-gradient(100deg,rgba(212,179,106,.1),rgba(79,212,168,.05),rgba(255,255,255,.025));box-shadow:0 16px 40px rgba(0,0,0,.16)}
+.viewApp .zone{border-color:rgba(255,255,255,.08);background:linear-gradient(145deg,rgba(18,22,29,.9),rgba(12,14,19,.96));box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.viewApp .zone-head{padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.055)}
+.viewApp .zone-head h2{font-family:var(--display);font-size:23px;letter-spacing:.1px}.viewApp .zone-head p{font-size:11px;color:#89928d}.viewApp .zone-badge{letter-spacing:1.1px;border-radius:999px}
+.viewApp .games{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.viewApp .gbtn{position:relative;min-height:142px;padding:17px 14px 15px;border:1px solid rgba(255,255,255,.075);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.018));overflow:hidden}.viewApp .gbtn:after{content:'';position:absolute;right:-20px;bottom:-28px;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,rgba(234,215,162,.14),transparent 68%);pointer-events:none}.viewApp .gbtn .ico{display:grid;place-items:center;width:48px;height:48px;margin-bottom:17px;border-radius:14px;font-size:24px;background:rgba(234,215,162,.1);box-shadow:inset 0 1px rgba(255,255,255,.12)}.viewApp .gbtn strong{font-size:13px}.viewApp .gbtn span:last-child{margin-top:6px;font-size:10px;color:#8e9791}.viewApp .gbtn:hover{transform:translateY(-5px) scale(1.01);border-color:rgba(234,215,162,.34);box-shadow:0 18px 32px rgba(0,0,0,.28)}
+@media(max-width:820px){.empire-hero{grid-template-columns:1fr;padding:30px 26px;min-height:430px}.eh-orbit{position:absolute;right:-50px;bottom:-32px;opacity:.7;transform:scale(.82)}.eh-copy{max-width:90%}.viewApp .games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.empire-hero{min-height:500px;margin-left:-4px;margin-right:-4px;padding:26px 20px;border-radius:24px}.empire-hero h1{font-size:42px}.empire-hero p{font-size:12px;max-width:300px}.eh-proof{max-width:250px;flex-wrap:wrap;line-height:1.5}.eh-orbit{right:-78px;bottom:-24px;transform:scale(.73)}.viewApp .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.viewApp .gbtn{min-height:132px;padding:14px 11px}.viewApp .gbtn .ico{width:42px;height:42px;font-size:21px;margin-bottom:13px}.viewApp .gbtn strong{font-size:12px}.viewApp .zone-head h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.eh-coin,.eh-halo,.eh-live-dot{animation:none!important}}
 </style>
 <div class="ge-season" id="geSeasonCard" aria-live="polite">
   <div class="ge-season-top">
@@ -6115,5 +6152,8 @@ bootSSO();
 })();
 </script>
 
+<script>
+(function(){var b=document.getElementById('heroBuyGolds');var n=document.getElementById('navBuyGolds');if(b&&n)b.addEventListener('click',function(){n.click()});})();
+</script>
 </body>
 </html>
