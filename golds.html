@@ -2,6 +2,19 @@
 <html lang="pt-BR">
 <head>
 <script>
+// Ponte compatível: favoritos e links antigos continuam funcionando, mas a
+// experiência principal agora fica no Pokémon Adventure/PokéGolds.
+(function(){
+  try{
+    var target=new URL('/pokemon.html',location.origin);
+    target.searchParams.set('tab','shop');
+    target.searchParams.set('legacy','golds');
+    if(location.search){var q=new URLSearchParams(location.search);if(q.get('grupo'))target.searchParams.set('grupo',q.get('grupo'));}
+    location.replace(target.href);
+  }catch(_){location.href='/pokemon.html?tab=shop&legacy=golds';}
+})();
+</script>
+<script>
 (function(){
   try{
     var t=localStorage.getItem("theme");
@@ -23,17 +36,17 @@
 
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
-<title>Gold Empire · Fabi Bot | Economia, Jogos e Ranking</title>
+<title>PokéGolds · Fabi Bot | Golds globais e Pokémon Adventure</title>
 <meta name="theme-color" content="#0a0b0f"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
-<meta property="og:title" content="Gold Empire · Fabi Bot"/>
-<meta property="og:description" content="Economia, jogos e ranking — Golds 1:1 com o WhatsApp."/>
+<meta property="og:title" content="PokéGolds · Fabi Bot"/>
+<meta property="og:description" content="Seu saldo global de Golds, ranking e Pokémon Adventure em um só lugar."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://www.fabibot.com.br/golds"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="mobile-web-app-capable" content="yes"/>
-<meta name="description" content="Gold Empire — economia live, jogos, ranking e conquistas da Fabi Bot. Golds 1:1 com o WhatsApp. App premium mobile."/>
+<meta name="description" content="PokéGolds — saldo global, ranking e economia da Fabi Bot conectados ao Pokémon Adventure."/>
 <link rel="icon" href="/favicon-32x32.png"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
