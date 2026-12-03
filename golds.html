@@ -2285,6 +2285,16 @@ nav#geDock button[data-dock].on small{color:var(--mint)!important}
   nav#geDock button[data-dock]{height:64px!important;min-height:64px!important;border-radius:13px!important}.ge-dock button[data-dock] .di{width:27px!important;height:27px!important;font-size:15px!important}.ge-dock button[data-dock] span:not(.di){font-size:8px!important}.ge-dock button[data-dock] small{font-size:6px!important}
 }
 @media(max-width:390px){#viewApp .season-command-top{display:block!important}.season-countdown{display:inline-block!important;margin-top:12px!important}.season-title{font-size:19px!important}}
+
+/* === GAME HOME / mapa de modos mobile === */
+#viewApp #viewHome>.game-world{order:-4}
+.game-world{position:relative;overflow:hidden;margin:0 0 20px;padding:28px 30px 22px;border:1px solid rgba(105,240,193,.2);border-radius:30px;background:linear-gradient(145deg,#102b43 0%,#0a2038 62%,#0d3942 100%);box-shadow:0 28px 72px rgba(0,0,0,.25)}
+.game-world::before{content:'';position:absolute;right:-140px;top:-170px;width:480px;height:480px;border-radius:50%;border:1px solid rgba(105,240,193,.14);box-shadow:0 0 0 34px rgba(105,240,193,.025),0 0 0 68px rgba(105,240,193,.02);pointer-events:none}.game-world::after{content:'WORLD 01';position:absolute;right:28px;bottom:16px;color:rgba(184,240,255,.09);font:800 56px/1 var(--mono);letter-spacing:-4px;pointer-events:none}
+.game-world-head{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.game-eyebrow{display:flex;align-items:center;gap:8px;color:#8cebd8;font:800 9px var(--mono);letter-spacing:1.4px}.game-eyebrow span{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}.game-world h1{margin:13px 0 8px;color:#f2f8ff;font:800 clamp(34px,4.6vw,58px)/.96 var(--font);letter-spacing:-2.6px}.game-world h1 em{font-style:normal;color:var(--mint)}.game-world-head p{color:#9cb6c3;font-size:13px}.game-wallet{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:116px;padding:11px 13px;border:1px solid rgba(184,240,255,.25);border-radius:15px;background:rgba(4,18,32,.5);color:#dff8ff;font-family:inherit;cursor:pointer}.game-wallet span{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#b8f0ff,#69f0c1);color:#06202c;font-weight:900}.game-wallet b{font-size:10px}.game-wallet small{color:#81a5b5;font-size:8px}.world-status{position:relative;z-index:1;display:flex;align-items:center;gap:8px;margin-top:25px;color:#a6c3ce;font:800 9px var(--mono);letter-spacing:1px}.world-status b{color:#dff8ff}.world-status i{width:1px;height:13px;background:rgba(164,219,255,.25)}.world-pulse{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+.world-map{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:13px}.world-node{position:relative;min-width:0;min-height:122px;padding:15px 12px;text-align:left;border:1px solid rgba(164,219,255,.14);border-radius:18px;background:linear-gradient(145deg,rgba(19,57,81,.86),rgba(8,28,48,.9));color:#eafaff;font-family:inherit;cursor:pointer;transition:transform .2s,border-color .2s,background .2s;overflow:hidden}.world-node::after{content:'↗';position:absolute;right:11px;top:10px;color:#6b9aad;font-size:12px}.world-node:hover,.world-node:focus-visible{transform:translateY(-4px);border-color:rgba(105,240,193,.5);background:linear-gradient(145deg,rgba(24,76,91,.95),rgba(10,35,54,.98));outline:none}.world-node.node-main{grid-column:span 2;min-height:155px;background:linear-gradient(145deg,rgba(43,100,102,.95),rgba(10,42,57,.98));border-color:rgba(105,240,193,.45);box-shadow:0 12px 28px rgba(105,240,193,.1)}.node-icon{display:grid;place-items:center;width:36px;height:36px;margin-bottom:11px;border-radius:12px;background:rgba(105,240,193,.13);color:var(--mint);font:800 20px/1 var(--font)}.world-node b{display:block;font-size:14px}.world-node small{display:block;margin-top:4px;color:#88acba;font-size:10px}.world-node em{display:block;margin-top:13px;color:var(--mint);font:800 8px var(--mono);letter-spacing:1px;font-style:normal}.world-mission{position:relative;z-index:1;display:flex;align-items:center;gap:11px;margin-top:14px;padding:12px 14px;border:1px solid rgba(184,240,255,.16);border-radius:16px;background:rgba(4,17,30,.42)}.mission-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(105,240,193,.14);color:var(--mint)}.world-mission div{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.world-mission b{color:var(--mint);font:800 8px var(--mono);letter-spacing:1px}.world-mission strong{font-size:11px;color:#dff8ff}.world-mission .btn{width:auto;padding:10px 13px;font-size:9px}
+#viewApp .arena-zone{display:none!important}
+@media(max-width:760px){.game-world{padding:22px 15px 16px;border-radius:23px;margin-bottom:14px}.game-world::after{right:12px;bottom:12px;font-size:32px}.game-world-head{gap:10px}.game-world h1{font-size:31px;letter-spacing:-1.6px}.game-world-head p{font-size:11px}.game-wallet{min-width:92px;padding:9px}.world-status{margin-top:21px;font-size:8px}.world-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.world-node,.world-node.node-main{grid-column:auto;min-height:108px;padding:12px 10px}.world-node.node-main{grid-column:span 2;min-height:124px}.node-icon{width:31px;height:31px;margin-bottom:8px;font-size:17px}.world-node b{font-size:12px}.world-node small{font-size:9px}.world-node em{margin-top:10px;font-size:7px}.world-mission{align-items:flex-start;padding:10px}.world-mission strong{font-size:10px;line-height:1.25}.world-mission .btn{align-self:center;padding:9px 10px;font-size:8px}}
+@media(max-width:390px){.game-world-head{display:block}.game-wallet{position:absolute;right:0;top:0}.game-world h1{font-size:29px;padding-right:100px}.world-mission .btn{display:none}}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -2449,24 +2459,22 @@ nav#geDock button[data-dock].on small{color:var(--mint)!important}
   </div>
 
   <div id="viewHome">
-    <section class="empire-hero" aria-labelledby="empireHeroTitle">
-      <div class="eh-copy">
-        <div class="eh-eyebrow"><span class="eh-live-dot"></span> FABI BOT <b>/</b> GOLD EMPIRE LIVE</div>
-        <h1 id="empireHeroTitle">Construa um império.<br><em>Faça cada Gold valer.</em></h1>
-        <p>Seu saldo, seus grupos e sua reputação em uma central premium sincronizada com o WhatsApp.</p>
-        <div class="eh-actions">
-          <button type="button" class="btn btn-gold eh-play" data-open-game="tiger">Entrar na Arena <span>↗</span></button>
-          <button type="button" class="btn btn-ghost" id="heroBuyGolds">Comprar Golds</button>
-        </div>
-        <div class="eh-proof"><span>◈</span> Saldo protegido por grupo <i></i> <span>◷</span> Atualização em tempo real</div>
+    <section class="game-world" aria-labelledby="empireHeroTitle">
+      <div class="game-world-head">
+        <div><div class="game-eyebrow"><span></span> GOLD EMPIRE · CENTRAL DE JOGO</div><h1 id="empireHeroTitle">Escolha sua próxima<br><em>aventura.</em></h1><p>Jogue, acumule Golds e suba no ranking da temporada.</p></div>
+        <button type="button" class="game-wallet" id="heroBuyGolds"><span>+</span><b>Abastecer</b><small>comprar Golds</small></button>
       </div>
-      <div class="eh-orbit" aria-hidden="true">
-        <div class="eh-halo halo-a"></div><div class="eh-halo halo-b"></div>
-        <div class="eh-coin"><span>G</span><small>GOLD</small></div>
-        <div class="eh-chip chip-one"><b>+ RANK</b><small>suba hoje</small></div>
-        <div class="eh-chip chip-two"><b>LIVE</b><small>economia ativa</small></div>
-        <div class="eh-stars">✦　·　✧　·　✦</div>
+      <div class="world-status"><span class="world-pulse"></span><b>MAPA DO IMPÉRIO</b><i></i><span>7 modos disponíveis</span></div>
+      <div class="world-map" role="navigation" aria-label="Modos de jogo">
+        <button type="button" class="world-node node-main" data-open-game="tiger"><span class="node-icon">✦</span><b>Tiger</b><small>gire e ganhe</small><em>JOGAR</em></button>
+        <button type="button" class="world-node" data-open-game="crash"><span class="node-icon">↗</span><b>Foguete</b><small>alcance o pico</small><em>ABRIR</em></button>
+        <button type="button" class="world-node" data-open-game="fish"><span class="node-icon">◒</span><b>Pesca</b><small>busque raridades</small><em>ABRIR</em></button>
+        <button type="button" class="world-node" data-open-game="farm"><span class="node-icon">⌁</span><b>Fazenda</b><small>plante seu lucro</small><em>ABRIR</em></button>
+        <button type="button" class="world-node" data-open-game="raid"><span class="node-icon">⚔</span><b>Raid</b><small>conquiste Golds</small><em>ABRIR</em></button>
+        <button type="button" class="world-node" data-open-game="rank"><span class="node-icon">#</span><b>Ranking</b><small>dispute o topo</small><em>VER TOP</em></button>
+        <button type="button" class="world-node" data-open-game="conquistas"><span class="node-icon">◇</span><b>Conquistas</b><small>libere medalhas</small><em>COLEÇÃO</em></button>
       </div>
+      <div class="world-mission"><span class="mission-mark">◆</span><div><b>MISSÃO DO DIA</b><strong>Faça uma jogada e avance no mapa</strong></div><button type="button" class="btn btn-gold eh-play" data-open-game="tiger">COMEÇAR <span>↗</span></button></div>
     </section>
 
     <section class="season-command" id="geSeasonCard" aria-live="polite" aria-labelledby="geSeasonTitle">
