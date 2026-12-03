@@ -40,6 +40,7 @@
     const catCount = $('fg53CatCount');
     if (catCount) catCount.textContent = new Set(publicGroups.map(g => g.category || 'Outros')).size + ' categorias';
     renderFeaturedTop();
+    renderRecentTop();
     renderTrending();
     renderCategories();
   }
@@ -77,6 +78,19 @@
       const meta=el('div','fg53-featured-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('span','','👁 '+niceInt(g.views||g.clicks||0)+' visualizações'));
       copy.append(meta,el('p','',String(g.description||'Conheça esta comunidade.').slice(0,120)));
       const link=el('button','fg53-featured-link','Conhecer grupo ↗');link.type='button';link.onclick=()=>window.FabiGruposPublic?.openDetails?.(g.id);copy.append(link);card.append(photo,copy);root.append(card);
+    });
+  }
+  function renderRecentTop() {
+    const root=$('fg53RecentTop'); if(!root)return; const pair=featuredPair();
+    const recent=[...publicGroups].filter(g=>!pair.some(x=>String(x.id)===String(g.id))).sort((a,b)=>Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0)).slice(0,6);
+    root.replaceChildren();
+    if(!recent.length){root.append(el('div','fg53-recent-empty','Novos grupos publicados aparecerão aqui.'));return;}
+    recent.forEach(g=>{
+      const card=el('article','fg53-recent-card');const media=el('div','fg53-recent-photo');const url=safeUrl(g.photo);
+      if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();media.append(img)}
+      const copy=el('div','fg53-recent-copy');copy.append(el('span','fg53-recent-tag','NOVO NO CATÁLOGO'),el('h3','',g.name||'Comunidade'));
+      const meta=el('div','fg53-recent-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));copy.append(meta);
+      card.append(media,copy);card.addEventListener('click',()=>window.FabiGruposPublic?.openDetails?.(g.id));root.append(card);
     });
   }
   function renderTrending() {
