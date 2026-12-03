@@ -10,6 +10,7 @@ let portalOldHtmlOverflow=null;
 const $=(sel,root=document)=>root.querySelector(sel)||(root===document&&portalModal?.ownerDocument?.querySelector(sel))||null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const money=v=>'R$ '+Number(v||0).toFixed(2).replace('.',',');
+const fmt=v=>Number(v||0).toLocaleString('pt-BR');
 const dates=v=>v?new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const shortDate=v=>v?new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 const storage=key=>{try{return JSON.parse(localStorage.getItem(key)||'null')||{}}catch(_){return {}}};
@@ -231,7 +232,7 @@ function renderProducts(){
   const pool=Array.isArray(p.possibleSpecies)?p.possibleSpecies:[];
   const topChance=pool.length?chanceLabel(pool[0].chance):'—';
   const poolGrid=pool.length?`<div class="paid-pool-compact all-species-grid">${pool.map(x=>`<button type="button" class="paid-pool-row species-thumb paid-species-thumb" data-species="${Number(x.id)}" data-source-box="${esc(p.id)}" title="${esc(x.name)} · chance ${chanceLabel(x.chance)}"><span class="paid-mon">${speciesImage(x.id)}</span><span class="paid-mon-text"><span class="paid-mon-name">${esc(x.name||'Pokémon')}</span><small>${esc(String(x.rarity||'').replace(/^./,m=>m.toUpperCase()))} · ${x.owned?'Já tenho':'Ainda não tenho'}</small></span><b>${chanceLabel(x.chance)}</b></button>`).join('')}</div>`:'<div class="pool-unavailable">Catálogo de espécies indisponível. Atualize também o servidor Bronxy para a mesma versão.</div>';
-  return `<article class="free-box paid-box daily-tier ${esc(p.id)}"><div class="free-box-top paid-box-top">${boxImage(p.id,p.label)}<div><small>CAIXA COMUNITÁRIA · ${esc(p.tier||'CATÁLOGO')}</small><b>${esc(p.label)}</b><div class="paid-box-copy">${esc(p.description||'Caixa com sorteio real entre todas as espécies exibidas abaixo.')}</div></div></div><div class="free-box-meta paid-box-meta"><span>${pool.length||'—'} Pokémon possíveis</span><span>Maior chance: ${topChance}</span><span>1 drop aleatório por caixa</span></div><div class="paid-pool-label">Todos os Pokémon possíveis desta caixa</div>${poolGrid}<button class="btn secondary mini box-info" type="button" data-paid-details="${esc(p.id)}" ${pool.length?'':'disabled'}>Ver catálogo completo e gerar PIX</button><div class="free-box-footer paid-box-footer"><small>Sorteio real · nenhuma espécie é garantida. As probabilidades acima valem para cada caixa aberta.</small><div class="paid-price-block"><strong data-total-for="${esc(p.id)}">${money(p.price)}</strong><small class="price-caption">escolha a quantidade ao gerar o PIX</small></div><button class="btn primary" type="button" data-buy="${esc(p.id)}" ${pool.length?'':'disabled'}>Gerar PIX</button></div></article>`;
+  return `<article class="free-box paid-box daily-tier ${esc(p.id)}"><div class="free-box-top paid-box-top">${boxImage(p.id,p.label)}<div><small>CAIXA COMUNITÁRIA · ${esc(p.tier||'CATÁLOGO')}</small><b>${esc(p.label)}</b><div class="paid-box-copy">${esc(p.description||'Caixa com sorteio real entre todas as espécies exibidas abaixo.')}</div></div></div><div class="free-box-meta paid-box-meta"><span>${pool.length||'—'} Pokémon possíveis</span><span>Maior chance: ${topChance}</span><span>1 drop aleatório por caixa</span></div><div class="paid-pool-label">Todos os Pokémon possíveis desta caixa</div>${poolGrid}<button class="btn secondary mini box-info" type="button" data-paid-details="${esc(p.id)}" ${pool.length?'':'disabled'}>Ver catálogo completo · PIX ou Golds</button><div class="free-box-footer paid-box-footer"><small>Sorteio real · nenhuma espécie é garantida. <b>PIX é mais barato</b>; Golds são a alternativa com saldo global.</small><div class="paid-price-block"><strong data-total-for="${esc(p.id)}">PIX ${money(p.price)}</strong><small class="price-caption">Golds: ${fmt(p.goldPrice||0)} por caixa</small></div><button class="btn primary" type="button" data-buy="${esc(p.id)}" ${pool.length?'':'disabled'}>Comprar</button></div></article>`;
  }).join('');
  data.products.forEach(p=>syncQty(p.id,1));
 }
@@ -243,7 +244,7 @@ function paidModal(id){
 function purchaseModal(id,qty){
  const p=data.products.find(x=>x.id===id);if(!p)return toast('Caixa indisponível.',true);
  const total=Number(p.price||0)*normalizeQty(qty||1);
- modal(`<div class="purchase-hero">${boxImage(p.id,p.label)}<div><span class="section-label">COMPRA PIX</span><h3 id="modalTitle">${esc(p.label)}</h3><p>${esc(p.description||'Escolha quantas caixas deseja comprar nesta cobrança PIX.')}</p></div></div><div class="purchase-summary"><b>${esc(p.tier||'Caixa comunitária')} · ${money(p.price)} por caixa</b><small>Escolha quantas caixas deseja. Cada caixa comprada gera 1 drop aleatório, seguindo exatamente as chances exibidas no catálogo. Depois do PIX, a caixa fica guardada na sua carteira para você enviar ao grupo quando preferir.</small>${productQtyMarkup(p.id)}<span class="purchase-total-strong">Total desta cobrança: <b data-total-for="${esc(p.id)}">${money(total)}</b></span></div><div class="modal-actions"><button class="btn primary" data-buy-confirm="${esc(p.id)}" type="button">Gerar cobrança PIX</button><button class="btn secondary" data-paid-details="${esc(p.id)}" type="button">Voltar aos detalhes</button></div>`);
+ modal(`<div class="purchase-hero">${boxImage(p.id,p.label)}<div><span class="section-label">ESCOLHA COMO PAGAR</span><h3 id="modalTitle">${esc(p.label)}</h3><p>${esc(p.description||'Escolha quantas caixas deseja comprar.')}</p></div></div><div class="purchase-summary"><b>${esc(p.tier||'Caixa comunitária')} · PIX ${money(p.price)} por caixa</b><small>O <strong>PIX é mais barato</strong>. Golds são uma alternativa prática usando o saldo global, sem alterar as chances do sorteio.</small>${productQtyMarkup(p.id)}<span class="purchase-total-strong">PIX: <b data-total-for="${esc(p.id)}">${money(total)}</b> · Golds: <b>${fmt((p.goldPrice||0)*normalizeQty(qty||1))}</b></span></div><div class="modal-actions"><button class="btn primary" data-buy-confirm="${esc(p.id)}" type="button">Gerar cobrança PIX</button><button class="btn secondary" data-buy-golds="${esc(p.id)}" type="button">Pagar com Golds</button><button class="btn secondary" data-paid-details="${esc(p.id)}" type="button">Voltar aos detalhes</button></div>`);
  syncQty(p.id, normalizeQty(qty||1));
 }
 function groupOptions(v){
@@ -312,6 +313,12 @@ async function buy(id,qty){
   clearInterval(poll);poll=setInterval(()=>{if(activeTx===tx)checkPayment(tx,true)},6500);
  }catch(e){errorModal('Não foi possível gerar o PIX',e.message);toast('Erro ao criar PIX: '+e.message,true)}finally{busy=false}
 }
+async function buyGolds(id,qty){
+ if(!isLogged())return loginModal();if(busy)return toast('Já existe uma solicitação em andamento.');
+ const product=data.products.find(p=>p.id===id);if(!product||!product.goldPrice)return toast('Esta caixa não possui preço em Golds.',true);
+ const quantity=normalizeQty(qty||currentQty(id));busy=true;modal(`<div class="checkout-state"><div class="checkout-loader"></div><h3 id="modalTitle">Confirmando compra com Golds</h3><p>${quantity} caixa(s) · <b>${fmt(Number(product.goldPrice)*quantity)} Golds</b>.</p><small>O saldo global será debitado e os drops ficarão disponíveis na sua carteira.</small></div>`);
+ try{await api('shop/golds/create',{productId:id,quantity});closeModal();toast(`✅ Compra confirmada! ${quantity} caixa(s) liberada(s) na sua carteira.`);await load(true);setCatalogOpen(false);$('#minhacarteira')?.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){errorModal('Não foi possível concluir a compra',e.message)}finally{busy=false}
+}
 async function checkPayment(tx,silent=false){
  if(!tx)return;
  try{
@@ -346,6 +353,7 @@ function handleActionClick(e){
  const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-buy')){e.preventDefault();purchaseModal(b.dataset.buy,currentQty(b.dataset.buy,b.closest('.modal-panel')||document))}
  else if(b.hasAttribute('data-buy-confirm')){e.preventDefault();buy(b.dataset.buyConfirm,currentQty(b.dataset.buyConfirm,b.closest('.modal-panel')||document))}
+ else if(b.hasAttribute('data-buy-golds')){e.preventDefault();buyGolds(b.dataset.buyGolds,currentQty(b.dataset.buyGolds,b.closest('.modal-panel')||document))}
  else if(b.hasAttribute('data-paid-details'))paidModal(b.dataset.paidDetails);
  else if(b.hasAttribute('data-odds'))oddsModal(b.dataset.odds);
  else if(b.hasAttribute('data-free'))claimFree(b.dataset.free);
