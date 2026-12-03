@@ -14,7 +14,7 @@ module.exports=async function handler(req,res){
   const rewriteValue=url.searchParams.get('endpoint');
   const tail=rewriteValue!==null?'/'+rewriteValue.replace(/^\/+/, ''):url.pathname.replace(/^\/api\/fabi-grupos/,'');
   url.searchParams.delete('endpoint');
-  if(!/^\/(?:public|submit|lookup|boost(?:\/pix|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|admin(?:\/[A-Za-z0-9_\/-]+)?)$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
+  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|admin(?:\/[A-Za-z0-9_\/-]+)?)$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
   if(tail==='/boost/pix'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   if(tail.startsWith('/boost/status/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
   // Pódio/rankings existentes no index.html; nenhuma outra origem ou caminho arbitrário.
@@ -25,7 +25,7 @@ module.exports=async function handler(req,res){
   let body;
   if(method==='POST'){
     body=typeof req.body==='string'?req.body:JSON.stringify(req.body||{});
-    if(Buffer.byteLength(body,'utf8')>30000)return res.status(413).json({error:'Conteúdo muito grande'});
+    if(Buffer.byteLength(body,'utf8')>120000)return res.status(413).json({error:'Conteúdo muito grande'});
     headers['content-type']='application/json';
   }
   // Nunca encaminhar a senha do painel ao backend HTTP em texto puro.

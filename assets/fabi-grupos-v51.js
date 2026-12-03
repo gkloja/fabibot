@@ -60,9 +60,9 @@ function closeBackdrop(id){const modal=$(id);modal.classList.remove('show');moda
 function openModal(kind,gid){
  boostId=gid||null;openBackdrop('modal');$('modalToast').className='toast';
  $('submitForm').classList.toggle('hidden',kind==='boost');$('boostForm').classList.toggle('hidden',kind!=='boost');
- $('modalTitle').textContent=kind==='boost'?'Impulsione e brilhe no catálogo':'Divulgue seu grupo ou canal';
- $('modalKicker').textContent=kind==='boost'?'destaque do dia + anúncio':'cadastro gratuito';
- $('modalSub').textContent=kind==='boost'?'Seu grupo entra nos Destaques do Dia, aparece como anúncio no catálogo e ganha prioridade de visibilidade. Qualquer pessoa pode impulsionar — não concede administração.':'Cole o convite do WhatsApp. Se já estiver publicado, você poderá conhecê-lo e patrocinar imediatamente. A Fabi Free é exclusiva de grupos elegíveis.';
+ $('modalTitle').textContent=kind==='boost'?'Impulsione e brilhe no catálogo':'Divulgue seu grupo em poucos segundos.';
+ $('modalKicker').textContent=kind==='boost'?'destaque do dia + anúncio':'✦ PRÉVIA AUTOMÁTICA';
+ $('modalSub').textContent=kind==='boost'?'Seu grupo entra nos Destaques do Dia, aparece como anúncio no catálogo e ganha prioridade de visibilidade. Qualquer pessoa pode impulsionar — não concede administração.':'Cole o convite. A Fabi lê a foto, o nome e a descrição do grupo, sugere regras e monta a prévia para você confirmar.';
  const group=groups.find(g=>String(g.id)===String(gid))||(typeof duplicateRecord!=='undefined'&&duplicateRecord?.group?.id===gid?duplicateRecord.group:null);$('boostName').textContent=group?'✦ '+group.name:'';
  if(kind==='submit'&&$('inviteWhatsApp').value.trim())checkInviteNow();
  $('closeModal').focus();
@@ -86,37 +86,33 @@ function makePhotoBackdrop(group){
 }
 function card(group){
  const theme=themeFor(group.category),boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
- const article=el('article','group-card premium-group-card');
- article.dataset.theme=theme.label; article.classList.toggle('is-boosted',boosted);
- const banner=el('div','card-banner premium-card-cover');
- const backdrop=makePhotoBackdrop(group);if(backdrop)banner.append(backdrop);
- const coverShade=el('div','cover-shade');banner.append(coverShade);
- const upper=el('div','card-cover-top');
- upper.append(el('span','badge',boosted?'✦ EM DESTAQUE':groupKind(group)==='channel'?'📢 CANAL':'👥 GRUPO'));
- const favorite=createButton(isFavorite(group.id)?'♥':'♡',()=>toggleFavorite(group.id),'favorite-btn');
- favorite.setAttribute('aria-label',isFavorite(group.id)?'Remover dos favoritos':'Salvar nos favoritos');favorite.title=favorite.getAttribute('aria-label');
- upper.append(favorite);banner.append(upper);
- const avatar=el('div','card-photo-frame');avatar.append(imageOrIcon(group));banner.append(avatar);
- const coverBottom=el('div','cover-bottom');
- coverBottom.append(el('span','cover-category',theme.icon+' '+(group.category||'Comunidade')));
- if(group.managed)coverBottom.append(el('span','cover-managed',group.plan==='free'?'🛡 Fabi Free':group.plan==='pro'?'💎 Fabi Pro':'✓ Fabi conectada'));
- banner.append(coverBottom);
- const main=el('div','card-main');
- const heading=el('div','group-title premium-title');heading.append(el('h3','',group.name||'Grupo sem nome'));
- main.append(heading,el('p','group-description',(group.description||'Conheça esta comunidade.').slice(0,230)));
- const foot=el('div','card-tags');
- if(group.members>0)foot.append(createBadge('👥 '+niceInt(group.members)+' membros'));
- foot.append(createBadge(group.managed?(group.plan==='free'?'🛡 Plano Free':group.plan==='pro'?'💎 Plano Pro':'✳ Proteção Fabi'):'✓ Divulgado no catálogo'));
- main.append(foot);
- const actions=el('div','card-actions premium-card-actions');
- const join=document.createElement('a');join.href=joinUrl(group);join.target='_blank';join.rel='noopener noreferrer';join.textContent=groupKind(group)==='channel'?'Seguir canal ↗':'Entrar no grupo ↗';
- const details=createButton('Ver detalhes',()=>openDetails(group.id));
- const permalink=document.createElement('a');permalink.href=detailUrl(group.id);permalink.className='group-seo-link';permalink.textContent='Página do grupo ↗';permalink.setAttribute('aria-label','Abrir página completa de '+String(group.name||'grupo'));
- const boostAction=createButton(boosted?'✦ Renovar destaque':'✦ Patrocinar',()=>openModal('boost',group.id),'boost-card-btn');boostAction.setAttribute('aria-label','Patrocinar '+communityLabel(group).toLowerCase()+' '+String(group.name||''));
- actions.append(join,details,boostAction);main.append(actions,permalink);
- article.append(banner,main);
- banner.addEventListener('click',e=>{if(!e.target.closest('a,button'))openDetails(group.id)});
- article.addEventListener('click',e=>{if(!e.target.closest('a,button')&&!e.target.closest('.card-banner'))openDetails(group.id)});
+ const verified=Boolean(group.autoPublished||group.verifiedBy==='fabi'||group.verifiedAt);
+ const article=el('article','fg53-card');article.dataset.theme=theme.label;article.classList.toggle('is-boosted',boosted);
+ const media=el('div','fg53-card-media');
+ const photo=safeUrl(group.photo);
+ if(photo){const img=document.createElement('img');img.src=photo;img.alt='Foto de '+(group.name||'comunidade');img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();media.prepend(el('div','fg53-card-fallback',theme.icon))};media.append(img)}
+ else media.append(el('div','fg53-card-fallback',theme.icon));
+ media.append(el('span','fg53-card-cat',theme.icon+' '+(group.category||'Comunidade')));
+ const flags=el('div','fg53-card-flags');
+ if(boosted)flags.append(el('span','fg53-vip','✦ VIP'));
+ if(group.managed)flags.append(el('span','fg53-managed',group.plan==='free'?'🛡 FREE':group.plan==='pro'?'💎 PRO':'✓ FABI'));
+ media.append(flags);
+ const favorite=createButton(isFavorite(group.id)?'♥':'♡',()=>toggleFavorite(group.id),'fg53-card-fav');
+ favorite.setAttribute('aria-label',isFavorite(group.id)?'Remover dos favoritos':'Salvar nos favoritos');favorite.title=favorite.getAttribute('aria-label');media.append(favorite);
+ const body=el('div','fg53-card-body');
+ const cardTitle=el('h3','');const cardLink=document.createElement('a');cardLink.href=detailUrl(group.id);cardLink.textContent=group.name||'Grupo sem nome';cardLink.style.color='inherit';cardLink.style.textDecoration='none';cardTitle.append(cardLink);body.append(cardTitle);
+ body.append(el('p','',(group.description||'Conheça esta comunidade e venha conversar com a gente.').slice(0,190)));
+ const meta=el('div','fg53-card-meta');
+ meta.append(el('span','',group.members>0?'👥 '+niceInt(group.members)+' membros':'👥 Comunidade ativa'));
+ meta.append(el('span','',verified?'✓ Verificado':'✓ Divulgado'));
+ body.append(meta);
+ const foot=el('div','fg53-card-foot');
+ const join=document.createElement('a');join.href=joinUrl(group);join.target='_blank';join.rel='noopener noreferrer';join.className='fg53-join';join.innerHTML=(groupKind(group)==='channel'?'Seguir canal':'Entrar no grupo')+' <span aria-hidden="true">↗</span>';
+ const details=createButton('i',()=>openDetails(group.id),'fg53-card-icon');details.setAttribute('aria-label','Ver detalhes de '+String(group.name||'grupo'));details.title='Ver detalhes';
+ const boost=createButton('✦',()=>openModal('boost',group.id),'fg53-card-icon');boost.setAttribute('aria-label','Impulsionar '+String(group.name||'grupo'));boost.title=boosted?'Renovar destaque':'Impulsionar grupo';
+ foot.append(join,details,boost);article.append(media,body,foot);
+ media.addEventListener('click',e=>{if(!e.target.closest('a,button'))openDetails(group.id)});
+ body.addEventListener('click',e=>{if(!e.target.closest('a,button'))openDetails(group.id)});
  return article;
 }
 function configureCategories(){
@@ -307,7 +303,10 @@ function openDetails(id,fromUrl=false){
  const boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
  $('detailsTitle').textContent=group.name||'Grupo';
  $('detailsDescription').textContent=group.description||'Sem descrição disponível.';
- $('detailsBadge').textContent=boosted?'✦ Em destaque':groupKind(group)==='channel'?'📢 Canal':group.managed?(group.plan==='free'?'🛡 Fabi Free':group.plan==='pro'?'💎 Fabi Pro':'✓ Fabi conectada'):(group.category||'Comunidade');
+ const verified=Boolean(group.autoPublished||group.verifiedBy==='fabi'||group.verifiedAt);
+ $('detailsRules')?.classList.toggle('hidden',!group.rules);
+ if($('detailsRulesText'))$('detailsRulesText').textContent=group.rules||'';
+ $('detailsBadge').textContent=boosted?'✦ Em destaque':verified?'✓ Verificado pela Fabi':groupKind(group)==='channel'?'📢 Canal':group.managed?(group.plan==='free'?'🛡 Fabi Free':group.plan==='pro'?'💎 Fabi Pro':'✓ Fabi conectada'):(group.category||'Comunidade');
  $('detailsUpdated').textContent='Atualizado em '+dateFmt(group.updatedAt);
  $('detailsHero').replaceChildren();
  const cover=makePhotoBackdrop(group);if(cover)$('detailsHero').append(cover);
@@ -352,7 +351,7 @@ function updateEntryKind(type){
  $('submitDescriptionLabel').textContent=channel?'Sobre o canal':'Sobre o grupo';
  $('freeOptin').classList.toggle('hidden',channel);$('freeOptin').querySelector('input').disabled=channel;
  $('channelExplainer').classList.toggle('hidden',!channel);
- $('submitBtn').textContent=channel?'Enviar canal para análise ↗':'Enviar grupo para análise ↗';
+ const submitLabel=$('submitBtn')?.querySelector('span:first-child');if(submitLabel)submitLabel.textContent=channel?'Enviar canal para revisão':'Enviar para revisão';else $('submitBtn').textContent=channel?'Enviar canal para análise ↗':'Enviar grupo para análise ↗';
 }
 function hideDuplicate(){duplicateRecord=null;duplicateLookup.replaceChildren();duplicateLookup.classList.add('hidden');$('submitBtn').disabled=false;}
 function renderDuplicate(result){
@@ -1238,6 +1237,7 @@ window.addEventListener('storage',e=>{
 
 loadPodium();
 
+window.FabiGruposPublic={get groups(){return groups},openDetails,detailUrl,joinUrl,openSubmit:()=>openModal('submit'),showToast:showSiteToast,reload:loadGroups};
 loadGroups().then(()=>{
   try{
     v51AtualizarContadores();

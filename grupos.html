@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f8f8fe" id="themeMeta">
-  <title>Robô Grátis para Grupo de WhatsApp | Fabi Free + Fabi Grupos</title>
-  <meta name="description" content="Conheça a Fabi Free: robô grátis para moderar grupos de WhatsApp, com anti-anúncio e proteção básica. Conecte conforme vagas e divulgue seu grupo grátis.">
-  <meta property="og:title" content="Fabi Free: robô grátis para proteger seu grupo de WhatsApp">
-  <meta property="og:description" content="Proteja sua comunidade com a Fabi Free, sem mensalidade e conforme disponibilidade. Divulgue grupos e canais no catálogo Fabi Grupos.">
+  <title>Grupos de WhatsApp por categoria | Fabi Grupos</title>
+  <meta name="description" content="Encontre grupos e canais do WhatsApp por categoria, com foto, descrição e regras verificadas pela Fabi. Divulgue seu grupo grátis e publique em poucos segundos.">
+  <meta property="og:title" content="Fabi Grupos: encontre sua próxima comunidade no WhatsApp">
+  <meta property="og:description" content="Descubra grupos e canais por categoria ou divulgue o seu com prévia automática, foto e regras geradas pela Fabi.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Fabi Grupos">
   <meta property="og:url" content="https://www.fabibot.com.br/grupos">
   <meta property="og:image" content="https://www.fabibot.com.br/og-image.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Fabi Free — Robô Grátis para Grupos de WhatsApp">
-  <meta name="twitter:description" content="Moderação de grupos com Fabi Free e divulgação gratuita de comunidades. Consulte as vagas disponíveis.">
+  <meta name="twitter:title" content="Fabi Grupos — o diretório de comunidades do WhatsApp">
+  <meta name="twitter:description" content="Grupos de jogos, estudos, amizade, tecnologia e muito mais. Divulgue seu grupo gratuitamente.">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fabibot.com.br/#organizacao","name":"Fabi Bot","url":"https://www.fabibot.com.br/"},{"@type":"CollectionPage","@id":"https://www.fabibot.com.br/grupos#pagina","name":"Robô grátis para grupo de WhatsApp | Fabi Free e catálogo Fabi Grupos","url":"https://www.fabibot.com.br/grupos","inLanguage":"pt-BR","description":"Conheça a Fabi Free para moderar grupos de WhatsApp sem mensalidade e divulgue grupos e canais gratuitamente.","isPartOf":{"@id":"https://www.fabibot.com.br/#organizacao"},"about":{"@id":"https://www.fabibot.com.br/grupos#fabi-free-app"}},{"@type":"SoftwareApplication","@id":"https://www.fabibot.com.br/grupos#fabi-free-app","name":"Fabi Free","applicationCategory":"CommunicationApplication","operatingSystem":"WhatsApp","description":"Robô com recursos gratuitos de moderação para grupos de WhatsApp elegíveis, sujeito à disponibilidade.","url":"https://www.fabibot.com.br/conectar#escolher-fabi","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL","description":"Plano Free sem mensalidade; sujeito a vagas e condições de uso."},"publisher":{"@id":"https://www.fabibot.com.br/#organizacao"}},{"@type":"FAQPage","@id":"https://www.fabibot.com.br/grupos#perguntas","mainEntity":[{"@type":"Question","name":"Como ter uma robô grátis no meu grupo de WhatsApp?","acceptedAnswer":{"@type":"Answer","text":"Escolha entre conectar a Fabi Free ao seu próprio número para utilizá-la em vários grupos, ou solicitar atendimento gratuito para um único grupo sem conectar seu WhatsApp. Disponibilidade e análise se aplicam."}},{"@type":"Question","name":"Divulgar grupos e canais é realmente gratuito?","acceptedAnswer":{"@type":"Answer","text":"Sim. Grupos e canais podem ser cadastrados gratuitamente e publicados após aprovação. Patrocinar para ganhar destaque é opcional."}},{"@type":"Question","name":"Posso cadastrar um canal do WhatsApp?","acceptedAnswer":{"@type":"Answer","text":"Sim. Canais podem aparecer no catálogo após revisão, mas a Fabi Free é destinada a grupos, não a canais."}},{"@type":"Question","name":"Vou receber a Fabi Free automaticamente após cadastrar meu grupo?","acceptedAnswer":{"@type":"Answer","text":"Não. O cadastro no catálogo e a conexão da Fabi Free são processos diferentes. A divulgação exige revisão e a robô depende das condições e da disponibilidade do serviço."}},{"@type":"Question","name":"O que a Fabi Free faz?","acceptedAnswer":{"@type":"Answer","text":"A Fabi Free oferece recursos básicos de moderação, como anti-anúncio, anti-pagamento, proteções contra spam e lista negra global, conforme as funções liberadas para o plano."}}]}]}</script>
   <link rel="canonical" href="https://www.fabibot.com.br/grupos">
@@ -22,8 +22,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=74">
+  <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=1">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=74"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=75"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=1"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -76,16 +78,16 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
 
 <!-- Fabi Grupos: confirmação acessível e imediatamente visível após cadastro aprovado pela API. -->
 <style id="fabi-submit-confirm-v1">
-.fabi-confirm-overlay{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:18px;background:rgba(11,12,34,.74);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility .22s ease}
+.fabi-confirm-overlay{position:fixed;inset:0;z-index:100500;display:flex;align-items:center;justify-content:center;overflow-y:auto;padding:18px;background:rgba(8,9,26,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility .22s ease}
 .fabi-confirm-overlay.is-visible{opacity:1;visibility:visible;pointer-events:auto}
-.fabi-confirm-card{position:relative;width:min(100%,480px);margin:auto;padding:clamp(25px,6vw,38px);border-radius:28px;border:1px solid #e5e1ff;background:linear-gradient(155deg,#fff 0%,#faf9ff 100%);color:#191633;box-shadow:0 30px 100px rgba(0,0,0,.25);transform:translateY(14px) scale(.985);transition:transform .25s ease;font-family:inherit}
+.fabi-confirm-card{position:relative;width:min(100%,500px);margin:auto;padding:clamp(25px,6vw,38px);border-radius:28px;border:1px solid #e5e1ff;background:linear-gradient(155deg,#fff 0%,#faf9ff 100%);color:#191633;box-shadow:0 30px 100px rgba(0,0,0,.25);transform:translateY(14px) scale(.985);transition:transform .25s ease;font-family:inherit}
 .fabi-confirm-overlay.is-visible .fabi-confirm-card{transform:translateY(0) scale(1)}
 .fabi-confirm-close{position:absolute;right:19px;top:18px;display:grid;place-items:center;width:39px;height:39px;border-radius:12px;border:1px solid #e5e3f0;background:#f5f4fd;color:#3c3565;font-size:25px;cursor:pointer}
 .fabi-confirm-close:focus-visible,.fabi-confirm-actions button:focus-visible{outline:3px solid #8065ff;outline-offset:3px}
 .fabi-confirm-symbol{position:relative;display:grid;place-items:center;width:77px;height:77px;margin:0 0 20px;border-radius:24px;background:linear-gradient(145deg,#e3fff1,#c6f7d9);color:#11834a;font-size:46px;font-weight:900;box-shadow:0 10px 25px rgba(32,157,101,.12)}
 .fabi-confirm-symbol:after{content:'✦';position:absolute;top:-9px;right:-10px;color:#6850eb;font-size:22px}
 .fabi-confirm-kicker{margin:0 0 8px;color:#6446dc;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:900}
-.fabi-confirm-card h2{margin:0 40px 11px 0;font-size:clamp(27px,5.8vw,36px);line-height:1.12;letter-spacing:-1px;color:#191633}
+.fabi-confirm-card h2{margin:0 40px 11px 0;font-size:clamp(26px,5.4vw,34px);line-height:1.14;letter-spacing:-.8px;color:#191633;text-wrap:balance}
 .fabi-confirm-card p{color:#5e6080;line-height:1.65;font-size:15px;margin:0}
 .fabi-confirm-community{margin:20px 0;padding:13px 16px;border-radius:15px;border:1px solid #dfdafb;background:#f0ecff;overflow-wrap:anywhere;color:#33246e;font-weight:800;font-size:14px}
 .fabi-confirm-steps{display:grid;gap:13px;margin:22px 0;padding:18px 18px 18px 20px;background:#f6f6fc;border:1px solid #e7e7f0;border-radius:16px;list-style:none}
@@ -107,11 +109,11 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
 </head>
 <body>
   <a class="skip-link" href="#explorar">Pular para os grupos</a>
-  <div class="announcement"><div class="container announcement-inner"><span class="announce-spark">✦</span><strong>Fabi Free: robô grátis para seu grupo!</strong><span>Proteção básica sem mensalidade, conforme vagas disponíveis.</span><a href="#escolher-fabi-free" data-free-choice="true">Conheça a Free <span aria-hidden="true">↗</span></a></div></div>
+  <div class="announcement fg53-announcement"><div class="container announcement-inner"><span class="announce-spark">✦</span><strong>Novidade: prévia automática pela Fabi</strong><span>Cole o link, veja foto, descrição e regras do seu grupo antes de publicar.</span><a href="#explorar">Explorar grupos <span aria-hidden="true">↗</span></a></div></div>
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="/" class="brand" aria-label="Fabi Bot, página inicial"><span class="brand-mark"><svg width="29" height="29" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="11" fill="white"/><path d="M13 28V12H27V17H19V20H25V25H19V28H13Z" fill="#634BF2"/><circle cx="29.4" cy="28" r="2.7" fill="#FFBC38"/></svg></span><span class="brand-name">fabi<span>grupos</span><small>BY FABI BOT</small></span></a>
-      <nav class="topnav" id="topnav" aria-label="Navegação principal"><a href="#explorar">Explorar</a><a href="#campeoes">Ranking</a><a href="#impulsionar">Destaque</a><a href="#como-ganhar">Como funciona</a><a href="#robo-gratis">Robô grátis</a><a href="?admin=1">Painel</a></nav>
+      <nav class="topnav" id="topnav" aria-label="Navegação principal"><a href="#explorar">Explorar</a><a href="#em-alta">Em alta</a><a href="#categorias">Categorias</a><a href="#impulsionar">Destaque</a><a href="#robo-gratis">Robô grátis</a><a href="?admin=1">Painel</a></nav>
       <div class="top-actions">
         <div class="auth-area" id="authArea">
           <a href="/login?redirect=/grupos" class="auth-login" id="authLoginBtn"><span class="auth-key" aria-hidden="true">🔑</span> Entrar</a>
@@ -133,51 +135,120 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
         </div>
         <button type="button" class="icon-btn theme-switch" id="themeToggle" title="Alternar tema" aria-label="Alternar tema"><span id="themeToggleIcon">☾</span></button>
         <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="topnav">☰</button>
-        <a href="#escolher-fabi-free" data-free-choice="true" class="btn btn-primary nav-cta">Quero a Fabi Free ↗</a>
+        <button type="button" class="btn btn-primary nav-cta fg53-nav-submit" data-modal="submit">＋ Enviar meu grupo</button>
       </div>
     </div>
   </header>
   <main id="publicMain">
-    <section class="hero-band"><div class="container hero">
-      <div class="hero-copy">
-        <div class="hero-super"><span class="pulse"></span> FABI FREE • ROBÔ GRÁTIS PARA GRUPOS DE WHATSAPP</div>
-        <h1>Seu grupo de WhatsApp com <em>robô grátis.</em><br><span class="hero-ink">E mais visibilidade <span class="stroke-yellow">para sua comunidade.</span></span></h1>
-        <p><b>A Fabi Free ajuda a proteger grupos de WhatsApp sem cobrar mensalidade.</b> Combata anúncios não autorizados e aproveite funções essenciais de moderação. Você também pode divulgar seu grupo ou canal gratuitamente no Fabi Grupos.</p>
-        <div class="hero-buttons"><a href="#escolher-fabi-free" data-free-choice="true" class="btn btn-sun btn-xl"><span>Quero minha robô grátis</span><span class="btn-arrow" aria-hidden="true">↗</span></a><button type="button" data-modal="submit" class="btn btn-white btn-xl">Divulgar meu grupo grátis ↗</button></div>
-        <div class="hero-footnotes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg> Cadastro grátis</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg> Sem mensalidade na Free</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg> Após aprovação</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg> Rankings para grupos participantes</span></div>
-        <p class="hero-fineprint">*A Fabi Free depende de vagas e condições de ativação. O cadastro no catálogo é separado da conexão da robô e exige aprovação para publicação; divulgar um grupo não conecta a robô automaticamente.</p>
-      </div>
-      <div class="hero-art" aria-label="Ilustração da Fabi Free protegendo um grupo de WhatsApp">
-        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-        <div class="art-sticker sticker-verified"><span>✓</span><div><strong>Grupo divulgado</strong><small>Pronto para ser descoberto</small></div></div>
-        <div class="art-sticker sticker-bot"><span class="dot-icon">✦</span><div><strong>Fabi Free</strong><small>Moderação gratuita*</small></div></div>
-        <svg class="robot-svg" viewBox="0 0 460 460" role="img" aria-labelledby="robotTitle" xmlns="http://www.w3.org/2000/svg">
-          <title id="robotTitle">Robô Fabi Free com escudo de proteção</title>
-          <defs><linearGradient id="bodyGrad" x1="70" y1="70" x2="400" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#D8D6FF"/></linearGradient><linearGradient id="faceGrad" x1="135" y1="135" x2="325" y2="275" gradientUnits="userSpaceOnUse"><stop stop-color="#1B1647"/><stop offset="1" stop-color="#383179"/></linearGradient><linearGradient id="shieldGrad" x1="235" y1="265" x2="380" y2="396"><stop stop-color="#C9FF9D"/><stop offset="1" stop-color="#67DBA4"/></linearGradient><filter id="blurShadow" x="0" y="0" width="460" height="460"><feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#2A1E81" flood-opacity=".25"/></filter></defs>
-          <ellipse cx="233" cy="398" rx="138" ry="22" fill="#34228B" opacity=".15"/>
-          <g filter="url(#blurShadow)"><path d="M145 310c-25-7-37-27-42-47l-16-47c-6-19 5-39 23-44s38 6 42 25l16 47" fill="#D8D6FF" stroke="#2A206B" stroke-width="8"/><path d="M328 302c24-8 36-25 42-47l15-45c6-19-5-38-23-43s-37 6-42 25l-15 46" fill="#D8D6FF" stroke="#2A206B" stroke-width="8"/>
-          <path d="M169 309h114v56c0 18-15 32-32 32h-50c-18 0-32-14-32-32v-56Z" fill="#5146B9" stroke="#281E6D" stroke-width="8"/><rect x="139" y="294" width="180" height="70" rx="35" fill="url(#bodyGrad)" stroke="#2A206B" stroke-width="9"/><rect x="139" y="68" width="182" height="237" rx="82" fill="url(#bodyGrad)" stroke="#2A206B" stroke-width="10"/><path d="M226 66V38" stroke="#2A206B" stroke-width="9" stroke-linecap="round"/><circle cx="226" cy="29" r="15" fill="#FFCB42" stroke="#2A206B" stroke-width="8"/><rect x="109" y="128" width="240" height="162" rx="69" fill="url(#bodyGrad)" stroke="#2A206B" stroke-width="10"/><rect x="130" y="150" width="198" height="119" rx="47" fill="url(#faceGrad)"/>
-          <rect x="163" y="183" width="32" height="43" rx="16" fill="#9EFFAB"/><rect x="263" y="183" width="32" height="43" rx="16" fill="#9EFFAB"/><path d="M210 227q20 16 40 0" stroke="#9EFFAB" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="105" cy="209" r="16" fill="#FFCB42" stroke="#2A206B" stroke-width="7"/><circle cx="350" cy="209" r="16" fill="#FFCB42" stroke="#2A206B" stroke-width="7"/>
-          <path d="M241 321c-2-9 5-17 15-17 10 0 16 8 14 18l-6 29h-17l-6-30Z" fill="#FFCB42" stroke="#2A206B" stroke-width="5"/></g>
-          <g filter="url(#blurShadow)"><path d="M311 294c20 10 39 10 58 0v55c0 26-20 49-58 65-38-16-58-39-58-65v-55c19 10 38 10 58 0Z" fill="url(#shieldGrad)" stroke="#2A206B" stroke-width="9" stroke-linejoin="round"/><path d="m285 351 18 18 34-39" stroke="#264264" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
-          <path d="M87 94l8 19 19 8-19 8-8 19-8-19-19-8 19-8 8-19Z" fill="#FFCB42"/><path d="M376 85l7 15 15 7-15 7-7 15-7-15-15-7 15-7 7-15Z" fill="#CBFFAA"/>
-        </svg>
-        <div class="art-caption"><span class="caption-bullet">●</span> FABI FREE <strong>é de verdade, não é só propaganda.</strong></div>
-      </div>
-    </div></section>
-
-    <section class="benefit-ribbon" aria-label="Benefícios"><div class="container ribbon-grid"><div><span class="ribbon-icon">↗</span><strong>Mais gente descobrindo sua comunidade</strong><small>Grupos e canais em um catálogo organizado</small></div><div><span class="ribbon-icon">✦</span><strong>Mais visibilidade com Pix</strong><small>Destaque opcional para grupos e canais</small></div><div><span class="ribbon-icon">✓</span><strong>Fabi Free para grupos</strong><small>Proteção e rankings conforme elegibilidade</small></div></div></section>
-
-    <!-- V51: números do catálogo, com contagem animada -->
-    <section class="stats-strip" aria-label="Números do Fabi Grupos">
-      <div class="container stats-grid">
-        <div class="stat-item reveal"><span class="stat-icon" aria-hidden="true">📂</span><div class="stat-copy"><strong id="statTotalGroups">0</strong><span>comunidades no catálogo</span></div></div>
-        <div class="stat-item reveal" data-delay="1"><span class="stat-icon" aria-hidden="true">🏷️</span><div class="stat-copy"><strong id="statTotalCats">0</strong><span>categorias para explorar</span></div></div>
-        <div class="stat-item reveal" data-delay="2"><span class="stat-icon" aria-hidden="true">💸</span><div class="stat-copy"><strong>R$&nbsp;0</strong><span>para divulgar seu grupo</span></div></div>
-        <div class="stat-item reveal" data-delay="3"><span class="stat-icon" aria-hidden="true">⭐</span><div class="stat-copy"><strong>R$&nbsp;3,90</strong><span>destaque por 24 horas</span></div></div>
+    <section class="fg53-hero" aria-labelledby="fg53HeroTitle">
+      <div class="container fg53-hero-shell">
+        <div class="fg53-hero-copy">
+          <div class="fg53-eyebrow"><span class="fg53-live-dot"></span> O DIRETÓRIO DE COMUNIDADES DO WHATSAPP</div>
+          <h1 id="fg53HeroTitle">Encontre sua <em>próxima comunidade.</em></h1>
+          <p>Grupos e canais de verdade, organizados por assunto. Veja foto, descrição e regras antes de entrar — ou divulgue o seu com a Fabi em poucos segundos.</p>
+          <form class="fg53-search" id="heroSearchForm" role="search">
+            <div class="fg53-search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+              <input id="heroSearch" type="search" placeholder="Buscar por assunto ou nome…" autocomplete="off" aria-label="Buscar grupos por assunto">
+              <button type="submit">Buscar grupos</button>
+            </div>
+          </form>
+          <div class="fg53-quicklinks" aria-label="Buscas populares"><span>Populares:</span><button type="button" data-fg53-cat="Jogos">🎮 Jogos</button><button type="button" data-fg53-cat="Amizade">💬 Amizade</button><button type="button" data-fg53-cat="Figurinhas e Stickers">✨ Figurinhas</button><button type="button" data-fg53-cat="Estudos">📚 Estudos</button></div>
+          <div class="fg53-hero-actions">
+            <button type="button" class="fg53-btn fg53-btn-primary" data-modal="submit"><span aria-hidden="true">＋</span> Divulgar meu grupo</button>
+            <a class="fg53-btn fg53-btn-ghost" href="#em-alta">Ver em alta <span aria-hidden="true">↘</span></a>
+          </div>
+          <div class="fg53-proof">
+            <div class="fg53-proof-avatars" aria-hidden="true"><span>🎮</span><span>📚</span><span>💬</span><span>✨</span></div>
+            <div><strong id="fg53HeroGroups">Carregando…</strong><span>comunidades para descobrir hoje</span></div>
+          </div>
+        </div>
+        <div class="fg53-hero-visual" aria-label="Exemplo de grupo com prévia verificada pela Fabi">
+          <div class="fg53-orbit fg53-orbit-a"></div><div class="fg53-orbit fg53-orbit-b"></div>
+          <div class="fg53-phone">
+            <div class="fg53-phone-top"><span class="fg53-phone-logo">fabi<span>grupos</span></span><span class="fg53-phone-menu">•••</span></div>
+            <div class="fg53-phone-cover"><span class="fg53-phone-cat">🎮 JOGOS</span><span class="fg53-phone-vip">✦ EM ALTA</span><div class="fg53-phone-title">Sala Gamer Brasil</div><div class="fg53-phone-sub">Papo, dicas e partidas com gente nova.</div></div>
+            <div class="fg53-phone-body">
+              <div class="fg53-phone-stats"><span><b>+12 mil</b> membros</span><span class="fg53-phone-verified">✓ Verificado pela Fabi</span></div>
+              <div class="fg53-phone-join">Entrar no grupo <span>↗</span></div>
+            </div>
+          </div>
+          <div class="fg53-float fg53-float-verified"><span class="fg53-float-icon">✓</span><div><strong>Prévia pronta</strong><small>Foto e regras conferidas</small></div></div>
+          <div class="fg53-float fg53-float-link"><span class="fg53-float-icon">🔗</span><div><strong>Cole o convite</strong><small>A Fabi faz o resto</small></div></div>
+          <div class="fg53-float fg53-float-boost"><span class="fg53-float-icon">✦</span><div><strong>Destaque opcional</strong><small>Mais visibilidade com Pix</small></div></div>
+        </div>
       </div>
     </section>
 
+    <section class="fg53-trustbar" aria-label="Diferenciais do Fabi Grupos">
+      <div class="container fg53-trust-grid">
+        <div><span aria-hidden="true">🖼️</span><strong>Foto real do grupo</strong><small>Lida pela Fabi no WhatsApp</small></div>
+        <div><span aria-hidden="true">✍️</span><strong>Descrição e regras</strong><small>Geradas com base no grupo</small></div>
+        <div><span aria-hidden="true">⚡</span><strong>Publicação rápida</strong><small>Com prévia e sua confirmação</small></div>
+        <div><span aria-hidden="true">💚</span><strong>Divulgar é grátis</strong><small>Destaque opcional, sem letras miúdas</small></div>
+      </div>
+    </section>
+
+    <section class="fg53-trending-section" id="em-alta" aria-labelledby="fg53TrendingTitle">
+      <div class="container">
+        <div class="fg53-section-head">
+          <div><span class="fg53-kicker">🔥 MOVIMENTO DO MOMENTO</span><h2 id="fg53TrendingTitle">Em alta agora</h2><p>As comunidades que estão chamando mais atenção no diretório.</p></div>
+          <a href="#explorar" class="fg53-text-link">Ver todos os grupos <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="fg53-trending" id="fg53Trending" aria-live="polite"><div class="fg53-trend-skeleton"></div><div class="fg53-trend-skeleton"></div><div class="fg53-trend-skeleton"></div></div>
+      </div>
+    </section>
+
+    <section class="fg53-category-section" id="categorias" aria-labelledby="fg53CatTitle">
+      <div class="container">
+        <div class="fg53-section-head">
+          <div><span class="fg53-kicker">ENCONTRE SUA TRIBO</span><h2 id="fg53CatTitle">Navegue por assunto</h2><p>De games a estudos, de figurinhas a negócios: tem espaço para todo mundo.</p></div>
+        </div>
+        <div class="fg53-cat-grid" id="fg53CategoryGrid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="catalog-section fg53-catalog-section" id="explorar" aria-labelledby="fg53CatalogTitle">
+      <div class="container">
+        <div class="fg53-catalog-head">
+          <div><span class="fg53-kicker">EXPLORE O DIRETÓRIO</span><h2 id="fg53CatalogTitle">Todos os grupos e canais</h2><p>Use a busca e os filtros para encontrar a comunidade certa para você.</p></div>
+          <div class="fg53-catalog-counter"><div><strong id="totalGroups">—</strong><span>comunidades</span></div><div><strong id="totalCategories">—</strong><span>categorias</span></div></div>
+        </div>
+        <div class="fg53-search-row">
+          <div class="fg53-main-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Busque por nome, assunto ou palavra-chave…" autocomplete="off" aria-label="Pesquisar grupos"></div>
+          <label class="fg53-sort"><span>Ordenar por</span><select id="sort" aria-label="Ordenar grupos"><option value="featured">Em destaque</option><option value="recent">Mais recentes</option><option value="members">Mais membros</option><option value="name">Nome A–Z</option></select></label>
+          <button type="button" class="fg53-filter-trigger" id="mobileFilterBtn">☷ Filtros</button>
+        </div>
+        <div class="fg53-catalog-layout">
+          <aside class="fg53-sidebar" aria-label="Filtros do catálogo">
+            <div class="fg53-side-card">
+              <div class="fg53-side-head"><strong>Categorias</strong><span id="fg53CatCount">—</span></div>
+              <label class="fg53-side-label" for="category">Filtrar por categoria</label>
+              <select id="category" class="fg53-select"><option value="">Todas as categorias</option></select>
+              <div class="chips fg53-chips" id="chips"><button class="chip active" data-cat="" type="button">Todos</button></div>
+            </div>
+            <div class="fg53-side-card fg53-side-promo">
+              <span class="fg53-promo-icon">🚀</span>
+              <strong>Seu grupo merece ser visto.</strong>
+              <p>Publique grátis e, se quiser, turbine com Pix para aparecer no topo e nos Destaques do Dia.</p>
+              <button type="button" class="fg53-btn fg53-btn-primary" data-modal="submit">Divulgar meu grupo <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="fg53-side-note"><span aria-hidden="true">✓</span><p>Grupos com foto e dados conferidos pela Fabi recebem o selo <b>Verificado</b>.</p></div>
+          </aside>
+          <div class="fg53-results">
+            <div class="fg53-results-toolbar">
+              <div><span class="fg53-kicker">COMUNIDADES PARA DESCOBRIR</span><h3 id="resultsCount">Carregando catálogo…</h3></div>
+              <div class="fg53-results-tools">
+                <div class="type-tabs fg53-type-tabs" id="typeFilters" role="group" aria-label="Tipo de comunidade"><button type="button" class="type-tab selected" data-type="" aria-pressed="true">Todos</button><button type="button" class="type-tab" data-type="group" aria-pressed="false">👥 Grupos</button><button type="button" class="type-tab" data-type="channel" aria-pressed="false">📢 Canais</button></div>
+                <button type="button" id="favoritesFilter" class="fg53-fav-filter" aria-pressed="false"><span aria-hidden="true">♡</span> Favoritos <span id="favoritesCount">0</span></button>
+              </div>
+            </div>
+            <div id="groups" class="fg53-grid" aria-live="polite"><div class="fg53-card-skeleton"></div><div class="fg53-card-skeleton"></div><div class="fg53-card-skeleton"></div><div class="fg53-card-skeleton"></div><div class="fg53-card-skeleton"></div><div class="fg53-card-skeleton"></div></div>
+            <div id="pagination" class="pagination fg53-pagination"></div>
+          </div>
+        </div>
+      </div>
+    </section>
     <!-- V52: painel pessoal — aparece somente para quem entrou com conta Fabi -->
     <section class="mygroups-section hidden" id="meus-grupos" aria-labelledby="myGroupsTitle">
       <div class="container">
@@ -300,7 +371,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
             <ul class="bp-list">
               <li>30 dias em destaque permanente</li>
               <li>Máxima exposição em todas as buscas</li>
-              <li>Selo de patrocinado o mês todo</>
+              <li>Selo de patrocinado o mês todo</li>
               <li>Ideal para comunidades em crescimento</li>
             </ul>
             <div class="bp-cta"><button type="button" class="btn btn-primary" data-boost-plan="month">Impulsionar o mês ↗</button></div>
@@ -342,13 +413,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
   </div>
 </div>
 
-<section class="catalog-section" id="explorar"><div class="container">
-      <div class="catalog-title"><div><span class="eyeline">ENCONTRE SUA GALERA</span><h2>Tem um grupo <span>pra você.</span></h2><p>Comunidades de verdade para conversar, aprender e conhecer pessoas.</p></div><div class="catalog-counter"><div><strong id="totalGroups">—</strong><span>grupos disponíveis</span></div><div><strong id="totalCategories">—</strong><span>categorias</span></div></div></div>
-      <div class="search-shell"><div class="main-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Busque por jogos, estudo, amizade..." autocomplete="off" aria-label="Pesquisar grupos"></div><label class="sort-control"><span>Ordenar</span><select id="sort" aria-label="Ordenar grupos"><option value="featured">Em destaque</option><option value="recent">Mais recentes</option><option value="members">Mais membros</option><option value="name">Nome A–Z</option></select></label><button type="button" class="filter-trigger" id="mobileFilterBtn">☷ Filtros</button></div>
-      <div class="catalog-layout"><aside class="filter-panel" aria-label="Filtros do catálogo"><div class="filter-heading"><strong>Filtrar grupos</strong><button type="button" id="closeMobileFilters" aria-label="Fechar filtros">×</button></div><div class="panel-block"><label class="field-label" for="category">Categoria</label><select id="category"><option value="">Todas as categorias</option></select></div><div class="panel-block"><span class="field-label">Navegar por interesse</span><div class="chips" id="chips"><button class="chip active" data-cat="" type="button">Todos</button></div></div><div class="filter-promo impulse-promo"><span class="promo-symbol">🔥</span><h3>Impulsione e entre nos Destaques!</h3><p>Cadastre grátis e, se quiser, impulsione com Pix para aparecer no topo, como anúncio e nos Destaques do Dia. Mais olhos = mais membros.</p><button type="button" class="btn btn-sun" data-modal="submit">Cadastrar / Impulsionar ↗</button></div></aside>
-      <div class="catalog-content"><div class="catalog-toolbar"><div><span class="eyeline">EXPLORE GRUPOS E CANAIS</span><h3>Comunidades para descobrir</h3><p id="resultsCount">Carregando catálogo…</p></div><div class="catalog-tools"><div class="type-tabs" id="typeFilters" role="group" aria-label="Tipo de comunidade"><button type="button" class="type-tab selected" data-type="" aria-pressed="true">Todos</button><button type="button" class="type-tab" data-type="group" aria-pressed="false">👥 Grupos</button><button type="button" class="type-tab" data-type="channel" aria-pressed="false">📢 Canais</button></div><button type="button" id="favoritesFilter" class="fav-filter" aria-pressed="false"><span aria-hidden="true">♡</span> Meus favoritos <span id="favoritesCount">0</span></button></div></div><div id="groups" class="cards-grid" aria-live="polite"><div class="loading-grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div><div id="pagination" class="pagination"></div></div></div>
-    </div></section>
-    <section class="free-section" id="fabi-free"><div class="container free-shell"><div class="free-content"><span class="free-chip">✦ FABI FREE</span><h2>Robô para grupo de WhatsApp.<br><em>Grátis de verdade.</em></h2><p>Você escolhe como usar: conecte a Fabi Free ao seu próprio número para cuidar de vários grupos, ou solicite nossa robô gratuita para um único grupo, sem conectar o seu WhatsApp. Sujeito a vagas e análise.</p><div class="feature-list"><span>✓ Anti-anúncio e anti-pagamento</span><span>✓ Anti-flood e anti-trava</span><span>✓ Lista negra global</span><span>✓ Anti-link opcional</span></div><div class="free-conversion-actions"><a class="free-conversion-primary" href="#escolher-fabi-free" data-free-choice="true">Quero escolher minha Fabi Free ↗</a><button type="button" class="free-conversion-secondary" data-modal="submit">Cadastrar grupo no catálogo</button></div><p class="free-legal">*Conexão própria: sem limite de grupos imposto pela Fabi Free, respeitando limites técnicos e regras do WhatsApp. Sem conectar: uma solicitação de grupo por responsável. Ativação conforme autorização e disponibilidade.</p></div><div class="free-graphic" aria-hidden="true"><div class="graphic-ring"><div class="graphic-center">F<span>+</span></div></div><div class="graphic-bubble bubble-a">✓ Grupo protegido</div><div class="graphic-bubble bubble-b">✳ Fabi Free</div><div class="graphic-bubble bubble-c">♡ Mais tranquilidade</div></div></div></section>
+<section class="free-section" id="fabi-free"><div class="container free-shell"><div class="free-content"><span class="free-chip">✦ FABI FREE</span><h2>Robô para grupo de WhatsApp.<br><em>Grátis de verdade.</em></h2><p>Você escolhe como usar: conecte a Fabi Free ao seu próprio número para cuidar de vários grupos, ou solicite nossa robô gratuita para um único grupo, sem conectar o seu WhatsApp. Sujeito a vagas e análise.</p><div class="feature-list"><span>✓ Anti-anúncio e anti-pagamento</span><span>✓ Anti-flood e anti-trava</span><span>✓ Lista negra global</span><span>✓ Anti-link opcional</span></div><div class="free-conversion-actions"><a class="free-conversion-primary" href="#escolher-fabi-free" data-free-choice="true">Quero escolher minha Fabi Free ↗</a><button type="button" class="free-conversion-secondary" data-modal="submit">Cadastrar grupo no catálogo</button></div><p class="free-legal">*Conexão própria: sem limite de grupos imposto pela Fabi Free, respeitando limites técnicos e regras do WhatsApp. Sem conectar: uma solicitação de grupo por responsável. Ativação conforme autorização e disponibilidade.</p></div><div class="free-graphic" aria-hidden="true"><div class="graphic-ring"><div class="graphic-center">F<span>+</span></div></div><div class="graphic-bubble bubble-a">✓ Grupo protegido</div><div class="graphic-bubble bubble-b">✳ Fabi Free</div><div class="graphic-bubble bubble-c">♡ Mais tranquilidade</div></div></div></section>
     <!-- V51: selos de confiança antes das dúvidas -->
     <section class="trust-strip" aria-label="Por que confiar no Fabi Grupos">
       <div class="container trust-grid">
@@ -365,27 +430,52 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
   <footer class="footer"><div class="container footer-content"><div class="footer-head"><a href="/" class="brand" aria-label="Fabi Bot"><span class="brand-mark">✳</span><span class="brand-name">fabi<span>grupos</span></span></a><p>Mais do que divulgar. Aproximar pessoas e ajudar a proteger comunidades.</p></div><div class="footer-links"><a href="#explorar">Explorar</a><a href="#campeoes">Ranking</a><a href="#como-ganhar">Como funciona</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos</a><a href="?admin=1">Painel</a><a href="/sitemap-grupos.xml">Mapa dos grupos</a></div></div><div class="container copyright"><span>© <span id="year"></span> Fabi Bot</span><span>Feito para as comunidades.</span></div></footer>
   <div id="mobileFilterOverlay" class="mobile-filter-overlay" aria-hidden="true"></div>
   <div id="siteToast" class="site-toast" role="status" aria-live="polite"></div>
-  <div aria-hidden="true" class="modal-backdrop" id="modal">
-<div aria-labelledby="modalTitle" aria-modal="true" class="modal-card" role="dialog">
+  <div aria-hidden="true" class="modal-backdrop fg53-modal-backdrop" id="modal">
+<div aria-labelledby="modalTitle" aria-modal="true" class="modal-card fg53-modal" role="dialog">
 <button aria-label="Fechar" class="modal-close" id="closeModal" type="button">×</button>
-<span class="kicker" id="modalKicker">cadastro gratuito</span>
-<h2 id="modalTitle">Divulgue grátis. Solicite a Fabi Free.</h2>
-<p class="modal-sub" id="modalSub">Cadastre gratuitamente. Após aprovação e conforme disponibilidade, você poderá solicitar a instalação manual da Fabi Free, sem mensalidade.</p>
-<div class="toast" id="modalToast" role="status"></div>
-<form class="modal-form" id="submitForm">
-<label class="invite-label"><span>Link do grupo ou canal do WhatsApp</span><input id="inviteWhatsApp" autocomplete="off" name="invite" placeholder="https://chat.whatsapp.com/... ou whatsapp.com/channel/..." required="" type="url"/><small class="form-help">Cole seu link: verificamos automaticamente se já existe no catálogo.</small></label>
-<div class="duplicate-lookup hidden" id="duplicateLookup" role="status" aria-live="polite"></div>
-<div class="form-grid">
-<label><span id="submitNameLabel">Nome do grupo</span><input maxlength="90" minlength="3" name="name" placeholder="Comunidade de tecnologia" required=""/></label>
-<label>Categoria<select id="submitCategory" name="category" required=""></select></label>
+<div class="fg53-modal-head">
+  <span class="fg53-modal-badge" id="modalKicker">✦ PRÉVIA AUTOMÁTICA</span>
+  <h2 id="modalTitle">Divulgue seu grupo em poucos segundos.</h2>
+  <p class="modal-sub" id="modalSub">Cole o convite. A Fabi lê a foto, o nome e a descrição do grupo, sugere regras e monta a prévia para você confirmar.</p>
+  <div class="fg53-steps" aria-label="Etapas do cadastro"><span class="is-active" data-step="1"><b>1</b> Cole o link</span><i></i><span data-step="2"><b>2</b> Revise a prévia</span><i></i><span data-step="3"><b>3</b> Publique</span></div>
 </div>
-<label><span id="submitDescriptionLabel">Sobre o grupo</span><textarea maxlength="500" minlength="15" name="description" placeholder="Conte sobre o assunto do grupo e o que as pessoas encontrarão nele…" required="" rows="4"></textarea></label>
-<label class="contact-field"><span>Seu WhatsApp para contato <small>Obrigatório</small></span>
-<div class="whatsapp-input"><span class="whatsapp-prefix">🇧🇷 +55</span><input id="contactWhatsApp" autocomplete="tel-national" inputmode="numeric" name="contact" placeholder="(92) 99999-9999" required type="tel" minlength="14" maxlength="16" aria-describedby="contactHelp"/></div>
-<small id="contactHelp" class="contact-help">Usaremos esse número para avisar sobre a avaliação e a possível instalação da Fabi Free. Não será exibido no catálogo.</small></label>
-<label class="check-label free-optin" id="freeOptin"><input type="checkbox" name="requestFree" value="yes" checked><span><strong>Quero solicitar a Fabi Free grátis</strong><small>Peço avaliação para instalação manual da robô, sem mensalidade, conforme disponibilidade.</small></span></label>
-<label class="check-label"><input required="" type="checkbox"/><span>Entendo que a publicação só acontece após revisão e autorização.</span></label>
-<p class="channel-explain hidden" id="channelExplainer">📢 Canais podem ser publicados e patrocinados, mas a Fabi Free só pode ser instalada em grupos.</p><button class="btn btn-primary full" id="submitBtn" type="submit">Enviar grupo para análise ↗</button>
+<div class="toast" id="modalToast" role="status"></div>
+<div class="fg53-inline-toast" id="fg53InlineToast" role="status" aria-live="polite"></div>
+<form class="modal-form fg53-form" id="submitForm">
+  <div class="fg53-invite-row">
+    <label class="invite-label"><span>Link do grupo ou canal do WhatsApp</span><input id="inviteWhatsApp" autocomplete="off" name="invite" placeholder="https://chat.whatsapp.com/..." required="" type="url"/></label>
+    <button type="button" class="fg53-analyze-btn" id="fg53Analyze"><span class="fg53-analyze-icon" aria-hidden="true">✦</span><span>Analisar com a Fabi</span></button>
+  </div>
+  <small class="form-help fg53-form-help">Cole o convite e toque em analisar. Você verá a foto e os dados antes de publicar.</small>
+  <div class="duplicate-lookup hidden" id="duplicateLookup" role="status" aria-live="polite"></div>
+  <div class="fg53-preview hidden" id="fg53Preview" aria-live="polite">
+    <div class="fg53-preview-cover" id="fg53PreviewCover"><div class="fg53-preview-placeholder">🖼️</div><span class="fg53-preview-status" id="fg53PreviewStatus">Prévia da Fabi</span></div>
+    <div class="fg53-preview-body">
+      <div class="fg53-preview-title"><div><span class="fg53-preview-kind" id="fg53PreviewKind">GRUPO DO WHATSAPP</span><strong id="fg53PreviewName">Nome do grupo</strong></div><span class="fg53-preview-members" id="fg53PreviewMembers">Membros não informados</span></div>
+      <p class="fg53-preview-desc" id="fg53PreviewDesc">Descrição sugerida pela Fabi.</p>
+      <div class="fg53-preview-rules"><span>📋 Regras sugeridas pela Fabi</span><div id="fg53PreviewRules"></div></div>
+      <small class="fg53-preview-note" id="fg53PreviewNote">Revise os dados abaixo antes de publicar.</small>
+    </div>
+  </div>
+  <div class="fg53-fields">
+    <div class="form-grid">
+      <label><span id="submitNameLabel">Nome do grupo</span><input maxlength="90" minlength="3" name="name" id="fg53Name" placeholder="Comunidade de tecnologia" required=""/></label>
+      <label>Categoria<select id="submitCategory" name="category" required=""></select></label>
+    </div>
+    <label><span id="submitDescriptionLabel">Sobre o grupo</span><textarea maxlength="500" minlength="15" name="description" id="fg53Description" placeholder="Conte sobre o assunto do grupo e o que as pessoas encontrarão nele…" required="" rows="3"></textarea><small class="fg53-char-count"><span id="fg53DescCount">0</span>/500</small></label>
+    <label><span>Regras do grupo <small class="fg53-optional">Opcional · sugeridas pela Fabi</small></span><textarea maxlength="1400" name="rules" id="fg53Rules" rows="4" placeholder="A Fabi sugere regras a partir da descrição do grupo. Você pode editar."></textarea></label>
+  </div>
+  <label class="contact-field"><span>Seu WhatsApp para contato <small>Obrigatório</small></span>
+  <div class="whatsapp-input"><span class="whatsapp-prefix">🇧🇷 +55</span><input id="contactWhatsApp" autocomplete="tel-national" inputmode="numeric" name="contact" placeholder="(92) 99999-9999" required type="tel" minlength="14" maxlength="16" aria-describedby="contactHelp"/></div>
+  <small id="contactHelp" class="contact-help">Usaremos esse número para avisar sobre a avaliação e a possível instalação da Fabi Free. Não será exibido no catálogo.</small></label>
+  <label class="check-label free-optin" id="freeOptin"><input type="checkbox" name="requestFree" value="yes" checked><span><strong>Quero solicitar a Fabi Free grátis</strong><small>Peço avaliação para instalação manual da robô, sem mensalidade, conforme disponibilidade.</small></span></label>
+  <label class="check-label fg53-consent"><input required="" type="checkbox" id="fg53Consent"/><span>Confirmo que sou responsável ou tenho autorização para divulgar este grupo e concordo com a publicação das informações exibidas acima.</span></label>
+  <p class="channel-explain hidden" id="channelExplainer">📢 Canais podem ser publicados e patrocinados, mas a Fabi Free só pode ser instalada em grupos.</p>
+  <input type="hidden" name="previewToken" id="fg53PreviewToken" value="">
+  <input type="hidden" name="publishNow" id="fg53PublishNow" value="false">
+  <div class="fg53-publish-box" id="fg53PublishBox"><span class="fg53-publish-dot"></span><div><strong>Publicação automática disponível</strong><small>Quando a Fabi confirma a foto e os dados, seu grupo entra no catálogo assim que você publicar.</small></div></div>
+  <button class="fg53-submit-btn" id="submitBtn" type="submit"><span>Publicar grupo agora</span><span aria-hidden="true">↗</span></button>
+  <p class="fg53-form-legal">Ao publicar, o convite do grupo ficará visível no catálogo. Você pode pedir remoção ou pausa a qualquer momento. Destaques com Pix são opcionais.</p>
 </form>
 <div class="modal-form hidden" id="boostForm">
 <div class="boost-group" id="boostName"></div><p class="boost-bonus">✦ Entre nos <strong>Destaques do Dia</strong>, apareça como <strong>anúncio</strong> no catálogo e ganhe prioridade de visibilidade.</p>
@@ -413,6 +503,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
 </div>
 <h2 id="detailsTitle">Detalhes do grupo</h2>
 <p id="detailsDescription"></p>
+<div class="detail-rules hidden" id="detailsRules"><h4>📋 Regras do grupo</h4><p id="detailsRulesText"></p></div>
 <div class="detail-list" id="detailsFacts"></div>
 <div class="detail-benefits" id="detailsBenefits"><span class="detail-benefits-icon">✦</span><div><strong>Fabi conectada ou disponível?</strong><p id="detailsBotText">Confira a situação desta comunidade. Proteções e participação nos rankings dependem da robô estar conectada e da contagem de atividade.</p></div></div>
 <div class="detail-share-link"><label for="detailsLink">Link desta página</label><div class="share-row"><input aria-label="Link do grupo" id="detailsLink" readonly="" type="text"/><button class="btn btn-secondary" id="detailsCopy" type="button">Copiar</button></div></div>
@@ -597,7 +688,7 @@ html[data-theme="dark"] .pix-state{color:#5eead4}
   <section class="fabi-confirm-card" role="dialog" aria-modal="true" aria-labelledby="fabiConfirmTitle" aria-describedby="fabiConfirmDescription">
     <button class="fabi-confirm-close" type="button" id="fabiConfirmClose" aria-label="Fechar confirmação">×</button>
     <div class="fabi-confirm-symbol" aria-hidden="true">✓</div>
-    <div class="fabi-confirm-kicker">✓ Solicitação enviada com sucesso</div>
+    <div class="fabi-confirm-kicker" id="fabiConfirmKicker">✓ Solicitação enviada com sucesso</div>
     <h2 id="fabiConfirmTitle">Cadastro recebido!</h2>
     <p id="fabiConfirmDescription">Sua comunidade foi enviada para análise. Você não precisa fazer mais nada agora.</p>
     <div id="fabiConfirmCommunity" class="fabi-confirm-community" hidden></div>
@@ -634,17 +725,27 @@ html[data-theme="dark"] .pix-state{color:#5eead4}
  const show=()=>{
    if(visible||!modal.classList.contains('show')||form.classList.contains('hidden'))return;
    visible=true;
-   const kind=lastSubmission.kind;
-   $('fabiConfirmTitle').textContent=kind==='channel'?'Canal recebido!':'Grupo recebido!';
-   $('fabiConfirmDescription').textContent=kind==='channel'
-     ?'Seu canal foi enviado para análise. Após a aprovação, poderá aparecer no catálogo e receber destaque.'
-     :'Seu grupo foi enviado para análise. Após a aprovação, poderá aparecer no catálogo.';
+   const submitted=window.fabiLastSubmission||lastSubmission;
+   const kind=submitted.kind||'group',auto=Boolean(submitted.autoPublished);
+   if($('fabiConfirmKicker'))$('fabiConfirmKicker').textContent=auto?'✓ GRUPO PUBLICADO COM SUCESSO':'✓ SOLICITAÇÃO ENVIADA COM SUCESSO';
+   $('fabiConfirmTitle').textContent=auto?'Seu grupo já está no ar!':kind==='channel'?'Canal recebido!':'Grupo recebido!';
+   $('fabiConfirmDescription').textContent=auto
+     ?'A Fabi confirmou a foto e os dados do grupo. Ele já aparece no catálogo e pode receber novos membros agora.'
+     :kind==='channel'
+       ?'Seu canal foi enviado para análise. Após a aprovação, poderá aparecer no catálogo e receber destaque.'
+       :'Seu grupo foi enviado para análise. Após a aprovação, poderá aparecer no catálogo.';
    const name=$('fabiConfirmCommunity');
-   name.textContent=lastSubmission.name;
-   name.hidden=!lastSubmission.name;
-   $('fabiConfirmNote').textContent=kind==='group'&&lastSubmission.free
-     ?'A solicitação da Fabi Free também será avaliada e depende da disponibilidade do serviço.'
-     :'A publicação acontece somente após revisão e autorização.';
+   name.textContent=submitted.name||'';
+   name.hidden=!submitted.name;
+   const steps=overlay.querySelectorAll('.fabi-confirm-steps li');
+   if(steps[1])steps[1].lastChild.textContent=auto?' Foto e dados verificados':' Análise da equipe Fabi';
+   if(steps[2])steps[2].lastChild.textContent=auto?' Publicado no catálogo':' Publicação após aprovação';
+   $('fabiConfirmNote').textContent=auto
+     ?'Quer mais visibilidade? Você já pode turbinar seu grupo com Pix nos Destaques do Dia.'
+     :kind==='group'&&submitted.free
+       ?'A solicitação da Fabi Free também será avaliada e depende da disponibilidade do serviço.'
+       :'A publicação acontece somente após revisão e autorização.';
+   if($('fabiConfirmFinish'))$('fabiConfirmFinish').textContent=auto?'✓ Ver meu grupo no catálogo':'✓ Concluir e explorar grupos';
    overlay.classList.add('is-visible');
    overlay.setAttribute('aria-hidden','false');
    if(mainDialog)mainDialog.inert=true;
