@@ -45,32 +45,28 @@
 
   function renderTrending() {
     const root = $('fg53Trending'); if (!root) return;
-    const sorted = [...publicGroups].sort((a, b) => {
-      const boost = x => x.boostUntil && Date.parse(x.boostUntil) > Date.now() ? 1 : 0;
-      return boost(b) - boost(a) || Number(b.members || 0) - Number(a.members || 0) || Date.parse(b.updatedAt || 0) - Date.parse(a.updatedAt || 0);
-    }).slice(0, 8);
+    const eligible = publicGroups.filter(g => g && (g.type || 'group') === 'group');
+    const byMembers = [...eligible].sort((a,b) => Number(b.members||0)-Number(a.members||0) || Number(b.views||b.clicks||0)-Number(a.views||a.clicks||0))[0];
+    const byActivity = [...eligible].sort((a,b) => Number(b.dailyViews||b.views||b.clicks||0)-Number(a.dailyViews||a.views||a.clicks||0) || Number(b.members||0)-Number(a.members||0)).find(g => !byMembers || String(g.id)!==String(byMembers.id)) || byMembers;
+    const featured = [byMembers, byActivity].filter(Boolean);
+    const rest = [...publicGroups].filter(g => !featured.some(x => String(x.id) === String(g.id))).sort((a,b) => Number(Boolean(b.boostUntil))-Number(Boolean(a.boostUntil)) || Number(b.members||0)-Number(a.members||0) || Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0));
+    const sorted = [...featured, ...rest].slice(0, 8);
     root.replaceChildren();
     if (!sorted.length) {
-      const empty = el('div', 'fg53-trend-card');
-      empty.style.cursor = 'default';
+      const empty = el('div', 'fg53-trend-card'); empty.style.cursor = 'default';
       const cover = el('div', 'fg53-trend-cover'); cover.append(el('div', 'fg53-trend-badge', 'EM BREVE'));
       const info = el('div', 'fg53-trend-info'); info.append(el('strong', '', 'As primeiras comunidades estão chegando'), el('span', '', 'Divulgue seu grupo e apareça aqui.'));
       empty.append(cover, info); root.append(empty); return;
     }
     sorted.forEach((g, index) => {
-      const card = el('article', 'fg53-trend-card');
-      const cover = el('div', 'fg53-trend-cover');
-      const photo = safeUrl(g.photo);
+      const card = el('article', 'fg53-trend-card' + (index < 2 ? ' is-free-featured' : ''));
+      const cover = el('div', 'fg53-trend-cover'); const photo = safeUrl(g.photo);
       if (photo) { const img = document.createElement('img'); img.src = photo; img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); cover.append(img); }
-      cover.append(el('span', 'fg53-trend-badge', themeIcon(g.category) + ' ' + (g.category || 'Comunidade').toUpperCase()), el('span', 'fg53-trend-rank', '#' + String(index + 1).padStart(2, '0')));
-      const info = el('div', 'fg53-trend-info');
-      info.append(el('strong', '', g.name || 'Comunidade'));
-      const line = el('span', '');
-      line.append(el('span', '', g.members > 0 ? '👥 ' + niceInt(g.members) + ' membros' : '👥 Comunidade ativa'), el('b', '', 'Ver grupo ↗'));
-      info.append(line);
-      card.append(cover, info);
-      card.addEventListener('click', () => window.FabiGruposPublic?.openDetails?.(g.id));
-      root.append(card);
+      const label = index === 0 ? '★ MAIS MEMBROS' : index === 1 ? '⚡ MAIS ATIVO HOJE' : themeIcon(g.category) + ' ' + (g.category || 'Comunidade').toUpperCase();
+      cover.append(el('span', 'fg53-trend-badge', label), el('span', 'fg53-trend-rank', index < 2 ? 'GRÁTIS' : '#' + String(index + 1).padStart(2, '0')));
+      const info = el('div', 'fg53-trend-info'); info.append(el('strong', '', g.name || 'Comunidade'));
+      const line = el('span', ''); line.append(el('span', '', g.members > 0 ? '👥 ' + niceInt(g.members) + ' membros' : '👥 Comunidade ativa'), el('b', '', 'Ver grupo ↗')); info.append(line);
+      card.append(cover, info); card.addEventListener('click', () => window.FabiGruposPublic?.openDetails?.(g.id)); root.append(card);
     });
   }
 

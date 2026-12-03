@@ -150,7 +150,8 @@ function filteredGroups(){
     if(sort==='members')return (b.members||0)-(a.members||0);
     if(sort==='recent')return Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
     const boost=x=>Date.parse(x.boostUntil||0)>Date.now()?1:0;
-    return boost(b)-boost(a)||Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
+    const highlight=x=>x.freeHighlight==='Mais membros e ativo hoje'?3:x.freeHighlight?2:0;
+    return boost(b)-boost(a)||highlight(b)-highlight(a)||Number(b.dailyViews||b.views||b.clicks||0)-Number(a.dailyViews||a.views||a.clicks||0)||Number(b.members||0)-Number(a.members||0)||Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
   });
   return {list,q,cat};
 }
@@ -566,6 +567,7 @@ function showRequests(){
     info.append(el('h4','',g.name||'Sem nome'),el('small','',(g.contact||'Sem contato')+' · '+(g.category||'Outros')+(g.createdAt?' · '+dateFmt(g.createdAt):'')));
     details.append(createBadge(g.type==='channel'?'📢 Canal':'👥 Grupo'),createBadge(safeStatus(g.status)),createBadge(g.ownerApproved?'✓ Autorizado':'! Aguardando autorização'),createBadge(g.source||'cadastro'));
     if(g.requestFree)details.append(createBadge('✳ Solicitou Fabi Free'));
+    details.append(createBadge(g.autoPublished?'⚡ Publicado automaticamente':'⏳ Publicação manual/pedente'));
     if(g.managed||g.freeEnabled)details.append(createBadge('🤖 Fabi conectada'));
     if(g.groupJid)details.append(createBadge('JID '+String(g.groupJid).replace('@g.us','')));
     info.append(details);
@@ -721,6 +723,7 @@ $('inventoryModeFilter').onchange=showInventory;
 $('scanGroups').onclick=async()=>{const b=$('scanGroups');b.disabled=true;b.textContent='Consultando…';try{const data=await adminApi('/inventory?live=1');const raw=data.groups||[];inventory=raw.filter(g=>g&&g.present!==false&&g.inGroup!==false&&!(g.live===false&&g.source==='disk'));showInventory();adminToast('Ao vivo: '+inventory.length+' grupos com a robô (API: '+(data.total||raw.length)+').')}catch(err){adminToast(err.message,true)}finally{b.disabled=false;b.textContent='Consultar sessões'}};
 $('diagnoseGroups').onclick=async()=>{const btn=$('diagnoseGroups');btn.disabled=true; try{const d=await adminApi('/diagnostics'); $('inventoryDiagnostics').textContent=`Origem: ${d.source} · Arquivo: ${d.fileExists?'encontrado':'ausente'} · Registros: ${d.registered} · Convites utilizáveis: ${d.withInvite} · Sem convite: ${d.withoutInvite} · Excluídos por privacidade: ${d.excluded} · Publicados: ${d.published} · Sessões: ${d.sessions} (${d.online} online).`;}catch(err){adminToast(err.message,true)} finally{btn.disabled=false}};
 $('importGroups').onclick=async()=>{const btn=$('importGroups');btn.disabled=true; try{const d=await adminApi('/import-existing','POST',{}); await Promise.all([loadAdmin(),loadGroups()]); adminToast(`Importação concluída: ${d.added||0} novos, ${d.changed||0} atualizados, ${d.skipped||0} ignorados.`);}catch(err){adminToast(err.message,true)} finally{btn.disabled=false}};
+$('publishEligible').onclick=async()=>{const btn=$('publishEligible');if(!confirm('Publicar agora os grupos pendentes que tenham foto e convite funcional?'))return;btn.disabled=true;btn.textContent='Verificando convites…';try{const d=await adminApi('/publish-eligible','POST',{});await Promise.all([loadAdmin(),loadGroups()]);adminToast(`Verificação concluída: ${d.published||0} publicados, ${(d.skipped||[]).length} aguardando correção.`)}catch(err){adminToast(err.message,true)}finally{btn.disabled=false;btn.textContent='Publicar elegíveis'}};
 
 if(new URLSearchParams(location.search).has('admin')){$('adminPanel').classList.remove('hidden'); $('publicMain').classList.add('hidden'); document.querySelector('.footer')?.classList.add('hidden'); $('adminPanel').scrollIntoView({block:'start'});if(location.hash==='#tabFree'){document.querySelector('[data-tab=free]')?.click()}}
 

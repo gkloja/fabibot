@@ -471,3 +471,5 @@ html[data-theme="dark"] .fg53-consent{background:#20233a;border-color:#3c3f5e}
 .manual-photo-field{display:grid;gap:.45rem;margin-top:.8rem;padding:.85rem 1rem;border:1px dashed rgba(80,110,150,.35);border-radius:14px;background:rgba(80,110,150,.05)}
 .manual-photo-field>span{font-weight:700}.manual-photo-field small{font-weight:400;color:var(--muted,#64748b)}
 .manual-photo-field input[type=file]{width:100%;font:inherit}
+.fg53-trend-card.is-free-featured{border:2px solid #e6b93f;box-shadow:0 14px 34px rgba(190,143,20,.18);position:relative}
+.fg53-trend-card.is-free-featured:after{content:'DESTAQUE GRATUITO';position:absolute;right:12px;top:12px;padding:.28rem .5rem;border-radius:999px;background:#fff4c2;color:#795400;font-size:.64rem;font-weight:900;letter-spacing:.04em}
