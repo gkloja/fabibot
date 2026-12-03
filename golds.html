@@ -2159,6 +2159,14 @@ nav#geDock button[data-dock="rank"]::after{
 footer{ position:relative; z-index:1 !important; padding-bottom:calc(84px + env(safe-area-inset-bottom,0px)) !important; }
 .shell{ padding-bottom:calc(90px + env(safe-area-inset-bottom,0px)) !important; }
 
+
+/* === SEASON COMMAND CENTER === */
+.season-command{position:relative;overflow:hidden;margin:0 0 20px;padding:24px;border:1px solid rgba(234,215,162,.24);border-radius:24px;background:linear-gradient(135deg,rgba(28,29,39,.98),rgba(17,21,29,.98) 58%,rgba(39,30,18,.94));box-shadow:0 22px 62px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.08)}
+.season-command:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 92% 8%,rgba(234,215,162,.18),transparent 24%),radial-gradient(circle at 0 100%,rgba(79,212,168,.11),transparent 30%)}
+.season-command:after{content:'SEASON / LIVE';position:absolute;right:24px;bottom:20px;color:rgba(234,215,162,.06);font:800 clamp(28px,6vw,68px)/1 var(--mono);letter-spacing:-4px;pointer-events:none}
+.season-command>*{position:relative;z-index:1}.season-command-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.season-brandmark{display:flex;gap:13px;align-items:center}.season-sigil{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;color:#2c210e;font:800 23px var(--display);background:linear-gradient(135deg,#fff1b9,#c69735);box-shadow:0 8px 24px rgba(212,179,106,.25),inset 0 1px rgba(255,255,255,.6)}.season-kicker{color:var(--gold2);font:800 9px var(--mono);letter-spacing:1.5px}.season-live{display:inline-flex;align-items:center;gap:5px;margin-left:8px;color:var(--mint);font-size:8px;letter-spacing:.8px}.season-live i{width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}.season-title{margin:5px 0 3px;color:#fff;font:700 clamp(22px,3vw,30px)/1 var(--display);letter-spacing:-.2px}.season-tagline{margin:0;color:#9ca59f;font-size:11px;line-height:1.45}.season-countdown{min-width:150px;padding:11px 14px;text-align:right;border:1px solid rgba(234,215,162,.2);border-radius:15px;background:rgba(0,0,0,.24)}.season-countdown span{display:block;color:#8c958f;font:800 8px var(--mono);letter-spacing:1.2px}.season-countdown strong{display:block;margin:3px 0;color:var(--gold2);font:800 clamp(22px,3vw,31px)/1 var(--mono);letter-spacing:-1px}.season-countdown small{color:#79827d;font-size:9px}.season-progress-wrap{margin-top:22px}.season-progress-label{display:flex;justify-content:space-between;gap:12px;color:#909a93;font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.4px}.season-progress-label b{color:var(--gold2)}.season-progress{height:8px;margin-top:9px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;box-shadow:inset 0 1px rgba(0,0,0,.25)}.season-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--mint),var(--gold2));box-shadow:0 0 18px rgba(234,215,162,.45);transition:width .6s ease}.season-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}.season-fact{min-width:0;padding:11px 12px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.035)}.season-fact span{display:block;color:#77817b;font:800 8px var(--mono);letter-spacing:.7px}.season-fact b{display:block;margin-top:5px;color:#d9ded9;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.season-fact-highlight{border-color:rgba(234,215,162,.23);background:rgba(234,215,162,.07)}.season-fact-highlight b{color:var(--gold2)}.season-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}.season-note{color:#9ca59f;font-size:11px}.season-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.season-tabs button{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:#bfc7c0;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:700;cursor:pointer}.season-tabs button.on{color:#211806;background:var(--gold2);border-color:var(--gold2)}.season-leaderboard{margin-top:18px;padding-top:15px;border-top:1px solid rgba(255,255,255,.07)}.season-leader-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}.season-leader-head h3{margin:0;color:#e5e8e4;font-size:13px}.season-leader-head span{color:#76817a;font:700 9px var(--mono);text-transform:uppercase;letter-spacing:.6px}.season-loading{padding:16px;color:#7d8780;font-size:11px}.season-leaderboard .ge-srow{margin-bottom:5px;padding:7px 9px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05)}
+@media(max-width:650px){.season-command{padding:19px 16px;border-radius:20px}.season-command-top{gap:12px}.season-countdown{min-width:116px;padding:9px 10px}.season-countdown strong{font-size:19px}.season-facts{grid-template-columns:repeat(2,1fr)}.season-bottom{display:block}.season-note{margin-bottom:10px}.season-tabs{justify-content:flex-start}.season-command:after{right:10px;bottom:12px;font-size:26px}}
+@media(max-width:420px){.season-command-top{display:block}.season-countdown{margin-top:16px;text-align:left;display:inline-block;min-width:0}.season-countdown strong{display:inline-block;margin-right:7px}.season-fact b{font-size:10px}}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -2334,6 +2342,22 @@ footer{ position:relative; z-index:1 !important; padding-bottom:calc(84px + env(
         <div class="eh-chip chip-two"><b>LIVE</b><small>economia ativa</small></div>
         <div class="eh-stars">✦　·　✧　·　✦</div>
       </div>
+    </section>
+
+    <section class="season-command" id="geSeasonCard" aria-live="polite" aria-labelledby="geSeasonTitle">
+      <div class="season-command-top">
+        <div class="season-brandmark"><span class="season-sigil">S</span><div><div class="season-kicker">TEMPORADA ATIVA <span class="season-live"><i></i> AO VIVO</span></div><p class="season-title" id="geSeasonTitle">Carregando temporada…</p><p class="season-tagline" id="geSeasonSub">Buscando o calendário oficial do Império.</p></div></div>
+        <div class="season-countdown"><span>ENCERRA EM</span><strong id="geSeasonCD">—</strong><small>contagem regressiva</small></div>
+      </div>
+      <div class="season-progress-wrap"><div class="season-progress-label"><span>Progresso da temporada</span><b id="geSeasonProgressText">—</b></div><div class="season-progress"><i id="geSeasonProgress" style="width:0%"></i></div></div>
+      <div class="season-facts">
+        <div class="season-fact"><span>IDENTIDADE</span><b id="geSeasonId">—</b></div>
+        <div class="season-fact"><span>COMEÇOU EM</span><b id="geSeasonStartDate">—</b></div>
+        <div class="season-fact season-fact-highlight"><span>TERMINA EM</span><b id="geSeasonEndDate">—</b></div>
+        <div class="season-fact"><span>PRÊMIO / ECONOMIA</span><b id="geSeasonRate">1M Golds / R$ 1</b></div>
+      </div>
+      <div class="season-bottom"><div class="season-note" id="geSeasonNote">Cada Gold conta para o ranking desta corrida.</div><div class="season-tabs" id="geSeasonTabs"></div></div>
+      <div class="season-leaderboard"><div class="season-leader-head"><h3 id="geSeasonTopTitle">Top 10 da temporada</h3><span>ranking ao vivo</span></div><div id="geSeasonTopList"><div class="season-loading">Carregando líderes…</div></div></div>
     </section>
 <div class="banner cq-ban">
       <div style="flex:1;min-width:180px">
@@ -2703,143 +2727,6 @@ footer{ position:relative; z-index:1 !important; padding-bottom:calc(84px + env(
     </div>
     <div class="panel">
       <h3 id="rankTitle">
-<!-- FABI GOLDS SEASON -->
-<style>
-.ge-season{
-  margin:12px 0 16px;padding:16px 16px 14px;border-radius:18px;
-  background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(14,165,233,.12) 45%,rgba(234,179,8,.1));
-  border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;
-}
-.ge-season::before{
-  content:"";position:absolute;inset:-40% auto auto -20%;width:180px;height:180px;border-radius:50%;
-  background:radial-gradient(circle,rgba(250,204,21,.25),transparent 70%);pointer-events:none;
-}
-.ge-season-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;z-index:1}
-.ge-season-title{font-size:15px;font-weight:800;letter-spacing:.2px;margin:0 0 4px}
-.ge-season-sub{font-size:12px;opacity:.8;margin:0;line-height:1.4}
-.ge-countdown{
-  flex-shrink:0;min-width:108px;text-align:center;padding:10px 12px;border-radius:14px;
-  background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);
-}
-.ge-countdown strong{display:block;font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
-.ge-countdown span{font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
-.ge-season-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;position:relative;z-index:1}
-.ge-chip{
-  font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);
-}
-.ge-season-top10{margin-top:14px;position:relative;z-index:1}
-.ge-season-top10 h4{margin:0 0 8px;font-size:13px;font-weight:800}
-.ge-srow{
-  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;
-  background:rgba(0,0,0,.18);margin-bottom:6px;font-size:13px;
-}
-.ge-srow .pos{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:12px;background:rgba(255,255,255,.08)}
-.ge-srow .pos.p1{background:linear-gradient(135deg,#f59e0b,#eab308);color:#111}
-.ge-srow .pos.p2{background:linear-gradient(135deg,#94a3b8,#cbd5e1);color:#111}
-.ge-srow .pos.p3{background:linear-gradient(135deg,#b45309,#d97706);color:#111}
-.ge-srow .name{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ge-srow .gold{font-weight:800;font-variant-numeric:tabular-nums;opacity:.95}
-.ge-season-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.ge-season-tabs button{
-  border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;
-  border-radius:999px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;
-}
-.ge-season-tabs button.on{background:rgba(124,58,237,.35);border-color:rgba(167,139,250,.5)}
-[data-theme="light"] .ge-season{border-color:rgba(0,0,0,.06);background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(14,165,233,.08),rgba(234,179,8,.08))}
-[data-theme="light"] .ge-countdown,[data-theme="light"] .ge-srow{background:rgba(255,255,255,.7)}
-
-/* Season reset / new race notice */
-.ge-season-toast-bg{
-  position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
-  padding:20px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  animation:geFadeIn .25s ease;
-}
-.ge-season-toast-bg.hide{display:none}
-@keyframes geFadeIn{from{opacity:0}to{opacity:1}}
-@keyframes gePop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
-.ge-season-toast{
-  width:min(420px,100%);border-radius:22px;padding:22px 20px 18px;position:relative;overflow:hidden;
-  background:linear-gradient(160deg,#1e1b4b 0%,#312e81 40%,#0f172a 100%);
-  border:1px solid rgba(250,204,21,.35);box-shadow:0 24px 60px rgba(0,0,0,.45);
-  color:#f8fafc;animation:gePop .35s cubic-bezier(.2,.9,.3,1);
-}
-.ge-season-toast::before{
-  content:"";position:absolute;top:-40%;right:-20%;width:200px;height:200px;border-radius:50%;
-  background:radial-gradient(circle,rgba(250,204,21,.35),transparent 70%);pointer-events:none;
-}
-.ge-season-toast .badge{
-  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;
-  text-transform:uppercase;padding:5px 10px;border-radius:999px;margin-bottom:12px;
-  background:rgba(250,204,21,.18);color:#fde68a;border:1px solid rgba(250,204,21,.35);
-}
-.ge-season-toast h3{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:-.02em;position:relative}
-.ge-season-toast p{margin:0 0 10px;font-size:14px;line-height:1.45;opacity:.92;position:relative}
-.ge-season-toast .stats{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 16px;position:relative;
-}
-.ge-season-toast .stat{
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;
-}
-.ge-season-toast .stat b{display:block;font-size:15px;font-weight:800}
-.ge-season-toast .stat span{font-size:11px;opacity:.7}
-.ge-season-toast .actions{display:flex;flex-direction:column;gap:8px;position:relative}
-.ge-season-toast .btn-main{
-  border:0;border-radius:14px;padding:12px 14px;font-weight:800;font-size:14px;cursor:pointer;
-  background:linear-gradient(90deg,#eab308,#f59e0b);color:#111;
-}
-.ge-season-toast .btn-ghost{
-  border:1px solid rgba(255,255,255,.15);background:transparent;color:#e2e8f0;
-  border-radius:14px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer;
-}
-[data-theme="light"] .ge-season-toast{
-  background:linear-gradient(160deg,#fff7ed,#eef2ff 50%,#fff);
-  color:#0f172a;border-color:rgba(245,158,11,.4);
-}
-[data-theme="light"] .ge-season-toast .stat{background:rgba(15,23,42,.04);border-color:rgba(15,23,42,.08)}
-[data-theme="light"] .ge-season-toast .btn-ghost{color:#334155;border-color:rgba(15,23,42,.12)}
-
-/* === GOLD EMPIRE 2026 / premium command-center layer === */
-.empire-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);align-items:center;min-height:330px;overflow:hidden;margin:2px 0 18px;padding:38px 42px;border:1px solid rgba(234,215,162,.22);border-radius:30px;background:linear-gradient(115deg,rgba(25,30,34,.97),rgba(14,17,23,.94) 58%,rgba(36,29,17,.92));box-shadow:0 30px 80px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.08)}
-.empire-hero:before{content:'';position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 8% 110%,rgba(79,212,168,.14),transparent 38%),radial-gradient(ellipse at 90% 16%,rgba(234,215,162,.18),transparent 32%)}
-.empire-hero:after{content:'';position:absolute;z-index:-1;right:0;bottom:0;width:58%;height:100%;opacity:.23;background:linear-gradient(135deg,transparent 22%,rgba(234,215,162,.15) 22.3%,transparent 22.7%),linear-gradient(45deg,transparent 38%,rgba(79,212,168,.13) 38.3%,transparent 38.7%);background-size:76px 76px;mask-image:linear-gradient(90deg,transparent,black)}
-.eh-copy{position:relative;z-index:3;max-width:590px}.eh-eyebrow{display:flex;align-items:center;gap:8px;color:var(--gold2);font:700 10px/1 var(--mono);letter-spacing:1.45px}.eh-eyebrow b{color:rgba(234,215,162,.4);font-weight:500}.eh-live-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(79,212,168,.12),0 0 16px var(--mint);animation:blink 1.8s infinite}
-.empire-hero h1{margin:17px 0 12px;color:#fff;font:700 clamp(34px,4.2vw,58px)/.94 var(--display);letter-spacing:-1.3px;text-wrap:balance}.empire-hero h1 em{font-style:italic;color:var(--gold2);font-weight:600}.empire-hero p{max-width:470px;color:#b4b7b1;font-size:14px;line-height:1.7}.eh-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}.eh-actions .btn{width:auto;padding:13px 18px;border-radius:12px}.eh-play span{display:inline-block;margin-left:8px;font-size:16px;transition:transform .2s}.eh-play:hover span{transform:translate(3px,-3px)}.eh-proof{display:flex;align-items:center;gap:9px;margin-top:22px;color:#858e87;font:600 9px/1.2 var(--mono);letter-spacing:.15px;text-transform:uppercase}.eh-proof span{color:var(--gold2);font-size:13px}.eh-proof i{width:4px;height:4px;border-radius:50%;background:rgba(234,215,162,.35)}
-.eh-orbit{position:relative;min-height:250px;display:grid;place-items:center}.eh-halo{position:absolute;border-radius:50%;border:1px solid rgba(234,215,162,.25);transform:rotate(-18deg)}.halo-a{width:248px;height:116px;box-shadow:0 0 36px rgba(212,179,106,.12);animation:ehSpin 16s linear infinite}.halo-b{width:176px;height:176px;border-color:rgba(79,212,168,.25);transform:rotate(33deg);animation:ehSpin 21s linear infinite reverse}.eh-coin{position:relative;z-index:2;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;color:#2c210e;background:radial-gradient(circle at 32% 25%,#fff1b9 0 9%,#ead7a2 28%,#bd8b2d 66%,#704d16 100%);border:5px solid rgba(255,239,174,.42);box-shadow:0 0 0 8px rgba(212,179,106,.08),0 20px 44px rgba(0,0,0,.44),inset -12px -13px 22px rgba(80,45,0,.24),inset 8px 8px 16px rgba(255,255,255,.38);transform:rotate(-12deg);animation:ehFloat 4.8s ease-in-out infinite}.eh-coin span{font:700 65px/.7 var(--display);text-shadow:1px 2px rgba(255,255,255,.35)}.eh-coin small{margin-top:-4px;font:800 8px/1 var(--mono);letter-spacing:2px}.eh-chip{position:absolute;z-index:4;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid rgba(234,215,162,.2);border-radius:12px;background:rgba(16,19,23,.84);backdrop-filter:blur(10px);box-shadow:0 12px 26px rgba(0,0,0,.28)}.eh-chip b{font:800 10px var(--mono);color:var(--gold2);letter-spacing:.5px}.eh-chip small{color:#8f988f;font-size:9px}.chip-one{top:33px;right:4px}.chip-two{bottom:28px;left:3px}.chip-two b{color:var(--mint)}.eh-stars{position:absolute;right:23px;bottom:8px;color:rgba(234,215,162,.55);font-size:13px;letter-spacing:4px}
-@keyframes ehFloat{0%,100%{transform:rotate(-12deg) translateY(0)}50%{transform:rotate(-7deg) translateY(-8px)}}@keyframes ehSpin{to{transform:rotate(342deg)}}
-/* visual hierarchy: cards feel like a product, not a list */
-.viewApp .banner.cq-ban{border-color:rgba(234,215,162,.16);background:linear-gradient(100deg,rgba(212,179,106,.1),rgba(79,212,168,.05),rgba(255,255,255,.025));box-shadow:0 16px 40px rgba(0,0,0,.16)}
-.viewApp .zone{border-color:rgba(255,255,255,.08);background:linear-gradient(145deg,rgba(18,22,29,.9),rgba(12,14,19,.96));box-shadow:0 18px 50px rgba(0,0,0,.18)}
-.viewApp .zone-head{padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.055)}
-.viewApp .zone-head h2{font-family:var(--display);font-size:23px;letter-spacing:.1px}.viewApp .zone-head p{font-size:11px;color:#89928d}.viewApp .zone-badge{letter-spacing:1.1px;border-radius:999px}
-.viewApp .games{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.viewApp .gbtn{position:relative;min-height:142px;padding:17px 14px 15px;border:1px solid rgba(255,255,255,.075);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.018));overflow:hidden}.viewApp .gbtn:after{content:'';position:absolute;right:-20px;bottom:-28px;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle,rgba(234,215,162,.14),transparent 68%);pointer-events:none}.viewApp .gbtn .ico{display:grid;place-items:center;width:48px;height:48px;margin-bottom:17px;border-radius:14px;font-size:24px;background:rgba(234,215,162,.1);box-shadow:inset 0 1px rgba(255,255,255,.12)}.viewApp .gbtn strong{font-size:13px}.viewApp .gbtn span:last-child{margin-top:6px;font-size:10px;color:#8e9791}.viewApp .gbtn:hover{transform:translateY(-5px) scale(1.01);border-color:rgba(234,215,162,.34);box-shadow:0 18px 32px rgba(0,0,0,.28)}
-@media(max-width:820px){.empire-hero{grid-template-columns:1fr;padding:30px 26px;min-height:430px}.eh-orbit{position:absolute;right:-50px;bottom:-32px;opacity:.7;transform:scale(.82)}.eh-copy{max-width:90%}.viewApp .games{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.empire-hero{min-height:500px;margin-left:-4px;margin-right:-4px;padding:26px 20px;border-radius:24px}.empire-hero h1{font-size:42px}.empire-hero p{font-size:12px;max-width:300px}.eh-proof{max-width:250px;flex-wrap:wrap;line-height:1.5}.eh-orbit{right:-78px;bottom:-24px;transform:scale(.73)}.viewApp .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.viewApp .gbtn{min-height:132px;padding:14px 11px}.viewApp .gbtn .ico{width:42px;height:42px;font-size:21px;margin-bottom:13px}.viewApp .gbtn strong{font-size:12px}.viewApp .zone-head h2{font-size:21px}}
-@media(prefers-reduced-motion:reduce){.eh-coin,.eh-halo,.eh-live-dot{animation:none!important}}
-</style>
-<div class="ge-season" id="geSeasonCard" aria-live="polite">
-  <div class="ge-season-top">
-    <div>
-      <p class="ge-season-title" id="geSeasonTitle">🏆 Temporada de Golds</p>
-      <p class="ge-season-sub" id="geSeasonSub">Carregando ranking e tempo restante…</p>
-    </div>
-    <div class="ge-countdown" title="Tempo até o fim da temporada">
-      <strong id="geSeasonCD">—</strong>
-      <span>para o fim</span>
-    </div>
-  </div>
-  <div class="ge-season-meta">
-    <span class="ge-chip" id="geSeasonRate">💵 R$ 1 = 1.000.000 Golds</span>
-    <span class="ge-chip" id="geSeasonStart">⏱️ 30 dias por corrida</span>
-    <span class="ge-chip" id="geSeasonNote">🎯 quem fica mais rico?</span>
-  </div>
-  <div class="ge-season-tabs" id="geSeasonTabs"></div>
-  <div class="ge-season-top10">
-    <h4 id="geSeasonTopTitle">Top 10 da temporada</h4>
-    <div id="geSeasonTopList"><div class="skel"></div></div>
-  </div>
-</div>
-
 🏆 Ranking</h3>
       <p class="sub" id="rankSub">Toque em alguém ou grupo para detalhes</p>
       <div id="rankList"></div>
@@ -2912,7 +2799,7 @@ const PROXY_HOST='https://orange-hill-2e61.gbscabral15.workers.dev';
 const BACKEND='http://br2.bronxyshost.com:4009';
 const API_URL=PROXY_HOST+'/br2.bronxyshost.com:4009/proxy?url=http://br2.bronxyshost.com:4009';
 const SK='fabi_ge_v6', AV='https://www.fabibot.com.br/flogo.jpg';
-const SYM=['🎰','🍒','🍊','🃏','🐯','🍀'];
+const SYM=['🎰','🍒','🍊','🃏','🐯','🍀','🍇'];
 function urlsFor(path){
   const target=BACKEND.replace(/\/$/,'')+path;
   const hostPath=BACKEND.replace(/^https?:\/\//,'');
@@ -5974,15 +5861,21 @@ bootSSO();
     if (!el || !seasonEndsAt) return;
     el.textContent = cd(Math.max(0, seasonEndsAt - Date.now()));
   }
+  const SEASON_BACKEND='http://br2.bronxyshost.com:4009';
+  const SEASON_PROXY='https://orange-hill-2e61.gbscabral15.workers.dev';
   async function jget(path){
-    try {
-      const r = await fetch(API_BASE + path, { credentials: 'omit', cache: 'no-store' });
-      if (!r.ok) throw new Error('http ' + r.status);
-      return await r.json();
-    } catch (e) {
-      console.warn('[ge-season]', path, e);
-      return null;
+    const target=SEASON_BACKEND+path;
+    const urls=[API_BASE+path,SEASON_PROXY+'/'+SEASON_BACKEND.replace(/^https?:\/\//,'')+'/proxy?url='+encodeURIComponent(target),SEASON_PROXY+'/proxy?url='+encodeURIComponent(target)];
+    let last=null;
+    for(const url of urls){
+      try {
+        const r=await fetch(url,{credentials:'omit',cache:'no-store'});
+        if(!r.ok)throw new Error('http '+r.status);
+        return await r.json();
+      }catch(e){last=e;}
     }
+    console.warn('[ge-season]',path,last);
+    return null;
   }
   function paintTop(data){
     const box = document.getElementById('geSeasonTopList');
@@ -6039,10 +5932,18 @@ bootSSO();
       const title = document.getElementById('geSeasonTitle');
       const sub = document.getElementById('geSeasonSub');
       const note = document.getElementById('geSeasonNote');
+      const seasonId = document.getElementById('geSeasonId');
+      const startDate = document.getElementById('geSeasonStartDate');
+      const endDate = document.getElementById('geSeasonEndDate');
+      const progress = document.getElementById('geSeasonProgress');
+      const progressText = document.getElementById('geSeasonProgressText');
       if (title) title.textContent = '🏁 ' + (info.title || ((info.seasonNumber||1) + 'ª Corrida de Golds'));
-      if (sub) sub.textContent = info.inaugural
-        ? 'Corrida de 30 dias: quem fica mais rico até o fim do tempo? 1ª corrida — seus Golds atuais valem no ranking.'
-        : ('Faltam ' + (info.remainingText||'—') + ' · ao zerar o relógio o ranking é arquivado e todos recomeçam com 1.000 Golds.');
+      if (sub) sub.textContent = info.tagline || ('Faltam ' + (info.remainingText||'—') + ' para o encerramento oficial.');
+      if (seasonId) seasonId.textContent = info.seasonId || ('corrida-' + (info.seasonNumber||1));
+      if (startDate) startDate.textContent = info.startsAtText || '—';
+      if (endDate) endDate.textContent = info.endsAtText || '—';
+      if (progress) progress.style.width = Math.max(0,Math.min(100,Number(info.progress)||0)) + '%';
+      if (progressText) progressText.textContent = Math.round(Number(info.progress)||0) + '% concluída';
       if (note) note.textContent = info.justReset ? '🔄 Nova corrida · Golds resetados' : (info.inaugural ? '✨ 1ª corrida · 30 dias' : '🌱 Largada: 1.000 Golds');
       tick();
       if (seasonTimer) clearInterval(seasonTimer);
