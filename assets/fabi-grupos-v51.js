@@ -95,6 +95,7 @@ function card(group){
  media.append(el('span','fg53-card-cat',theme.icon+' '+(group.category||'Comunidade')));
  const flags=el('div','fg53-card-flags');
  if(boosted)flags.append(el('span','fg53-vip','✦ VIP'));
+ if(group.freeHighlight)flags.append(el('span','fg53-free-highlight',group.freeHighlight==='Mais ativo hoje'?'⚡ Mais ativo hoje':group.freeHighlight==='Mais membros'?'★ Mais membros':'★ Mais membros · ⚡ Ativo hoje'));
  if(group.managed)flags.append(el('span','fg53-managed',group.plan==='free'?'🛡 FREE':group.plan==='pro'?'💎 PRO':'✓ FABI'));
  media.append(flags);
  const favorite=createButton(isFavorite(group.id)?'♥':'♡',()=>toggleFavorite(group.id),'fg53-card-fav');
@@ -104,6 +105,7 @@ function card(group){
  body.append(el('p','',(group.description||'Conheça esta comunidade e venha conversar com a gente.').slice(0,190)));
  const meta=el('div','fg53-card-meta');
  meta.append(el('span','',group.members>0?'👥 '+niceInt(group.members)+' membros':'👥 Comunidade ativa'));
+ meta.append(el('span','','👁 '+niceInt(group.views||group.clicks||0)+' visualizações'));
  meta.append(el('span','',verified?'✓ Verificado':'✓ Divulgado'));
  body.append(meta);
  const foot=el('div','fg53-card-foot');
@@ -1097,6 +1099,7 @@ function v51RenderMeusGrupos(){
     if(g.boostUntil&&Date.parse(g.boostUntil)>Date.now())meta.append(el('span','mg-tag boost','✦ Em destaque'));
     if(g.managed||g.freeEnabled)meta.append(el('span','mg-tag free','✓ Fabi conectada'));
     if(Number(g.members)>0)meta.append(el('span','mg-tag',Number(g.members).toLocaleString('pt-BR')+' membros'));
+    meta.append(el('span','mg-tag','👁 '+Number(g.views||g.clicks||0).toLocaleString('pt-BR')+' visualizações'));
     cardEl.append(meta);
     if(g.description)cardEl.append(el('p','mygroup-desc',String(g.description).slice(0,170)));
     const acts=el('div','mygroup-actions');

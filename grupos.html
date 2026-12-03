@@ -447,6 +447,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     <button type="button" class="fg53-analyze-btn" id="fg53Analyze"><span class="fg53-analyze-icon" aria-hidden="true">✦</span><span>Analisar com a Fabi</span></button>
   </div>
   <small class="form-help fg53-form-help">Cole o convite e toque em analisar. Você verá a foto e os dados antes de publicar.</small>
+  <label class="manual-photo-field" id="fg53ManualPhotoField"><span>Foto do grupo <small>Obrigatória para publicar</small></span><input id="fg53ManualPhoto" name="photoManual" type="file" accept="image/jpeg,image/png,image/webp"><small class="form-help">Se a Fabi não conseguir confirmar a foto pelo convite, envie uma imagem para liberar a publicação automática.</small></label>
   <div class="duplicate-lookup hidden" id="duplicateLookup" role="status" aria-live="polite"></div>
   <div class="fg53-preview hidden" id="fg53Preview" aria-live="polite">
     <div class="fg53-preview-cover" id="fg53PreviewCover"><div class="fg53-preview-placeholder">🖼️</div><span class="fg53-preview-status" id="fg53PreviewStatus">Prévia da Fabi</span></div>
@@ -771,7 +772,7 @@ html[data-theme="dark"] .pix-state{color:#5eead4}
    if(toast.classList.contains('show')&&!toast.classList.contains('error'))show();
  });
  observer.observe(toast,{attributes:true,attributeFilter:['class']});
- finish.addEventListener('click',()=>hide(false));
+ finish.addEventListener('click',()=>{const auto=Boolean((window.fabiLastSubmission||lastSubmission).autoPublished);hide(false);if(auto){location.hash='#meus-grupos';setTimeout(()=>document.getElementById('meus-grupos')?.scrollIntoView({behavior:'smooth',block:'start'}),180)}});
  again.addEventListener('click',()=>hide(true));
  close.addEventListener('click',()=>hide(false));
  document.addEventListener('keydown',event=>{

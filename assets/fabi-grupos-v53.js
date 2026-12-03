@@ -229,8 +229,17 @@
     if (!invite) { toast('Cole um convite válido de grupo ou canal do WhatsApp.', true); return; }
     if (!form.reportValidity()) return;
     const body = Object.fromEntries(new FormData(form));
+    delete body.photoManual;
+    const photoFile = $('fg53ManualPhoto')?.files?.[0];
+    if (invite.type === 'group' && !preview?.canAutoPublish && !photoFile) {
+      throw new Error('A foto do grupo é obrigatória. Envie uma imagem para publicar.');
+    }
+    if (photoFile) {
+      if (photoFile.size > 4 * 1024 * 1024) throw new Error('A foto deve ter no máximo 4 MB.');
+      body.photoData = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result || '')); reader.onerror = () => reject(new Error('Não foi possível ler a foto enviada.')); reader.readAsDataURL(photoFile); });
+    }
     body.requestFree = invite.type === 'group' && Boolean(form.querySelector('[name=requestFree]')?.checked);
-    body.publishNow = $('fg53PublishNow')?.value === 'true';
+    body.publishNow = invite.type === 'group' && (Boolean(preview?.canAutoPublish) || Boolean(body.photoData));
     const digits = String(body.contact || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
     if (!/^[1-9][1-9](?:9\d{8}|[2-9]\d{7})$/.test(digits)) { toast('Digite um WhatsApp válido com DDD, por exemplo (92) 99999-9999.', true); return; }
     body.contact = '+55' + digits;
@@ -248,6 +257,7 @@
       if (data.existing) { toast(data.message || 'Esta comunidade já está cadastrada.', false, 'modalToast'); setBusy(false); return; }
       toast(data.message || (data.autoPublished ? 'Grupo publicado automaticamente!' : 'Cadastro enviado para análise.'), false, 'modalToast');
       form.reset();
+      if ($('fg53ManualPhoto')) $('fg53ManualPhoto').value = '';
       resetPreview(true);
       updateDescriptionCount();
       if (window.FabiGruposPublic?.reload) setTimeout(() => window.FabiGruposPublic.reload().catch(() => {}), 900);

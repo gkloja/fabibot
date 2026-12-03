@@ -465,3 +465,9 @@ html[data-theme="dark"] .fg53-consent{background:#20233a;border-color:#3c3f5e}
 [data-theme="dark"] .detail-rules{border-color:#3e375c;background:linear-gradient(150deg,#27213e,#221d36)}
 [data-theme="dark"] .detail-rules h4{color:#cfc3ff}
 [data-theme="dark"] .detail-rules p{color:#b9b3cf}
+
+/* Política editorial: destaque gratuito e foto obrigatória */
+.fg53-free-highlight{background:linear-gradient(135deg,#fff4c2,#ffe18a);color:#795400;border:1px solid rgba(121,84,0,.2);font-weight:800}
+.manual-photo-field{display:grid;gap:.45rem;margin-top:.8rem;padding:.85rem 1rem;border:1px dashed rgba(80,110,150,.35);border-radius:14px;background:rgba(80,110,150,.05)}
+.manual-photo-field>span{font-weight:700}.manual-photo-field small{font-weight:400;color:var(--muted,#64748b)}
+.manual-photo-field input[type=file]{width:100%;font:inherit}
