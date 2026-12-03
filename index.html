@@ -9750,19 +9750,36 @@ function cfgPainelObterGrupoSelecionado() {
     return localStorage.getItem("grupoSelecionadoAdmin") || "";
 }
 
+let cfgPainelCarregamentoPendente = null;
 async function cfgPainelCarregarGrupos() {
+    if (cfgPainelCarregamentoPendente) return cfgPainelCarregamentoPendente;
+    cfgPainelCarregamentoPendente = (async () => {
     const carregamento = ++fz31CarregamentoId;
     fz31AvisarPermissao('loading', 'Carregando seus grupos', 'Confirmando permissões com a robô…');
     fz34AtualizarConferencia(0);
     fz34MostrarCarregamentoPermissoes();
     try {
-        // Token + catálogo + permissões em paralelo (antes era serial e lento)
+        // Token + catálogo em paralelo. O catálogo é exibido assim que chega;
+        // a confirmação de administração termina em segundo plano.
         const tokenP = fz33AssegurarGrupoToken().catch(() => false);
-        const catalogoP = fetch(apiProxyUrl('/grupos.json'), {cache:'no-store'}).then(async r => {
-            if (!r.ok) throw new Error('Catálogo indisponível (HTTP ' + r.status + ')');
-            const j = await r.json();
-            return Array.isArray(j) ? j : [];
-        }).catch(() => []);
+        const catalogoP = (async () => {
+            const cacheKey='fabi_cfg_catalogo_v1';
+            try {
+                const cached=JSON.parse(sessionStorage.getItem(cacheKey)||'null');
+                if(cached && Array.isArray(cached.items) && Date.now()-Number(cached.at||0)<60000) return cached.items;
+            } catch(_){}
+            const r=await fetch(apiProxyUrl('/grupos.json'), {cache:'no-store'});
+            if(!r.ok) throw new Error('Catálogo indisponível (HTTP ' + r.status + ')');
+            const j=await r.json();
+            const items=Array.isArray(j)?j:[];
+            try{sessionStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),items}));}catch(_){}
+            return items;
+        })().catch(() => []);
+        catalogoP.then(lista => {
+            if(carregamento!==fz31CarregamentoId)return;
+            cfgGruposOriginais=lista;
+            cfgPainelAtualizarLista();
+        });
         await tokenP;
         if (carregamento !== fz31CarregamentoId) return;
         fz34AtualizarConferencia(1);
@@ -9862,6 +9879,11 @@ async function cfgPainelCarregarGrupos() {
         fz31AvisarPermissao('unavailable','Falha ao carregar a lista de grupos','Não foi possível acessar a lista de grupos. Seus grupos estão preservados; toque em Atualizar grupos.');
         cfgPainelAtualizarLista();
     }
+    finally {
+        cfgPainelCarregamentoPendente = null;
+    }
+    })();
+    return cfgPainelCarregamentoPendente;
 }
 
 function cfgPainelSetFilter(filtro) {
@@ -10238,6 +10260,14 @@ function cfgPainelIniciarListeners() {
 
 // Chamada pelo mudarSecao('configurar') sempre que o usuário abre essa seção
 function inicializarPainelConfiguracao() {
+    // Reabrir a aba não deve refazer token, catálogo e permissões a cada clique.
+    if (cfgPainelJaInicializado) {
+      if (fz31EstadoPermissoes === 'ready') {
+        const salvo = cfgPainelObterGrupoSelecionado();
+        if (salvo) cfgVerificarAdmin();
+      }
+      return;
+    }
     cfgPainelJaInicializado = true;
     if(fz30GrupoDaUrl()) {
       // Link direto ?grupo=... prevalece sobre a seleção anterior
