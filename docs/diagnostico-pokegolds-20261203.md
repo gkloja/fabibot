@@ -33,4 +33,4 @@ A taxa legada é configurável por `POKEMON_GOLD_MIGRATION_RATE`, com padrão de
 
 ## Publicação e pendências
 
-As alterações permanecem locais: ainda não houve upload SFTP, push ao GitHub, commit ou reinício de serviço. Antes de publicar, fazer backup remoto de `connect.js` e `index.js`, revisar o diff integral e então testar health/Hall e comandos sem executar compras nem alterar saldos reais. O GitHub contém o site; o runtime do bot/API está no servidor SFTP.
+O front-end e este diagnóstico foram commitados e enviados ao branch `main` do GitHub no commit `8363a7f`. O runtime do bot/API ainda não foi enviado ao SFTP: a conexão ao host foi testada sem senha, mas o servidor não aceitou autenticação por chave SSH. Sem um canal seguro para inserir a senha no terminal, não foi feito backup, upload ou reinício remoto. Portanto, as correções de leitura segura/performance do backend e o contexto de Golds do bot continuam apenas na cópia de revisão local. Para concluir o deploy, habilitar uma chave SSH/SFTP para esse acesso ou realizar o upload assistido e, depois, verificar health/Hall e comandos sem executar compras nem alterar saldos reais.
