@@ -1,0 +1,26 @@
+# Correção da Loja Pokémon (backend externo)
+
+O backend que contém `connect.js` fica no servidor SFTP e não faz parte deste repositório GitHub. Este arquivo documenta o escopo da alteração solicitada; não é um patch executável nem comprova que o servidor foi atualizado.
+
+## Alterações planejadas
+
+- Fazer `resources.golds` refletir o saldo global atual de Golds, sem deixar persistir um valor antigo.
+- Multiplicar por 10 os preços dos itens da loja e das pesquisas Pokémon, mantendo preço anunciado e preço debitado no backend como uma única fonte:
+
+| Item | Preço anterior | Preço proposto |
+|---|---:|---:|
+| 5 Poké Balls | 180 | 1.800 |
+| 2 Great Balls | 330 | 3.300 |
+| 1 Ultra Ball | 480 | 4.800 |
+| Ticket de Treino | 630 | 6.300 |
+| +2 Energia | 260 | 2.600 |
+| Pesquisa comum | 1.000 | 10.000 |
+| Pesquisa incomum | 2.100 | 21.000 |
+| Pesquisa rara | 5.100 | 51.000 |
+| Pesquisa épica | 12.750 | 127.500 |
+
+## Validação e implantação
+
+Antes de qualquer gravação, validar os trechos de origem e a sintaxe JavaScript; criar backup do `connect.js`; substituir somente código de apresentação/economia do jogo; verificar o arquivo gravado por SHA-256. Não alterar dados de usuários, carteiras, compras ou transações.
+
+A validação de runtime e o reinício do serviço dependem do procedimento operacional autorizado do servidor. Até confirmar a gravação e o carregamento pelo processo ativo, considerar as alterações do backend pendentes. O frontend do repositório pode ser alterado e testado separadamente.
