@@ -13,7 +13,7 @@ function proxyUrl(target){
 const CATALOG_URL='/assets/pokemons.json';
 let LOCAL_CATALOG=null;
 const APP_ID='6ba779b7-14c6-4a31-b955-0c8567a9039b';
-const state={profile:null,ranking:[],market:null,tradeTarget:null,notifications:[],boss:null,hall:null,unread:0,tab:'world',biome:'random',busy:false,query:'',rarity:'all',timer:null,rankTimer:null,notifTimer:null,bossTimer:null,hallTimer:null,rankMode:'global',hallFilter:'all',hallExpanded:[],pixWatch:null,focusAuction:null,bossPokemonUid:null,bossReadyAt:0,bossAuto:null};
+const state={profile:null,ranking:[],market:null,tradeTarget:null,notifications:[],boss:null,hall:null,hallStale:false,hallUpdatedAt:0,unread:0,tab:'world',biome:'random',busy:false,query:'',rarity:'all',timer:null,rankTimer:null,notifTimer:null,bossTimer:null,hallTimer:null,rankMode:'global',hallFilter:'all',hallExpanded:[],pixWatch:null,focusAuction:null,bossPokemonUid:null,bossReadyAt:0,bossAuto:null};
 setInterval(()=>{if(document.hidden||state.tab!=='boss')return;const b=document.querySelector('[data-action="boss-quick"]');if(!b)return;const until=Math.max(state.bossReadyAt,Date.parse(state.boss?.active?.me?.nextAttackAt||0)||0),seconds=Math.max(0,Math.ceil((until-Date.now())/1000));b.textContent=seconds?`⏳ Próximo ataque em ${seconds}s`:'⚡ Ataque rápido · escolher por mim';b.disabled=state.busy||seconds>0||!(state.boss?.eligiblePokemon||[]).some(p=>p.available);document.querySelectorAll('[data-action="boss-attack"]').forEach(x=>{x.disabled=state.busy||seconds>0;});},1000);
 const TAB_IDS=['world','collection','farm','missions','arena','boss','season','ranking','hall','market','shop','achievements','drops','training'];
 let modalVersion=0,modalReturnFocus=null,hallRequest=null;
@@ -754,7 +754,7 @@ function hallHTML(){
    <div class="hv33-hero"><img class="hv33-hero-art" src="/assets/hall-v33-temple.svg" alt="" fetchpriority="high"><div class="hv33-hero-content"><span class="hv33-eyebrow"><span class="hv33-live-dot"></span> GALERIA DOS MAIORES TREINADORES</span><h1>Hall da <em>Fama</em></h1><p>As maiores conquistas da comunidade, registradas em cada categoria.</p><div class="hv33-hero-facts"><span>${entries.length} categorias</span><span>${leadersCount} com recordes</span><span>Atualização automática</span></div></div></div>
    <div class="hv33-intro"><div><span class="hv33-kicker">DESTAQUES DA COMUNIDADE</span><h2>O pódio dos campeões</h2><p>Exibindo os líderes de <strong>${esc(focusCat?.title||'categoria')}</strong>. Escolha outra categoria abaixo para explorar seus recordes.</p></div><button class="hv33-refresh" type="button" data-action="hall-refresh" aria-label="Atualizar recordes"><span aria-hidden="true">↻</span> Atualizar</button></div>
    <div class="hv33-podium" aria-label="Três primeiros colocados de ${esc(focusCat?.title||'categoria')}">${[1,0,2].map(i=>hallPodiumSpot(focusKey,focusCat,focusRows[i])).join('')}${!focusRows.length?'<div class="hv33-category-empty">Ainda não há recordes nesta categoria.</div>':''}</div>
-   <div class="hv33-explore-head"><div><span class="hv33-kicker">ARQUIVO DE LENDAS</span><h2>Todas as conquistas</h2></div><span class="hv33-updated"><span aria-hidden="true">●</span> Resultados ao vivo</span></div>
+   <div class="hv33-explore-head"><div><span class="hv33-kicker">ARQUIVO DE LENDAS</span><h2>Todas as conquistas</h2></div><span class="hv33-updated"><span aria-hidden="true">●</span> ${state.hallStale?`Dados salvos · ${state.hallUpdatedAt?new Date(state.hallUpdatedAt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'data n/d'}`:'Resultados ao vivo'}</span></div>
    <div class="hv33-filter-wrap"><label class="hv33-mobile-selector" for="hv34CategorySelect"><span>ESCOLHER CATEGORIA</span><select id="hv34CategorySelect" aria-label="Selecionar categoria do Hall da Fama">${filterButtons.map(([key,title])=>`<option value="${esc(key)}" ${active===key?'selected':''}>${esc(title)}</option>`).join('')}</select></label><div class="hv33-filter-strip" aria-label="Filtrar categorias do Hall da Fama">${filterButtons.map(([key,title])=>`<button class="hv33-filter${active===key?' active':''}" type="button" data-action="hall-filter" data-hall-filter="${esc(key)}" aria-pressed="${active===key}">${key!=='all'?hallArt(key):'<span class="hv33-all-diamonds" aria-hidden="true">✥</span>'}<span>${esc(title)}</span></button>`).join('')}</div></div>
    <div class="hv33-card-grid">${cards.map(([key,cat])=>hallCard(key,cat)).join('')}</div>
    <footer class="hv33-footer"><span class="hv33-footer-art" aria-hidden="true">✦</span><div><b>Seu nome também pode estar aqui.</b><p>Explore, conquiste e supere novos recordes da comunidade Pokémon.</p></div><button type="button" data-action="tab" data-tab="world" class="pk-primary">Voltar à jornada</button></footer>
@@ -773,16 +773,31 @@ function startBossLive(on=true){
 }
 function startHallLive(on=true){
   clearInterval(state.hallTimer);state.hallTimer=null;
-  if(on)state.hallTimer=setInterval(()=>{if(!document.hidden&&!$('#pkModal').classList.contains('open'))loadHall(true)},30000);
+  if(on)state.hallTimer=setInterval(()=>{if(!document.hidden&&!$('#pkModal').classList.contains('open'))loadHall(true)},60000);
+}
+const HALL_CACHE_KEY='fabi_pokemon_hall_cache_v1';
+function readHallCache(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(HALL_CACHE_KEY)||'null');
+    if(saved&&saved.hall&&saved.hall.categories&&typeof saved.hall.categories==='object')return saved;
+  }catch(_){}
+  return null;
+}
+function saveHallCache(hall,updatedAt){
+  try{localStorage.setItem(HALL_CACHE_KEY,JSON.stringify({hall,updatedAt}))}catch(_){}
 }
 async function loadHall(silent=false){
   if(hallRequest)return hallRequest;
+  if(!state.hall){
+    const cached=readHallCache();
+    if(cached){state.hall=cached.hall;state.hallUpdatedAt=Number(cached.updatedAt)||0;state.hallStale=true;if(state.tab==='hall')render()}
+  }
   state.hallError=false;
   hallRequest=(async()=>{try{
     const d=await api('/api/pokemon-adventure/hall-of-fame?limit=10');
     if(!d.hall?.categories)throw new Error('O Hall retornou dados incompletos.');
-    state.hall=d.hall;return d;
-  }catch(e){state.hallError=true;if(!silent)toast(e.message,'err');return null}
+    state.hall=d.hall;state.hallStale=false;state.hallUpdatedAt=Date.now();saveHallCache(d.hall,state.hallUpdatedAt);return d;
+  }catch(e){state.hallError=!state.hall;if(state.hall)state.hallStale=true;if(!silent&&!state.hall)toast(e.message,'err');return null}
   finally{if(state.tab==='hall')render()}})();
   try{return await hallRequest}finally{hallRequest=null}
 }
