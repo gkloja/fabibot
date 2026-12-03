@@ -2592,7 +2592,7 @@ footer{ position:relative; z-index:1 !important; padding-bottom:calc(84px + env(
     <button class="back" data-back>← Arena</button>
     <div class="panel arena tig" style="min-height:auto;padding:16px">
       <h3 style="text-align:center">🐯 Fortune Tiger</h3>
-      <p class="sub" style="text-align:center">Modo difícil · 3 linhas horizontais · quanto maior o multiplicador, mais raro</p>
+      <p class="sub" style="text-align:center">Modo difícil · 8 linhas (horizontais, verticais e diagonais) · 🍇 devolve a aposta, sem lucro</p>
       <div class="grid3" id="tigerGrid">
         <div class="cell">🐯</div><div class="cell">🍒</div><div class="cell">🎰</div>
         <div class="cell">🃏</div><div class="cell">🍀</div><div class="cell">🍊</div>
@@ -2602,9 +2602,9 @@ footer{ position:relative; z-index:1 !important; padding-bottom:calc(84px + env(
       <div class="amt"><input id="tBetIn" type="number" min="1" step="1" value="100"/><span class="hint" id="tMax">máx 0</span></div>
       <div class="bets" id="tBets"><button data-v="10">10</button><button data-v="50">50</button><button data-v="100" class="on">100</button><button data-v="500">500</button><button data-v="all">ALL</button></div>
       <button class="btn btn-gold" id="btnSpin">GIRAR</button>
-      <div class="pay"><div>🐯 18x</div><div>🎰 10x</div><div>🃏 6x</div><div>🍊 4x</div><div>🍀 3x</div><div>🍒 2x</div></div>
+      <div class="pay"><div>🐯 18x</div><div>🎰 10x</div><div>🃏 6x</div><div>🍊 4x</div><div>🍀 3x</div><div>🍒 2x</div><div>🍇 1x</div></div>
       <p class="sub" style="margin-top:10px;margin-bottom:0;text-align:center">
-        Vence com 3 símbolos iguais na mesma linha horizontal. A aposta é debitada em todo giro.
+        Vence com 3 símbolos iguais em uma das 8 linhas. 🍇 em 1x devolve a aposta; o giro é debitado uma vez.
       </p>
       <p class="sub" id="tigLog" style="margin-top:8px;margin-bottom:0;text-align:center"></p>
       <div class="hist"><h4>Últimas ações · Tigrinho</h4><div id="hist-tigrinho"></div>
@@ -2637,7 +2637,7 @@ footer{ position:relative; z-index:1 !important; padding-bottom:calc(84px + env(
       <div class="farm-head">
         <div>
           <h3>🌾 Fazenda Gold</h3>
-          <p class="sub" style="margin:0">Até <b>6 canteiros</b> · 1º grátis · colheita com aviso push</p>
+          <p class="sub" style="margin:0">Até <b>6 canteiros</b> · 1º grátis · produção estratégica, não renda passiva</p>
         </div>
         <span class="zone-badge">Campo</span>
       </div>
@@ -2660,7 +2660,7 @@ footer{ position:relative; z-index:1 !important; padding-bottom:calc(84px + env(
         <button type="button" data-q="3">3</button>
         <button type="button" data-q="6">Encher livres</button>
       </div>
-      <p class="sub" id="plantCostHint" style="margin-bottom:6px">Toque numa cultura para selecionar · <b>toque 2×</b> para plantar na hora</p>
+      <p class="sub" id="plantCostHint" style="margin-bottom:6px">Toque numa cultura para selecionar · <b>toque 2×</b> para plantar na hora · custos e prazos reduzem ganhos fáceis</p>
       <button class="btn btn-gold" id="btnPlant">🌱 PLANTAR</button>
       <p class="sub" id="farmLog" style="margin-top:8px;margin-bottom:0"></p>
       <div class="hist"><h4>Últimas ações · Fazenda</h4><div id="hist-fazenda"></div>
