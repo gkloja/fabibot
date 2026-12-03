@@ -2499,18 +2499,18 @@ nav#geDock button[data-dock].on small{color:var(--mint)!important}
 
     <section class="season-command" id="geSeasonCard" aria-live="polite" aria-labelledby="geSeasonTitle">
       <div class="season-command-top">
-        <div class="season-brandmark"><span class="season-sigil">S</span><div><div class="season-kicker">TEMPORADA ATIVA <span class="season-live"><i></i> AO VIVO</span></div><p class="season-title" id="geSeasonTitle">Temporada Gold Empire</p><p class="season-tagline" id="geSeasonSub">Sincronizando o calendário oficial do Império.</p></div></div>
-        <div class="season-countdown"><span id="geSeasonCountdownLabel">META DA CORRIDA</span><strong id="geSeasonCD">—</strong><small id="geSeasonCountdownHint">primeiro a alcançar vence</small></div>
+        <div class="season-brandmark"><span class="season-sigil">S</span><div><div class="season-kicker">ECONOMIA GLOBAL <span class="season-live"><i></i> PERMANENTE</span></div><p class="season-title" id="geSeasonTitle">Ranking permanente Gold Empire</p><p class="season-tagline" id="geSeasonSub">Saldos preservados. Uma classificação global, sem novos resets.</p></div></div>
+        <div class="season-countdown"><span id="geSeasonCountdownLabel">CICLO</span><strong id="geSeasonCD">∞</strong><small id="geSeasonCountdownHint">sem reinícios sazonais</small></div>
       </div>
-      <div class="season-progress-wrap"><div class="season-progress-label"><span>Progresso da temporada</span><b id="geSeasonProgressText">—</b></div><div class="season-progress"><i id="geSeasonProgress" style="width:0%"></i></div></div>
+      <div class="season-progress-wrap" hidden><div class="season-progress-label"><span>Ranking permanente</span><b id="geSeasonProgressText">ATIVO</b></div><div class="season-progress"><i id="geSeasonProgress" style="width:100%"></i></div></div>
       <div class="season-facts">
-        <div class="season-fact"><span>IDENTIDADE</span><b id="geSeasonId">—</b></div>
-        <div class="season-fact"><span>COMEÇOU EM</span><b id="geSeasonStartDate">—</b></div>
-        <div class="season-fact season-fact-highlight"><span>OBJETIVO DA CORRIDA</span><b id="geSeasonEndDate">—</b></div>
-        <div class="season-fact"><span>META DA TEMPORADA</span><b id="geSeasonRate">1B Golds</b></div>
+        <div class="season-fact"><span>CLASSIFICAÇÃO</span><b id="geSeasonId">PERMANENTE</b></div>
+        <div class="season-fact"><span>SALDOS</span><b id="geSeasonStartDate">PRESERVADOS</b></div>
+        <div class="season-fact season-fact-highlight"><span>RESETS</span><b id="geSeasonEndDate">DESATIVADOS</b></div>
+        <div class="season-fact"><span>HISTÓRICO</span><b id="geSeasonRate">PRESERVADO</b></div>
       </div>
-      <div class="season-bottom"><div class="season-note" id="geSeasonNote">A corrida termina quando alguém conquista a meta. Depois, o Império prepara a próxima temporada por 7 dias.</div><div class="season-tabs" id="geSeasonTabs"></div></div>
-      <div class="season-leaderboard"><div class="season-leader-head"><h3 id="geSeasonTopTitle">Top 10 da temporada</h3><span>ranking ao vivo</span></div><div id="geSeasonTopList"><div class="season-loading">Carregando líderes…</div></div></div>
+      <div class="season-bottom"><div class="season-note" id="geSeasonNote">🏆 Ranking permanente: o total global soma uma carteira canônica por grupo. As temporadas antigas continuam disponíveis no histórico.</div><div class="season-tabs" id="geSeasonTabs"></div></div>
+      <div class="season-leaderboard"><div class="season-leader-head"><h3 id="geSeasonTopTitle">Top 10 · Ranking permanente</h3><span>atualizado ao vivo</span></div><div id="geSeasonTopList"><div class="season-loading">Carregando líderes…</div></div></div>
     </section>
 <div class="banner cq-ban">
       <div style="flex:1;min-width:180px">
@@ -6036,10 +6036,10 @@ bootSSO();
     if (!box) return;
     const top = (data && data.top) || [];
     if (title) title.textContent = data && data.live === false
-      ? ('Hall · ' + (data.label || data.seasonId || 'temporada'))
-      : ('Top 10 · ' + (data && data.label ? data.label : 'temporada ao vivo'));
+      ? ('Histórico · ' + (data.label || data.seasonId || 'temporada'))
+      : ('Top 10 · ' + (data && data.label ? data.label : 'Ranking permanente'));
     if (!top.length) {
-      box.innerHTML = '<p class="sub" style="margin:0">Ainda sem ranking nesta temporada. Jogue, apost e suba!</p>';
+      box.innerHTML = '<p class="sub" style="margin:0">Ainda não há dados para este ranking.</p>';
       return;
     }
     function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];}); }
@@ -6066,7 +6066,7 @@ bootSSO();
     const tabs = document.getElementById('geSeasonTabs');
     if (!tabs) return;
     const items = [];
-    if (list && list.current) items.push({ id: list.current.seasonId, label: 'Atual', live: true });
+    if (list && list.current) items.push({ id: list.current.seasonId, label: list.current.retired ? 'Permanente' : 'Atual', live: !list.current.retired });
     (list && list.past || []).slice(0, 6).forEach(function(p){
       items.push({ id: p.seasonId, label: p.label || p.seasonId, live: false });
     });
@@ -6093,7 +6093,7 @@ bootSSO();
     const info = await jget('/api/golds/season');
     const list = await jget('/api/golds/season/list');
     if (info && (info.success !== false)) {
-      seasonEndsAt = info.phase === 'cooldown' ? (Number(info.endsAt) || 0) : 0;
+      seasonEndsAt = !info.retired && info.phase === 'cooldown' ? (Number(info.endsAt) || 0) : 0;
       const title = document.getElementById('geSeasonTitle');
       const sub = document.getElementById('geSeasonSub');
       const note = document.getElementById('geSeasonNote');
@@ -6105,20 +6105,20 @@ bootSSO();
       const countdownLabel = document.getElementById('geSeasonCountdownLabel');
       const countdownHint = document.getElementById('geSeasonCountdownHint');
       const countdownValue = document.getElementById('geSeasonCD');
-      if (title) title.textContent = '🏁 ' + (info.title || ((info.seasonNumber||1) + 'ª Corrida de Golds'));
-      if (sub) sub.textContent = info.phase === 'cooldown' ? 'Meta conquistada. O próximo império nasce em 7 dias.' : (info.tagline || ('Meta: ' + fmt(info.goalGolds || 1000000000) + ' Golds.'));
-      if (seasonId) seasonId.textContent = info.seasonId || ('corrida-' + (info.seasonNumber||1));
-      if (startDate) startDate.textContent = info.startsAtText || '—';
-      if (endDate) endDate.textContent = info.phase === 'cooldown' ? ('Próxima em ' + (info.endsAtText || '—')) : ('Meta ' + fmt(info.goalGolds || 1000000000));
-      if (countdownLabel) countdownLabel.textContent = info.phase === 'cooldown' ? 'NOVA CORRIDA EM' : 'META DA CORRIDA';
-      if (countdownHint) countdownHint.textContent = info.phase === 'cooldown' ? 'janela de preparação' : 'primeiro a alcançar vence';
-      if (countdownValue) countdownValue.textContent = info.phase === 'cooldown' ? cd(Math.max(0, Number(info.endsAt || 0) - Date.now())) : fmt(info.goalGolds || 1000000000);
-      if (progress) progress.style.width = Math.max(0,Math.min(100,Number(info.progress)||0)) + '%';
-      if (progressText) progressText.textContent = info.phase === 'cooldown' ? 'META CONQUISTADA' : (Math.round(Number(info.progress)||0) + '% da meta');
-      if (note) note.textContent = info.phase === 'cooldown' ? '🏆 Meta conquistada · ranking congelado · próxima corrida em 7 dias' : ('🎯 Meta: ' + fmt(info.goalGolds || 1000000000) + ' Golds · quem chegar primeiro entra para a história');
+      if (title) title.textContent = info.retired ? 'Ranking permanente Gold Empire' : '🏁 ' + (info.title || ((info.seasonNumber||1) + 'ª Corrida de Golds'));
+      if (sub) sub.textContent = info.retired ? 'Saldos preservados. Uma classificação global, sem novos resets.' : (info.phase === 'cooldown' ? 'Meta conquistada. O próximo império nasce em 7 dias.' : (info.tagline || ('Meta: ' + fmt(info.goalGolds || 1000000000) + ' Golds.')));
+      if (seasonId) seasonId.textContent = info.retired ? 'PERMANENTE' : (info.seasonId || ('corrida-' + (info.seasonNumber||1)));
+      if (startDate) startDate.textContent = info.retired ? 'PRESERVADOS' : (info.startsAtText || '—');
+      if (endDate) endDate.textContent = info.retired ? 'DESATIVADOS' : (info.phase === 'cooldown' ? ('Próxima em ' + (info.endsAtText || '—')) : ('Meta ' + fmt(info.goalGolds || 1000000000)));
+      if (countdownLabel) countdownLabel.textContent = info.retired ? 'CICLO' : (info.phase === 'cooldown' ? 'NOVA CORRIDA EM' : 'META DA CORRIDA');
+      if (countdownHint) countdownHint.textContent = info.retired ? 'sem reinícios sazonais' : (info.phase === 'cooldown' ? 'janela de preparação' : 'primeiro a alcançar vence');
+      if (countdownValue) countdownValue.textContent = info.retired ? '∞' : (info.phase === 'cooldown' ? cd(Math.max(0, Number(info.endsAt || 0) - Date.now())) : fmt(info.goalGolds || 1000000000));
+      if (progress) progress.style.width = info.retired ? '100%' : Math.max(0,Math.min(100,Number(info.progress)||0)) + '%';
+      if (progressText) progressText.textContent = info.retired ? 'PERMANENTE' : (info.phase === 'cooldown' ? 'META CONQUISTADA' : (Math.round(Number(info.progress)||0) + '% da meta'));
+      if (note) note.textContent = info.retired ? '🏆 Ranking permanente: uma carteira canônica por grupo. As temporadas antigas continuam no histórico.' : (info.phase === 'cooldown' ? '🏆 Meta conquistada · ranking congelado · próxima corrida em 7 dias' : ('🎯 Meta: ' + fmt(info.goalGolds || 1000000000) + ' Golds · quem chegar primeiro entra para a história'));
       tick();
       if (seasonTimer) clearInterval(seasonTimer);
-      seasonTimer = setInterval(tick, 1000);
+      if (!info.retired) seasonTimer = setInterval(tick, 1000);
     }
     if (list) paintTabs(list, info && info.seasonId);
     await loadTop(selectedSeason || (info && info.seasonId));
@@ -6133,97 +6133,7 @@ bootSSO();
 </script>
 
 
-<div class="ge-season-toast-bg hide" id="geSeasonToast" role="dialog" aria-modal="true" aria-labelledby="geToastTitle">
-  <div class="ge-season-toast">
-    <div class="badge" id="geToastBadge">🏁 Nova corrida</div>
-    <h3 id="geToastTitle">A temporada virou!</h3>
-    <p id="geToastBody">Uma nova corrida de Golds começou. Acumule Golds e suba no ranking antes do tempo acabar.</p>
-    <div class="stats">
-      <div class="stat"><b id="geToastDays">30 dias</b><span>duração</span></div>
-      <div class="stat"><b id="geToastCD">—</b><span>restantes</span></div>
-      <div class="stat"><b>1.000</b><span>largada</span></div>
-      <div class="stat"><b>R$1=1M</b><span>cotação</span></div>
-    </div>
-    <div class="actions">
-      <button type="button" class="btn-main" id="geToastGo">Quero subir no ranking 🚀</button>
-      <button type="button" class="btn-ghost" id="geToastClose">Entendi</button>
-    </div>
-  </div>
-</div>
-
-
-<script>
-(function(){
-  function showSeasonToast(info){
-    if(!info || !info.seasonId) return;
-    var key = 'fabiGoldSeasonSeen:' + info.seasonId;
-    try {
-      if(localStorage.getItem(key) === '1') return;
-    } catch(_){}
-
-    var el = document.getElementById('geSeasonToast');
-    if(!el) return;
-
-    var isReset = !!info.justReset;
-    var isFirst = !!info.inaugural && !isReset;
-
-    var badge = document.getElementById('geToastBadge');
-    var title = document.getElementById('geToastTitle');
-    var body = document.getElementById('geToastBody');
-    var days = document.getElementById('geToastDays');
-    var cd = document.getElementById('geToastCD');
-
-    if(badge) badge.textContent = isReset ? '🔄 Nova temporada' : (isFirst ? '🏁 1ª corrida' : '🏁 Corrida ativa');
-    if(title) title.textContent = isReset
-      ? 'Temporada encerrada — começou outra!'
-      : (isFirst ? (info.title || '1ª Corrida de Golds') + ' no ar!' : (info.title || 'Corrida de Golds') + ' rolando');
-    if(body) body.textContent = isReset
-      ? 'O ranking da corrida anterior foi arquivado e todos largaram de novo. Acumule Golds, jogue e suba no Top 10 antes do tempo zerar!'
-      : (isFirst
-        ? 'Você está na primeira corrida de 30 dias. Seus Golds contam no ranking — acelere agora e brigue pelo Top 10!'
-        : 'Faltam ' + (info.remainingText || 'alguns dias') + ' para o fim. Cada Gold conta: jogue, compre pacotes e suba no ranking!');
-    if(days) days.textContent = (info.durationDays || 30) + ' dias';
-    if(cd) cd.textContent = info.remainingText || '—';
-
-    el.classList.remove('hide');
-
-    function dismiss(){
-      el.classList.add('hide');
-      try { localStorage.setItem(key, '1'); } catch(_){}
-    }
-    var btnClose = document.getElementById('geToastClose');
-    var btnGo = document.getElementById('geToastGo');
-    if(btnClose) btnClose.onclick = dismiss;
-    if(btnGo) btnGo.onclick = function(){
-      dismiss();
-      var rank = document.getElementById('rankList') || document.getElementById('geSeasonCard');
-      if(rank && rank.scrollIntoView) rank.scrollIntoView({ behavior:'smooth', block:'start' });
-      // tenta abrir loja se existir
-      var buy = document.getElementById('navBuyGolds') || document.querySelector('[data-open="shop"], #btnBuyGolds');
-      if(buy && typeof buy.click === 'function') {
-        setTimeout(function(){ try{ buy.click(); }catch(_){ } }, 400);
-      }
-    };
-    el.addEventListener('click', function(ev){ if(ev.target === el) dismiss(); });
-  }
-
-  // Hook into existing boot if present; otherwise poll API
-  async function tryBootToast(){
-    try {
-      var origin = (typeof location !== 'undefined' && location.origin) ? location.origin : 'https://www.fabibot.com.br';
-      var r = await fetch(origin + '/api/golds/season', { cache:'no-store' });
-      if(!r.ok) return;
-      var info = await r.json();
-      if(info && info.success === false) return;
-      // small delay so a página carrega
-      setTimeout(function(){ showSeasonToast(info); }, 600);
-    } catch(e){ console.warn('[ge-toast]', e); }
-  }
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tryBootToast);
-  else tryBootToast();
-})();
-</script>
-
+<!-- Aviso de corrida sazonal desativado; o histórico permanece nas abas acima. -->
 <script>
 (function(){var b=document.getElementById('heroBuyGolds');var n=document.getElementById('navBuyGolds');if(b&&n)b.addEventListener('click',function(){n.click()});})();
 </script>
