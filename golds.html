@@ -2259,6 +2259,32 @@ body:has(#viewLogin:not(.hide)) .login-story h2{font-family:var(--font)!importan
   .season-command{padding:18px 14px!important;border-radius:21px!important}.season-command-top{display:block!important}.season-brandmark{align-items:flex-start!important}.season-title{font-size:21px!important}.season-countdown{display:inline-block!important;margin-top:16px!important;text-align:left!important}.season-facts{grid-template-columns:1fr 1fr!important}.season-fact{padding:10px!important}.season-fact b{font-size:10px!important}.season-leaderboard{display:none!important}
 }
 @media(max-width:380px){.eh-actions{grid-template-columns:1fr!important}.eh-orbit{gap:4px}.eh-chip{min-width:68px!important;padding:6px!important}.eh-stars{display:none!important}}
+
+/* === PRODUCT COMPOSITION / season-first dashboard + new command dock === */
+#viewApp #viewHome{display:flex;flex-direction:column;gap:0}
+#viewApp #viewHome>.season-command{order:-5}
+#viewApp #viewHome>.empire-hero{order:-4}
+#viewApp #viewHome>.banner.cq-ban{order:-3}
+#viewApp #viewHome>.zone{order:0}
+#viewApp #geSeasonCard{position:relative;margin:0 0 20px!important;padding:28px 30px!important;border-radius:30px!important;border:1px solid rgba(105,240,193,.24)!important;background:linear-gradient(115deg,#102b43 0%,#0e253c 55%,#123b45 100%)!important;box-shadow:0 28px 80px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.08)!important}
+#viewApp #geSeasonCard::after{content:'ACTIVE SEASON';right:28px;bottom:24px;color:rgba(184,240,255,.08);font-size:clamp(30px,5vw,66px);letter-spacing:-3px}
+#viewApp .season-command-top{align-items:center!important}.season-brandmark{min-width:0}.season-brandmark>div{min-width:0}.season-title{font-size:clamp(24px,3vw,34px)!important;letter-spacing:-1px!important}.season-countdown{min-width:190px!important;text-align:left!important;padding:15px 18px!important;border-radius:18px!important;background:rgba(4,17,30,.48)!important}.season-countdown strong{font-size:34px!important;letter-spacing:-2px!important}.season-progress-wrap{margin-top:25px!important}.season-progress{height:10px!important}.season-facts{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important}.season-fact{padding:14px!important;border-radius:15px!important}.season-fact b{font-size:12px!important}.season-bottom{margin-top:18px!important}.season-leaderboard{margin-top:20px!important}
+nav#geDock.ge-dock,nav#geDock{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;align-items:stretch!important;gap:7px!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;background:rgba(7,17,31,.96)!important;border-top:1px solid rgba(164,219,255,.22)!important;box-shadow:0 -18px 55px rgba(0,0,0,.5)!important;backdrop-filter:blur(24px)!important}
+nav#geDock button[data-dock]{height:62px!important;min-height:62px!important;padding:6px 3px!important;border:1px solid transparent!important;border-radius:16px!important;background:transparent!important;color:#7895a7!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;transition:transform .2s ease,background .2s ease,color .2s ease,border-color .2s ease!important}
+nav#geDock button[data-dock] .di{display:grid!important;place-items:center!important;width:29px!important;height:29px!important;border-radius:10px!important;background:rgba(143,183,255,.08)!important;color:#b8d7e8!important;font:800 17px/1 var(--font)!important}
+nav#geDock button[data-dock] span:not(.di){font:700 10px/1.1 var(--font)!important;color:inherit!important}
+nav#geDock button[data-dock] small{display:block!important;color:#5f7a8b!important;font:700 7px/1 var(--mono)!important;letter-spacing:.3px!important;text-transform:uppercase!important}
+nav#geDock button[data-dock]:hover,nav#geDock button[data-dock].on{transform:translateY(-4px)!important;background:rgba(105,240,193,.1)!important;border-color:rgba(105,240,193,.3)!important;color:#dffcff!important}
+nav#geDock button[data-dock].on .di{background:linear-gradient(135deg,#b8f0ff,#69f0c1)!important;color:#06202c!important;box-shadow:0 8px 18px rgba(105,240,193,.2)!important}
+nav#geDock button[data-dock].on small{color:var(--mint)!important}
+@media(max-width:760px){
+  #viewApp #viewHome>.season-command{order:-5!important}
+  #viewApp #geSeasonCard{padding:20px 15px!important;border-radius:23px!important;margin-bottom:14px!important}
+  #viewApp .season-command-top{display:flex!important;align-items:flex-start!important;gap:12px!important}.season-brandmark{gap:10px!important}.season-sigil{width:42px!important;height:42px!important;flex:0 0 auto!important}.season-kicker{font-size:8px!important}.season-title{font-size:20px!important;line-height:1.05!important}.season-tagline{font-size:10px!important}.season-countdown{min-width:124px!important;padding:10px!important;margin-top:0!important;border-radius:14px!important}.season-countdown strong{font-size:21px!important}.season-countdown small{font-size:8px!important}.season-progress-wrap{margin-top:20px!important}.season-facts{grid-template-columns:1fr 1fr!important}.season-fact{padding:10px!important}.season-fact span{font-size:7px!important}.season-fact b{font-size:10px!important}.season-leaderboard{display:block!important}.season-leaderboard .ge-srow:nth-child(n+4){display:none!important}.season-bottom{display:block!important}.season-note{margin-bottom:10px!important}
+  nav#geDock.ge-dock,nav#geDock{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important;padding:7px 5px calc(7px + env(safe-area-inset-bottom,0px))!important}
+  nav#geDock button[data-dock]{height:64px!important;min-height:64px!important;border-radius:13px!important}.ge-dock button[data-dock] .di{width:27px!important;height:27px!important;font-size:15px!important}.ge-dock button[data-dock] span:not(.di){font-size:8px!important}.ge-dock button[data-dock] small{font-size:6px!important}
+}
+@media(max-width:390px){#viewApp .season-command-top{display:block!important}.season-countdown{display:inline-block!important;margin-top:12px!important}.season-title{font-size:19px!important}}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
@@ -2445,7 +2471,7 @@ body:has(#viewLogin:not(.hide)) .login-story h2{font-family:var(--font)!importan
 
     <section class="season-command" id="geSeasonCard" aria-live="polite" aria-labelledby="geSeasonTitle">
       <div class="season-command-top">
-        <div class="season-brandmark"><span class="season-sigil">S</span><div><div class="season-kicker">TEMPORADA ATIVA <span class="season-live"><i></i> AO VIVO</span></div><p class="season-title" id="geSeasonTitle">Carregando temporada…</p><p class="season-tagline" id="geSeasonSub">Buscando o calendário oficial do Império.</p></div></div>
+        <div class="season-brandmark"><span class="season-sigil">S</span><div><div class="season-kicker">TEMPORADA ATIVA <span class="season-live"><i></i> AO VIVO</span></div><p class="season-title" id="geSeasonTitle">Temporada Gold Empire</p><p class="season-tagline" id="geSeasonSub">Sincronizando o calendário oficial do Império.</p></div></div>
         <div class="season-countdown"><span>ENCERRA EM</span><strong id="geSeasonCD">—</strong><small>contagem regressiva</small></div>
       </div>
       <div class="season-progress-wrap"><div class="season-progress-label"><span>Progresso da temporada</span><b id="geSeasonProgressText">—</b></div><div class="season-progress"><i id="geSeasonProgress" style="width:0%"></i></div></div>
@@ -2871,13 +2897,13 @@ body:has(#viewLogin:not(.hide)) .login-story h2{font-family:var(--font)!importan
 </div>
 
 <nav class="ge-dock ge-dock-app" id="geDock" aria-label="Arena e atalhos">
-  <button type="button" data-dock="transfer" id="dockTransfer" title="Portal de Ouro"><span class="di" aria-hidden="true">💱</span><span>Portal</span></button>
-  <button type="button" data-dock="fish" id="dockFish" title="Pescaria"><span class="di" aria-hidden="true">🎣</span><span>Pesca</span></button>
-  <button type="button" data-dock="crash" title="Foguete"><span class="di" aria-hidden="true">🚀</span><span>Foguete</span></button>
-  <button type="button" data-dock="tiger" title="Fortune Tiger"><span class="di" aria-hidden="true">🐯</span><span>Tiger</span></button>
-  <button type="button" data-dock="farm" title="Fazenda"><span class="di" aria-hidden="true">🌾</span><span>Farm</span></button>
-  <button type="button" data-dock="raid" id="dockRaid" title="Roubo"><span class="di" aria-hidden="true">⚔️</span><span>Raid</span></button>
-  <button type="button" data-dock="rank" id="dockRank" title="Ranking"><span class="di" aria-hidden="true">🏆</span><span>Rank</span></button>
+  <button type="button" data-dock="transfer" id="dockTransfer" title="Portal de Ouro"><span class="di" aria-hidden="true">↔</span><span>Portal</span><small>trocar</small></button>
+  <button type="button" data-dock="fish" id="dockFish" title="Pescaria"><span class="di" aria-hidden="true">◒</span><span>Pesca</span><small>coletar</small></button>
+  <button type="button" data-dock="crash" title="Foguete"><span class="di" aria-hidden="true">↗</span><span>Crash</span><small>arriscar</small></button>
+  <button type="button" data-dock="tiger" title="Fortune Tiger"><span class="di" aria-hidden="true">✦</span><span>Tiger</span><small>girar</small></button>
+  <button type="button" data-dock="farm" title="Fazenda"><span class="di" aria-hidden="true">⌁</span><span>Fazenda</span><small>cultivar</small></button>
+  <button type="button" data-dock="raid" id="dockRaid" title="Roubo"><span class="di" aria-hidden="true">⚔</span><span>Raid</span><small>conquistar</small></button>
+  <button type="button" data-dock="rank" id="dockRank" title="Ranking"><span class="di" aria-hidden="true">#</span><span>Ranking</span><small>disputar</small></button>
 </nav>
 
 <footer>
