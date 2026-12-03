@@ -2182,6 +2182,50 @@ body:has(#viewLogin:not(.hide)) .shell{max-width:1180px}
 #viewApp>.hero-strip{gap:14px!important;margin-bottom:16px!important}.viewApp .hero-strip .card{border-radius:20px!important;background:linear-gradient(145deg,rgba(21,25,32,.96),rgba(12,14,19,.96))!important;border-color:rgba(255,255,255,.08)!important;box-shadow:0 16px 40px rgba(0,0,0,.2)!important}.viewApp .hero-strip .card.user{padding:18px!important}.viewApp .hero-strip .card.bal{padding:18px!important}.viewApp .hero-strip .card.bal .v{font:800 clamp(26px,4vw,38px) var(--mono)!important;color:var(--gold2)!important}.viewApp .banner.cq-ban{border-radius:18px!important;padding:16px 18px!important}
 @media(max-width:760px){body:has(#viewLogin:not(.hide)) .top{padding:12px 16px}.login-wrap{display:flex!important;flex-direction:column;justify-content:center;gap:12px;padding:26px 12px 88px!important}.login-story{padding:18px 6px 8px;max-width:500px}.login-story h2{font-size:53px;margin:15px 0 12px}.login-story>p{font-size:12px;max-width:350px}.story-metrics{margin-top:22px;gap:20px}.story-lines{margin-top:20px}.login{max-width:430px!important;padding:25px!important}.login-story:before{font-size:190px;right:-10%;top:-30%}}
 @media(max-width:420px){.login-story h2{font-size:45px}.story-metrics{gap:14px}.story-metrics b{font-size:16px}.story-metrics span{font-size:7px}.login{padding:22px!important}.login:after{display:none}}
+
+/* === GOLD EMPIRE HERO / mobile-safe authenticated shell === */
+.empire-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(260px,.92fr);align-items:center;gap:24px;margin:4px 0 20px;padding:30px 4px 26px;overflow:hidden}
+.empire-hero::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px 240px at 88% 46%,rgba(92,200,255,.08),transparent 64%),radial-gradient(420px 220px at 8% 0,rgba(240,193,75,.07),transparent 68%);border-radius:24px}
+.eh-copy,.eh-orbit{position:relative;z-index:1;min-width:0}
+.eh-eyebrow{display:flex;align-items:center;gap:8px;color:#d7c992;font:800 10px var(--mono);letter-spacing:1.5px}
+.eh-eyebrow b{color:#70828c;font-weight:800}
+.eh-live-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint);flex:0 0 auto}
+.eh-copy h1{margin:16px 0 12px;color:#f8f5ed;font:700 clamp(42px,5.8vw,76px)/.9 var(--display);letter-spacing:-1.8px}
+.eh-copy h1 em{color:var(--gold2);font-style:italic;font-weight:600}
+.eh-copy>p{max-width:570px;color:#aeb8b4;font-size:15px;line-height:1.55}
+.eh-actions{display:flex;gap:10px;max-width:520px;margin-top:22px}
+.eh-actions .btn{width:auto;flex:1;min-height:48px}
+.eh-proof{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px;color:#7f8b86;font-size:11px;line-height:1.4}
+.eh-proof span{color:var(--gold2);font-size:14px}.eh-proof i{width:1px;height:13px;background:rgba(255,255,255,.18)}
+.eh-orbit{min-height:250px;display:grid;place-items:center}
+.eh-halo{position:absolute;border-radius:50%;border:1px solid rgba(92,200,255,.15);transform:rotate(-18deg)}
+.halo-a{width:220px;height:220px;box-shadow:0 0 70px rgba(92,200,255,.08)}.halo-b{width:170px;height:170px;border-color:rgba(240,193,75,.22);transform:rotate(32deg)}
+.eh-coin{position:relative;z-index:2;display:grid;place-items:center;width:108px;height:108px;border-radius:50%;color:#1b1406;background:linear-gradient(145deg,#fff0ac,#c68f2f);border:6px solid rgba(255,255,255,.18);box-shadow:0 18px 45px rgba(240,193,75,.25),inset 0 2px rgba(255,255,255,.8)}
+.eh-coin span{font:700 54px/.8 var(--display)}.eh-coin small{font:800 8px var(--mono);letter-spacing:2px}
+.eh-chip{position:absolute;z-index:3;display:flex;flex-direction:column;gap:3px;padding:10px 13px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:rgba(15,20,28,.88);box-shadow:0 12px 26px rgba(0,0,0,.25);backdrop-filter:blur(12px)}
+.eh-chip b{color:#e8eef0;font:800 11px var(--mono)}.eh-chip small{color:#7f9aa4;font-size:9px}.chip-one{top:22px;right:2px}.chip-two{bottom:24px;left:8px}.eh-stars{position:absolute;bottom:0;right:22px;color:var(--gold2);font-size:16px;letter-spacing:2px;opacity:.8}
+@media(max-width:900px){.empire-hero{grid-template-columns:minmax(0,1fr) minmax(220px,.72fr);gap:12px}.eh-copy h1{font-size:clamp(40px,6vw,62px)}.eh-orbit{min-height:210px}}
+@media(max-width:760px){
+  #viewApp>.hero-strip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;margin-bottom:8px!important}
+  #viewApp>.hero-strip .card{min-width:0!important;min-height:82px!important;padding:10px!important;border-radius:15px!important;overflow:hidden}
+  #viewApp>.hero-strip .card.user img{width:34px!important;height:34px!important;border-radius:10px!important}
+  #viewApp>.hero-strip .card.user #btnLogout{display:none}
+  #viewApp>.hero-strip .card.user strong{font-size:12px!important;display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #viewApp>.hero-strip .card.user #userSub{font-size:9px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #viewApp>.hero-strip .card.bal .gimg{display:none}
+  #viewApp>.hero-strip .card.bal .v{font-size:19px!important}
+  #viewApp>.hero-strip .card.bal .l{font-size:8px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #viewApp>.hero-strip .card.bal .row{gap:7px!important;flex-wrap:nowrap!important}.bal .row .s{font-size:8px!important}
+  #viewApp>.hero-strip .bolsa-cta-row{display:none!important}
+  .empire-hero{display:block;margin:0 -2px 12px;padding:22px 2px 10px;overflow:visible}
+  .eh-copy h1{font-size:clamp(42px,12vw,58px);line-height:.9;margin:13px 0 12px;letter-spacing:-1.3px}
+  .eh-copy>p{font-size:14px;line-height:1.5}.eh-actions{margin-top:17px;gap:8px}.eh-actions .btn{min-height:46px;padding:11px 10px;font-size:12px}
+  .eh-proof{font-size:10px;margin-top:13px;gap:6px}
+  .eh-orbit{min-height:86px;margin-top:8px;display:flex;justify-content:center;gap:8px}
+  .eh-halo{display:none}.eh-coin{width:62px;height:62px;border-width:3px}.eh-coin span{font-size:32px}.eh-coin small{font-size:6px;letter-spacing:1px}
+  .eh-chip{position:static;min-width:84px;padding:8px 9px;border-radius:11px}.eh-chip b{font-size:9px}.eh-chip small{font-size:8px}.eh-stars{position:static;font-size:12px;align-self:flex-end;margin-bottom:8px}
+}
+@media(max-width:380px){#viewApp>.hero-strip .card{padding:8px!important}.eh-actions{display:grid;grid-template-columns:1fr}.eh-actions .btn{width:100%}.eh-orbit{gap:5px}.eh-chip{min-width:76px;padding:7px 7px}.eh-stars{display:none}}
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
