@@ -2487,7 +2487,7 @@ nav#geDock button[data-dock].on small{color:var(--mint)!important}
     <section class="season-command" id="geSeasonCard" aria-live="polite" aria-labelledby="geSeasonTitle">
       <div class="season-command-top">
         <div class="season-brandmark"><span class="season-sigil">S</span><div><div class="season-kicker">TEMPORADA ATIVA <span class="season-live"><i></i> AO VIVO</span></div><p class="season-title" id="geSeasonTitle">Temporada Gold Empire</p><p class="season-tagline" id="geSeasonSub">Sincronizando o calendário oficial do Império.</p></div></div>
-        <div class="season-countdown"><span>ENCERRA EM</span><strong id="geSeasonCD">—</strong><small>contagem regressiva</small></div>
+        <div class="season-countdown"><span id="geSeasonCountdownLabel">META DA CORRIDA</span><strong id="geSeasonCD">—</strong><small id="geSeasonCountdownHint">primeiro a alcançar vence</small></div>
       </div>
       <div class="season-progress-wrap"><div class="season-progress-label"><span>Progresso da temporada</span><b id="geSeasonProgressText">—</b></div><div class="season-progress"><i id="geSeasonProgress" style="width:0%"></i></div></div>
       <div class="season-facts">
@@ -6078,7 +6078,7 @@ bootSSO();
     const info = await jget('/api/golds/season');
     const list = await jget('/api/golds/season/list');
     if (info && (info.success !== false)) {
-      seasonEndsAt = Number(info.endsAt) || 0;
+      seasonEndsAt = info.phase === 'cooldown' ? (Number(info.endsAt) || 0) : 0;
       const title = document.getElementById('geSeasonTitle');
       const sub = document.getElementById('geSeasonSub');
       const note = document.getElementById('geSeasonNote');
@@ -6087,11 +6087,17 @@ bootSSO();
       const endDate = document.getElementById('geSeasonEndDate');
       const progress = document.getElementById('geSeasonProgress');
       const progressText = document.getElementById('geSeasonProgressText');
+      const countdownLabel = document.getElementById('geSeasonCountdownLabel');
+      const countdownHint = document.getElementById('geSeasonCountdownHint');
+      const countdownValue = document.getElementById('geSeasonCD');
       if (title) title.textContent = '🏁 ' + (info.title || ((info.seasonNumber||1) + 'ª Corrida de Golds'));
       if (sub) sub.textContent = info.phase === 'cooldown' ? 'Meta conquistada. O próximo império nasce em 7 dias.' : (info.tagline || ('Meta: ' + fmt(info.goalGolds || 1000000000) + ' Golds.'));
       if (seasonId) seasonId.textContent = info.seasonId || ('corrida-' + (info.seasonNumber||1));
       if (startDate) startDate.textContent = info.startsAtText || '—';
       if (endDate) endDate.textContent = info.phase === 'cooldown' ? ('Próxima em ' + (info.endsAtText || '—')) : ('Meta ' + fmt(info.goalGolds || 1000000000));
+      if (countdownLabel) countdownLabel.textContent = info.phase === 'cooldown' ? 'NOVA CORRIDA EM' : 'META DA CORRIDA';
+      if (countdownHint) countdownHint.textContent = info.phase === 'cooldown' ? 'janela de preparação' : 'primeiro a alcançar vence';
+      if (countdownValue) countdownValue.textContent = info.phase === 'cooldown' ? cd(Math.max(0, Number(info.endsAt || 0) - Date.now())) : fmt(info.goalGolds || 1000000000);
       if (progress) progress.style.width = Math.max(0,Math.min(100,Number(info.progress)||0)) + '%';
       if (progressText) progressText.textContent = info.phase === 'cooldown' ? 'META CONQUISTADA' : (Math.round(Number(info.progress)||0) + '% da meta');
       if (note) note.textContent = info.phase === 'cooldown' ? '🏆 Meta conquistada · ranking congelado · próxima corrida em 7 dias' : ('🎯 Meta: ' + fmt(info.goalGolds || 1000000000) + ' Golds · quem chegar primeiro entra para a história');
