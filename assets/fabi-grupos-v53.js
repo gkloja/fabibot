@@ -39,34 +39,43 @@
     if (count) count.textContent = niceInt(publicGroups.length);
     const catCount = $('fg53CatCount');
     if (catCount) catCount.textContent = new Set(publicGroups.map(g => g.category || 'Outros')).size + ' categorias';
+    renderFeaturedTop();
     renderTrending();
     renderCategories();
   }
 
+  function featuredPair() {
+    const eligible = publicGroups.filter(g => g && (g.type || 'group') === 'group');
+    const rich = [...eligible].sort((a,b) => Number(b.members||0)-Number(a.members||0) || Number(b.views||b.clicks||0)-Number(a.views||a.clicks||0))[0];
+    const active = [...eligible].sort((a,b) => Number(b.dailyViews||b.views||b.clicks||0)-Number(a.dailyViews||a.views||a.clicks||0) || Number(b.members||0)-Number(a.members||0)).find(g => !rich || String(g.id)!==String(rich.id)) || rich;
+    return [rich,active].filter(Boolean);
+  }
+  function renderFeaturedTop() {
+    const root=$('fg53FeaturedTop'); if(!root)return;
+    const pair=featuredPair(); root.replaceChildren();
+    if(!pair.length){root.append(el('div','fg53-featured-empty','Os destaques gratuitos aparecem assim que houver grupos publicados.'));return;}
+    pair.forEach((g,index)=>{
+      const card=el('article','fg53-featured-card');
+      const photo=el('div','fg53-featured-photo');const url=safeUrl(g.photo);
+      if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();photo.append(img)}
+      photo.append(el('span','fg53-featured-star','★'));
+      const copy=el('div','fg53-featured-copy');copy.append(el('span','fg53-featured-label',index===0?'★ MAIS MEMBROS':'⚡ MAIS ATIVO HOJE'),el('h3','',g.name||'Comunidade'));
+      const meta=el('div','fg53-featured-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('span','','👁 '+niceInt(g.views||g.clicks||0)+' visualizações'));
+      copy.append(meta,el('p','',String(g.description||'Conheça esta comunidade.').slice(0,120)));
+      const link=el('button','fg53-featured-link','Conhecer grupo ↗');link.type='button';link.onclick=()=>window.FabiGruposPublic?.openDetails?.(g.id);copy.append(link);card.append(photo,copy);root.append(card);
+    });
+  }
   function renderTrending() {
     const root = $('fg53Trending'); if (!root) return;
-    const eligible = publicGroups.filter(g => g && (g.type || 'group') === 'group');
-    const byMembers = [...eligible].sort((a,b) => Number(b.members||0)-Number(a.members||0) || Number(b.views||b.clicks||0)-Number(a.views||a.clicks||0))[0];
-    const byActivity = [...eligible].sort((a,b) => Number(b.dailyViews||b.views||b.clicks||0)-Number(a.dailyViews||a.views||a.clicks||0) || Number(b.members||0)-Number(a.members||0)).find(g => !byMembers || String(g.id)!==String(byMembers.id)) || byMembers;
-    const featured = [byMembers, byActivity].filter(Boolean);
-    const rest = [...publicGroups].filter(g => !featured.some(x => String(x.id) === String(g.id))).sort((a,b) => Number(Boolean(b.boostUntil))-Number(Boolean(a.boostUntil)) || Number(b.members||0)-Number(a.members||0) || Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0));
-    const sorted = [...featured, ...rest].slice(0, 8);
+    const pair=featuredPair();
+    const sorted = [...publicGroups].filter(g=>!pair.some(x=>String(x.id)===String(g.id))).sort((a,b) => Number(Boolean(b.boostUntil))-Number(Boolean(a.boostUntil)) || Number(b.members||0)-Number(a.members||0) || Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0)).slice(0, 8);
     root.replaceChildren();
-    if (!sorted.length) {
-      const empty = el('div', 'fg53-trend-card'); empty.style.cursor = 'default';
-      const cover = el('div', 'fg53-trend-cover'); cover.append(el('div', 'fg53-trend-badge', 'EM BREVE'));
-      const info = el('div', 'fg53-trend-info'); info.append(el('strong', '', 'As primeiras comunidades estão chegando'), el('span', '', 'Divulgue seu grupo e apareça aqui.'));
-      empty.append(cover, info); root.append(empty); return;
-    }
-    sorted.forEach((g, index) => {
-      const card = el('article', 'fg53-trend-card' + (index < 2 ? ' is-free-featured' : ''));
-      const cover = el('div', 'fg53-trend-cover'); const photo = safeUrl(g.photo);
-      if (photo) { const img = document.createElement('img'); img.src = photo; img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); cover.append(img); }
-      const label = index === 0 ? '★ MAIS MEMBROS' : index === 1 ? '⚡ MAIS ATIVO HOJE' : themeIcon(g.category) + ' ' + (g.category || 'Comunidade').toUpperCase();
-      cover.append(el('span', 'fg53-trend-badge', label), el('span', 'fg53-trend-rank', index < 2 ? 'GRÁTIS' : '#' + String(index + 1).padStart(2, '0')));
-      const info = el('div', 'fg53-trend-info'); info.append(el('strong', '', g.name || 'Comunidade'));
-      const line = el('span', ''); line.append(el('span', '', g.members > 0 ? '👥 ' + niceInt(g.members) + ' membros' : '👥 Comunidade ativa'), el('b', '', 'Ver grupo ↗')); info.append(line);
-      card.append(cover, info); card.addEventListener('click', () => window.FabiGruposPublic?.openDetails?.(g.id)); root.append(card);
+    if (!sorted.length) { root.append(el('div','fg53-trend-card','Mais comunidades chegando em breve.')); return; }
+    sorted.forEach((g,index) => {
+      const card = el('article', 'fg53-trend-card'); const cover = el('div', 'fg53-trend-cover'); const photo = safeUrl(g.photo);
+      if (photo) { const img = document.createElement('img'); img.src = photo; img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove(); cover.append(img); }
+      cover.append(el('span','fg53-trend-badge',themeIcon(g.category)+' '+(g.category||'Comunidade').toUpperCase()),el('span','fg53-trend-rank','#'+String(index+1).padStart(2,'0')));
+      const info=el('div','fg53-trend-info');info.append(el('strong','',g.name||'Comunidade'));const line=el('span','');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('b','','Ver grupo ↗'));info.append(line);card.append(cover,info);card.addEventListener('click',()=>window.FabiGruposPublic?.openDetails?.(g.id));root.append(card);
     });
   }
 
