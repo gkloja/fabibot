@@ -19,6 +19,8 @@
   const toast = (message, error = false, target = 'fg53InlineToast') => { const node = $(target); if (!node) return; node.textContent = message; node.className = (target === 'modalToast' ? 'toast ' : 'fg53-inline-toast ') + 'show' + (error ? (target === 'modalToast' ? ' error' : ' is-error') : ''); };
 
   let publicGroups = [];
+  let liveFeatured = null;
+  let liveFeaturedLoading = false;
   let lastAnalyzedInvite = '';
   let analyzing = false;
   let preview = null;
@@ -43,14 +45,46 @@
     renderRecentTop();
     renderTrending();
     renderCategories();
+    loadLiveFeatured();
   }
 
   function featuredPair() {
+    if (Array.isArray(liveFeatured) && liveFeatured.length) return liveFeatured;
     const eligible = publicGroups.filter(g => g && (g.type || 'group') === 'group');
-    const rich = [...eligible].sort((a,b) => Number(b.members||0)-Number(a.members||0) || Number(b.views||b.clicks||0)-Number(a.views||a.clicks||0))[0];
+    const rich = [...eligible].sort((a,b) => Number(b.golds||b.totalGolds||0)-Number(a.golds||a.totalGolds||0) || Number(b.members||0)-Number(a.members||0))[0];
     const active = [...eligible].sort((a,b) => Number(b.dailyViews||b.views||b.clicks||0)-Number(a.dailyViews||a.views||a.clicks||0) || Number(b.members||0)-Number(a.members||0)).find(g => !rich || String(g.id)!==String(rich.id)) || rich;
     return [rich,active].filter(Boolean);
   }
+  async function loadLiveFeatured() {
+    if (liveFeaturedLoading || Array.isArray(liveFeatured)) return;
+    liveFeaturedLoading = true;
+    try {
+      const response = await fetch('/api/fabi-grupos/live-ranking', { headers: { Accept: 'application/json' } });
+      const data = await response.json();
+      const rich = Array.isArray(data.golds) ? data.golds[0] : null;
+      const active = Array.isArray(data.ativos) ? data.ativos[0] : null;
+      const byName = new Map(publicGroups.map(g => [String(g.name||'').trim(), g]));
+      const adapt = (row, label) => {
+        if (!row) return null;
+        const catalog = byName.get(String(row.nome||'').trim());
+        return catalog ? {...catalog, freeHighlight: label} : {
+          id: row.grupoId || row.link || row.nome,
+          name: row.nome || 'Comunidade', photo: row.imagem || null, link: row.link || null,
+          category: row.categoria || 'Comunidade', type: 'group', description: 'Destaque oficial do ranking da Fabi.',
+          members: Number(row.participantes||0), views: 0, clicks: 0, _rankOnly: true, freeHighlight: label
+        };
+      };
+      const pair = [adapt(rich, 'Mais rico'), adapt(active, 'Mais ativo hoje')].filter(Boolean);
+      liveFeatured = pair.filter((g,i,a)=>a.findIndex(x=>String(x.id)===String(g.id))===i);
+      renderFeaturedTop(); renderRecentTop(); renderTrending();
+    } catch (_) {
+      liveFeatured = [];
+    } finally { liveFeaturedLoading = false; }
+  }
+  const openFeatured = g => {
+    if (g?._rankOnly && g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
+    else window.FabiGruposPublic?.openDetails?.(g?.id);
+  };
   function renderHeroFeatured(pair) {
     const root=$('fg53HeroFeatured'); if(!root)return; root.replaceChildren();
     if(!pair.length){root.append(el('div','fg53-hero-featured-empty','Os destaques de hoje estão sendo preparados.'));return;}
@@ -59,9 +93,9 @@
       const media=el('div','fg53-hero-featured-media');const url=safeUrl(g.photo);
       if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();media.append(img)}
       media.append(el('span','fg53-hero-featured-symbol',index===0?'★':'⚡'));
-      const copy=el('div','fg53-hero-featured-copy');copy.append(el('span','fg53-hero-featured-kind',index===0?'MAIS MEMBROS':'MAIS ATIVO HOJE'),el('strong','',g.name||'Comunidade'));
+      const copy=el('div','fg53-hero-featured-copy');copy.append(el('span','fg53-hero-featured-kind',index===0?'MAIS RICO':'MAIS ATIVO HOJE'),el('strong','',g.name||'Comunidade'));
       const line=el('div','fg53-hero-featured-line');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));copy.append(line);
-      card.append(media,copy);card.addEventListener('click',()=>window.FabiGruposPublic?.openDetails?.(g.id));root.append(card);
+      card.append(media,copy);card.addEventListener('click',()=>openFeatured(g));root.append(card);
     });
   }
   function renderFeaturedTop() {
@@ -74,10 +108,10 @@
       const photo=el('div','fg53-featured-photo');const url=safeUrl(g.photo);
       if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();photo.append(img)}
       photo.append(el('span','fg53-featured-star','★'));
-      const copy=el('div','fg53-featured-copy');copy.append(el('span','fg53-featured-label',index===0?'★ MAIS MEMBROS':'⚡ MAIS ATIVO HOJE'),el('h3','',g.name||'Comunidade'));
+      const copy=el('div','fg53-featured-copy');copy.append(el('span','fg53-featured-label',index===0?'★ MAIS RICO':'⚡ MAIS ATIVO HOJE'),el('h3','',g.name||'Comunidade'));
       const meta=el('div','fg53-featured-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('span','','👁 '+niceInt(g.views||g.clicks||0)+' visualizações'));
       copy.append(meta,el('p','',String(g.description||'Conheça esta comunidade.').slice(0,120)));
-      const link=el('button','fg53-featured-link','Conhecer grupo ↗');link.type='button';link.onclick=()=>window.FabiGruposPublic?.openDetails?.(g.id);copy.append(link);card.append(photo,copy);root.append(card);
+      const link=el('button','fg53-featured-link','Conhecer grupo ↗');link.type='button';link.onclick=()=>openFeatured(g);copy.append(link);card.append(photo,copy);root.append(card);
     });
   }
   function renderRecentTop() {
@@ -90,7 +124,7 @@
       if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();media.append(img)}
       const copy=el('div','fg53-recent-copy');copy.append(el('span','fg53-recent-tag','NOVO NO CATÁLOGO'),el('h3','',g.name||'Comunidade'));
       const meta=el('div','fg53-recent-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));copy.append(meta);
-      card.append(media,copy);card.addEventListener('click',()=>window.FabiGruposPublic?.openDetails?.(g.id));root.append(card);
+      card.append(media,copy);card.addEventListener('click',()=>openFeatured(g));root.append(card);
     });
   }
   function renderTrending() {
@@ -103,7 +137,7 @@
       const card = el('article', 'fg53-trend-card'); const cover = el('div', 'fg53-trend-cover'); const photo = safeUrl(g.photo);
       if (photo) { const img = document.createElement('img'); img.src = photo; img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove(); cover.append(img); }
       cover.append(el('span','fg53-trend-badge',themeIcon(g.category)+' '+(g.category||'Comunidade').toUpperCase()),el('span','fg53-trend-rank','#'+String(index+1).padStart(2,'0')));
-      const info=el('div','fg53-trend-info');info.append(el('strong','',g.name||'Comunidade'));const line=el('span','');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('b','','Ver grupo ↗'));info.append(line);card.append(cover,info);card.addEventListener('click',()=>window.FabiGruposPublic?.openDetails?.(g.id));root.append(card);
+      const info=el('div','fg53-trend-info');info.append(el('strong','',g.name||'Comunidade'));const line=el('span','');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('b','','Ver grupo ↗'));info.append(line);card.append(cover,info);card.addEventListener('click',()=>openFeatured(g));root.append(card);
     });
   }
 
