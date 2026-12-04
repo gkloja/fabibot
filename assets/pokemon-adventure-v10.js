@@ -416,8 +416,9 @@ async function boot(){
     if(u.numero&&(!playerSession.token||playerSession.guest||playerSession.account!==u.numero)){const d=await api('/api/pokemon-adventure/session',{method:'POST',body:{credential:u.credential,guestToken:localStorage.getItem('pk_guest_token')}});savePlayerSession(d);if(d.migration==='existing-account')toast('Sua conta já tem uma coleção. Mantivemos o progresso dela.');if(d.migration==='transferred')toast('Sua aventura de convidado agora está na sua conta!');}
     const d=await api('/api/pokemon-adventure/profile');
     state.profile=d.profile;
-    const qs=new URLSearchParams(location.search),tradeSlug=qs.get('trade'),auctionId=qs.get('auction'),tab=qs.get('tab');
+    const qs=new URLSearchParams(location.search),tradeSlug=qs.get('trade'),auctionId=qs.get('auction'),tab=qs.get('tab'),legacy=qs.get('legacy');
     if(tab&&['world','collection','farm','missions','arena','boss','season','ranking','hall','market','shop','achievements','drops'].includes(tab))state.tab=tab;
+    if(state.tab==='hall'&&['all','collection','pokedex','golds','strongest','achievements','arena','boss','finalHits'].includes(legacy||''))state.hallFilter=legacy;
     if(!tab&&!tradeSlug&&!auctionId)state.tab='world';
     if(state.tab==='market'&&!tradeSlug&&!auctionId)await loadMarket(true);
     if(state.tab==='boss')await loadBoss(true);
@@ -536,7 +537,7 @@ function trainingHTML(p){
  return `<section class="pk-card pk-training-center">
  <div class="pk-card-head"><div><div class="pk-eyebrow">${gameIcon('training')} SEU CENTRO DE TREINO</div><h2>Fortaleça sua equipe</h2><p>Escolha um Pokémon. Depois defina o atributo e confirme o treino. Todo o progresso é salvo na sua coleção.</p></div><div class="pk-icon">${gameIcon('training')}</div></div>
  <div class="pk-training-metrics"><span><b>${normal}</b> treinos normais restantes grátis</span><span><b>${fmt(p.resources?.trainingTickets||0)}</b> tickets disponíveis</span><span><b>${intense}</b> intensivos restantes</span><span><b>${fmt(getGlobalGolds(p))}</b> Golds</span></div>
- <div class="pk-training-tip"><b>Como funciona?</b><p>Normal: 3 vezes grátis por dia; depois usa um Ticket. Intensivo: custa 240 de Golds, até 2 vezes por dia, e aumenta mais os atributos. Tickets agora custam 6.300 de Golds na loja e têm limite de 2 compras por dia. Pokémon em recuperação precisam descansar antes.</p></div>
+ <div class="pk-training-tip"><b>Como funciona?</b><p>Normal: 3 vezes grátis por dia; depois usa um Ticket. Intensivo: custa 500 de Golds, até 2 vezes por dia, e aumenta mais os atributos. Tickets agora custam 6.300 de Golds na loja e têm limite de 2 compras por dia. Pokémon em recuperação precisam descansar antes.</p></div>
  <div class="pk-training-team">${list.map(mon=>{const recovering=mon.recovery?.recovering===true;return `<button type="button" class="pk-training-mon" data-action="train-guide" data-uid="${esc(mon.uid)}" ${recovering?'disabled':''}>
  <img src="${imageUrl(mon.species)}" data-fallback="${esc(fallback(mon.species))}" alt="${esc(mon.name)}"><span><b>${esc(mon.name)}</b><small>Lv.${fmt(mon.level)} · CP ${fmt(mon.cp)} · ${esc(rarityLabel(mon.rarity))}</small><em>${recovering?'Em recuperação':'Selecionar para treinar'}</em></span><strong aria-hidden="true">›</strong></button>`}).join('')}</div>
  </section>`;
@@ -549,7 +550,7 @@ function trainingGuideHTML(x,p){
  <div class="pk-training-tip"><b>Escolha o foco</b><p>O treino equilibrado aumenta um dos seis atributos. Os demais priorizam o atributo escolhido.</p></div>
  <div class="pk-training-focus-list">${TRAIN_FOCUS.map(([id,name,desc],i)=>`<label class="pk-training-focus"><input type="radio" name="pkTrainingFocus" value="${id}" ${i===0?'checked':''}><span><b>${name}</b><small>${desc}</small></span></label>`).join('')}</div>
  <div class="pk-training-actions"><button class="pk-primary" type="button" data-action="train-confirm" data-mode="standard" data-uid="${esc(x.uid)}" ${recovering||(normal<=0&&ticket<=0)?'disabled':''}>${normal?'Treinar gratuitamente':ticket?'Usar 1 Ticket':'Sem treinos disponíveis'}</button>
- <button class="pk-secondary" type="button" data-action="train-confirm" data-mode="intensive" data-uid="${esc(x.uid)}" ${recovering||!intense||dust<240?'disabled':''}>Intensivo · 240 Golds</button></div>
+ <button class="pk-secondary" type="button" data-action="train-confirm" data-mode="intensive" data-uid="${esc(x.uid)}" ${recovering||!intense||dust<500?'disabled':''}>Intensivo · 500 Golds</button></div>
  <div class="pk-training-tip"><p>Hoje: ${normal} normal(is) grátis, ${ticket} ticket(s), ${intense} intensivo(s). Saldo: ${fmt(dust)} de Golds.</p></div>`;
 }
 function dropsHTML(){return `<section class="pk-drops-native" aria-label="Minha carteira de drops"><iframe class="pk-drop-frame" title="Carteira de drops e caixas da comunidade" loading="eager" src="/pokemon-drops?embed=1&v=30"></iframe></section>`;}
@@ -815,7 +816,7 @@ function detailHTML(x,p){
   <div class="pk-stats">${[['HP',stats.hp],['Ataque',stats.attack],['Defesa',stats.defense],['Atq. Especial',stats.specialAttack],['Def. Especial',stats.specialDefense],['Velocidade',stats.speed]].map(([n,v])=>`<div class="pk-stat"><span>${n}</span><b>${fmt(v||0)}</b></div>`).join('')}</div>
   ${rec.recovering?`<div class="pk-recovery-box"><div><b>💚 Em recuperação</b><span>Disponível em ${esc(timeLeft(rec.readyAt))}. Enquanto isso não pode treinar nem batalhar.</span></div><button class="pk-secondary" data-action="recover" data-uid="${esc(x.uid)}">✨ Acelerar · ${fmt(rec.goldsCost||rec.stardustCost)} Golds</button></div>`:''}
   <div class="pk-card" style="margin-top:12px"><div class="pk-card-head"><div><h3>💚 Cuidado e Laço</h3><p>Laço ${x.care?.bond||0}/100 · Humor ${x.care?.mood||50}/100. Saciedade ${x.care?.fullness||0}%. Berries marcadas com ♥ são favoritas e dão um bônus mais longo. Aguarde 15 minutos entre refeições.</p></div></div><div class="pk-berry-row">${Object.entries(p.farm?.pantry||{}).filter(([,v])=>v>0).map(([k,v])=>`<button class="pk-ghost" data-action="feed" data-uid="${esc(x.uid)}" data-berry="${k}" ${x.care?.canFeed===false?'disabled':''}>${x.care?.favorites?.includes(k)?'♥ ':''}${esc(p.farm?.crops?.[k]?.label||k)} ×${v}</button>`).join('')||'<span style="color:var(--muted);font-size:.72rem">Sua despensa está vazia. Visite a Fazenda.</span>'}</div></div>
-  <div class="pk-card" style="margin-top:12px"><div class="pk-card-head"><div><h3>🏋️ Centro de Treino</h3><p>Treino normal: 3 grátis/dia e depois Tickets. Intensivo: 240✨, até 2/dia, com ganhos maiores.</p></div></div><div class="pk-train-grid">${[['balanced','Equilibrado'],['attack','Ataque'],['defense','Defesa'],['hp','HP'],['speed','Velocidade'],['specialAttack','Atq. Esp.'],['specialDefense','Def. Esp.']].map(([k,n])=>`<div><b>${n}</b><button data-action="train" data-mode="standard" data-uid="${esc(x.uid)}" data-focus="${k}" ${rec.recovering?'disabled':''}>Normal</button><button class="intensive" data-action="train" data-mode="intensive" data-uid="${esc(x.uid)}" data-focus="${k}" ${rec.recovering?'disabled':''}>Intensivo · 240✨</button></div>`).join('')}</div></div>`
+  <div class="pk-card" style="margin-top:12px"><div class="pk-card-head"><div><h3>🏋️ Centro de Treino</h3><p>Treino normal: 3 grátis/dia e depois Tickets. Intensivo: 500✨, até 2/dia, com ganhos maiores.</p></div></div><div class="pk-train-grid">${[['balanced','Equilibrado'],['attack','Ataque'],['defense','Defesa'],['hp','HP'],['speed','Velocidade'],['specialAttack','Atq. Esp.'],['specialDefense','Def. Esp.']].map(([k,n])=>`<div><b>${n}</b><button data-action="train" data-mode="standard" data-uid="${esc(x.uid)}" data-focus="${k}" ${rec.recovering?'disabled':''}>Normal</button><button class="intensive" data-action="train" data-mode="intensive" data-uid="${esc(x.uid)}" data-focus="${k}" ${rec.recovering?'disabled':''}>Intensivo · 500✨</button></div>`).join('')}</div></div>`
 }
 
 function battleHTML(b){
@@ -1015,7 +1016,7 @@ async function click(e){const el=e.target.closest('[data-action]');if(!el||el.di
     const mode=el.dataset.mode||'standard',uid=el.dataset.uid,focus=$('#pkTrainingFocus')?.value||$('#pkModal input[name="pkTrainingFocus"]:checked')?.value||'balanced';
     const x=state.profile?.collection?.find(m=>m.uid===uid);
     if(!x){toast('Pokémon não encontrado.','err');return}
-    const desc=mode==='intensive'?'240 de Golds':(Number(state.profile?.daily?.trainings||0)>=3?'1 Ticket de Treino':'gratuito');
+    const desc=mode==='intensive'?'500 de Golds':(Number(state.profile?.daily?.trainings||0)>=3?'1 Ticket de Treino':'gratuito');
     if(!confirm(`Treinar ${x.name} em ${TRAIN_FOCUS.find(v=>v[0]===focus)?.[1]||'Equilibrado'}?\nCusto: ${desc}`))return;
     try{await action('/api/pokemon-adventure/train',{pokemon:uid,focus,mode},d=>{toast(`${d.pokemon.name}: +${d.xp} XP e +${d.gain} ${d.stat}.`);closeModal();render()})}catch(_){}return;
   }
