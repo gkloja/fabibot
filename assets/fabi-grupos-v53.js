@@ -122,7 +122,7 @@
   }
   function renderRecentTop() {
     const root=$('fg53RecentTop'); if(!root)return; const pair=featuredPair();
-    const recent=[...publicGroups].filter(g=>!pair.some(x=>String(x.id)===String(g.id))).sort((a,b)=>Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0)).slice(0,6);
+    const recent=[...publicGroups].filter(g=>!pair.some(x=>String(x.id)===String(g.id))).sort((a,b)=>Date.parse(b.freeBumpAt||b.updatedAt||0)-Date.parse(a.freeBumpAt||a.updatedAt||0)).slice(0,6);
     root.replaceChildren();
     if(!recent.length){root.append(el('div','fg53-recent-empty','Novos grupos publicados aparecerão aqui.'));return;}
     recent.forEach(g=>{
@@ -136,7 +136,8 @@
   function renderTrending() {
     const root = $('fg53Trending'); if (!root) return;
     const pair=featuredPair();
-    const sorted = [...publicGroups].filter(g=>!pair.some(x=>String(x.id)===String(g.id))).sort((a,b) => Number(Boolean(b.boostUntil))-Number(Boolean(a.boostUntil)) || Number(b.members||0)-Number(a.members||0) || Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0)).slice(0, 8);
+    const freeBump=g=>Date.parse(g.freeBumpUntil||0)>Date.now()?Date.parse(g.freeBumpAt||0):0;
+    const sorted = [...publicGroups].filter(g=>!pair.some(x=>String(x.id)===String(g.id))).sort((a,b) => Number(Boolean(b.boostUntil))-Number(Boolean(a.boostUntil)) || Number(freeBump(b)>0)-Number(freeBump(a)>0) || freeBump(b)-freeBump(a) || Number(b.members||0)-Number(a.members||0) || Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0)).slice(0, 8);
     root.replaceChildren();
     if (!sorted.length) { root.append(el('div','fg53-trend-card','Mais comunidades chegando em breve.')); return; }
     sorted.forEach((g,index) => {

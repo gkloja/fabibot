@@ -55,6 +55,19 @@ async function api(path,opts={}){
   }finally{clearTimeout(timeout)}
 }
 
+async function freeBumpGroup(groupId){
+  const group=groups.find(g=>String(g.id)===String(groupId));
+  if(!group)return;
+  if(!confirm('Subir este grupo gratuitamente agora? O impulso dura 24 horas e pode ser renovado uma vez por dia.'))return;
+  try{
+    const data=await api('/boost/free',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({groupId:String(groupId)})});
+    if(data.group)Object.assign(group,data.group);
+    render();v51AtualizarFomo();
+    showSiteToast('↟ Grupo subiu como recém-publicado! O próximo impulso gratuito estará disponível em 24 horas.');
+    if(window.FabiGruposPublic?.reload)setTimeout(()=>window.FabiGruposPublic.reload().catch(()=>{}),350);
+  }catch(error){showSiteToast(error.message||'Não foi possível impulsionar gratuitamente agora.');}
+}
+
 function openBackdrop(id){lastFocus=document.activeElement;const modal=$(id);modal.classList.add('show');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden'}
 function closeBackdrop(id){const modal=$(id);modal.classList.remove('show');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';lastFocus?.focus?.()}
 function openModal(kind,gid){
@@ -111,8 +124,9 @@ function card(group){
  const foot=el('div','fg53-card-foot');
  const join=document.createElement('a');join.href=joinUrl(group);join.target='_blank';join.rel='noopener noreferrer';join.className='fg53-join';join.innerHTML=(groupKind(group)==='channel'?'Seguir canal':'Entrar no grupo')+' <span aria-hidden="true">↗</span>';
  const details=createButton('i',()=>openDetails(group.id),'fg53-card-icon');details.setAttribute('aria-label','Ver detalhes de '+String(group.name||'grupo'));details.title='Ver detalhes';
+ const freeBump=createButton('↟',()=>freeBumpGroup(group.id),'fg53-card-icon fg53-free-bump');freeBump.setAttribute('aria-label','Subir gratuitamente por 24 horas');freeBump.title='Subir grátis · 1 vez a cada 24h';
  const boost=createButton('✦',()=>openModal('boost',group.id),'fg53-card-icon');boost.setAttribute('aria-label','Impulsionar '+String(group.name||'grupo'));boost.title=boosted?'Renovar destaque':'Impulsionar grupo';
- foot.append(join,details,boost);article.append(media,body,foot);
+ foot.append(join,details,freeBump,boost);article.append(media,body,foot);
  media.addEventListener('click',e=>{if(!e.target.closest('a,button'))openDetails(group.id)});
  body.addEventListener('click',e=>{if(!e.target.closest('a,button'))openDetails(group.id)});
  return article;
@@ -148,10 +162,11 @@ function filteredGroups(){
   list.sort((a,b)=>{
     if(sort==='name')return (a.name||'').localeCompare(b.name||'','pt-BR');
     if(sort==='members')return (b.members||0)-(a.members||0);
-    if(sort==='recent')return Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
+    if(sort==='recent')return Date.parse(b.freeBumpAt||b.updatedAt||0)-Date.parse(a.freeBumpAt||a.updatedAt||0);
     const boost=x=>Date.parse(x.boostUntil||0)>Date.now()?1:0;
+    const freeBump=x=>Date.parse(x.freeBumpUntil||0)>Date.now()?Date.parse(x.freeBumpAt||0):0;
     const highlight=x=>x.freeHighlight==='Mais membros e ativo hoje'?3:x.freeHighlight?2:0;
-    return boost(b)-boost(a)||highlight(b)-highlight(a)||Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
+    return boost(b)-boost(a)||Number(freeBump(b)>0)-Number(freeBump(a)>0)||freeBump(b)-freeBump(a)||highlight(b)-highlight(a)||Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
   });
   return {list,q,cat};
 }
@@ -1112,8 +1127,9 @@ function v51RenderMeusGrupos(){
         if(found){document.getElementById('explorar')?.scrollIntoView({block:'start'});setTimeout(()=>openDetails(found.id),350)}
         else location.hash='#explorar';
       },'mg-btn');
+      const free=createButton('↟ Subir grátis',()=>freeBumpGroup(g.id),'mg-btn free-bump-btn');
       const imp=createButton('✦ Impulsionar',()=>openModal('boost',g.id),'mg-btn primary');
-      acts.append(ver,imp);
+      acts.append(ver,free,imp);
     }else if(status==='pending'){
       acts.append(el('span','mg-btn','⏳ Em análise pela equipe'));
     }else if(status==='rejected'){
@@ -1172,6 +1188,7 @@ function v51RenderBoostPick(){
   const publicados=(v51MeusGrupos||[]).filter(g=>g&&g.status==='published');
   chips.replaceChildren();
   if(!publicados.length){
+    $('freeBumpChips')?.replaceChildren();
     if(title)title.textContent='Qual comunidade vai ganhar destaque?';
     if(text)text.textContent='Toque em um dos planos e escolha o grupo no catálogo — qualquer pessoa pode impulsionar, sem virar administradora.';
     return;
@@ -1185,6 +1202,15 @@ function v51RenderBoostPick(){
     chip.title=g.name||'Impulsionar comunidade';
     chip.addEventListener('click',()=>{const sel=$('boostPlan');if(sel)sel.value=v51PendingPlan;openModal('boost',g.id)});
     chips.append(chip);
+  }
+  const freeChips=$('freeBumpChips');
+  if(freeChips){
+    freeChips.replaceChildren();
+    for(const g of publicados.slice(0,4)){
+      const chip=document.createElement('button');chip.type='button';chip.className='bp-chip free-bump-chip';
+      chip.textContent='↟ '+(g.name||'Comunidade').slice(0,26);chip.title='Subir '+(g.name||'comunidade')+' gratuitamente';
+      chip.addEventListener('click',()=>freeBumpGroup(g.id));freeChips.append(chip);
+    }
   }
 }
 function v51AtualizarFomo(){

@@ -965,6 +965,11 @@ body.dark-mode .fabi-ad-progress{ background: rgba(255,255,255,.08); }
 .boost-pick-chips{display:flex;gap:9px;flex-wrap:wrap}
 .bp-chip{border:1px solid var(--border);background:var(--surface-alt);border-radius:12px;padding:11px 15px;font-size:12.5px;font-weight:800;color:var(--text);transition:.18s;cursor:pointer;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bp-chip:hover{background:var(--purple-light);border-color:color-mix(in srgb,var(--purple) 40%,var(--border));color:var(--purple-ink);transform:translateY(-2px)}
+.free-bump-box{margin-top:16px;display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:18px 21px;border:1px solid #b9e8d0;border-radius:20px;background:linear-gradient(110deg,#f1fff7,#f8fffb);box-shadow:0 12px 30px rgba(25,130,79,.07)}
+.free-bump-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:#d7f8e5;color:#11804d;font-size:25px;font-weight:900}
+.free-bump-copy{flex:1;min-width:230px}.free-bump-copy strong{display:block;color:#11643f;font-family:Outfit,sans-serif;font-size:16px}.free-bump-copy p{margin:4px 0 0;color:#4b7160;font-size:12px;line-height:1.55;max-width:680px}
+.free-bump-chips{display:flex;gap:8px;flex-wrap:wrap}.free-bump-chip{border-color:#9bd8b8;background:#fff;color:#11643f}.free-bump-chip:hover{background:#dcfae8;border-color:#4eb67b;color:#0b643b}
+.fg53-free-bump{color:#13794b!important;border-color:#a7dfbd!important;background:#effff5!important}.fg53-free-bump:hover{background:#d8f8e5!important}.free-bump-btn{border-color:#a7dfbd!important;color:#13794b!important;background:#effff5!important}
 
 /* ---------- 6. Selo de confiança / canal ---------- */
 .trust-strip{background:#17172d;color:#eceaff;padding:34px 0}
