@@ -45,16 +45,11 @@ html.pk-embedded .wallet-surface{display:block}
   <div id="walletStats" class="wallet-stats" aria-live="polite">
     <div class="wallet-stat"><small>Disponíveis</small><b>—</b></div><div class="wallet-stat"><small>Em andamento</small><b>—</b></div><div class="wallet-stat"><small>Entregues</small><b>—</b></div><div class="wallet-stat"><small>Grupos ativos</small><b>—</b></div>
   </div>
-  <div class="group-directory-head"><div><span class="section-label">DESTINOS CONFIRMADOS</span><h3>Grupos com RPG ativo</h3><p>Escolha visualmente onde enviar seu Drop. A lista só mostra grupos com RPG ativo; a foto e o link aparecem quando disponíveis.</p></div><span class="section-chip">Atualizado ao abrir</span></div>
+  <div class="group-directory-head"><div><span class="section-label">ESCOLHA O DESTINO DO DROP</span><h3>Grupos com RPG ativo · ranking por Golds</h3><p>Os grupos aparecem do maior para o menor saldo de Golds. Pesquise aqui e toque em <b>Usar neste grupo</b> para selecionar o destino.</p></div><div class="group-directory-tools"><span id="groupDirectoryCount" class="section-chip">Atualizado ao abrir</span><label class="group-directory-search"><span>Pesquisar</span><input id="groupDirectorySearch" type="search" autocomplete="off" placeholder="Nome ou número do grupo…" aria-label="Pesquisar grupos para enviar o Drop"></label></div></div>
   <div id="groupDirectory" class="group-directory" aria-live="polite"><div class="skeleton wide"></div></div>
   <div class="wallet-surface">
     <div class="wallet-main">
-      <div class="wallet-list-toolbar"><div class="wallet-filters" aria-label="Filtrar drops"><button type="button" class="active" data-wallet-view="active" aria-pressed="true">Para usar</button><button type="button" data-wallet-view="history" aria-pressed="false">Histórico</button><button type="button" data-wallet-view="groups" aria-pressed="false">Grupos &amp; Golds</button></div><span id="walletCount" class="wallet-count" aria-live="polite">Carregando sua carteira…</span></div>
-      <div id="groupRankPanel" class="group-rank-panel" hidden aria-labelledby="groupRankTitle">
-        <div class="group-rank-head"><div><span class="section-label">RANKING DA COMUNIDADE</span><h3 id="groupRankTitle">Grupos por Golds</h3><p>Veja os grupos Pokémon ativos com maior economia de Golds. Use a busca por nome ou número.</p></div><span id="groupRankCount" class="wallet-count"></span></div>
-        <label class="group-search"><span>Pesquisar grupo</span><input id="groupSearch" type="search" autocomplete="off" placeholder="Nome do grupo ou número…" aria-label="Pesquisar grupo no ranking"></label>
-        <div id="groupRank" class="group-rank-list"><div class="skeleton wide"></div></div>
-      </div>
+      <div class="wallet-list-toolbar"><div class="wallet-filters" aria-label="Filtrar drops"><button type="button" class="active" data-wallet-view="active" aria-pressed="true">Para usar</button><button type="button" data-wallet-view="history" aria-pressed="false">Histórico</button></div><span id="walletCount" class="wallet-count" aria-live="polite">Carregando sua carteira…</span></div>
       <div id="wallet" class="wallet"><div class="skeleton wide"></div></div>
       <div class="wallet-browse-actions"><button type="button" id="browseDrops" class="btn primary" aria-controls="discoverDrops" aria-expanded="false">Ver caixas disponíveis</button><button type="button" class="btn secondary" data-open-catalog="free">Caixas grátis</button><button type="button" class="btn secondary" data-open-catalog="paid">Pacotes da comunidade</button></div>
     </div>
