@@ -49,11 +49,9 @@
   }
 
   function featuredPair() {
-    if (Array.isArray(liveFeatured) && liveFeatured.length) return liveFeatured;
-    const eligible = publicGroups.filter(g => g && (g.type || 'group') === 'group');
-    const rich = [...eligible].sort((a,b) => Number(b.golds||b.totalGolds||0)-Number(a.golds||a.totalGolds||0) || Number(b.members||0)-Number(a.members||0))[0];
-    const active = [...eligible].sort((a,b) => Number(b.dailyViews||b.views||b.clicks||0)-Number(a.dailyViews||a.views||a.clicks||0) || Number(b.members||0)-Number(a.members||0)).find(g => !rich || String(g.id)!==String(rich.id)) || rich;
-    return [rich,active].filter(Boolean);
+    // Os selos gratuitos representam o ranking do dia. Enquanto a fonte
+    // oficial não responder, não exibir grupos escolhidos por dados antigos.
+    return Array.isArray(liveFeatured) ? liveFeatured : [];
   }
   async function loadLiveFeatured() {
     if (liveFeaturedLoading || Array.isArray(liveFeatured)) return;
@@ -62,11 +60,17 @@
       const response = await fetch('/api/fabi-grupos/live-ranking', { headers: { Accept: 'application/json' } });
       const data = await response.json();
       const rich = Array.isArray(data.golds) ? data.golds[0] : null;
-      const active = Array.isArray(data.ativos) ? data.ativos[0] : null;
-      const byName = new Map(publicGroups.map(g => [String(g.name||'').trim(), g]));
+      const richKey = rich && String(rich.grupoId||rich.id||rich.link||rich.nome||'');
+      const active = Array.isArray(data.ativos) ? data.ativos.find(row => {
+        const key = String(row?.grupoId||row?.id||row?.link||row?.nome||'');
+        return key && key !== richKey;
+      }) || data.ativos[0] : null;
+      const byId = new Map(publicGroups.map(g => [String(g.id||g.groupId||'').trim(), g]).filter(([key]) => key));
+      const byLink = new Map(publicGroups.map(g => [String(g.link||'').trim(), g]).filter(([key]) => key));
+      const byName = new Map(publicGroups.map(g => [String(g.name||g.nome||'').trim(), g]).filter(([key]) => key));
       const adapt = (row, label) => {
         if (!row) return null;
-        const catalog = byName.get(String(row.nome||'').trim());
+        const catalog = byId.get(String(row.grupoId||row.id||'').trim()) || byLink.get(String(row.link||'').trim()) || byName.get(String(row.nome||'').trim());
         return catalog ? {...catalog, freeHighlight: label} : {
           id: row.grupoId || row.link || row.nome,
           name: row.nome || 'Comunidade', photo: row.imagem || null, link: row.link || null,
@@ -75,7 +79,7 @@
         };
       };
       const pair = [adapt(rich, 'Mais rico'), adapt(active, 'Mais ativo hoje')].filter(Boolean);
-      liveFeatured = pair.filter((g,i,a)=>a.findIndex(x=>String(x.id)===String(g.id))===i);
+      liveFeatured = pair.filter((g,i,a)=>a.findIndex(x=>String(x.id||x.groupId||x.link)===String(g.id||g.groupId||g.link))===i);
       renderFeaturedTop(); renderRecentTop(); renderTrending();
     } catch (_) {
       liveFeatured = [];
@@ -92,8 +96,9 @@
       const card=el('article','fg53-hero-featured-card');
       const media=el('div','fg53-hero-featured-media');const url=safeUrl(g.photo);
       if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();media.append(img)}
-      media.append(el('span','fg53-hero-featured-symbol',index===0?'★':'⚡'));
-      const copy=el('div','fg53-hero-featured-copy');copy.append(el('span','fg53-hero-featured-kind',index===0?'MAIS RICO':'MAIS ATIVO HOJE'),el('strong','',g.name||'Comunidade'));
+      const isRich = g.freeHighlight === 'Mais rico';
+      media.append(el('span','fg53-hero-featured-symbol',isRich?'★':'⚡'));
+      const copy=el('div','fg53-hero-featured-copy');copy.append(el('span','fg53-hero-featured-kind',isRich?'MAIS RICO':'MAIS ATIVO HOJE'),el('strong','',g.name||'Comunidade'));
       const line=el('div','fg53-hero-featured-line');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));copy.append(line);
       card.append(media,copy);card.addEventListener('click',()=>openFeatured(g));root.append(card);
     });
@@ -107,8 +112,9 @@
       const card=el('article','fg53-featured-card');
       const photo=el('div','fg53-featured-photo');const url=safeUrl(g.photo);
       if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();photo.append(img)}
-      photo.append(el('span','fg53-featured-star','★'));
-      const copy=el('div','fg53-featured-copy');copy.append(el('span','fg53-featured-label',index===0?'★ MAIS RICO':'⚡ MAIS ATIVO HOJE'),el('h3','',g.name||'Comunidade'));
+      const isRich = g.freeHighlight === 'Mais rico';
+      photo.append(el('span','fg53-featured-star',isRich?'★':'⚡'));
+      const copy=el('div','fg53-featured-copy');copy.append(el('span','fg53-featured-label',isRich?'★ MAIS RICO':'⚡ MAIS ATIVO HOJE'),el('h3','',g.name||'Comunidade'));
       const meta=el('div','fg53-featured-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('span','','👁 '+niceInt(g.views||g.clicks||0)+' visualizações'));
       copy.append(meta,el('p','',String(g.description||'Conheça esta comunidade.').slice(0,120)));
       const link=el('button','fg53-featured-link','Conhecer grupo ↗');link.type='button';link.onclick=()=>openFeatured(g);copy.append(link);card.append(photo,copy);root.append(card);
