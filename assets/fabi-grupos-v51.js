@@ -87,7 +87,7 @@ function makePhotoBackdrop(group){
 function card(group){
  const theme=themeFor(group.category),boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
  const verified=Boolean(group.autoPublished||group.verifiedBy==='fabi'||group.verifiedAt);
- const article=el('article','fg53-card');article.dataset.theme=theme.label;article.classList.toggle('is-boosted',boosted);
+ const article=el('article','fg53-card');article.dataset.theme=theme.label;article.classList.toggle('is-boosted',boosted);article.classList.toggle('is-fixed-featured',Boolean(group.freeHighlight));
  const media=el('div','fg53-card-media');
  const photo=safeUrl(group.photo);
  if(photo){const img=document.createElement('img');img.src=photo;img.alt='Foto de '+(group.name||'comunidade');img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();media.prepend(el('div','fg53-card-fallback',theme.icon))};media.append(img)}
@@ -95,7 +95,7 @@ function card(group){
  media.append(el('span','fg53-card-cat',theme.icon+' '+(group.category||'Comunidade')));
  const flags=el('div','fg53-card-flags');
  if(boosted)flags.append(el('span','fg53-vip','✦ VIP'));
- if(group.freeHighlight)flags.append(el('span','fg53-free-highlight',group.freeHighlight==='Mais ativo hoje'?'⚡ Mais ativo hoje':group.freeHighlight==='Mais membros'?'★ Mais membros':'★ Mais membros · ⚡ Ativo hoje'));
+ if(group.freeHighlight){flags.append(el('span','fg53-free-highlight',group.freeHighlight==='Mais ativo hoje'?'⚡ Mais ativo hoje':group.freeHighlight==='Mais membros'?'★ Mais membros':'★ Mais membros · ⚡ Ativo hoje'));media.append(el('span','fg53-fixed-star',group.freeHighlight==='Mais ativo hoje'?'⚡':'★'));}
  if(group.managed)flags.append(el('span','fg53-managed',group.plan==='free'?'🛡 FREE':group.plan==='pro'?'💎 PRO':'✓ FABI'));
  media.append(flags);
  const favorite=createButton(isFavorite(group.id)?'♥':'♡',()=>toggleFavorite(group.id),'fg53-card-fav');
@@ -151,7 +151,7 @@ function filteredGroups(){
     if(sort==='recent')return Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
     const boost=x=>Date.parse(x.boostUntil||0)>Date.now()?1:0;
     const highlight=x=>x.freeHighlight==='Mais membros e ativo hoje'?3:x.freeHighlight?2:0;
-    return boost(b)-boost(a)||highlight(b)-highlight(a)||Number(b.dailyViews||b.views||b.clicks||0)-Number(a.dailyViews||a.views||a.clicks||0)||Number(b.members||0)-Number(a.members||0)||Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
+    return boost(b)-boost(a)||highlight(b)-highlight(a)||Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
   });
   return {list,q,cat};
 }
