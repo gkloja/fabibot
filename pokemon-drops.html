@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/pokemon-community-drops-v20.css?v=36.0">
 <script defer src="/assets/pokemon-community-drops-v20.js?v=36.0"></script>
+
 <style>
 html.pk-embedded,html.pk-embedded body{min-height:0!important;height:auto!important;background:#071713!important}
 html.pk-embedded .topbar,html.pk-embedded footer,html.pk-embedded .faq,html.pk-embedded .ambient,html.pk-embedded .drops-open-full{display:none!important}
@@ -48,7 +49,12 @@ html.pk-embedded .wallet-surface{display:block}
   <div id="groupDirectory" class="group-directory" aria-live="polite"><div class="skeleton wide"></div></div>
   <div class="wallet-surface">
     <div class="wallet-main">
-      <div class="wallet-list-toolbar"><div class="wallet-filters" aria-label="Filtrar drops"><button type="button" class="active" data-wallet-view="active" aria-pressed="true">Para usar</button><button type="button" data-wallet-view="history" aria-pressed="false">Histórico</button></div><span id="walletCount" class="wallet-count" aria-live="polite">Carregando sua carteira…</span></div>
+      <div class="wallet-list-toolbar"><div class="wallet-filters" aria-label="Filtrar drops"><button type="button" class="active" data-wallet-view="active" aria-pressed="true">Para usar</button><button type="button" data-wallet-view="history" aria-pressed="false">Histórico</button><button type="button" data-wallet-view="groups" aria-pressed="false">Grupos &amp; Golds</button></div><span id="walletCount" class="wallet-count" aria-live="polite">Carregando sua carteira…</span></div>
+      <div id="groupRankPanel" class="group-rank-panel" hidden aria-labelledby="groupRankTitle">
+        <div class="group-rank-head"><div><span class="section-label">RANKING DA COMUNIDADE</span><h3 id="groupRankTitle">Grupos por Golds</h3><p>Veja os grupos Pokémon ativos com maior economia de Golds. Use a busca por nome ou número.</p></div><span id="groupRankCount" class="wallet-count"></span></div>
+        <label class="group-search"><span>Pesquisar grupo</span><input id="groupSearch" type="search" autocomplete="off" placeholder="Nome do grupo ou número…" aria-label="Pesquisar grupo no ranking"></label>
+        <div id="groupRank" class="group-rank-list"><div class="skeleton wide"></div></div>
+      </div>
       <div id="wallet" class="wallet"><div class="skeleton wide"></div></div>
       <div class="wallet-browse-actions"><button type="button" id="browseDrops" class="btn primary" aria-controls="discoverDrops" aria-expanded="false">Ver caixas disponíveis</button><button type="button" class="btn secondary" data-open-catalog="free">Caixas grátis</button><button type="button" class="btn secondary" data-open-catalog="paid">Pacotes da comunidade</button></div>
     </div>

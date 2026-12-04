@@ -14,7 +14,7 @@ const fmt=v=>Number(v||0).toLocaleString('pt-BR');
 const dates=v=>v?new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 const shortDate=v=>v?new Date(v).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 const storage=key=>{try{return JSON.parse(localStorage.getItem(key)||'null')||{}}catch(_){return {}}};
-let data={products:[],groups:[],vouchers:[],boxes:[],ownedSpecies:[]};
+let data={products:[],groups:[],vouchers:[],boxes:[],ownedSpecies:[],groupRank:[]};
 let busy=false,poll=null,activeTx=null;
 function current(){
  const a=storage('fabi_session'),b=storage('neconecta_user_session'),p=storage('pk_player_session');
@@ -109,7 +109,7 @@ function ensureModalRoot(){
   local.addEventListener('input',handleQuantityInput);
   pd.addEventListener('keydown',handleEscape);
   return local;
- }catch(e){console.warn('[Fabi Drops V24] Modal sem portal:',e.message);return local}
+ }catch(e){console.warn('[Fabi Drops V32] Modal sem portal:',e.message);return local}
 }
 function toast(message,bad=false){
  const el=$('#toast');if(!el)return;
@@ -257,9 +257,32 @@ function groupOptions(v){
   root.innerHTML=data.groups.map(g=>{const image=g.image||g.photo||'/flogo.jpg';const link=g.link||g.inviteLink||'';return `<article class="group-card"><img class="group-card-image" loading="lazy" src="${esc(image)}" alt="" onerror="this.src='/flogo.jpg'"><div class="group-card-body"><div class="group-card-top"><span class="group-live">● ATIVO</span><small>${fmt(g.participants||0)} participantes</small></div><h3>${esc(g.name||g.label||'Grupo')}</h3><p>🎮 RPG ativo${g.pokemonAuto?' · 🎴 Pokémon automático':''}</p><div class="group-card-actions">${link?`<a class="group-link" href="${esc(link)}" target="_blank" rel="noopener">🔗 Abrir grupo</a>`:'<span class="group-no-link">Link não disponível</span>'}<button type="button" class="group-choose" data-choose-group="${esc(g.id)}">Usar neste grupo</button></div></div></article>`}).join('');
   root.querySelectorAll('[data-choose-group]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.chooseGroup;document.querySelectorAll('[data-group]').forEach(sel=>{sel.value=id});document.querySelector('#wallet')?.scrollIntoView({behavior:'smooth',block:'center'});toast('Grupo selecionado. Escolha um Drop disponível para enviar.')}));
  }
-let walletView='active',walletLimit=6;
+let walletView='active',walletLimit=6,groupQuery='';
+function normalizeGroupRank(rows){
+ const arr=Array.isArray(rows)?rows:[];
+ return arr.map((g,i)=>({
+  rank:Number(g.rank||g.posicao||i+1),id:String(g.id||g.grupo||''),label:String(g.label||g.nome||'Grupo Pokémon'),
+  golds:Number(g.golds ?? g.totalGolds ?? 0),members:Number(g.members ?? g.membros ?? g.participantes ?? 0),image:g.image||g.imagem||null,link:g.link||null
+ })).filter(g=>g.id).sort((a,b)=>b.golds-a.golds||a.label.localeCompare(b.label,'pt-BR'));
+}
+function renderGroupRank(){
+ const panel=$('#groupRankPanel'),root=$('#groupRank'),count=$('#groupRankCount');if(!panel||!root)return;
+ panel.hidden=walletView!=='groups';
+ if(walletView!=='groups')return;
+ const q=String(groupQuery||'').trim().toLocaleLowerCase('pt-BR');
+ const rows=(data.groupRank||[]).filter(g=>!q||`${g.label} ${g.id}`.toLocaleLowerCase('pt-BR').includes(q));
+ if(count)count.textContent=`${rows.length} de ${(data.groupRank||[]).length} grupos`;
+ if(!rows.length){root.innerHTML='<div class="drops-empty"><b>Nenhum grupo encontrado</b><p>Tente buscar por outro nome ou número.</p></div>';return;}
+ root.innerHTML=rows.map((g,i)=>{
+  const rank=i+1,medal=rank===1?'🏆':rank===2?'🥈':rank===3?'🥉':`#${rank}`;
+  return `<article class="group-rank-item"><div class="group-rank-position">${medal}</div><div class="group-rank-main"><b>${esc(g.label)}</b><small>${esc(g.id.replace('@g.us',''))} · ${fmt(g.members)} membro(s)</small></div><div class="group-rank-golds"><strong>${fmt(g.golds)}</strong><span>Golds</span></div></article>`;
+ }).join('');
+}
 function renderWallet(){
  const root=$('#wallet'),count=$('#walletCount'),stats=$('#walletStats');
+ renderGroupRank();
+ if(walletView==='groups'){if(root)root.hidden=true;return;}
+ if(root)root.hidden=false;
  const vouchers=Array.isArray(data.vouchers)?data.vouchers:[];
  const available=vouchers.filter(v=>v.status==='available').length;
  const queued=vouchers.filter(v=>['queued','processing','review'].includes(v.status)).length;
@@ -288,16 +311,18 @@ function setCatalogOpen(open,section='free'){
  if(open){const target=section==='paid'?'#eventos':'#caixaGratis';requestAnimationFrame(()=>document.querySelector(target)?.scrollIntoView({behavior:'smooth',block:'start'}));}
 }
 $('#browseDrops')?.addEventListener('click',()=>setCatalogOpen($('#discoverDrops')?.hidden));
-document.addEventListener('click',e=>{const tab=e.target.closest('[data-wallet-view]');if(tab){walletView=tab.dataset.walletView==='history'?'history':'active';walletLimit=6;renderWallet();return;}if(e.target.closest('[data-wallet-more]')){walletLimit+=6;renderWallet();}});
+document.addEventListener('click',e=>{const tab=e.target.closest('[data-wallet-view]');if(tab){walletView=['history','groups'].includes(tab.dataset.walletView)?tab.dataset.walletView:'active';walletLimit=6;renderWallet();return;}if(e.target.closest('[data-wallet-more]')){walletLimit+=6;renderWallet();}});
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-open-catalog]');if(btn){e.preventDefault();setCatalogOpen(true,btn.dataset.openCatalog)}});
+document.addEventListener('input',e=>{if(e.target.id==='groupSearch'){groupQuery=e.target.value;renderGroupRank();}});
 async function load(silent=false){
  const u=current();
- if(!u.token||u.guest||!u.numero){data={products:[],groups:[],vouchers:[],boxes:[],ownedSpecies:[]};renderProducts();renderFreeBoxes();renderWallet();renderGroupDirectory();if(!silent)toast('Faça login na sua conta Fabi para acessar o catálogo e os drops.');return}
+ if(!u.token||u.guest||!u.numero){data={products:[],groups:[],vouchers:[],boxes:[],ownedSpecies:[],groupRank:[]};renderProducts();renderFreeBoxes();renderWallet();renderGroupDirectory();if(!silent)toast('Faça login na sua conta Fabi para acessar o catálogo e os drops.');return}
  try{
   const got=await api('community-drops');
-  data={products:got.products||[],groups:got.groups||[],vouchers:got.vouchers||[],boxes:got.boxes||[],ownedSpecies:got.ownedSpecies||[]};decorateDataCollections();
+  let ranked=[];try{const rg=await api('community-drops/groups');ranked=rg.groups||[];}catch(e){console.warn('[Fabi Drops] ranking de grupos indisponível:',e.message);}
+  data={products:got.products||[],groups:got.groups||[],vouchers:got.vouchers||[],boxes:got.boxes||[],ownedSpecies:got.ownedSpecies||[],groupRank:normalizeGroupRank(ranked)};decorateDataCollections();
   renderProducts();renderFreeBoxes();renderWallet();renderGroupDirectory();
-  const note=$('#freeNote');if(note)note.textContent=`🔄 Espécies das caixas gratuitas atualizadas diariamente (horário de Brasília). ${data.groups.length} grupo(s) com RPG ativo.`;
+  const note=$('#freeNote');if(note)note.textContent=`🔄 Espécies das caixas gratuitas atualizadas diariamente (horário de Brasília). ${data.groups.length} grupo(s) com RPG ativo.`
  }catch(e){if(!silent)toast(e.message,true);$('#freeNote').textContent='Não foi possível carregar as caixas: '+e.message;renderProducts();renderFreeBoxes();renderWallet()}
 }
 async function buy(id,qty){
