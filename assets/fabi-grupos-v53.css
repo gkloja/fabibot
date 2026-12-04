@@ -496,3 +496,16 @@ html[data-theme="dark"] .fg53-consent{background:#20233a;border-color:#3c3f5e}
 /* Destaque fixo diretamente nos primeiros cards do catálogo */
 .fg53-card.is-fixed-featured{border-color:rgba(231,183,55,.72);box-shadow:0 16px 36px rgba(190,143,20,.16)}
 .fg53-fixed-star{position:absolute;left:14px;bottom:14px;z-index:3;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff7ca;color:#b47a00;font-size:23px;font-weight:900;box-shadow:0 7px 18px rgba(20,14,50,.26);border:2px solid rgba(255,255,255,.9)}
+
+/* Acabamento premium dos destaques fixos e CTA do catálogo */
+.fg53-catalog-submit{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;border:0;border-radius:14px;padding:13px 18px;background:linear-gradient(135deg,#5b45dd,#8c5cf3);color:#fff;font:800 12px Outfit,sans-serif;box-shadow:0 10px 24px rgba(91,69,221,.22);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.fg53-catalog-submit span{font-size:21px;line-height:12px;font-weight:400}
+.fg53-catalog-submit:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(91,69,221,.3)}
+.fg53-card.is-fixed-featured{border:1px solid rgba(205,164,50,.68);box-shadow:0 18px 38px rgba(81,59,139,.13)}
+.fg53-card.is-fixed-featured:hover{border-color:#d6a92d;box-shadow:0 22px 42px rgba(81,59,139,.2)}
+.fg53-free-highlight{padding:6px 9px;border:0!important;border-radius:7px;background:rgba(22,18,45,.78)!important;color:#fff!important;font-size:8px;letter-spacing:.08em;font-weight:900;backdrop-filter:blur(8px)}
+.fg53-fixed-ribbon{position:absolute;left:0;bottom:0;z-index:2;padding:8px 13px 8px 11px;border-radius:0 12px 0 0;color:#fff;font:900 10px Outfit,sans-serif;letter-spacing:.05em;box-shadow:0 -4px 12px rgba(20,14,50,.12)}
+.fg53-fixed-ribbon.is-rich{background:linear-gradient(135deg,#b57b12,#f1c54c);color:#fffdf0}
+.fg53-fixed-ribbon.is-active{background:linear-gradient(135deg,#087d77,#1bc8a2);color:#eafffb}
+.fg53-fixed-star{left:auto;right:12px;bottom:12px;width:34px;height:34px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.94);color:#ae7600;font-size:18px;box-shadow:0 6px 16px rgba(20,14,50,.25)}
+@media (max-width:680px){.fg53-catalog-submit{width:100%}.fg53-fixed-ribbon{font-size:9px;padding:7px 10px}.fg53-fixed-star{right:9px;bottom:9px;width:31px;height:31px;font-size:16px}}

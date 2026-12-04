@@ -95,7 +95,7 @@ function card(group){
  media.append(el('span','fg53-card-cat',theme.icon+' '+(group.category||'Comunidade')));
  const flags=el('div','fg53-card-flags');
  if(boosted)flags.append(el('span','fg53-vip','✦ VIP'));
- if(group.freeHighlight){flags.append(el('span','fg53-free-highlight',group.freeHighlight==='Mais ativo hoje'?'⚡ Mais ativo hoje':group.freeHighlight==='Mais membros'?'★ Mais membros':'★ Mais membros · ⚡ Ativo hoje'));media.append(el('span','fg53-fixed-star',group.freeHighlight==='Mais ativo hoje'?'⚡':'★'));}
+ if(group.freeHighlight){const active=group.freeHighlight==='Mais ativo hoje';flags.append(el('span','fg53-free-highlight',active?'⚡ MAIS ATIVO':'★ MAIS RICO'));media.append(el('span','fg53-fixed-ribbon '+(active?'is-active':'is-rich'),active?'⚡ Mais ativo hoje':'★ Mais rico'));media.append(el('span','fg53-fixed-star',active?'⚡':'★'));}
  if(group.managed)flags.append(el('span','fg53-managed',group.plan==='free'?'🛡 FREE':group.plan==='pro'?'💎 PRO':'✓ FABI'));
  media.append(flags);
  const favorite=createButton(isFavorite(group.id)?'♥':'♡',()=>toggleFavorite(group.id),'fg53-card-fav');
