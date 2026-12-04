@@ -248,9 +248,15 @@ function purchaseModal(id,qty){
  syncQty(p.id, normalizeQty(qty||1));
 }
 function groupOptions(v){
- if(!data.groups.length)return '<option value="">Nenhum grupo com Pokémon automático ativo</option>';
- return '<option value="">Escolha um grupo com Pokémon ativo…</option>'+data.groups.map(g=>`<option value="${esc(g.id)}" ${v?.groupId===g.id?'selected':''}>${esc(g.label)} · …${esc(g.id.split('@')[0].slice(-6))}</option>`).join('');
+ if(!data.groups.length)return '<option value="">Nenhum grupo com RPG ativo</option>';
+ return '<option value="">Escolha um grupo com RPG ativo…</option>'+data.groups.map(g=>`<option value="${esc(g.id)}" ${v?.groupId===g.id?'selected':''}>${esc(g.label)} · …${esc(g.id.split('@')[0].slice(-6))}</option>`).join('');
 }
+ function renderGroupDirectory(){
+  const root=$('#groupDirectory');if(!root)return;
+  if(!data.groups.length){root.innerHTML='<div class="group-directory-empty">Nenhum grupo elegível no momento. O grupo precisa ter RPG ativo. Foto e link aparecem quando disponíveis.</div>';return;}
+  root.innerHTML=data.groups.map(g=>{const image=g.image||g.photo||'/flogo.jpg';const link=g.link||g.inviteLink||'';return `<article class="group-card"><img class="group-card-image" loading="lazy" src="${esc(image)}" alt="" onerror="this.src='/flogo.jpg'"><div class="group-card-body"><div class="group-card-top"><span class="group-live">● ATIVO</span><small>${fmt(g.participants||0)} participantes</small></div><h3>${esc(g.name||g.label||'Grupo')}</h3><p>🎮 RPG ativo${g.pokemonAuto?' · 🎴 Pokémon automático':''}</p><div class="group-card-actions">${link?`<a class="group-link" href="${esc(link)}" target="_blank" rel="noopener">🔗 Abrir grupo</a>`:'<span class="group-no-link">Link não disponível</span>'}<button type="button" class="group-choose" data-choose-group="${esc(g.id)}">Usar neste grupo</button></div></div></article>`}).join('');
+  root.querySelectorAll('[data-choose-group]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.chooseGroup;document.querySelectorAll('[data-group]').forEach(sel=>{sel.value=id});document.querySelector('#wallet')?.scrollIntoView({behavior:'smooth',block:'center'});toast('Grupo selecionado. Escolha um Drop disponível para enviar.')}));
+ }
 let walletView='active',walletLimit=6;
 function renderWallet(){
  const root=$('#wallet'),count=$('#walletCount'),stats=$('#walletStats');
@@ -286,12 +292,12 @@ document.addEventListener('click',e=>{const tab=e.target.closest('[data-wallet-v
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-open-catalog]');if(btn){e.preventDefault();setCatalogOpen(true,btn.dataset.openCatalog)}});
 async function load(silent=false){
  const u=current();
- if(!u.token||u.guest||!u.numero){data={products:[],groups:[],vouchers:[],boxes:[],ownedSpecies:[]};renderProducts();renderFreeBoxes();renderWallet();if(!silent)toast('Faça login na sua conta Fabi para acessar o catálogo e os drops.');return}
+ if(!u.token||u.guest||!u.numero){data={products:[],groups:[],vouchers:[],boxes:[],ownedSpecies:[]};renderProducts();renderFreeBoxes();renderWallet();renderGroupDirectory();if(!silent)toast('Faça login na sua conta Fabi para acessar o catálogo e os drops.');return}
  try{
   const got=await api('community-drops');
   data={products:got.products||[],groups:got.groups||[],vouchers:got.vouchers||[],boxes:got.boxes||[],ownedSpecies:got.ownedSpecies||[]};decorateDataCollections();
-  renderProducts();renderFreeBoxes();renderWallet();
-  const note=$('#freeNote');if(note)note.textContent=`🔄 Espécies das caixas gratuitas atualizadas diariamente (horário de Brasília). ${data.groups.length} grupo(s) com Pokémon automático ativo.`;
+  renderProducts();renderFreeBoxes();renderWallet();renderGroupDirectory();
+  const note=$('#freeNote');if(note)note.textContent=`🔄 Espécies das caixas gratuitas atualizadas diariamente (horário de Brasília). ${data.groups.length} grupo(s) com RPG ativo.`;
  }catch(e){if(!silent)toast(e.message,true);$('#freeNote').textContent='Não foi possível carregar as caixas: '+e.message;renderProducts();renderFreeBoxes();renderWallet()}
 }
 async function buy(id,qty){
@@ -335,7 +341,7 @@ async function claimFree(tier){
 }
 async function dispatch(id){
  const sel=[...document.querySelectorAll('[data-group]')].find(x=>x.dataset.group===id),groupId=sel?.value;
- if(!groupId)return toast('Escolha um grupo com Pokémon automático ativo.',true);
+ if(!groupId)return toast('Escolha um grupo com RPG ativo.',true);
  const group=data.groups.find(g=>g.id===groupId);if(!group)return toast('Este grupo não está disponível.',true);
  if(!confirm(`Enviar evento para ${group.label}? O Pokémon da caixa será revelado no grupo.`))return;
  if(busy)return;busy=true;

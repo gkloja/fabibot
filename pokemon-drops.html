@@ -8,8 +8,8 @@
 <link rel="canonical" href="https://www.fabibot.com.br/pokemon-drops">
 <link rel="icon" href="/favicon-32x32.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/pokemon-community-drops-v20.css?v=31.0">
-<script defer src="/assets/pokemon-community-drops-v20.js?v=31.0"></script>
+<link rel="stylesheet" href="/assets/pokemon-community-drops-v20.css?v=36.0">
+<script defer src="/assets/pokemon-community-drops-v20.js?v=36.0"></script>
 <style>
 html.pk-embedded,html.pk-embedded body{min-height:0!important;height:auto!important;background:#071713!important}
 html.pk-embedded .topbar,html.pk-embedded footer,html.pk-embedded .faq,html.pk-embedded .ambient,html.pk-embedded .drops-open-full{display:none!important}
@@ -44,6 +44,8 @@ html.pk-embedded .wallet-surface{display:block}
   <div id="walletStats" class="wallet-stats" aria-live="polite">
     <div class="wallet-stat"><small>Disponíveis</small><b>—</b></div><div class="wallet-stat"><small>Em andamento</small><b>—</b></div><div class="wallet-stat"><small>Entregues</small><b>—</b></div><div class="wallet-stat"><small>Grupos ativos</small><b>—</b></div>
   </div>
+  <div class="group-directory-head"><div><span class="section-label">DESTINOS CONFIRMADOS</span><h3>Grupos com RPG ativo</h3><p>Escolha visualmente onde enviar seu Drop. A lista só mostra grupos com RPG ativo; a foto e o link aparecem quando disponíveis.</p></div><span class="section-chip">Atualizado ao abrir</span></div>
+  <div id="groupDirectory" class="group-directory" aria-live="polite"><div class="skeleton wide"></div></div>
   <div class="wallet-surface">
     <div class="wallet-main">
       <div class="wallet-list-toolbar"><div class="wallet-filters" aria-label="Filtrar drops"><button type="button" class="active" data-wallet-view="active" aria-pressed="true">Para usar</button><button type="button" data-wallet-view="history" aria-pressed="false">Histórico</button></div><span id="walletCount" class="wallet-count" aria-live="polite">Carregando sua carteira…</span></div>
@@ -63,7 +65,7 @@ html.pk-embedded .wallet-surface{display:block}
 
 </div><!-- /discoverDrops -->
 
-<section class="faq"><div><span class="section-label">GRUPOS DO WHATSAPP</span><h2>Somente grupos com Pokémon ativo.</h2><p>Somente grupos com /pokeauto ligar (Pokémon automático ativo) aparecem na carteira. O administrador pode bloquear com <code>/pokedrops desativar</code> e liberar com <code>/pokedrops ativar</code>. A Fabi precisa participar do grupo.</p></div><div class="faq-panel"><b>Boas práticas</b><span>✓ Um evento de cada vez por grupo</span><span>✓ Intervalo mínimo de 60 minutos</span><span>✓ Crédito não é consumido se o envio não acontecer</span><span>✓ Todos podem participar gratuitamente da captura</span></div></section>
+<section class="faq"><div><span class="section-label">GRUPOS DO WHATSAPP</span><h2>Grupos com RPG ativo.</h2><p>Somente grupos com RPG ativo aparecem na carteira. O administrador pode bloquear com <code>/pokedrops desativar</code> e liberar com <code>/pokedrops ativar</code>. A Fabi precisa participar do grupo.</p></div><div class="faq-panel"><b>Boas práticas</b><span>✓ Um evento de cada vez por grupo</span><span>✓ Intervalo mínimo de 60 minutos</span><span>✓ Crédito não é consumido se o envio não acontecer</span><span>✓ Todos podem participar gratuitamente da captura</span></div></section>
 <footer><a href="/pokemon">Pokémon Adventure</a><span>Fabi Bot · Comunidade e aventura</span><a href="/termos.html">Termos de uso</a></footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
