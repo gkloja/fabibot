@@ -9147,6 +9147,7 @@ function fz31TokenTemporarioExpirou() {
 
 // ===== Configurações do grupo (espelha o EJS) =====
 const CFG_NOMES = {
+  listaNegraGlobal: "🛡️ Lista Negra Global",
   visuUnica: "👁️ Revelar Visualizações Únicas",
   x9: "🎯 Somente o Dono Promove",
   soinsta: "📸 Somente link de Instagram permitido",
@@ -9190,6 +9191,7 @@ const CFG_NOMES = {
   futebol: "⚽ Notícias de Futebol (ge.globo)"
 };
 const CFG_DESCRICOES = {
+  listaNegraGlobal: "Proteção compartilhada entre grupos: avisa os administradores quando alguém com registro de banimento ou sinalização de outro grupo tenta entrar. Os administradores decidem manter ou remover. Pode ser desligada por grupo; grupos novos começam desativados.",
   visuUnica: "Permite que a Fabi revele mídias de visualização única para a moderação do grupo.",
   x9: "Deixa a promoção de novos administradores disponível somente para o dono da sessão.",
   soinsta: "Aceita links do Instagram e remove divulgações por outros serviços.",
@@ -9233,7 +9235,7 @@ const CFG_DESCRICOES = {
   futebol: "Recebe notícias e atualizações de futebol do ge.globo no grupo."
 };
 // Ordem base igual ao EJS
-const CFG_ORDEM_BASE = ["sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
+const CFG_ORDEM_BASE = ["listaNegraGlobal","sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
 // Selos: hot primeiro, depois novo (igual EJS)
 const CFG_BADGES = {
   antipolitica: "hot",

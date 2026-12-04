@@ -2,7 +2,7 @@
 // FABI FREE V56 - uma fonte de verdade para site, comandos e runtime.
 // Não se confia em listas enviadas pelo navegador: a validação acontece no servidor.
 const ALLOWED=Object.freeze([
- 'sistemGold','antinotas','x9','soinsta','soadm','visuUnica','soinstaface',
+ 'listaNegraGlobal','sistemGold','antinotas','x9','soinsta','soadm','visuUnica','soinstaface',
  'antistatus','antiimg','antivideo','antiaudio','antisticker','antidoc','antictt',
  'antiloc','antilinkgp','level','antilinkhard','antifake','antispam','nsfw',
  'autosticker','autoSoundSticker'
@@ -22,8 +22,9 @@ function apply(cfg){
  if(Array.isArray(cfg.wellcome))for(const item of cfg.wellcome)if(item&&typeof item==='object'){
    item.bemvindo1=false;item.bemvindo2=false;
  }
- // Proteção obrigatória independente de controle no painel.
- cfg.antiinvisivel=true;
+ // Nenhum recurso opcional é habilitado automaticamente.
+ // O administrador decide tudo no painel; ausência equivale a desligado.
+ cfg.antiinvisivel=false;
  return cfg;
 }
 function newGroup(cfg){
