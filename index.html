@@ -9193,7 +9193,7 @@ const CFG_NOMES = {
   futebol: "⚽ Notícias de Futebol (ge.globo)"
 };
 const CFG_DESCRICOES = {
-  antiDiscussao: "Analisa conflitos com IA, ignora conversas normais e aplica até três advertências antes da remoção.",
+  antiDiscussao: "🔒 Exclusivo da Fabi Pro. Analisa conflitos com IA, ignora conversas normais e aplica até três advertências antes da remoção.",
   uberCorridas: "🔒 Recurso exclusivo para grupos de Uber/corridas. Lê a descrição, pede detalhes faltantes e marca os participantes. Para uma função personalizada para o seu grupo: 5521989047220.",
   listaNegraGlobal: "Proteção compartilhada entre grupos: avisa os administradores quando alguém com registro de banimento ou sinalização de outro grupo tenta entrar. Os administradores decidem manter ou remover. Pode ser desligada por grupo; grupos novos começam desativados.",
   visuUnica: "Permite que a Fabi revele mídias de visualização única para a moderação do grupo.",
@@ -9390,7 +9390,7 @@ function cfgRenderizarOpcoes(cfg0) {
             data-config-name="${config}" data-friendly-name="${CFG_NOMES[config] || config}" ${on ? "checked" : ""} ${freeLocked?'disabled title="Disponível somente na Fabi Pro"':''} />
           <span class="fz-cfg-slider"></span>
         </label>
-        <span id="status-${config}" class="fz-cfg-status ${on ? "on" : "off"}">${on ? "Ativo" : "Inativo"}</span>
+        <span id="status-${config}" class="fz-cfg-status ${freeLocked ? "off" : (on ? "on" : "off")}">${freeLocked ? "🔒 Pro" : (on ? "Ativo" : "Inativo")}</span>
       </div>
     </div>`;
   });
