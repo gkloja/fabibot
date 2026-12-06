@@ -35,13 +35,15 @@
   const render = (group) => {
     const root = document.createElement('aside');
     root.className = 'fabi-group-promo';
+    if (document.querySelector('.fabi-bottom-nav, .bottom-nav')) root.classList.add('fabi-group-promo--with-bottom-nav');
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Grupo em destaque');
     const photo = group.photo ? `<img class="fabi-group-promo__image" src="${group.photo}" alt="" width="64" height="64" loading="lazy">` : '<span class="fabi-group-promo__image fabi-group-promo__image--fallback" aria-hidden="true">✦</span>';
-    root.innerHTML = `${photo}<div class="fabi-group-promo__body"><span class="fabi-group-promo__eyebrow">⚡ GRUPO IMPULSIONADO AGORA</span><strong>${escapeHtml(group.name)}</strong><span class="fabi-group-promo__meta">${escapeHtml(group.category)}${group.members > 0 ? ` · ${group.members.toLocaleString('pt-BR')} membros` : ''}</span><p>${escapeHtml(group.description).slice(0, 110)}</p><a class="fabi-group-promo__cta" href="${directLink(group)}" target="_blank" rel="noopener noreferrer">Entrar no grupo <span aria-hidden="true">↗</span></a></div><button class="fabi-group-promo__close" type="button" aria-label="Fechar anúncio">×</button>`;
+    root.innerHTML = `<div class="fabi-group-promo__inner"><button class="fabi-group-promo__close" type="button" aria-label="Fechar anúncio">×</button><div class="fabi-group-promo__label"><span class="fabi-group-promo__tag">ANÚNCIO</span><span class="fabi-group-promo__boost">✦ Impulsionado</span></div><div class="fabi-group-promo__content">${photo}<div class="fabi-group-promo__info"><strong>${escapeHtml(group.name)}</strong><p>${escapeHtml(group.description).slice(0, 110)}</p><div class="fabi-group-promo__meta"><span>${group.members > 0 ? `👥 ${group.members.toLocaleString('pt-BR')}` : '👥 Comunidade'}</span><span>${escapeHtml(group.category)}</span><span>✦ Impulsionado</span></div></div></div><div class="fabi-group-promo__actions"><a class="fabi-group-promo__cta" href="${directLink(group)}" target="_blank" rel="noopener noreferrer">Entrar no grupo ↗</a><a class="fabi-group-promo__boost-link" href="/grupos#impulsionar">Impulsionar também</a></div><div class="fabi-group-promo__progress"><span></span></div></div>`;
     root.querySelector('.fabi-group-promo__close').addEventListener('click', () => dismiss(root));
     root.querySelector('img')?.addEventListener('error', (event) => { event.currentTarget.replaceWith(Object.assign(document.createElement('span'), { className: 'fabi-group-promo__image fabi-group-promo__image--fallback', textContent: '✦' })); });
     document.body.append(root);
-    requestAnimationFrame(() => root.classList.add('is-visible'));
+    requestAnimationFrame(() => { root.classList.add('is-visible'); requestAnimationFrame(() => { const progress = root.querySelector('.fabi-group-promo__progress > span'); if (progress) progress.style.transform = 'scaleX(0)'; }); });
+    window.setTimeout(() => dismiss(root), 14500);
   };
   const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
   async function start() {
