@@ -60,11 +60,9 @@
       const response = await fetch('/api/fabi-grupos/live-ranking', { headers: { Accept: 'application/json' } });
       const data = await response.json();
       const rich = Array.isArray(data.golds) ? data.golds[0] : null;
-      const richKey = rich && String(rich.grupoId||rich.id||rich.link||rich.nome||'');
-      const active = Array.isArray(data.ativos) ? data.ativos.find(row => {
-        const key = String(row?.grupoId||row?.id||row?.link||row?.nome||'');
-        return key && key !== richKey;
-      }) || data.ativos[0] : null;
+      // O mesmo grupo pode liderar as duas categorias. Não descarte o #1
+      // ativo só porque ele também é o #1 em Golds.
+      const active = Array.isArray(data.ativos) ? data.ativos[0] : null;
       const byId = new Map(publicGroups.map(g => [String(g.id||g.groupId||'').trim(), g]).filter(([key]) => key));
       const byLink = new Map(publicGroups.map(g => [String(g.link||'').trim(), g]).filter(([key]) => key));
       const byName = new Map(publicGroups.map(g => [String(g.name||g.nome||'').trim(), g]).filter(([key]) => key));
@@ -79,7 +77,9 @@
         };
       };
       const pair = [adapt(rich, 'Mais rico'), adapt(active, 'Mais ativo hoje')].filter(Boolean);
-      liveFeatured = pair.filter((g,i,a)=>a.findIndex(x=>String(x.id||x.groupId||x.link)===String(g.id||g.groupId||g.link))===i);
+      // Preserve as duas posições mesmo quando pertencem ao mesmo grupo:
+      // cada cartão exibe o selo e a categoria corretos.
+      liveFeatured = pair;
       renderFeaturedTop(); renderRecentTop(); renderTrending();
     } catch (_) {
       liveFeatured = [];
@@ -115,7 +115,7 @@
       const isRich = g.freeHighlight === 'Mais rico';
       photo.append(el('span','fg53-featured-star',isRich?'★':'⚡'));
       const copy=el('div','fg53-featured-copy');copy.append(el('span','fg53-featured-label',isRich?'★ MAIS RICO':'⚡ MAIS ATIVO HOJE'),el('h3','',g.name||'Comunidade'));
-      const meta=el('div','fg53-featured-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('span','','👁 '+niceInt(g.views||g.clicks||0)+' visualizações'));
+      const meta=el('div','fg53-featured-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));
       copy.append(meta,el('p','',String(g.description||'Conheça esta comunidade.').slice(0,120)));
       const link=el('button','fg53-featured-link','Conhecer grupo ↗');link.type='button';link.onclick=()=>openFeatured(g);copy.append(link);card.append(photo,copy);root.append(card);
     });
