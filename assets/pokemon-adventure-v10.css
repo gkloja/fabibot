@@ -601,3 +601,15 @@ html[data-theme="light"] .pk-page{color:#0a0f14}
 .pk-v32-section .pk-ranking>.pk-rank-row:nth-child(1){border-color:rgba(255,215,109,.7);background:linear-gradient(110deg,rgba(100,74,23,.36),rgba(9,38,33,.8))}.pk-v32-section .pk-ranking>.pk-rank-row:nth-child(2){border-color:rgba(193,217,225,.5)}.pk-v32-section .pk-ranking>.pk-rank-row:nth-child(3){border-color:rgba(225,158,102,.5)}
 .pk-v32-section .pk-hall-card{border:1px solid rgba(251,211,120,.28);background:linear-gradient(155deg,rgba(35,46,35,.75),rgba(12,31,29,.86));border-radius:17px;overflow:hidden}.pk-v32-section .pk-hall-card header{background:linear-gradient(90deg,rgba(245,199,96,.13),transparent)}
 @media(max-width:640px){.pk-v32-banner{margin-bottom:12px}.pk-v32-section .pk-ranking>.pk-rank-row{padding:8px}}
+
+/* Ranking diário de grupos em destaque na aba Mundial */
+.pk-group-rank-card{grid-column:1/-1;margin-bottom:0;border-color:rgba(255,206,86,.3);background:linear-gradient(135deg,rgba(255,206,86,.09),rgba(50,224,126,.045) 52%,rgba(16,29,22,.96))}
+.pk-group-rank-card .pk-card-head{margin-bottom:12px}
+.pk-group-rank-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pk-group-rank-item{min-width:0;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(0,0,0,.15)}
+.pk-group-rank-label{color:#f7d979;font-size:.68rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px}
+.pk-group-rank-item strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
+.pk-group-rank-item>span{display:block;color:var(--muted);font-size:.72rem;margin:5px 0 11px}
+.pk-group-rank-item .pk-link-btn{display:inline-flex;min-height:34px;padding:0 10px;font-size:.68rem;text-decoration:none}
+.pk-group-rank-foot{display:block;color:var(--muted);font-size:.66rem;margin-top:11px}
+@media(max-width:640px){.pk-group-rank-grid{grid-template-columns:1fr}.pk-group-rank-item{padding:12px}}
