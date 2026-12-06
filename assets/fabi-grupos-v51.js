@@ -5,6 +5,7 @@ const API='/api/fabi-grupos';
 const $=id=>document.getElementById(id);
 const el=(tag,cl,content)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(content!==undefined)e.textContent=String(content);return e};
 let groups=[],boostId=null,detailId=null,page=1,adminKey='',requests=[],sessions=[],inventory=[],lastFocus=null,onlyFavorites=false,typeFilter='';
+const viewedDetails=new Set();
 const favoriteKey='fabi-grupos-favorites-v1';
 let favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey)||'[]').filter(x=>typeof x==='string').slice(0,500))}catch{}
 function saveFavorites(){try{localStorage.setItem(favoriteKey,JSON.stringify([...favorites]))}catch{};$('favoritesCount').textContent=String(favorites.size)}
@@ -108,7 +109,7 @@ function card(group){
  media.append(el('span','fg53-card-cat',theme.icon+' '+(group.category||'Comunidade')));
  const flags=el('div','fg53-card-flags');
  if(boosted)flags.append(el('span','fg53-vip','✦ VIP'));
- if(group.freeHighlight){const active=group.freeHighlight==='Mais ativo hoje';flags.append(el('span','fg53-free-highlight',active?'⚡ MAIS ATIVO':'★ MAIS RICO'));media.append(el('span','fg53-fixed-ribbon '+(active?'is-active':'is-rich'),active?'⚡ Mais ativo hoje':'★ Mais rico'));media.append(el('span','fg53-fixed-star',active?'⚡':'★'));}
+ if(group.freeHighlight){const active=String(group.freeHighlight).includes('ativo');flags.append(el('span','fg53-free-highlight',active?'⚡ MAIS ATIVO':'★ MAIS RICO'));media.append(el('span','fg53-fixed-ribbon '+(active?'is-active':'is-rich'),active?'⚡ Mais ativo hoje':'★ Mais rico'));media.append(el('span','fg53-fixed-star',active?'⚡':'★'));}
  if(group.managed)flags.append(el('span','fg53-managed',group.plan==='free'?'🛡 FREE':group.plan==='pro'?'💎 PRO':'✓ FABI'));
  media.append(flags);
  const favorite=createButton(isFavorite(group.id)?'♥':'♡',()=>toggleFavorite(group.id),'fg53-card-fav');
@@ -165,7 +166,7 @@ function filteredGroups(){
     if(sort==='recent')return Date.parse(b.freeBumpAt||b.updatedAt||0)-Date.parse(a.freeBumpAt||a.updatedAt||0);
     const boost=x=>Date.parse(x.boostUntil||0)>Date.now()?1:0;
     const freeBump=x=>Date.parse(x.freeBumpUntil||0)>Date.now()?Date.parse(x.freeBumpAt||0):0;
-    const highlight=x=>x.freeHighlight==='Mais membros e ativo hoje'?3:x.freeHighlight?2:0;
+    const highlight=x=>String(x.freeHighlight||'').includes('ativo')?3:x.freeHighlight?2:0;
     return boost(b)-boost(a)||Number(freeBump(b)>0)-Number(freeBump(a)>0)||freeBump(b)-freeBump(a)||highlight(b)-highlight(a)||Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
   });
   return {list,q,cat};
@@ -317,6 +318,7 @@ async function loadGroups(){
 
 function openDetails(id,fromUrl=false){
  detailId=id;const group=groups.find(g=>String(g.id)===String(id));if(!group)return;
+ if(!viewedDetails.has(String(id))){viewedDetails.add(String(id));api('/view/'+encodeURIComponent(String(id)),{method:'POST'}).catch(()=>{});}
  if(!fromUrl){const u=new URL(location.href);u.searchParams.set('grupo',String(id));history.pushState({group:id},'',u)}
  const boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
  $('detailsTitle').textContent=group.name||'Grupo';
