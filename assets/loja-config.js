@@ -14,7 +14,7 @@
     timeoutMs: 18000,
     pageSize: 24,
     priceCents: 25,
-    storeWhatsapp: '5592985715119',
+    storeWhatsapp: '5521975176938',
     supportWhatsapp: '5521989047220'
   }, window.FABI_FIGURINHAS_CONFIG || {});
 })();

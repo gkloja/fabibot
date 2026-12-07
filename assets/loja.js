@@ -15,7 +15,7 @@
   const defaultPriceCents = 15;
   const priceOf = item => Math.max(1, Number(item && item.priceCents) || (item && item.temAudio ? 25 : defaultPriceCents));
   const priceLabel = item => formatMoney(priceOf(item));
-  const storeWhatsapp = String(config.storeWhatsapp || '5592985715119').replace(/\D/g, '');
+  const storeWhatsapp = String(config.storeWhatsapp || '5521975176938').replace(/\D/g, '');
   let favoriteToken = '';
   try { favoriteToken = localStorage.getItem(favoriteTokenKey) || ''; if (!/^[a-zA-Z0-9_-]{16,120}$/.test(favoriteToken)) { favoriteToken = (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '') : String(Date.now()) + Math.random().toString(36).slice(2)); localStorage.setItem(favoriteTokenKey, favoriteToken); } } catch (_) { favoriteToken = 'anon' + Date.now().toString(36); }
   const boostPlanLabels = { 1: '1 dia', 2: '2 dias', 7: '7 dias', 14: '14 dias', 30: '1 mês' };
