@@ -95,6 +95,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
 .fabi-confirm-step-icon{width:27px;height:27px;display:grid;place-items:center;flex:0 0 27px;border:1px solid #dedcec;border-radius:50%;background:white;color:#6e6a86;font-size:13px}
 .fabi-confirm-steps li:first-child .fabi-confirm-step-icon{background:#20a668;color:#fff;border-color:#20a668}
 .fabi-confirm-note{font-size:12px!important;color:#73748c!important}
+.fabi-free-connect-cta{display:grid;gap:8px;margin:17px 0 0;padding:15px 16px;border:1px solid #c8f0d6;border-radius:16px;background:linear-gradient(135deg,#f1fff6,#f8fbff);color:#183a2a}.fabi-free-connect-cta strong{font-size:14px;line-height:1.3}.fabi-free-connect-cta p{font-size:12px!important;color:#527064!important;line-height:1.5!important}.fabi-free-connect-cta a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 14px;border-radius:11px;background:#168653;color:#fff;text-decoration:none;font-size:13px;font-weight:850;box-shadow:0 7px 16px rgba(22,134,83,.18)}.fabi-free-connect-cta a:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .fabi-confirm-actions{display:grid;gap:10px;margin-top:24px}
 .fabi-confirm-actions button{min-height:48px;padding:12px 16px;border:1px solid transparent;border-radius:13px;font-size:14px;font-weight:850;cursor:pointer;font-family:inherit}
 #fabiConfirmFinish{color:white;background:linear-gradient(120deg,#6146ec,#775af8);box-shadow:0 9px 23px rgba(97,70,236,.2)}
@@ -700,6 +701,11 @@ html[data-theme="dark"] .pix-state{color:#5eead4}
       <li><span class="fabi-confirm-step-icon" aria-hidden="true">3</span> Publicação após aprovação</li>
     </ol>
     <p class="fabi-confirm-note" id="fabiConfirmNote">A publicação depende de revisão e autorização.</p>
+    <div class="fabi-free-connect-cta" id="fabiFreeConnectCta" hidden>
+      <strong>🟢 Há vaga para conectar a Fabi Free agora</strong>
+      <p id="fabiFreeConnectText">Você tem um número de WhatsApp para conectar a robô no modo Free? A conexão é gratuita e permite usar a Fabi nos grupos que você administra.</p>
+      <a href="/conectar#escolher-fabi" id="fabiFreeConnectLink">Sim, quero conectar meu número ↗</a>
+    </div>
     <div class="fabi-confirm-actions">
       <button type="button" id="fabiConfirmFinish">✓ Concluir e explorar grupos</button>
       <button type="button" id="fabiConfirmAgain">Cadastrar outra comunidade</button>
@@ -724,11 +730,13 @@ html[data-theme="dark"] .pix-state{color:#5eead4}
      free:Boolean(form.elements.namedItem('requestFree')?.checked)
    };
  },true);
- const show=()=>{
+ const show=async()=>{
    if(visible||!modal.classList.contains('show')||form.classList.contains('hidden'))return;
    visible=true;
    const submitted=window.fabiLastSubmission||lastSubmission;
    const kind=submitted.kind||'group',auto=Boolean(submitted.autoPublished);
+   const freeCta=$('fabiFreeConnectCta');
+   if(freeCta)freeCta.hidden=true;
    if($('fabiConfirmKicker'))$('fabiConfirmKicker').textContent=auto?'✓ GRUPO PUBLICADO COM SUCESSO':'✓ SOLICITAÇÃO ENVIADA COM SUCESSO';
    $('fabiConfirmTitle').textContent=auto?'Seu grupo já está no ar!':kind==='channel'?'Canal recebido!':'Grupo recebido!';
    $('fabiConfirmDescription').textContent=auto
@@ -747,6 +755,19 @@ html[data-theme="dark"] .pix-state{color:#5eead4}
      :kind==='group'&&submitted.free
        ?'A solicitação da Fabi Free também será avaliada e depende da disponibilidade do serviço.'
        :'A publicação acontece somente após revisão e autorização.';
+   if(freeCta&&kind==='group'&&submitted.free){
+     try{
+       const response=await fetch('/api/fabi-free/capacity',{cache:'no-store',headers:{Accept:'application/json'}});
+       const capacity=await response.json();
+       if(response.ok&&capacity?.available){
+         const remaining=Number(capacity.remaining);
+         const suffix=Number.isFinite(remaining)&&remaining>0?` Ainda há ${remaining===1?'1 vaga disponível':remaining+' vagas disponíveis'}.`:'';
+         if(!visible)return;
+         $('fabiFreeConnectText').textContent='Você tem um número de WhatsApp para conectar a robô no modo Free? A conexão é gratuita e permite usar a Fabi nos grupos que você administra.'+suffix;
+         freeCta.hidden=false;
+       }
+     }catch(_){/* A confirmação continua funcionando mesmo se a consulta de vagas falhar. */}
+   }
    if($('fabiConfirmFinish'))$('fabiConfirmFinish').textContent=auto?'✓ Ver meu grupo no catálogo':'✓ Concluir e explorar grupos';
    overlay.classList.add('is-visible');
    overlay.setAttribute('aria-hidden','false');
