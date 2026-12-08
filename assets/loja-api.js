@@ -190,9 +190,8 @@
 
   async function creatorCatalog() {
     try {
-      // A vitrine precisa receber toda a coleção publicada, não apenas o recorte
-      // usado pelo ranking. O endpoint aceita até 500 registros.
-      const payload = await request('/api/creator/creations?limit=500', {}, 12000);
+      // A vitrine recebe todas as criações publicadas; o ranking é o único recorte.
+      const payload = await request('/api/creator/creations', {}, 12000);
       return (payload.creations || []).filter(row => row && row.status === 'publicada').map(row => {
         const communityId = String(row.id || '');
         if (!/^[a-zA-Z0-9_-]{1,100}$/.test(communityId)) return null;
