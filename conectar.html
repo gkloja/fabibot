@@ -2430,6 +2430,7 @@ body.dark-mode .fb-session-actions .btn{
         </section>
 
         <aside class="fb62-notify-card" id="fbNotifyCard" data-state="need" aria-labelledby="fbNotifyCardTitle">
+            <button type="button" class="fb62-notify-close" onclick="fb62FecharAviso()" aria-label="Fechar aviso">✕</button>
             <div class="fb62-notify-card__copy">
                 <span class="fb62-notify-card__eyebrow">UM PASSO IMPORTANTE</span>
                 <h2 id="fbNotifyCardTitle">Ative os avisos da sua Fabi</h2>
@@ -2443,21 +2444,53 @@ body.dark-mode .fb-session-actions .btn{
         </aside>
 
         <!-- V25: área de ajuda priorizando YouTube + microdemonstração -->
+<style id="fb57-compacto-css">
+/* Planos compactos: a lista de recursos só abre ao tocar em "Ver o que inclui". */
+.fb57-plan>ul{display:none}
+.fb57-plan.fb57-aberto>ul{display:grid}
+.fb57-ver-mais{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:2px 0;padding:8px 13px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:transparent;color:#9df4ce;font:800 12px system-ui;cursor:pointer}
+.fb57-ver-mais:hover{border-color:#5be8aa}
+.fb57-ver-mais-seta{transition:transform .18s ease;font-size:11px}
+.fb57-plan.fb57-aberto .fb57-ver-mais-seta{transform:rotate(180deg)}
+body.light-mode .fb57-ver-mais{color:#0b6b4f;border-color:#10b98166}
+.fb62-notify-card{position:relative}
+.fb62-notify-close{position:absolute;top:10px;right:12px;border:0;background:transparent;color:#94a3b8;font-size:16px;line-height:1;padding:6px;cursor:pointer}
+.fb62-notify-close:hover{color:#fff}
+</style>
+<script id="fb57-compacto-js">
+window.fb57ToggleDetalhes=function(btn){
+  var card=btn.closest?btn.closest('.fb57-plan'):null;
+  if(!card)return;
+  var aberto=card.classList.toggle('fb57-aberto');
+  btn.setAttribute('aria-expanded',aberto?'true':'false');
+  var t=btn.querySelector('.fb57-ver-mais-texto');
+  if(t)t.textContent=aberto?'Mostrar menos':'Ver o que inclui';
+};
+window.fb62FecharAviso=function(){
+  var c=document.getElementById('fbNotifyCard');
+  if(c)c.hidden=true;
+  try{sessionStorage.setItem('fabi-notify-fechado','1');}catch(e){}
+};
+try{if(sessionStorage.getItem('fabi-notify-fechado')==='1'){var nc=document.getElementById('fbNotifyCard');if(nc)nc.hidden=true;}}catch(e){}
+</script>
 <section class="fb57-plans" id="escolher-fabi" aria-labelledby="fb57Title">
- <div class="fb57-title"><div><span class="fb57-eyebrow">ESCOLHA A SUA FABI</span><h2 id="fb57Title">Escolha como a FabiBot deve funcionar.</h2><p>Use Free ou um plano pago para grupos. No Modo Privado, você usa o mesmo plano do Pro, mas a FabiBot só responde no privado do proprietário.</p></div></div>
+ <div class="fb57-title"><div><span class="fb57-eyebrow">ESCOLHA A SUA FABI</span><h2 id="fb57Title">Escolha seu plano</h2><p>Free grátis para começar, Pro completo para grupos, ou Privado só para você. Toque em “Ver o que inclui” para ver todos os recursos de cada um.</p></div></div>
  <div class="fb57-grid">
   <article class="fb57-plan free" id="fb58FreeCard"><span class="fb57-pill">🛡️ INICIAL · VAGAS LIMITADAS</span><h3>Fabi Free</h3><div class="fb57-price">R$ 0 <small>sem comprar plano</small></div>
    <p>Proteção básica para começar sem pagar, com comandos de moderação e controle de grupo.</p><div class="fb58-capacity" id="fb58Capacity" role="status" aria-live="polite">🔄 Consultando vagas gratuitas…</div>
+   <button type="button" class="fb57-ver-mais" onclick="fb57ToggleDetalhes(this)" aria-expanded="false"><span class="fb57-ver-mais-texto">Ver o que inclui</span><span class="fb57-ver-mais-seta" aria-hidden="true">▾</span></button>
    <ul><li>Até 1 sessão Free por conta registrada</li><li>Bloquear anúncios, spam, números suspeitos e links de grupos/canais</li><li>Bloquear imagens, vídeos, áudios, figurinhas, documentos, contatos e localizações</li><li>Modo RPG e programação para abrir/fechar o grupo</li><li>Controle no painel com apenas os recursos Free</li><li>Sem downloads automáticos, boas-vindas por áudio ou aluguel por grupo</li></ul>
    <div class="fb57-foot"><button type="button" class="fb57-cta" id="fb58FreeCTA" onclick="fabi57SelecionarModo('free')">Escolher Fabi Free</button><small>Uma sessão por conta e vagas globais limitadas. Sem compra de plano.</small><button class="fb58-notify" id="fb58Notify" type="button" onclick="fabi58InscreverAviso()">🔔 Ativar notificações de vagas</button></div>
   </article>
   <article class="fb57-plan pro" id="fb58ProCard"><span class="fb57-pill">💎 PROTEÇÃO AVANÇADA</span><span class="fb58-topchoice">AUTOMAÇÃO + SEGURANÇA</span><h3>Fabi Pro</h3><div class="fb57-price">Planos pagos <small>por período</small></div>
    <p>Para comunidades que exigem uma proteção mais avançada, conteúdo inteligente e ferramentas profissionais de gerenciamento.</p>
+   <button type="button" class="fb57-ver-mais" onclick="fb57ToggleDetalhes(this)" aria-expanded="false"><span class="fb57-ver-mais-texto">Ver o que inclui</span><span class="fb57-ver-mais-seta" aria-hidden="true">▾</span></button>
    <ul><li><strong>Segurança avançada:</strong> antipornografia, antipolítica e filtros especiais de moderação</li><li><strong>Autoresposta:</strong> respostas automáticas para interagir com os membros</li><li><strong>Notícias automáticas:</strong> programação e seleção de fontes disponíveis</li><li><strong>RPG e Pokémon:</strong> experiência de jogos e recursos ampliados</li><li><strong>Boas-vindas:</strong> mensagens e áudios personalizados em OGG/Opus</li><li><strong>Ferramentas extras:</strong> downloads e automações de mídia, quando ativados</li><li><strong>Gestão comercial:</strong> aluguel de robô por grupo, vencimentos e acesso a comandos Pro</li><li>Inclui os controles Free, com limites de sessão conforme o plano contratado</li></ul>
    <div class="fb57-foot"><button type="button" class="fb57-cta" onclick="fabi57SelecionarModo('pro')">Escolher Fabi Pro</button><button type="button" class="fb58-pro-tour" onclick="abrirModalPlanos()">💎 Ver planos Pro</button><small>Se você já usa a Free, pode atualizar a mesma sessão depois de ativar um plano, sem novo pareamento.</small></div>
   </article>
   <article class="fb57-plan private" id="fb58PrivateCard"><span class="fb57-private-badge">A PARTIR DE R$ 30/MÊS</span><span class="fb57-pill">🔒 CONTROLE EXCLUSIVO</span><h3>Modo Privado</h3><div class="fb57-price">Mesmo plano Pro <small>com comportamento privado</small></div>
    <p>Transforme a FabiBot em sua assistente pessoal. Ela responde somente no privado do proprietário e fica silenciosa nos grupos.</p>
+   <button type="button" class="fb57-ver-mais" onclick="fb57ToggleDetalhes(this)" aria-expanded="false"><span class="fb57-ver-mais-texto">Ver o que inclui</span><span class="fb57-ver-mais-seta" aria-hidden="true">▾</span></button>
    <ul><li><strong>Privado do dono:</strong> comandos e recursos normais somente na sua conversa</li><li><strong>Grupos silenciosos:</strong> não responde ranking, comandos ou automações comuns</li><li><strong>Proteções seletivas:</strong> ative anti-link e outras proteções grupo a grupo</li><li><strong>Uso pessoal:</strong> play, figurinhas, downloads e mídias no seu próprio privado</li><li><strong>Ativação guiada:</strong> plano e pareamento em uma área exclusiva</li></ul>
    <div class="fb57-foot"><button type="button" class="fb57-private-cta" onclick="fabi57SelecionarModo('private')">Conectar no Modo Privado <span aria-hidden="true">→</span></button><small>Ideal para quem não quer que a robô converse nos grupos.</small></div>
   </article>
