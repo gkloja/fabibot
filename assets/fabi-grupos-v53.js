@@ -372,61 +372,132 @@
     updateDescriptionCount();
   }
 
-  /* ---------- Destaque da Semana (lote /grupos) ---------- */
-  async function loadResumoSemana() {
-    const section = $('semana-destaque');
-    if (!section) return; // marcação ainda não criada no HTML
-    section.hidden = false; // a seção nasce oculta; o fallback já é o conteúdo padrão enquanto carrega
-    const fields = ['semanaCampeaoNome', 'semanaCampeaoMeta', 'semanaMvpNome', 'semanaMvpMeta', 'semanaPeriodo', 'semanaCampeaoLink'];
-    const showFallback = () => {
-      const fallback = $('semanaFallback');
-      if (fallback) { fallback.hidden = false; fallback.style.display = ''; }
-      // Os textos "Aguardando o resultado" SÃO o conteúdo do fallback: não
-      // escondê-los (antes, escondia tudo e sobravam só os rótulos em barras
-      // finas). Só o link fica oculto, pois sem campeão ele não leva a nada.
-      const link = $('semanaCampeaoLink');
-      if (link) link.hidden = true;
-    };
-    const showContent = () => {
-      const fallback = $('semanaFallback');
-      if (fallback) fallback.hidden = true;
-      for (const id of fields) { const node = $(id); if (node) node.hidden = false; }
-    };
+  /* ---------- Campeão do Dia (ao vivo) ---------- */
+  // Iniciais do grupo para o avatar quando não há foto (mesma regra do v51).
+  function iniciaisCampeao(nome) {
+    const letras = String(nome || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => {
+      for (const ch of w) { if (/\p{L}/u.test(ch)) return ch.toUpperCase(); }
+      return '';
+    }).filter(Boolean);
+    return letras.join('') || '✳';
+  }
+  function textoTendencia(row) {
+    if (!row) return '';
+    const delta = Number(row.delta || 0);
+    if (row.posicaoAnterior == null) return '★ estreou no Top 10';
+    if (row.tendencia === 'subiu' && delta > 0) return '▲ subiu ' + delta + (delta === 1 ? ' posição' : ' posições');
+    if (row.tendencia === 'caiu' && delta > 0) return '▼ caiu ' + delta + (delta === 1 ? ' posição' : ' posições');
+    if (row.posicao === 1) return '● manteve a liderança';
+    return '● estável no Top 10';
+  }
+  // Segundos até o fechamento do dia (22h, horário de Brasília), sem conta de fuso.
+  function segundosAteFechamento(agora) {
+    const partes = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: false }).formatToParts(agora || new Date());
+    const pega = t => Number(partes.find(p => p.type === t)?.value || 0);
+    const agoraSeg = pega('hour') * 3600 + pega('minute') * 60 + pega('second');
+    let diff = 22 * 3600 - agoraSeg;
+    if (diff <= 0) diff += 24 * 3600;
+    return diff;
+  }
+  function textoContagem(agora) {
+    const s = segundosAteFechamento(agora);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    if (h > 0) return '⏳ o dia vira em ' + h + 'h ' + String(m).padStart(2, '0') + 'min';
+    if (m > 0) return '⏳ o dia vira em ' + m + 'min';
+    return '⏳ o dia vira em ' + s + 's';
+  }
+  function cartaoCampeao(row, rotulo) {
+    const article = el('article', 'fg53-card');
+    if (!row) {
+      const body = el('div', 'fg53-card-body');
+      body.append(el('span', 'fg53-kicker', rotulo), el('h3', '', 'Sem líder ainda'), el('p', '', 'Ninguém assumiu a liderança hoje.'));
+      article.append(body);
+      return article;
+    }
+    const media = el('div', 'fg53-card-media');
+    const foto = safeUrl(row.imagem);
+    if (foto) {
+      const img = document.createElement('img');
+      img.src = foto; img.alt = 'Foto de ' + (row.nome || 'comunidade'); img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+      img.onerror = () => { img.remove(); media.prepend(el('div', 'fg53-card-fallback', iniciaisCampeao(row.nome))); };
+      media.append(img);
+    } else media.append(el('div', 'fg53-card-fallback', iniciaisCampeao(row.nome)));
+    media.append(el('span', 'fg53-card-cat', row.categoria || 'Comunidade'));
+    const flags = el('div', 'fg53-card-flags');
+    flags.append(el('span', 'fg53-vip', row.posicao === 1 ? '#1 ' + (rotulo.includes('ATIVO') ? '🔥' : '💎') : '#' + row.posicao));
+    media.append(flags);
+    article.append(media);
+    const body = el('div', 'fg53-card-body');
+    body.append(el('span', 'fg53-kicker', rotulo));
+    const titulo = el('h3', '');
+    const linkNome = document.createElement('a');
+    linkNome.href = '#'; linkNome.textContent = row.nome || 'Comunidade'; linkNome.style.color = 'inherit'; linkNome.style.textDecoration = 'none';
+    linkNome.addEventListener('click', ev => { ev.preventDefault(); abrirCampeao(row); });
+    titulo.append(linkNome);
+    body.append(titulo);
+    body.append(el('p', '', (row.categoria || 'Comunidade') + ' · ' + textoTendencia(row)));
+    article.append(body);
+    const foot = el('div', 'fg53-card-foot');
+    const ver = document.createElement('button');
+    ver.type = 'button'; ver.className = 'fg53-card-icon'; ver.textContent = 'i'; ver.title = 'Ver detalhes'; ver.setAttribute('aria-label', 'Ver detalhes de ' + String(row.nome || 'grupo'));
+    ver.addEventListener('click', () => abrirCampeao(row));
+    const entrar = document.createElement('a');
+    entrar.href = window.FabiGruposPublic?.joinUrl ? window.FabiGruposPublic.joinUrl({ id: row.grupoId }, 'campeao-dia') : API + '/r/' + encodeURIComponent(row.grupoId) + '?src=campeao-dia';
+    entrar.target = '_blank'; entrar.rel = 'noopener noreferrer'; entrar.className = 'fg53-join'; entrar.innerHTML = 'Entrar no grupo <span aria-hidden="true">↗</span>';
+    foot.append(entrar, ver);
+    article.append(foot);
+    return article;
+  }
+  function abrirCampeao(row) {
+    if (!row) return;
+    const noCatalogo = publicGroups.some(g => String(g.id || '') === String(row.grupoId || ''));
+    if (noCatalogo && window.FabiGruposPublic?.openDetails) window.FabiGruposPublic.openDetails(row.grupoId, false, 'campeao-dia');
+    else if (row.link) window.open(row.link, '_blank', 'noopener,noreferrer');
+  }
+  function renderCampeaoDia(ativos0, golds0, atualizadoEm) {
+    const wrap = $('campeaoDiaCards');
+    if (!wrap) return;
+    wrap.replaceChildren(cartaoCampeao(ativos0, '🔥 MAIS ATIVO HOJE'), cartaoCampeao(golds0, '💎 MAIS RICO HOJE'));
+    const periodo = $('campeaoDiaPeriodo');
+    if (periodo) { periodo.textContent = 'Os líderes de hoje, atualizados em tempo real · o dia vira às 22h'; periodo.dataset.ok = '1'; }
+    const atualizado = $('campeaoDiaAtualizado');
+    if (atualizado) {
+      const d = atualizadoEm ? new Date(atualizadoEm) : new Date();
+      const hhmm = isNaN(d) ? null : d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+      atualizado.textContent = hhmm ? 'Atualizado às ' + hhmm : 'Atualizado agora';
+    }
+  }
+  async function carregarCampeaoDia() {
+    const section = $('campeao-dia');
+    if (!section) return;
     try {
-      const response = await fetch('/api/fabi-grupos/resumo-semana', { headers: { Accept: 'application/json' } });
+      const response = await fetch(API + '/live-ranking', { headers: { Accept: 'application/json' } });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const data = await response.json();
-      const campeao = data && data.campeaoAtivos;
-      if (!campeao || !campeao.nome) throw new Error('sem campeão');
-      const periodo = [data.segundaBR, data.domingoBR].filter(Boolean).join(' a ') || String(data.semana || '');
-      const setText = (id, text) => { const node = $(id); if (node) node.textContent = text; };
-      setText('semanaCampeaoNome', campeao.nome);
-      setText('semanaCampeaoMeta', niceInt(campeao.atividade) + ' interações na semana · ' + periodo);
-      setText('semanaPeriodo', periodo);
-      if (data.mvp && data.mvp.nome) {
-        setText('semanaMvpNome', data.mvp.nome);
-        setText('semanaMvpMeta', niceInt(data.mvp.atividade) + ' interações na semana' + (data.mvp.grupoNome ? ' · ' + data.mvp.grupoNome : ''));
-      }
-      const link = $('semanaCampeaoLink');
-      if (link) {
-        let href = null;
-        if (campeao.grupoId) {
-          href = window.FabiGruposPublic?.joinUrl
-            ? window.FabiGruposPublic.joinUrl({ id: campeao.grupoId }, 'semana')
-            : API + '/r/' + encodeURIComponent(campeao.grupoId) + '?src=semana';
-        }
-        if (!href) href = safeUrl(campeao.link);
-        if (href) link.href = href;
-      }
-      showContent();
+      const ativos = Array.isArray(data.ativos) ? data.ativos : [];
+      const golds = Array.isArray(data.golds) ? data.golds : [];
+      if (!ativos.length && !golds.length) throw new Error('ranking vazio');
+      renderCampeaoDia(ativos[0] || null, golds[0] || null, data.atualizadoEm);
     } catch (_) {
-      showFallback();
+      // Mantém o último conteúdo (ou o "Carregando…"); a próxima volta tenta de novo.
+      const periodo = $('campeaoDiaPeriodo');
+      if (periodo && !periodo.dataset.ok) periodo.textContent = 'O ranking do dia aparece aqui assim que a Fabi atualizar.';
     }
   }
 
   function init() {
     bindDirectory(); bindPreview();
-    loadResumoSemana();
+    // Campeão do dia: renderiza com o ranking que o loadLiveFeatured já
+    // buscou (evento), busca direto na abertura e atualiza a cada 60s.
+    window.addEventListener('fabi-live-ranking', (ev) => {
+      const d = ev?.detail || {};
+      renderCampeaoDia((d.ativos || [])[0] || null, (d.golds || [])[0] || null, d.atualizadoEm);
+    });
+    carregarCampeaoDia();
+    setInterval(carregarCampeaoDia, 60000);
+    const tickContagem = () => { const n = $('campeaoDiaContagem'); if (n) n.textContent = textoContagem(); };
+    tickContagem();
+    setInterval(tickContagem, 1000);
     const start = () => {
       const groups = window.FabiGruposPublic?.groups;
       if (Array.isArray(groups) && groups.length) updateHero(groups);

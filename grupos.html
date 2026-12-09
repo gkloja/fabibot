@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v51.js?v=82"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=9"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=10"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -124,6 +124,11 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-quick-filters .check-label input{width:15px;height:15px;margin:0;accent-color:var(--fg53-purple,#5b3df5);cursor:pointer}
     .fg53-quick-filters .check-label:has(input:checked){background:var(--fg53-purple,#5b3df5);border-color:var(--fg53-purple,#5b3df5);color:#fff}
     .fg53-quick-filters .check-label:has(input:checked) input{accent-color:#fff}
+    /* Campeão do dia (ao vivo): bolinha pulsante + meta à direita. */
+    .fg53-live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;margin-right:6px;vertical-align:1px;animation:fg53-pulse 1.6s ease-in-out infinite}
+    @keyframes fg53-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+    .fg53-live-meta{display:flex;flex-direction:column;gap:4px;text-align:right;font-size:13px;font-weight:700;color:var(--fg53-soft,#3d3a5c)}
+    .fg53-live-meta span{display:block}
   </style>
 </head>
 <body>
@@ -159,21 +164,16 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     </div>
   </header>
   <main id="publicMain">
-    <section class="fg53-trending-section" id="semana-destaque" aria-labelledby="semanaTitulo" hidden>
+    <section class="fg53-trending-section" id="campeao-dia" aria-labelledby="campeaoDiaTitulo">
       <div class="container">
         <div class="fg53-section-head">
-          <div><span class="fg53-kicker">🏆 DISPUTA DA SEMANA</span><h2 id="semanaTitulo">🏆 Destaque da Semana</h2><p id="semanaPeriodo">O campeão da semana e o MVP aparecem aqui.</p></div>
-          <a id="semanaCampeaoLink" class="fg53-text-link" href="#explorar">Ver o grupo campeão <span aria-hidden="true">→</span></a>
+          <div><span class="fg53-kicker"><span class="fg53-live-dot" aria-hidden="true"></span> AO VIVO · CAMPEÃO DO DIA</span><h2 id="campeaoDiaTitulo">🏆 Campeão do dia</h2><p id="campeaoDiaPeriodo">Carregando o ranking do dia…</p></div>
+          <div class="fg53-live-meta"><span id="campeaoDiaAtualizado">Atualizando…</span><span id="campeaoDiaContagem">O dia vira às 22h</span></div>
         </div>
-        <div class="fg53-trending">
-          <article class="fg53-card">
-            <div class="fg53-card-body"><span class="fg53-kicker">🥇 CAMPEÃO DA SEMANA</span><h3 id="semanaCampeaoNome">Aguardando o resultado</h3><p id="semanaCampeaoMeta">O grupo mais forte da semana aparece aqui.</p></div>
-          </article>
-          <article class="fg53-card">
-            <div class="fg53-card-body"><span class="fg53-kicker">⭐ MVP DA SEMANA</span><h3 id="semanaMvpNome">Aguardando o resultado</h3><p id="semanaMvpMeta">A pessoa mais ativa da semana aparece aqui.</p></div>
-          </article>
+        <div class="fg53-trending" id="campeaoDiaCards">
+          <article class="fg53-card"><div class="fg53-card-body"><span class="fg53-kicker">🔥 MAIS ATIVO HOJE</span><h3>Carregando…</h3><p>O grupo mais ativo de hoje aparece aqui.</p></div></article>
+          <article class="fg53-card"><div class="fg53-card-body"><span class="fg53-kicker">💎 MAIS RICO HOJE</span><h3>Carregando…</h3><p>O grupo mais rico de hoje aparece aqui.</p></div></article>
         </div>
-        <p id="semanaFallback">🏆 O campeão da semana aparece aqui no domingo, às 22h.</p>
       </div>
     </section>
 
