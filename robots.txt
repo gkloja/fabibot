@@ -4,20 +4,7 @@ Allow: /
 Disallow: /api/
 Disallow: /login
 Disallow: /login.html
-Disallow: /connect.js
-Disallow: /datab/
-Disallow: /public/database/
-Disallow: /tmp_video_fix/
 
 Sitemap: https://www.fabibot.com.br/sitemap.xml
-
-Disallow: /noticias-admin
-Sitemap: https://www.fabibot.com.br/noticias/sitemap.xml
-
-Disallow: /noticias-master
-Disallow: /sites/*/noticias-admin
-Sitemap: https://www.fabibot.com.br/noticias/portais.xml
-
-# Fabi Grupos V49: sitemap vivo somente para grupos públicos autorizados.
 Sitemap: https://www.fabibot.com.br/sitemap-grupos.xml
 Sitemap: https://www.fabibot.com.br/sitemap-figurinhas.xml

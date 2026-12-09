@@ -7163,6 +7163,10 @@ body.light-mode .fabi-v56-upgrade-copy strong{color:#251c43}body.light-mode .fab
         Comandos
         <span class="badge-count badge-relatos" id="menuRelatosBadge" style="display:none;">0</span>
     </a>
+    <a href="/figurinhas">Figurinhas</a>
+    <a href="/criar-figurinha">Criar</a>
+    <a href="/golds">Golds</a>
+    <a href="/conectar">Conectar</a>
     <a href="/pokemon.html" title="Pokémon Adventure" style="color:#7ee7b4;font-weight:800;">◉ Pokémon</a>
     <a href="?perfil" data-section="perfil">Perfil</a>
 </div>
@@ -11899,6 +11903,10 @@ function fzRenderAdminRank(infoGrupo, registro) {
     <!-- ============================================================ -->
 <!-- POKÉMON ADVENTURE — sistema principal de progressão -->
 <!-- ============================================================ -->
+
+<!-- ADSENSE: bloco reservado. Substituir data-ad-slot="0000000000" pelo ID do bloco criado na conta AdSense (ca-pub-2351298778216089) ANTES de pedir a revisao. -->
+<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2351298778216089" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
 <footer class="footer" id="siteFooter">
     <div class="footer-glow-line"></div>
     <div class="footer-inner">
@@ -11933,6 +11941,10 @@ function fzRenderAdminRank(infoGrupo, registro) {
                 <a href="#" onclick="mudarSecao('feed'); window.scrollTo({top:0,behavior:'smooth'}); return false;"><i class="fas fa-rss"></i> Feed</a>
                 <a href="#" onclick="mudarSecao('comunidades'); return false;"><i class="fas fa-users"></i> Comunidades</a>
                 <a href="#" onclick="mudarSecao('configurar'); return false;"><i class="fas fa-sliders"></i> Configurações</a>
+                <a href="/figurinhas"><i class="fas fa-image"></i> Figurinhas</a>
+                <a href="/criar-figurinha"><i class="fas fa-pen"></i> Criar figurinha</a>
+                <a href="/golds"><i class="fas fa-coins"></i> Golds</a>
+                <a href="/comandos"><i class="fas fa-terminal"></i> Comandos</a>
             </div>
             <div class="footer-col">
                 <h4>Empresa</h4>
@@ -21098,7 +21110,7 @@ function tornarLinksClicaveis(texto, imagemUrl = null) {
     }
 
     function showVipModal() {
-        Swal.fire('Plano VIP', 'R$ 19,90/mês - Vagas exclusivas e curadoria por IA!', 'info');
+        Swal.fire({title: 'Plano VIP', html: 'R$ 19,90/mês — vagas exclusivas e curadoria por IA.<br><a href="/conectar">Ver planos e assinar</a>', icon: 'info', confirmButtonText: 'Ver planos'}).then(function(){ window.location.href = '/conectar'; });
     }
 
     function showLegalModal(t) {

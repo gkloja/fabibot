@@ -97,11 +97,6 @@
       "permanent": true
     },
     {
-      "source": "/ZapAudioMod.html",
-      "destination": "/ZapAudioMod",
-      "permanent": true
-    },
-    {
       "source": "/melhor-bot-whatsapp.html",
       "destination": "/melhor-bot-whatsapp",
       "permanent": true
@@ -192,16 +187,6 @@
       "permanent": true
     },
     {
-      "source": "/ZapAudioMod/",
-      "destination": "/ZapAudioMod",
-      "permanent": true
-    },
-    {
-      "source": "/zapaudiomod",
-      "destination": "/ZapAudioMod",
-      "permanent": true
-    },
-    {
       "source": "/como-proteger-grupo-whatsapp/",
       "destination": "/como-proteger-grupo-whatsapp",
       "permanent": true
@@ -229,6 +214,56 @@
     {
       "source": "/criar-figurinha.html",
       "destination": "/criar-figurinha",
+      "permanent": true
+    },
+    {
+      "source": "/ZapAudioMod",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/zapaudiomod",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/figurinhas-loja.html",
+      "destination": "/figurinhas",
+      "permanent": true
+    },
+    {
+      "source": "/figurinhas-loja",
+      "destination": "/figurinhas",
+      "permanent": true
+    },
+    {
+      "source": "/figurinhas-loja/",
+      "destination": "/figurinhas",
+      "permanent": true
+    },
+    {
+      "source": "/golds (13).html",
+      "destination": "/golds",
+      "permanent": true
+    },
+    {
+      "source": "/golds (13)",
+      "destination": "/golds",
+      "permanent": true
+    },
+    {
+      "source": "/v20-test-host.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/v28-test-host.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/como-funciona-o-ranking.html",
+      "destination": "/como-funciona-o-ranking",
       "permanent": true
     }
   ],
@@ -326,10 +361,6 @@
       "destination": "/golds.html"
     },
     {
-      "source": "/ZapAudioMod",
-      "destination": "/ZapAudioMod.html"
-    },
-    {
       "source": "/melhor-bot-whatsapp",
       "destination": "/melhor-bot-whatsapp.html"
     },
@@ -368,6 +399,10 @@
     {
       "source": "/criar-figurinha",
       "destination": "/criar-figurinha.html"
+    },
+    {
+      "source": "/como-funciona-o-ranking",
+      "destination": "/como-funciona-o-ranking.html"
     }
   ],
   "headers": [
