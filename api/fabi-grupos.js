@@ -14,12 +14,12 @@ module.exports=async function handler(req,res){
   const rewriteValue=url.searchParams.get('endpoint');
   const tail=rewriteValue!==null?'/'+rewriteValue.replace(/^\/+/, ''):url.pathname.replace(/^\/api\/fabi-grupos/,'');
   url.searchParams.delete('endpoint');
-  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|admin(?:\/[A-Za-z0-9_\/-]+)?)$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
+  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|admin(?:\/[A-Za-z0-9_\/-]+)?)$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
   if(tail==='/boost/pix'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   if(tail.startsWith('/boost/status/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
   // Pódio/rankings existentes no index.html; nenhuma outra origem ou caminho arbitrário.
-  if((tail==='/podium'||tail==='/live-ranking')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
-  const fixedRankPath=tail==='/podium'?'/api/top3-medalhistas':tail==='/live-ranking'?'/api/ranking-live':null;
+  if((tail==='/podium'||tail==='/live-ranking'||tail==='/resumo-semana')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
+  const fixedRankPath=tail==='/podium'?'/api/top3-medalhistas':tail==='/live-ranking'?'/api/ranking-live':tail==='/resumo-semana'?'/resumo-semana.json':null;
   const upstream=new URL((fixedRankPath||'/api/fabi-grupos'+tail)+(fixedRankPath?'':url.search),origin);
   const headers={'accept':'application/json'};
   let body;

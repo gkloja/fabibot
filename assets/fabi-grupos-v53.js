@@ -59,6 +59,13 @@
     try {
       const response = await fetch('/api/fabi-grupos/live-ranking', { headers: { Accept: 'application/json' } });
       const data = await response.json();
+      // Lote /grupos: expõe o ranking completo para o catálogo (selos nos cards, ordenação).
+      window.__fabiLiveRanking = {
+        ativos: Array.isArray(data.ativos) ? data.ativos : [],
+        golds: Array.isArray(data.golds) ? data.golds : [],
+        atualizadoEm: data.atualizadoEm || null
+      };
+      window.dispatchEvent(new CustomEvent('fabi-live-ranking', { detail: window.__fabiLiveRanking }));
       const rich = Array.isArray(data.golds) ? data.golds[0] : null;
       // O mesmo grupo pode liderar as duas categorias. Não descarte o #1
       // ativo só porque ele também é o #1 em Golds.
@@ -83,11 +90,14 @@
       renderFeaturedTop(); renderRecentTop(); renderTrending();
     } catch (_) {
       liveFeatured = [];
+      window.__fabiLiveRanking = { ativos: [], golds: [], atualizadoEm: null };
+      window.dispatchEvent(new CustomEvent('fabi-live-ranking', { detail: window.__fabiLiveRanking }));
     } finally { liveFeaturedLoading = false; }
   }
-  const openFeatured = g => {
+  // origem: de onde veio o clique (UTM interno do joinUrl no detalhe).
+  const openFeatured = (g, origem = 'detalhe') => {
     if (g?._rankOnly && g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
-    else window.FabiGruposPublic?.openDetails?.(g?.id);
+    else window.FabiGruposPublic?.openDetails?.(g?.id, false, origem);
   };
   function renderHeroFeatured(pair) {
     const root=$('fg53HeroFeatured'); if(!root)return; root.replaceChildren();
@@ -100,7 +110,7 @@
       media.append(el('span','fg53-hero-featured-symbol',isRich?'★':'⚡'));
       const copy=el('div','fg53-hero-featured-copy');copy.append(el('span','fg53-hero-featured-kind',isRich?'MAIS RICO':'MAIS ATIVO HOJE'),el('strong','',g.name||'Comunidade'));
       const line=el('div','fg53-hero-featured-line');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));copy.append(line);
-      card.append(media,copy);card.addEventListener('click',()=>openFeatured(g));root.append(card);
+      card.append(media,copy);card.addEventListener('click',()=>openFeatured(g,'ranking'));root.append(card);
     });
   }
   function renderFeaturedTop() {
@@ -117,7 +127,7 @@
       const copy=el('div','fg53-featured-copy');copy.append(el('span','fg53-featured-label',isRich?'★ MAIS RICO':'⚡ MAIS ATIVO HOJE'),el('h3','',g.name||'Comunidade'));
       const meta=el('div','fg53-featured-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));
       copy.append(meta,el('p','',String(g.description||'Conheça esta comunidade.').slice(0,120)));
-      const link=el('button','fg53-featured-link','Conhecer grupo ↗');link.type='button';link.onclick=()=>openFeatured(g);copy.append(link);card.append(photo,copy);root.append(card);
+      const link=el('button','fg53-featured-link','Conhecer grupo ↗');link.type='button';link.onclick=()=>openFeatured(g,'ranking');copy.append(link);card.append(photo,copy);root.append(card);
     });
   }
   function renderRecentTop() {
@@ -144,7 +154,7 @@
       const card = el('article', 'fg53-trend-card'); const cover = el('div', 'fg53-trend-cover'); const photo = safeUrl(g.photo);
       if (photo) { const img = document.createElement('img'); img.src = photo; img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove(); cover.append(img); }
       cover.append(el('span','fg53-trend-badge',themeIcon(g.category)+' '+(g.category||'Comunidade').toUpperCase()),el('span','fg53-trend-rank','#'+String(index+1).padStart(2,'0')));
-      const info=el('div','fg53-trend-info');info.append(el('strong','',g.name||'Comunidade'));const line=el('span','');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('b','','Ver grupo ↗'));info.append(line);card.append(cover,info);card.addEventListener('click',()=>openFeatured(g));root.append(card);
+      const info=el('div','fg53-trend-info');info.append(el('strong','',g.name||'Comunidade'));const line=el('span','');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('b','','Ver grupo ↗'));info.append(line);card.append(cover,info);card.addEventListener('click',()=>openFeatured(g,'em-alta'));root.append(card);
     });
   }
 
@@ -362,8 +372,57 @@
     updateDescriptionCount();
   }
 
+  /* ---------- Destaque da Semana (lote /grupos) ---------- */
+  async function loadResumoSemana() {
+    const section = $('semana-destaque');
+    if (!section) return; // marcação ainda não criada no HTML
+    section.hidden = false; // a seção nasce oculta; o fallback já é o conteúdo padrão enquanto carrega
+    const fields = ['semanaCampeaoNome', 'semanaCampeaoMeta', 'semanaMvpNome', 'semanaMvpMeta', 'semanaPeriodo', 'semanaCampeaoLink'];
+    const showFallback = () => {
+      const fallback = $('semanaFallback');
+      if (fallback) { fallback.hidden = false; fallback.style.display = ''; }
+      for (const id of fields) { const node = $(id); if (node) node.hidden = true; }
+    };
+    const showContent = () => {
+      const fallback = $('semanaFallback');
+      if (fallback) fallback.hidden = true;
+      for (const id of fields) { const node = $(id); if (node) node.hidden = false; }
+    };
+    try {
+      const response = await fetch('/api/fabi-grupos/resumo-semana', { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      const campeao = data && data.campeaoAtivos;
+      if (!campeao || !campeao.nome) throw new Error('sem campeão');
+      const periodo = [data.segundaBR, data.domingoBR].filter(Boolean).join(' a ') || String(data.semana || '');
+      const setText = (id, text) => { const node = $(id); if (node) node.textContent = text; };
+      setText('semanaCampeaoNome', campeao.nome);
+      setText('semanaCampeaoMeta', niceInt(campeao.atividade) + ' interações na semana · ' + periodo);
+      setText('semanaPeriodo', periodo);
+      if (data.mvp && data.mvp.nome) {
+        setText('semanaMvpNome', data.mvp.nome);
+        setText('semanaMvpMeta', niceInt(data.mvp.atividade) + ' interações na semana' + (data.mvp.grupoNome ? ' · ' + data.mvp.grupoNome : ''));
+      }
+      const link = $('semanaCampeaoLink');
+      if (link) {
+        let href = null;
+        if (campeao.grupoId) {
+          href = window.FabiGruposPublic?.joinUrl
+            ? window.FabiGruposPublic.joinUrl({ id: campeao.grupoId }, 'semana')
+            : API + '/r/' + encodeURIComponent(campeao.grupoId) + '?src=semana';
+        }
+        if (!href) href = safeUrl(campeao.link);
+        if (href) link.href = href;
+      }
+      showContent();
+    } catch (_) {
+      showFallback();
+    }
+  }
+
   function init() {
     bindDirectory(); bindPreview();
+    loadResumoSemana();
     const start = () => {
       const groups = window.FabiGruposPublic?.groups;
       if (Array.isArray(groups) && groups.length) updateHero(groups);
