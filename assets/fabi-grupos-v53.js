@@ -521,6 +521,91 @@
     }
   }
 
+  /* ---------- Modal Top 10 do dia ---------- */
+  let abaTop10Atual = 'ativos';
+  function linhaTop10(row) {
+    const g = adaptarLinhaRanking(row, abaTop10Atual === 'ativos' ? 'Mais ativo hoje' : 'Mais rico');
+    const li = el('li', 'fg53-top10-linha' + (row.posicao === 1 ? ' is-ouro' : row.posicao === 2 ? ' is-prata' : row.posicao === 3 ? ' is-bronze' : ''));
+    li.append(el('span', 'fg53-top10-pos', '#' + row.posicao));
+    const foto = el('div', 'fg53-top10-foto');
+    const url = safeUrl(g.photo);
+    if (url) {
+      const img = document.createElement('img');
+      img.src = url; img.alt = 'Foto de ' + (g.name || 'comunidade'); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.onerror = () => { img.remove(); foto.textContent = iniciaisCampeao(g.name); };
+      foto.append(img);
+    } else foto.textContent = iniciaisCampeao(g.name);
+    foto.addEventListener('click', () => abrirTop10Grupo(row));
+    li.append(foto);
+    const info = el('div', 'fg53-top10-info');
+    const nome = document.createElement('a');
+    nome.href = '#'; nome.textContent = g.name || 'Comunidade';
+    nome.addEventListener('click', ev => { ev.preventDefault(); abrirTop10Grupo(row); });
+    info.append(nome);
+    const membros = Number(g.members || 0) > 0 ? '👥 ' + niceInt(g.members) + ' membros · ' : '';
+    info.append(el('span', '', membros + (g.category || 'Comunidade') + ' · ' + textoTendencia(row)));
+    li.append(info);
+    const entrar = document.createElement('a');
+    if (g._rankOnly && g.link) entrar.href = g.link;
+    else entrar.href = window.FabiGruposPublic?.joinUrl ? window.FabiGruposPublic.joinUrl({ id: g.id }, 'top10') : API + '/r/' + encodeURIComponent(g.id) + '?src=top10';
+    entrar.target = '_blank'; entrar.rel = 'noopener noreferrer'; entrar.className = 'fg53-top10-entrar'; entrar.innerHTML = 'Entrar <span aria-hidden="true">↗</span>';
+    armarBotaoEntrar(entrar);
+    li.append(entrar);
+    return li;
+  }
+  function abrirTop10Grupo(row) {
+    const g = adaptarLinhaRanking(row, 'detalhe');
+    if (!g) return;
+    fecharModalTop10();
+    if (g._rankOnly && g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
+    else if (window.FabiGruposPublic?.openDetails) window.FabiGruposPublic.openDetails(g.id, false, 'top10');
+    else if (g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
+  }
+  function renderTop10() {
+    const lista = $('listaTop10');
+    if (!lista) return;
+    const dados = window.__fabiLiveRanking || {};
+    const linhas = Array.isArray(dados[abaTop10Atual]) ? dados[abaTop10Atual] : [];
+    lista.replaceChildren();
+    if (!linhas.length) { lista.append(el('li', 'fg53-top10-vazio', 'O ranking do dia aparece aqui assim que a Fabi atualizar.')); return; }
+    for (const row of linhas.slice(0, 10)) lista.append(linhaTop10(row));
+    const rodape = $('modalTop10Rodape');
+    if (rodape) {
+      const d = dados.atualizadoEm ? new Date(dados.atualizadoEm) : new Date();
+      const hhmm = isNaN(d) ? null : d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+      rodape.textContent = (hhmm ? 'Atualizado às ' + hhmm : 'Atualizado agora') + ' · ' + textoContagem();
+    }
+  }
+  function trocarAbaTop10(aba) {
+    abaTop10Atual = aba === 'golds' ? 'golds' : 'ativos';
+    const aAtivos = $('abaTop10Ativos'), aGolds = $('abaTop10Golds');
+    if (aAtivos) { aAtivos.classList.toggle('is-ativa', abaTop10Atual === 'ativos'); aAtivos.setAttribute('aria-selected', String(abaTop10Atual === 'ativos')); }
+    if (aGolds) { aGolds.classList.toggle('is-ativa', abaTop10Atual === 'golds'); aGolds.setAttribute('aria-selected', String(abaTop10Atual === 'golds')); }
+    renderTop10();
+  }
+  async function atualizarRankingTop10() {
+    try {
+      const response = await fetch(API + '/live-ranking', { headers: { Accept: 'application/json' } });
+      if (!response.ok) return;
+      const data = await response.json();
+      window.__fabiLiveRanking = { ativos: Array.isArray(data.ativos) ? data.ativos : [], golds: Array.isArray(data.golds) ? data.golds : [], atualizadoEm: data.atualizadoEm || null };
+      renderTop10();
+    } catch (_) { /* mantém o que já estava na tela */ }
+  }
+  function abrirModalTop10() {
+    const modal = $('modalTop10');
+    if (!modal) return;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderTop10();
+    atualizarRankingTop10(); // busca fresca ao abrir
+  }
+  function fecharModalTop10() {
+    const modal = $('modalTop10');
+    if (!modal) return;
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
   function init() {
     bindDirectory(); bindPreview();
     // Campeão do dia: renderiza com o ranking que o loadLiveFeatured já
@@ -535,6 +620,14 @@
     const tickContagem = () => { const n = $('campeaoDiaContagem'); if (n) n.textContent = textoContagem(); };
     tickContagem();
     setInterval(tickContagem, 1000);
+    // Modal Top 10 do dia.
+    const btnTop10 = $('btnVerTop10');
+    if (btnTop10) btnTop10.addEventListener('click', abrirModalTop10);
+    const abaA = $('abaTop10Ativos'), abaG = $('abaTop10Golds');
+    if (abaA) abaA.addEventListener('click', () => trocarAbaTop10('ativos'));
+    if (abaG) abaG.addEventListener('click', () => trocarAbaTop10('golds'));
+    document.querySelectorAll('[data-fechar-top10]').forEach(n => n.addEventListener('click', fecharModalTop10));
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharModalTop10(); });
     const start = () => {
       const groups = window.FabiGruposPublic?.groups;
       if (Array.isArray(groups) && groups.length) { updateHero(groups); reRenderCampeaoDia(); }
