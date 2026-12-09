@@ -88,6 +88,10 @@ $('closeModal').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.
 function groupKind(group){return group.type==='channel'?'channel':'group'}
 function communityLabel(group){return groupKind(group)==='channel'?'Canal':'Grupo'}
 function themeFor(cat){const n=String(cat||'').toLowerCase();if(/jog|game|pok|arena/.test(n))return {icon:'🎮',label:'games'};if(/estud|escola|curso|concurs/.test(n))return {icon:'📚',label:'studies'};if(/fut|esport/.test(n))return {icon:'⚽',label:'sports'};if(/mús|art|filme|série/.test(n))return {icon:'🎵',label:'culture'};if(/amiz|namoro|conhecer|social|comunid/.test(n))return {icon:'💬',label:'social'};return {icon:'✳',label:'tech'}}
+// Primeira letra de verdade do nome (pula parênteses, emojis e símbolos).
+// Evita avatar mostrando "(" para "(Adms)..." ou "✳" genérico sem foto.
+function firstLetterFor(name){for(const ch of String(name||'')){if(/\p{L}/u.test(ch))return ch.toUpperCase()}return ''}
+function initialsFor(name){const letters=String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>firstLetterFor(w)).filter(Boolean);return letters.join('')||'✳'}
 function imageOrIcon(group){const tone=themeFor(group.category);const fallback=el('div','group-avatar',tone.icon);const url=safeUrl(group.photo);if(!url)return fallback;const img=document.createElement('img');img.className='group-avatar';img.alt='Foto do grupo';img.loading='lazy';img.referrerPolicy='no-referrer';img.src=url;img.onerror=()=>img.replaceWith(fallback);return img}
 /* Origem do clique (UTM interno): card=catalogo, detalhe=detalhe, ranking=ranking, em-alta=em-alta, semana=semana, anuncio=anuncio. */
 function joinUrl(group,origem='catalogo'){return API+'/r/'+encodeURIComponent(group.id)+'?src='+encodeURIComponent(origem||'catalogo')}
@@ -111,8 +115,8 @@ function card(group){
  const article=el('article','fg53-card');article.dataset.theme=theme.label;article.classList.toggle('is-boosted',boosted);article.classList.toggle('is-fixed-featured',Boolean(group.freeHighlight));
  const media=el('div','fg53-card-media');
  const photo=safeUrl(group.photo);
- if(photo){const img=document.createElement('img');img.src=photo;img.alt='Foto de '+(group.name||'comunidade');img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();media.prepend(el('div','fg53-card-fallback',theme.icon))};media.append(img)}
- else media.append(el('div','fg53-card-fallback',theme.icon));
+ if(photo){const img=document.createElement('img');img.src=photo;img.alt='Foto de '+(group.name||'comunidade');img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();media.prepend(el('div','fg53-card-fallback',initialsFor(group.name)))};media.append(img)}
+ else media.append(el('div','fg53-card-fallback',initialsFor(group.name)));
  media.append(el('span','fg53-card-cat',theme.icon+' '+(group.category||'Comunidade')));
  const flags=el('div','fg53-card-flags');
  if(boosted)flags.append(el('span','fg53-vip','✦ VIP'));
@@ -780,7 +784,7 @@ const medalRanks={1:'🥇',2:'🥈',3:'🥉'};
 const podiumState={medals:null,live:null,liveCat:'ativos'};
 const safeInvite=url=>{try{const u=new URL(String(url));return u.protocol==='https:'&&u.hostname==='chat.whatsapp.com'&&/^\/[A-Za-z0-9]{12,64}\/?$/.test(u.pathname)?u.href:null}catch{return null}};
 function rankAvatar(group){
- const fallback=el('span','rank-avatar-fallback',(String(group.nome||'G').trim().slice(0,1)||'G').toUpperCase());
+ const fallback=el('span','rank-avatar-fallback',firstLetterFor(group.nome)||'G');
  const src=safeUrl(group.imagem);
  if(!src)return fallback;
  const im=document.createElement('img');im.src=src;im.alt='Foto do grupo';im.loading='lazy';im.referrerPolicy='no-referrer';im.onerror=()=>im.replaceWith(fallback);return im;
@@ -1133,10 +1137,10 @@ function v51RenderMeusGrupos(){
     if(/^https?:\/\//i.test(photoUrl)||photoUrl.startsWith('/api/')){
       const img=document.createElement('img');
       img.src=photoUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
-      img.onerror=()=>{av.textContent=(g.name||'G').slice(0,1).toUpperCase()};
+      img.onerror=()=>{av.textContent=firstLetterFor(g.name)||'G'};
       av.append(img);
     }else{
-      av.textContent=(g.name||'G').slice(0,1).toUpperCase();
+      av.textContent=firstLetterFor(g.name)||'G';
     }
     const headMain=el('div','mygroup-head-main');
     const top=el('div','mygroup-top');

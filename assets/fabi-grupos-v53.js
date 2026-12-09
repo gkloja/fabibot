@@ -381,7 +381,11 @@
     const showFallback = () => {
       const fallback = $('semanaFallback');
       if (fallback) { fallback.hidden = false; fallback.style.display = ''; }
-      for (const id of fields) { const node = $(id); if (node) node.hidden = true; }
+      // Os textos "Aguardando o resultado" SÃO o conteúdo do fallback: não
+      // escondê-los (antes, escondia tudo e sobravam só os rótulos em barras
+      // finas). Só o link fica oculto, pois sem campeão ele não leva a nada.
+      const link = $('semanaCampeaoLink');
+      if (link) link.hidden = true;
     };
     const showContent = () => {
       const fallback = $('semanaFallback');

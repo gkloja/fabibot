@@ -26,8 +26,8 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=75">
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=81"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=8"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=82"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=9"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -115,6 +115,15 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .btn-whats:hover{background:#1fb857;color:#fff}
     #detailsQrWrap{margin:14px 0;text-align:center}
     #detailsQr{width:200px;height:200px;max-width:100%;border-radius:12px;background:#fff}
+    /* Correção de design: os filtros rápidos usavam .check-label do formulário
+       (checkbox de consentimento, sem estilo de filtro). Aqui eles viram chips
+       iguais aos demais filtros da página, nas variáveis do tema (claro/escuro). */
+    .fg53-quick-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+    .fg53-quick-filters .check-label{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:999px;background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);font-size:13px;font-weight:700;line-height:1;cursor:pointer;user-select:none}
+    .fg53-quick-filters .check-label:hover{border-color:var(--fg53-purple,#5b3df5)}
+    .fg53-quick-filters .check-label input{width:15px;height:15px;margin:0;accent-color:var(--fg53-purple,#5b3df5);cursor:pointer}
+    .fg53-quick-filters .check-label:has(input:checked){background:var(--fg53-purple,#5b3df5);border-color:var(--fg53-purple,#5b3df5);color:#fff}
+    .fg53-quick-filters .check-label:has(input:checked) input{accent-color:#fff}
   </style>
 </head>
 <body>
