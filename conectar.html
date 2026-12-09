@@ -2429,6 +2429,20 @@ body.dark-mode .fb-session-actions .btn{
             </div>
         </section>
 
+<script id="fb61-fallback-js">
+// Resguardo de carregamento: se os dados da conta demorarem, o banner
+// "Preparando sua orientação…" não fica travado — mostra o próximo passo
+// com o que já se sabe (reaproveita a lógica existente, sem tocar em
+// pagamento/PIX). Se os dados chegarem depois, a atualização normal
+// sobrescreve com o estado real.
+setTimeout(function () {
+  try {
+    var card = document.getElementById('fb61NextStep');
+    if (!card || card.dataset.state !== 'loading') return;
+    if (typeof fabiAtualizarProximoPasso === 'function') fabiAtualizarProximoPasso();
+  } catch (e) {}
+}, 8000);
+</script>
         <aside class="fb62-notify-card" id="fbNotifyCard" data-state="need" aria-labelledby="fbNotifyCardTitle">
             <button type="button" class="fb62-notify-close" onclick="fb62FecharAviso()" aria-label="Fechar aviso">✕</button>
             <div class="fb62-notify-card__copy">
