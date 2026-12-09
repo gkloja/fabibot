@@ -2391,6 +2391,31 @@ body.dark-mode .fb-session-actions .btn{
             <p>Pareie números, acompanhe sessões em tempo real e gerencie sua carteira — tudo em um só lugar.</p>
         </div>
 
+        <!-- V23: guia de conexão em 3 passos. A seção existia só em CSS/JS
+             (o HTML tinha sumido), então depois de pagar o plano nada mudava
+             na tela e o campo do número nunca aparecia. -->
+        <section class="fb23-onboard" id="fb23Comecar" aria-labelledby="fb23OnboardTitle">
+            <div class="fb23-headline">
+                <div>
+                    <span class="fb23-kicker">COMECE POR AQUI · 3 PASSOS</span>
+                    <h2 id="fb23OnboardTitle">Conecte sua Fabi em 3 passos</h2>
+                    <p>Escolha o plano, pague com PIX e digite seu número para gerar o código de pareamento. Leva poucos minutos.</p>
+                </div>
+                <span class="fb23-tag">⏱️ Poucos minutos</span>
+            </div>
+            <div class="fb23-steps">
+                <div class="fb23-step is-current" id="fb23StepPlan"><strong>1</strong><div><b>Escolha o plano</b><small>Free grátis ou Pro com recursos completos</small></div></div>
+                <div class="fb23-step" id="fb23StepPay"><strong>2</strong><div><b>Pague com PIX</b><small>A confirmação aparece aqui, automaticamente</small></div></div>
+                <div class="fb23-step" id="fb23StepConnect"><strong>3</strong><div><b>Conecte seu número</b><small>Digite o número e cole o código no WhatsApp</small></div></div>
+            </div>
+            <p class="fb23-payment-state" id="fb23PagamentoEstado" role="status" aria-live="polite">Passo 1 de 3 — escolha a Free ou um plano Pro abaixo, ou toque em “Conectar meu WhatsApp” para começar.</p>
+            <div class="fb23-actions">
+                <button type="button" class="fb23-btn-primary" id="fb23BtnConectar" onclick="fabi23AbrirCriarSessao()">📱 Conectar meu WhatsApp</button>
+                <button type="button" class="fb23-btn-secondary" id="fb23BtnPlanos" onclick="abrirModalPlanos()">💎 Ver planos</button>
+                <button type="button" class="fb23-btn-secondary" id="fb23BtnAtualizar" onclick="fabi23AtualizarStatus()">🔄 Já paguei · Atualizar status</button>
+            </div>
+        </section>
+
         <section class="fb61-next-step" id="fb61NextStep" data-state="loading" aria-live="polite" aria-atomic="true" aria-labelledby="fb61NextTitle">
             <div class="fb61-next-step__copy">
                 <span class="fb61-next-step__badge" id="fb61NextBadge">PRÓXIMO PASSO</span>
@@ -3453,7 +3478,14 @@ function fabiAtualizarProximoPasso() {
     var rolarPara = function(selector) { var alvo=document.querySelector(selector); if(alvo)alvo.scrollIntoView({behavior:'smooth',block:'center'}); };
     var conectarPro = function() {
         if (typeof fabi57SelecionarModo === 'function') fabi57SelecionarModo('pro');
-        window.setTimeout(function(){ if(typeof fabi58AbrirPareamento === 'function') fabi58AbrirPareamento(); },0);
+        // Antes chamava fabi58AbrirPareamento, que reabria o modal de planos
+        // quando o estado ainda marcava 0 sessões — o usuário que já tinha
+        // pago caía no "aluga" de novo. fabi23AbrirCriarSessao explica o
+        // que falta (sessão/plano) em vez de reabrir a venda.
+        window.setTimeout(function(){
+            if(typeof fabi23AbrirCriarSessao === 'function') fabi23AbrirCriarSessao();
+            else if(typeof fabi58AbrirPareamento === 'function') fabi58AbrirPareamento();
+        },0);
     };
     var irParaFree = function() {
         var alvo=document.querySelector('#listaSessoes .session-item[data-fabi-session-free="true"]');
@@ -4208,7 +4240,17 @@ window.fabi58AbrirPareamento=async function(){
     const privado=await fabiCarregarModoPrivado(true);
     if(privado.loaded && !privado.temPlano){abrirModalPlanos();return;}
     if(privado.loaded && Number(privado.restantes||0)<1){fabiAbrirSemPlanoModal('Seu plano já está com todas as sessões em uso. Faça upgrade ou remova uma sessão antes de criar outra.');return;}
-  }else if(mode==='pro'&&Number(window.fabiConnectState?.sessoes||0)<1){abrirModalPlanos();return;}
+  }else if(mode==='pro'&&Number(window.fabiConnectState?.sessoes||0)<1){
+    // Se há um PIX de plano em conferência, não reabra a venda: quem já
+    // pagou via "aluga" de novo e nunca via o campo do número.
+    var pixPendente=null; try{pixPendente=sessionStorage.getItem('fabi_plano_pix_em_andamento_v23');}catch(_){}
+    if(pixPendente){
+      if(typeof fabiAbrirSemPlanoModal==='function') fabiAbrirSemPlanoModal('Seu pagamento do plano está sendo conferido. Assim que ativar, toque em “Conectar meu WhatsApp”. Não pague de novo.');
+      if(typeof window.fabi23VerificarPix==='function') window.fabi23VerificarPix();
+      return;
+    }
+    abrirModalPlanos();return;
+  }
   const el=document.getElementById('novaSessaoModal');
   if(el&&window.bootstrap?.Modal)bootstrap.Modal.getOrCreateInstance(el).show();
 };
@@ -6399,13 +6441,31 @@ body.light-mode .fb25-yt-card-alt .fb26-yt-watch { color:#1557ac; }
    }catch(err){console.warn('[Fabi Plano] Conferência PIX:',err.message);state('⚠️ Não foi possível consultar o pagamento agora. Não pague de novo; vamos tentar novamente.');}
    finally{checking=false;schedule();}
  };
+ // Botão "Já paguei · Atualizar status": reconfere plano, saldo e PIX sem
+ // gerar outro pagamento. Para quem pagou e a tela não atualizou sozinha.
+ window.fabi23AtualizarStatus=function(){
+   state('🔄 Conferindo seu plano e pagamento…');
+   try{carregarDadosAtualizados();}catch(e){}
+   if(pending){window.fabi23VerificarPix();return;}
+   fetchSafe(apiUrl(withAuth('/api/planos/pagamento-pendente'))).then(function(result){
+     if(result.transacao && result.transacao.id){
+       pending={id:String(result.transacao.id),owner:getOwner(),started:Date.now()};
+       save(pending);move(1);
+       state('⏳ Encontrei um PIX pendente. Vou verificar esse pagamento antes de gerar outro.');
+       schedule();
+     } else {
+       state('✅ Status atualizado. Se o plano já está ativo, toque em “Conectar meu WhatsApp”.',true);
+       setTimeout(function(){try{carregarDadosAtualizados();}catch(e){}},2500);
+     }
+   }).catch(function(){state('⚠️ Não foi possível conferir agora. Tente de novo em alguns segundos.');});
+ };
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&pending)window.fabi23VerificarPix();});
  document.addEventListener('DOMContentLoaded',function(){
    move(0);
    if(!getOwner()){
      var startBtn=get('fb23BtnPlanos'),connectBtn=get('fb23BtnConectar');
      if(startBtn){startBtn.textContent='🔐 Entrar para escolher plano';startBtn.onclick=function(){location.href='/login?redirect=conectar';};}
-     if(connectBtn)connectBtn.textContent='📱 Já tenho conta · Entrar e conectar';
+     if(connectBtn){connectBtn.textContent='📱 Já tenho conta · Entrar e conectar';connectBtn.onclick=function(){location.href='/login?redirect=conectar';};}
    }
    try{var raw=sessionStorage.getItem(key),p=raw?JSON.parse(raw):null;
       if(p && p.owner===getOwner() && Date.now()-p.started<30*60*1000){pending=p;state('⏳ Retomando a conferência do seu PIX. Não gere um novo pagamento.');move(1);schedule();}
