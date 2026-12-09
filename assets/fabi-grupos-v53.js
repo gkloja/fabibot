@@ -53,6 +53,24 @@
     // oficial não responder, não exibir grupos escolhidos por dados antigos.
     return Array.isArray(liveFeatured) ? liveFeatured : [];
   }
+  // Liga uma linha do ranking ao vivo ao grupo do catálogo. O ranking traz
+  // grupoId = JID do WhatsApp (120363...@g.us) e o catálogo usa id de 24 hex:
+  // o /r/ do backend só resolve o id do catálogo, por isso o botão "Entrar"
+  // NUNCA pode usar o JID direto (dava "Rota desconhecida" no proxy).
+  // Resolve por id, por link e por nome; sem catálogo, devolve _rankOnly.
+  function adaptarLinhaRanking(row, label) {
+    if (!row) return null;
+    const byId = new Map(publicGroups.map(g => [String(g.id || g.groupId || '').trim(), g]).filter(([key]) => key));
+    const byLink = new Map(publicGroups.map(g => [String(g.link || '').trim(), g]).filter(([key]) => key));
+    const byName = new Map(publicGroups.map(g => [String(g.name || g.nome || '').trim(), g]).filter(([key]) => key));
+    const catalog = byId.get(String(row.grupoId || row.id || '').trim()) || byLink.get(String(row.link || '').trim()) || byName.get(String(row.nome || '').trim());
+    return catalog ? { ...catalog, freeHighlight: label } : {
+      id: row.grupoId || row.link || row.nome,
+      name: row.nome || 'Comunidade', photo: row.imagem || null, link: row.link || null,
+      category: row.categoria || 'Comunidade', type: 'group', description: 'Destaque oficial do ranking da Fabi.',
+      members: Number(row.participantes || 0), views: 0, clicks: 0, _rankOnly: true, freeHighlight: label
+    };
+  }
   async function loadLiveFeatured() {
     if (liveFeaturedLoading || Array.isArray(liveFeatured)) return;
     liveFeaturedLoading = true;
@@ -70,19 +88,7 @@
       // O mesmo grupo pode liderar as duas categorias. Não descarte o #1
       // ativo só porque ele também é o #1 em Golds.
       const active = Array.isArray(data.ativos) ? data.ativos[0] : null;
-      const byId = new Map(publicGroups.map(g => [String(g.id||g.groupId||'').trim(), g]).filter(([key]) => key));
-      const byLink = new Map(publicGroups.map(g => [String(g.link||'').trim(), g]).filter(([key]) => key));
-      const byName = new Map(publicGroups.map(g => [String(g.name||g.nome||'').trim(), g]).filter(([key]) => key));
-      const adapt = (row, label) => {
-        if (!row) return null;
-        const catalog = byId.get(String(row.grupoId||row.id||'').trim()) || byLink.get(String(row.link||'').trim()) || byName.get(String(row.nome||'').trim());
-        return catalog ? {...catalog, freeHighlight: label} : {
-          id: row.grupoId || row.link || row.nome,
-          name: row.nome || 'Comunidade', photo: row.imagem || null, link: row.link || null,
-          category: row.categoria || 'Comunidade', type: 'group', description: 'Destaque oficial do ranking da Fabi.',
-          members: Number(row.participantes||0), views: 0, clicks: 0, _rankOnly: true, freeHighlight: label
-        };
-      };
+      const adapt = (row, label) => adaptarLinhaRanking(row, label);
       const pair = [adapt(rich, 'Mais rico'), adapt(active, 'Mais ativo hoje')].filter(Boolean);
       // Preserve as duas posições mesmo quando pertencem ao mesmo grupo:
       // cada cartão exibe o selo e a categoria corretos.
@@ -414,15 +420,18 @@
       article.append(body);
       return article;
     }
+    // Resolve a linha para o grupo do catálogo: só o id do catálogo (24 hex)
+    // abre no /r/; o JID do ranking não resolve nem no proxy nem no backend.
+    const g = adaptarLinhaRanking(row, rotulo);
     const media = el('div', 'fg53-card-media');
-    const foto = safeUrl(row.imagem);
+    const foto = safeUrl(g.photo);
     if (foto) {
       const img = document.createElement('img');
-      img.src = foto; img.alt = 'Foto de ' + (row.nome || 'comunidade'); img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-      img.onerror = () => { img.remove(); media.prepend(el('div', 'fg53-card-fallback', iniciaisCampeao(row.nome))); };
+      img.src = foto; img.alt = 'Foto de ' + (g.name || 'comunidade'); img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+      img.onerror = () => { img.remove(); media.prepend(el('div', 'fg53-card-fallback', iniciaisCampeao(g.name))); };
       media.append(img);
-    } else media.append(el('div', 'fg53-card-fallback', iniciaisCampeao(row.nome)));
-    media.append(el('span', 'fg53-card-cat', row.categoria || 'Comunidade'));
+    } else media.append(el('div', 'fg53-card-fallback', iniciaisCampeao(g.name)));
+    media.append(el('span', 'fg53-card-cat', g.category || 'Comunidade'));
     const flags = el('div', 'fg53-card-flags');
     flags.append(el('span', 'fg53-vip', row.posicao === 1 ? '#1 ' + (rotulo.includes('ATIVO') ? '🔥' : '💎') : '#' + row.posicao));
     media.append(flags);
@@ -431,28 +440,48 @@
     body.append(el('span', 'fg53-kicker', rotulo));
     const titulo = el('h3', '');
     const linkNome = document.createElement('a');
-    linkNome.href = '#'; linkNome.textContent = row.nome || 'Comunidade'; linkNome.style.color = 'inherit'; linkNome.style.textDecoration = 'none';
+    linkNome.href = '#'; linkNome.textContent = g.name || 'Comunidade'; linkNome.style.color = 'inherit'; linkNome.style.textDecoration = 'none';
     linkNome.addEventListener('click', ev => { ev.preventDefault(); abrirCampeao(row); });
     titulo.append(linkNome);
     body.append(titulo);
-    body.append(el('p', '', (row.categoria || 'Comunidade') + ' · ' + textoTendencia(row)));
+    const membros = Number(g.members || 0) > 0 ? '👥 ' + niceInt(g.members) + ' membros · ' : '';
+    body.append(el('p', '', membros + textoTendencia(row)));
     article.append(body);
     const foot = el('div', 'fg53-card-foot');
-    const ver = document.createElement('button');
-    ver.type = 'button'; ver.className = 'fg53-card-icon'; ver.textContent = 'i'; ver.title = 'Ver detalhes'; ver.setAttribute('aria-label', 'Ver detalhes de ' + String(row.nome || 'grupo'));
-    ver.addEventListener('click', () => abrirCampeao(row));
     const entrar = document.createElement('a');
-    entrar.href = window.FabiGruposPublic?.joinUrl ? window.FabiGruposPublic.joinUrl({ id: row.grupoId }, 'campeao-dia') : API + '/r/' + encodeURIComponent(row.grupoId) + '?src=campeao-dia';
+    if (g._rankOnly && g.link) { entrar.href = g.link; }
+    else entrar.href = window.FabiGruposPublic?.joinUrl ? window.FabiGruposPublic.joinUrl({ id: g.id }, 'campeao-dia') : API + '/r/' + encodeURIComponent(g.id) + '?src=campeao-dia';
     entrar.target = '_blank'; entrar.rel = 'noopener noreferrer'; entrar.className = 'fg53-join'; entrar.innerHTML = 'Entrar no grupo <span aria-hidden="true">↗</span>';
+    armarBotaoEntrar(entrar);
+    const ver = document.createElement('button');
+    ver.type = 'button'; ver.className = 'fg53-btn-detalhes'; ver.textContent = 'Detalhes'; ver.title = 'Ver detalhes'; ver.setAttribute('aria-label', 'Ver detalhes de ' + String(g.name || 'grupo'));
+    ver.addEventListener('click', () => abrirCampeao(row));
     foot.append(entrar, ver);
     article.append(foot);
+    const abrirSeNaoForBotao = (ev) => { if (!ev.target.closest('a,button')) abrirCampeao(row); };
+    media.addEventListener('click', abrirSeNaoForBotao);
+    body.addEventListener('click', abrirSeNaoForBotao);
     return article;
+  }
+  // O redirecionamento /r/ passa pelo proxy e pelo backend: mostra "Abrindo…"
+  // no clique para a pessoa não clicar duas vezes achando que não funcionou.
+  function armarBotaoEntrar(link) {
+    link.addEventListener('click', () => {
+      if (link.dataset.abrindo) return;
+      link.dataset.abrindo = '1';
+      const original = link.innerHTML;
+      link.innerHTML = 'Abrindo… <span aria-hidden="true">↗</span>';
+      link.classList.add('is-loading');
+      setTimeout(() => { delete link.dataset.abrindo; link.innerHTML = original; link.classList.remove('is-loading'); }, 4000);
+    });
   }
   function abrirCampeao(row) {
     if (!row) return;
-    const noCatalogo = publicGroups.some(g => String(g.id || '') === String(row.grupoId || ''));
-    if (noCatalogo && window.FabiGruposPublic?.openDetails) window.FabiGruposPublic.openDetails(row.grupoId, false, 'campeao-dia');
-    else if (row.link) window.open(row.link, '_blank', 'noopener,noreferrer');
+    const g = adaptarLinhaRanking(row, 'detalhe');
+    if (!g) return;
+    if (g._rankOnly && g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
+    else if (window.FabiGruposPublic?.openDetails) window.FabiGruposPublic.openDetails(g.id, false, 'campeao-dia');
+    else if (g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
   }
   function renderCampeaoDia(ativos0, golds0, atualizadoEm) {
     const wrap = $('campeaoDiaCards');
@@ -467,6 +496,12 @@
       atualizado.textContent = hhmm ? 'Atualizado às ' + hhmm : 'Atualizado agora';
     }
   }
+  // Último ranking do dia recebido (para re-renderizar o campeão quando o
+  // catálogo carregar: a primeira renderização pode acontecer antes dele).
+  let ultimoRankingDia = null;
+  function reRenderCampeaoDia() {
+    if (ultimoRankingDia) renderCampeaoDia(ultimoRankingDia.ativos, ultimoRankingDia.golds, ultimoRankingDia.atualizadoEm);
+  }
   async function carregarCampeaoDia() {
     const section = $('campeao-dia');
     if (!section) return;
@@ -477,7 +512,8 @@
       const ativos = Array.isArray(data.ativos) ? data.ativos : [];
       const golds = Array.isArray(data.golds) ? data.golds : [];
       if (!ativos.length && !golds.length) throw new Error('ranking vazio');
-      renderCampeaoDia(ativos[0] || null, golds[0] || null, data.atualizadoEm);
+      ultimoRankingDia = { ativos: ativos[0] || null, golds: golds[0] || null, atualizadoEm: data.atualizadoEm };
+      renderCampeaoDia(ultimoRankingDia.ativos, ultimoRankingDia.golds, ultimoRankingDia.atualizadoEm);
     } catch (_) {
       // Mantém o último conteúdo (ou o "Carregando…"); a próxima volta tenta de novo.
       const periodo = $('campeaoDiaPeriodo');
@@ -491,7 +527,8 @@
     // buscou (evento), busca direto na abertura e atualiza a cada 60s.
     window.addEventListener('fabi-live-ranking', (ev) => {
       const d = ev?.detail || {};
-      renderCampeaoDia((d.ativos || [])[0] || null, (d.golds || [])[0] || null, d.atualizadoEm);
+      ultimoRankingDia = { ativos: (d.ativos || [])[0] || null, golds: (d.golds || [])[0] || null, atualizadoEm: d.atualizadoEm };
+      renderCampeaoDia(ultimoRankingDia.ativos, ultimoRankingDia.golds, ultimoRankingDia.atualizadoEm);
     });
     carregarCampeaoDia();
     setInterval(carregarCampeaoDia, 60000);
@@ -500,8 +537,7 @@
     setInterval(tickContagem, 1000);
     const start = () => {
       const groups = window.FabiGruposPublic?.groups;
-      if (Array.isArray(groups) && groups.length) updateHero(groups);
-      else if (window.FabiGruposPublic) updateHero(groups || []);
+      if (Array.isArray(groups) && groups.length) { updateHero(groups); reRenderCampeaoDia(); }
       else setTimeout(start, 160);
     };
     start();
@@ -511,7 +547,7 @@
       let last = '';
       new MutationObserver(() => {
         const value = total.textContent;
-        if (value !== last && value && value !== '—') { last = value; const groups = window.FabiGruposPublic?.groups; if (Array.isArray(groups)) updateHero(groups); }
+        if (value !== last && value && value !== '—') { last = value; const groups = window.FabiGruposPublic?.groups; if (Array.isArray(groups)) { updateHero(groups); reRenderCampeaoDia(); } }
       }).observe(total, { childList: true, characterData: true, subtree: true });
     }
   }

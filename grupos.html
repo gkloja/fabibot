@@ -26,8 +26,8 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=75">
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=82"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=10"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=83"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=11"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -129,6 +129,11 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     @keyframes fg53-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
     .fg53-live-meta{display:flex;flex-direction:column;gap:4px;text-align:right;font-size:13px;font-weight:700;color:var(--fg53-soft,#3d3a5c)}
     .fg53-live-meta span{display:block}
+    /* Botões dos cards: "Detalhes" escrito (o "i" sozinho não dizia nada) e
+       estado "Abrindo…" no Entrar enquanto o redirecionamento carrega. */
+    .fg53-card-foot .fg53-btn-detalhes{flex:none;width:auto;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--fg53-line,#e7e8f1);background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);font-size:13px;font-weight:800;cursor:pointer}
+    .fg53-card-foot .fg53-btn-detalhes:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
+    .fg53-join.is-loading{opacity:.65}
   </style>
 </head>
 <body>

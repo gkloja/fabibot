@@ -43,6 +43,9 @@ $('year').textContent=String(new Date().getFullYear());
 function toast(target,msg,error=false){const n=$(target);if(!n)return;n.textContent=msg;n.className='toast show'+(error?' error':'')}
 function drawEmpty(root,title,details){root.replaceChildren();const e=el('div','empty-state');e.append(el('strong','',title),el('p','',details));root.append(e)}
 function createButton(label,fn,cls='mini-btn'){const b=el('button',cls,label);b.type='button';b.onclick=fn;return b}
+// O redirecionamento /r/ passa pelo proxy e pelo backend: mostra "Abrindo…"
+// no clique para a pessoa não clicar duas vezes achando que não funcionou.
+function armarBotaoEntrar(link){link.addEventListener('click',()=>{if(link.dataset.abrindo)return;link.dataset.abrindo='1';const original=link.innerHTML;link.innerHTML='Abrindo… <span aria-hidden="true">↗</span>';link.classList.add('is-loading');setTimeout(()=>{delete link.dataset.abrindo;link.innerHTML=original;link.classList.remove('is-loading')},4000)})}
 function createBadge(text,cl='mini-tag'){return el('span',cl,text)}
 
 async function api(path,opts={}){
@@ -99,7 +102,7 @@ function joinUrl(group,origem='catalogo'){return API+'/r/'+encodeURIComponent(gr
 function isVerifiedGroup(group){return Boolean(group&&(group.autoPublished||group.verifiedBy==='fabi'||group.verifiedAt))}
 function isFabiConnected(group){return Boolean(group&&group.managed)}
 // Lote /grupos: posição do grupo no ranking ao vivo do dia (Top 10); Infinity = fora do Top 10.
-function liveRankPosition(group,key){const list=window.__fabiLiveRanking&&window.__fabiLiveRanking[key];if(!Array.isArray(list))return Infinity;const id=String(group.id||'');const idx=list.findIndex(row=>String(row.grupoId||row.id||'')===id);if(idx<0)return Infinity;const pos=Number(list[idx].posicao)||idx+1;return pos>=1&&pos<=10?pos:Infinity}
+function liveRankPosition(group,key){const list=window.__fabiLiveRanking&&window.__fabiLiveRanking[key];if(!Array.isArray(list))return Infinity;const id=String(group.id||'');const nome=String(group.name||'').trim();const idx=list.findIndex(row=>String(row.grupoId||row.id||'')===id||(nome&&String(row.nome||'').trim()===nome));if(idx<0)return Infinity;const pos=Number(list[idx].posicao)||idx+1;return pos>=1&&pos<=10?pos:Infinity}
 function liveRankBadges(group){const out=[];const a=liveRankPosition(group,'ativos');if(a!==Infinity)out.push({pos:a,kind:'ativos'});const g=liveRankPosition(group,'golds');if(g!==Infinity)out.push({pos:g,kind:'golds'});return out}
 
 function makePhotoBackdrop(group){
@@ -136,7 +139,8 @@ function card(group){
  body.append(meta);
  const foot=el('div','fg53-card-foot');
  const join=document.createElement('a');join.href=joinUrl(group,'catalogo');join.target='_blank';join.rel='noopener noreferrer';join.className='fg53-join';join.innerHTML=(groupKind(group)==='channel'?'Seguir canal':'Entrar no grupo')+' <span aria-hidden="true">↗</span>';
- const details=createButton('i',()=>openDetails(group.id),'fg53-card-icon');details.setAttribute('aria-label','Ver detalhes de '+String(group.name||'grupo'));details.title='Ver detalhes';
+ armarBotaoEntrar(join);
+ const details=createButton('Detalhes',()=>openDetails(group.id),'fg53-btn-detalhes');details.setAttribute('aria-label','Ver detalhes de '+String(group.name||'grupo'));details.title='Ver detalhes';
  const freeBump=createButton('↟',()=>freeBumpGroup(group.id),'fg53-card-icon fg53-free-bump');freeBump.setAttribute('aria-label','Subir gratuitamente por 24 horas');freeBump.title='Subir grátis · 1 vez a cada 24h';
  const boost=createButton('✦',()=>openModal('boost',group.id),'fg53-card-icon');boost.setAttribute('aria-label','Impulsionar '+String(group.name||'grupo'));boost.title=boosted?'Renovar destaque':'Impulsionar grupo';
  foot.append(join,details,freeBump,boost);article.append(media,body,foot);
