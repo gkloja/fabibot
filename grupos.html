@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v51.js?v=83"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=17"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=18"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -186,6 +186,29 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-pessoa-nome{font-size:15px;font-weight:800;line-height:1.25;margin:0;width:100%;min-width:0;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .fg53-pessoa-golds{font-size:15px;font-weight:900;color:var(--fg53-gold,#b8860b);white-space:nowrap}
     .fg53-pessoa-grupo{font-size:12px;font-weight:600;opacity:.85;width:100%;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    /* Detalhe da pessoa (abre ao clicar no card do carrossel ou na linha do
+       Top 10): por cima do carrossel e do modal Top 10, com classes próprias
+       para não colidir com o modal do site (bug do backdrop). */
+    .fg53-pessoa-card{cursor:pointer}
+    .fg53-top10-linha.is-pessoa{cursor:pointer}
+    .fg53-pessoa-modal{position:fixed;inset:0;z-index:10000;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+    .fg53-pessoa-modal[hidden]{display:none}
+    .fg53-pessoa-backdrop{position:fixed;inset:0;z-index:1;background:rgba(10,10,25,.6)}
+    .fg53-pessoa-painel{position:relative;z-index:2;width:100%;max-width:440px;background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);border:1px solid var(--fg53-line,#e7e8f1);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+    .fg53-pessoa-fechar{position:absolute;top:12px;right:12px;width:32px;height:32px;border:0;border-radius:50%;background:var(--fg53-line,#e7e8f1);color:var(--fg53-soft,#3d3a5c);font-size:15px;cursor:pointer}
+    .fg53-pessoa-topo{display:flex;gap:14px;align-items:center}
+    .fg53-pessoa-foto{flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--fg53-purple,#5b3df5);color:#fff;font-size:28px;font-weight:900;overflow:hidden}
+    .fg53-pessoa-foto img{width:100%;height:100%;object-fit:cover}
+    .fg53-pessoa-info{min-width:0}
+    .fg53-pessoa-selo{display:inline-block;padding:3px 9px;border-radius:999px;background:#fff7d6;color:#8a6d00;font-size:12px;font-weight:900}
+    .fg53-pessoa-info h2{margin:6px 0 2px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+    .fg53-pessoa-info p{margin:0;font-size:13px;opacity:.85}
+    .fg53-pessoa-meta{font-size:12px}
+    .fg53-pessoa-golds{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;padding:12px 14px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:12px;background:var(--fg53-surface,#f7f7fb);font-size:14px}
+    .fg53-pessoa-golds strong{font-size:18px}
+    .fg53-pessoa-nota{margin:8px 0 14px;font-size:12px;opacity:.75}
+    .fg53-pessoa-acoes{display:flex;gap:10px}
+    .fg53-pessoa-acoes .fg53-btn-detalhes{flex:none;width:auto;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--fg53-line,#e7e8f1);background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);font-size:13px;font-weight:800;cursor:pointer}
     .fg53-pessoa-carregando,.fg53-pessoa-vazio{justify-content:center;min-height:190px;font-weight:700}
     .fg53-carrossel-seta{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--fg53-line,#e7e8f1);background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
     .fg53-carrossel-seta:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
@@ -267,6 +290,28 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
         </div>
         <ol id="listaTop10" class="fg53-top10-lista"></ol>
         <p id="modalTop10Rodape" class="fg53-top10-rodape">Atualizado agora · o dia vira às 22h</p>
+      </div>
+    </div>
+
+    <div id="modalPessoa" class="fg53-pessoa-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalPessoaNome">
+      <div class="fg53-pessoa-backdrop" data-fechar-pessoa></div>
+      <div class="fg53-pessoa-painel">
+        <button type="button" class="fg53-pessoa-fechar" data-fechar-pessoa aria-label="Fechar">✕</button>
+        <div class="fg53-pessoa-topo">
+          <div class="fg53-pessoa-foto" id="modalPessoaFoto">?</div>
+          <div class="fg53-pessoa-info">
+            <span class="fg53-pessoa-selo" id="modalPessoaSelo">#1</span>
+            <h2 id="modalPessoaNome">Pessoa</h2>
+            <p id="modalPessoaGrupo">do grupo Grupo WhatsApp</p>
+            <p id="modalPessoaMeta" class="fg53-pessoa-meta"></p>
+          </div>
+        </div>
+        <div class="fg53-pessoa-golds"><span>💎 Golds hoje</span><strong id="modalPessoaGolds">0</strong></div>
+        <p class="fg53-pessoa-nota">Top 10 de pessoas mais ricas do dia · o dia vira às 22h</p>
+        <div class="fg53-pessoa-acoes">
+          <a id="modalPessoaEntrar" class="fg53-join" href="#" target="_blank" rel="noopener noreferrer">Entrar no grupo <span aria-hidden="true">↗</span></a>
+          <button type="button" class="fg53-btn-detalhes" id="modalPessoaDetalhes">Detalhes do grupo</button>
+        </div>
       </div>
     </div>
 

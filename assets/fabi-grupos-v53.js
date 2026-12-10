@@ -464,8 +464,9 @@
     else if (window.FabiGruposPublic?.openDetails) window.FabiGruposPublic.openDetails(g.id, false, 'top10');
     else if (g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
   }
-  function linhaTop10Pessoa(p) {
-    const li = el('li', 'fg53-top10-linha' + (p.posicao === 1 ? ' is-ouro' : p.posicao === 2 ? ' is-prata' : p.posicao === 3 ? ' is-bronze' : ''));
+  function linhaTop10Pessoa(p, i) {
+    const li = el('li', 'fg53-top10-linha is-pessoa' + (p.posicao === 1 ? ' is-ouro' : p.posicao === 2 ? ' is-prata' : p.posicao === 3 ? ' is-bronze' : ''));
+    li.dataset.pessoaIdx = String(i);
     li.append(el('span', 'fg53-top10-pos', '#' + p.posicao));
     const foto = el('div', 'fg53-top10-foto');
     const url = safeUrl(p.foto);
@@ -484,8 +485,9 @@
     return li;
   }
   // Carrossel "Pessoas mais ricas do dia": 10 cards em ordem, arrastar pro lado.
-  function cartaoPessoa(p) {
+  function cartaoPessoa(p, i) {
     const card = el('article', 'fg53-pessoa-card' + (p.posicao === 1 ? ' is-ouro' : p.posicao === 2 ? ' is-prata' : p.posicao === 3 ? ' is-bronze' : ''));
+    card.dataset.pessoaIdx = String(i);
     card.append(el('span', 'fg53-pessoa-selo', (p.posicao === 1 ? '👑 ' : '') + '#' + p.posicao));
     const foto = el('div', 'fg53-pessoa-foto');
     const url = safeUrl(p.foto);
@@ -542,7 +544,7 @@
       return;
     }
     trilho.replaceChildren();
-    for (const p of dados.pessoas.slice(0, 10)) trilho.append(cartaoPessoa(p));
+    for (let i = 0; i < Math.min(10, dados.pessoas.length); i++) trilho.append(cartaoPessoa(dados.pessoas[i], i));
     if (atualizar) {
       const d = dados.atualizadoEm ? new Date(dados.atualizadoEm) : new Date();
       const hhmm = isNaN(d) ? null : d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
@@ -578,7 +580,7 @@
         return;
       }
       if (!dados.pessoas.length) { lista.append(el('li', 'fg53-top10-vazio', 'Ainda não há Golds suficientes para montar o Top 10 de pessoas.')); return; }
-      for (const p of dados.pessoas.slice(0, 10)) lista.append(linhaTop10Pessoa(p));
+      for (let i = 0; i < Math.min(10, dados.pessoas.length); i++) lista.append(linhaTop10Pessoa(dados.pessoas[i], i));
       const rodape = $('modalTop10Rodape');
       if (rodape) {
         const d = dados.atualizadoEm ? new Date(dados.atualizadoEm) : new Date();
@@ -638,6 +640,66 @@
     modal.hidden = true;
     document.body.style.overflow = '';
   }
+  // Detalhe da pessoa: foto, nome, posição, Golds e o grupo (com Entrar e
+  // Detalhes quando o grupo está no catálogo). Abre por cima do carrossel e
+  // do modal Top 10 — por isso o z-index próprio (10000) no CSS.
+  function abrirModalPessoa(p) {
+    const modal = $('modalPessoa');
+    if (!modal || !p) return;
+    if (modal.parentNode !== document.body && document.body.appendChild) document.body.appendChild(modal);
+    const foto = $('modalPessoaFoto');
+    if (foto) {
+      foto.textContent = '';
+      const url = safeUrl(p.foto);
+      if (url) {
+        const img = document.createElement('img');
+        img.src = url; img.alt = 'Foto de ' + (p.nome || 'pessoa'); img.referrerPolicy = 'no-referrer';
+        img.onerror = () => { img.remove(); foto.textContent = (p.inicial || iniciaisCampeao(p.nome)); };
+        foto.append(img);
+      } else foto.textContent = (p.inicial || iniciaisCampeao(p.nome));
+    }
+    const selo = $('modalPessoaSelo');
+    if (selo) selo.textContent = (p.posicao === 1 ? '👑 ' : '') + '#' + p.posicao;
+    const nome = $('modalPessoaNome');
+    if (nome) nome.textContent = (p.nome || 'Pessoa');
+    const grupo = $('modalPessoaGrupo');
+    if (grupo) grupo.textContent = 'do grupo ' + (p.grupoNome || 'Grupo WhatsApp');
+    const golds = $('modalPessoaGolds');
+    if (golds) golds.textContent = '💎 ' + niceInt(p.golds);
+    // Grupo: resolve para o catálogo (id/link) para Entrar e Detalhes.
+    const g = adaptarLinhaRanking({ grupoId: p.grupoID, nome: p.grupoNome });
+    const meta = $('modalPessoaMeta');
+    if (meta) {
+      const partes = [];
+      if (g && g.category) partes.push(g.category);
+      if (g && Number(g.members || 0) > 0) partes.push(niceInt(g.members) + ' membros');
+      meta.textContent = partes.join(' · ');
+    }
+    const entrar = $('modalPessoaEntrar');
+    if (entrar) {
+      entrar.style.display = '';
+      if (g && g._rankOnly && g.link) entrar.href = g.link;
+      else if (g && g.id) entrar.href = window.FabiGruposPublic?.joinUrl ? window.FabiGruposPublic.joinUrl({ id: g.id }, 'pessoa') : API + '/r/' + encodeURIComponent(g.id) + '?src=pessoa';
+      else entrar.style.display = 'none';
+      if (entrar.style.display !== 'none' && !entrar.dataset.armado) { entrar.dataset.armado = '1'; armarBotaoEntrar(entrar); }
+    }
+    const detalhes = $('modalPessoaDetalhes');
+    if (detalhes) {
+      if (g && !g._rankOnly && g.id && window.FabiGruposPublic?.openDetails) {
+        detalhes.style.display = '';
+        detalhes.onclick = () => { fecharModalPessoa(); window.FabiGruposPublic.openDetails(g.id, false, 'pessoa'); };
+      } else detalhes.style.display = 'none';
+    }
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function fecharModalPessoa() {
+    const modal = $('modalPessoa');
+    if (!modal) return;
+    modal.hidden = true;
+    // Só devolve o scroll se o modal Top 10 também estiver fechado.
+    if (!$('modalTop10') || $('modalTop10').hidden) document.body.style.overflow = '';
+  }
   function init() {
     bindDirectory(); bindPreview();
     // Top 10 pessoas: carrega na abertura e atualiza a cada 60s.
@@ -646,12 +708,22 @@
     const trilho = $('carrosselPessoas');
     if (trilho) {
       trilho.addEventListener('scroll', atualizarCarrosselProgresso);
-      let arrastando = false, inicioX = 0, inicioScroll = 0;
-      trilho.addEventListener('pointerdown', (ev) => { arrastando = true; inicioX = ev.clientX || 0; inicioScroll = trilho.scrollLeft || 0; trilho.classList.add('pressionado'); });
-      trilho.addEventListener('pointermove', (ev) => { if (!arrastando) return; trilho.scrollLeft = inicioScroll - ((ev.clientX || 0) - inicioX); });
+      let arrastando = false, inicioX = 0, inicioScroll = 0, arrastou = false;
+      trilho.addEventListener('pointerdown', (ev) => { arrastando = true; arrastou = false; inicioX = ev.clientX || 0; inicioScroll = trilho.scrollLeft || 0; trilho.classList.add('pressionado'); });
+      trilho.addEventListener('pointermove', (ev) => { if (!arrastando) return; const dx = (ev.clientX || 0) - inicioX; if (Math.abs(dx) > 8) arrastou = true; trilho.scrollLeft = inicioScroll - dx; });
       const soltar = () => { if (!arrastando) return; arrastando = false; trilho.classList.remove('pressionado'); atualizarCarrosselProgresso(); };
       trilho.addEventListener('pointerup', soltar);
       trilho.addEventListener('pointerleave', soltar);
+      // Clicar no card abre o detalhe da pessoa — mas não depois de arrastar.
+      trilho.addEventListener('click', (ev) => {
+        if (arrastou) return;
+        const t = ev.target;
+        const card = t && typeof t.closest === 'function' ? t.closest('.fg53-pessoa-card') : null;
+        if (!card || !card.dataset || card.dataset.pessoaIdx === undefined) return;
+        const dados = window.__fabiTopPessoas;
+        const p = dados && Array.isArray(dados.pessoas) ? dados.pessoas[Number(card.dataset.pessoaIdx)] : null;
+        if (p) abrirModalPessoa(p);
+      });
       trilho.addEventListener('keydown', (ev) => {
         if (ev.key === 'ArrowRight') { rolarCarrossel(1); ev.preventDefault(); }
         if (ev.key === 'ArrowLeft') { rolarCarrossel(-1); ev.preventDefault(); }
@@ -668,10 +740,25 @@
     if (abaG) abaG.addEventListener('click', () => trocarAbaTop10('golds'));
     if (abaP) abaP.addEventListener('click', () => trocarAbaTop10('pessoas'));
     document.querySelectorAll('[data-fechar-top10]').forEach(n => n.addEventListener('click', fecharModalTop10));
+    // Clicar na linha de pessoa do Top 10 abre o detalhe (na aba de grupos, não).
+    const listaTop10 = $('listaTop10');
+    if (listaTop10) listaTop10.addEventListener('click', (ev) => {
+      if (abaTop10Atual !== 'pessoas') return;
+      if (ev.target && ev.target.closest && ev.target.closest('a,button')) return;
+      const t = ev.target;
+      const li = t && typeof t.closest === 'function' ? t.closest('.fg53-top10-linha') : null;
+      if (!li || !li.dataset || li.dataset.pessoaIdx === undefined) return;
+      const dados = window.__fabiTopPessoas;
+      const p = dados && Array.isArray(dados.pessoas) ? dados.pessoas[Number(li.dataset.pessoaIdx)] : null;
+      if (p) abrirModalPessoa(p);
+    });
+    document.querySelectorAll('[data-fechar-pessoa]').forEach(n => n.addEventListener('click', fecharModalPessoa));
     document.addEventListener('keydown', (ev) => {
+      const pessoa = $('modalPessoa');
+      if (ev.key === 'Escape' && pessoa && !pessoa.hidden) { fecharModalPessoa(); return; }
       if (ev.key === 'Escape') fecharModalTop10();
       const modal = $('modalTop10');
-      if (modal && !modal.hidden && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
+      if (modal && !modal.hidden && (!pessoa || pessoa.hidden) && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
         const ordem = ['ativos', 'golds', 'pessoas'];
         const i = ordem.indexOf(abaTop10Atual);
         const prox = ordem[(i + (ev.key === 'ArrowRight' ? 1 : ordem.length - 1)) % ordem.length];
