@@ -2920,8 +2920,8 @@ try{if(sessionStorage.getItem('fabi-notify-fechado')==='1'){var nc=document.getE
                        required
                        pattern="[0-9]{10,13}">
             </div>
-            <div class="form-text">
-                Digite o número completo com código do país. Exemplo: 55 (Brasil) + DDD + número
+            <div class="form-text" id="inputNumeroAjuda">
+                Digite o número completo com código do país. Ex.: 55 (Brasil) + DDD + número. Se for brasileiro e esquecer o 55, a gente completa pra você.
             </div>
         </div>
         
@@ -3560,6 +3560,7 @@ function fabiAtualizarProximoPasso() {
     }
     var dicaFree=document.getElementById('fb61FreeUpgradeHint');
     if(dicaFree)dicaFree.hidden=!(state.planoAtivo && hasFree);
+    if(typeof fabiAtualizarIntroSaldo==='function')fabiAtualizarIntroSaldo();
 }
 function fabiAtualizarBotaoSaldoNoModal(valorPlano) {
     var wrap = document.getElementById('btnPagarSaldoWrap');
@@ -3675,23 +3676,49 @@ function carregarTransacoes() {
                 let html = '';
                 data.transacoes.forEach(transacao => {
                     const dataHora = new Date(transacao.data).toLocaleString('pt-BR');
+                    // Ativação com saldo NÃO é um pagamento: não tem paymentId e
+                    // traz duracaoDias/dataExpiracao. Antes ela aparecia igual a
+                    // uma cobrança ("− R$ 4,00" + selo vermelho), parecendo que o
+                    // plano tinha sido pago duas vezes.
+                    const ehAtivacao = !transacao.paymentId && Boolean(transacao.duracaoDias);
+                    const statusMap = { approved: ['aprovado', 'success'], pending: ['pendente', 'warning'], expired: ['expirado', 'danger'], rejected: ['recusado', 'danger'], cancelled: ['cancelado', 'danger'] };
+                    const statusInfo = statusMap[transacao.status] || [transacao.status, 'secondary'];
+                    if (ehAtivacao) {
+                        const validade = transacao.dataExpiracao ? new Date(transacao.dataExpiracao).toLocaleString('pt-BR') : '';
+                        html += `
+                            <div class="transacao-item transacao-status-${transacao.status}">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <strong><i class="fas fa-check-circle text-info"></i> Plano ativado</strong>
+                                        <br>
+                                        <small class="text-muted">${transacao.descricao} · válido até ${validade}</small>
+                                    </div>
+                                    <div class="text-end">
+                                        <small class="text-muted">${dataHora}</small>
+                                        <br>
+                                        <span class="badge bg-info">ativado</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        return;
+                    }
                     const tipoClasse = transacao.tipo === 'deposito' ? 'text-success' : 'text-danger';
                     const tipoIcone = transacao.tipo === 'deposito' ? 'fas fa-plus' : 'fas fa-minus';
-                    const statusClasse = `transacao-status-${transacao.status}`;
-                    
+                    const descricao = transacao.tipo === 'deposito' ? transacao.descricao : 'Pagamento Pix · ' + transacao.descricao;
                     html += `
-                        <div class="transacao-item ${statusClasse}">
+                        <div class="transacao-item transacao-status-${transacao.status}">
                             <div class="d-flex justify-content-between">
                                 <div>
                                     <strong><i class="${tipoIcone} ${tipoClasse}"></i> R$ ${transacao.valor.toFixed(2)}</strong>
                                     <br>
-                                    <small class="text-muted">${transacao.descricao}</small>
+                                    <small class="text-muted">${descricao}</small>
                                 </div>
                                 <div class="text-end">
                                     <small class="text-muted">${dataHora}</small>
                                     <br>
-                                    <span class="badge bg-${transacao.status === 'aprovado' ? 'success' : transacao.status === 'pendente' ? 'warning' : 'danger'}">
-                                        ${transacao.status}
+                                    <span class="badge bg-${statusInfo[1]}">
+                                        ${statusInfo[0]}
                                     </span>
                                 </div>
                             </div>
@@ -4223,6 +4250,16 @@ async function fabiCarregarModoPrivado(force){
 }
 function fabiModoPrivadoLiberado(){const st=window.fabiPrivadoState||{};return st.loaded===true&&st.temPlano===true&&Number(st.restantes||0)>0}
 function fabi57Modo(){const value=document.querySelector('input[name="fb57Modo"]:checked')?.value;return value==='free'||value==='private'?value:'pro'}
+// O aviso "saldo é crédito, não um plano ativo" só faz sentido quando há
+// saldo parado ou plano a ativar. Com plano ativo e saldo zerado ele
+// confundia quem já tinha ativado (caso do Enilson, 2026-12-10).
+function fabiAtualizarIntroSaldo(){
+  const intro=document.getElementById('fb61WalletIntro');
+  if(!intro) return;
+  const st=window.fabiConnectState||{};
+  const modo=(typeof fabi57Modo==='function')?fabi57Modo():'pro';
+  intro.hidden = modo!=='pro' || (st.planoAtivo===true && !(Number(st.saldo||0)>0));
+}
 function fabi57AtualizarModo(){
   const mode=fabi57Modo(),free=mode==='free',privateMode=mode==='private';
   const tip=document.getElementById('fb57ModeTip');
@@ -4241,7 +4278,8 @@ function fabi57AtualizarModo(){
   const proActions=document.getElementById('fb61ProWalletActions');
   const freeActions=document.getElementById('fb61FreeWalletActions');
   const saldoNotice=document.getElementById('fb23SaldoAviso');
-  if(intro)intro.hidden=free||privateMode;
+  if(typeof fabiAtualizarIntroSaldo==='function')fabiAtualizarIntroSaldo();
+  else if(intro)intro.hidden=free||privateMode;
   if(proActions)proActions.hidden=free||privateMode;
   if(freeActions)freeActions.hidden=!free;
   if(saldoNotice && (free||privateMode))saldoNotice.hidden=true;
@@ -4336,6 +4374,15 @@ async function fabi57TokenFree(){
   }catch{return ''}
 }
 
+// Número brasileiro sem código do país (DDD + número = 10 ou 11 dígitos):
+// completa com o 55 automaticamente, em vez de deixar o pareamento falhar.
+// Números que já começam com 55 (ou de outro país, com código próprio)
+// passam intactos.
+function fabiNormalizarNumeroBR(digitos) {
+    const limpo = String(digitos || '').replace(/\D/g, '');
+    if ((limpo.length === 10 || limpo.length === 11) && !limpo.startsWith('55')) return { numero: '55' + limpo, adicionou55: true };
+    return { numero: limpo, adicionou55: false };
+}
 async function criarNovaSessao() {
     const btn = $('#btnCriarSessao');
     if (btn.data('fabi-busy')) return;
@@ -4357,7 +4404,13 @@ async function criarNovaSessao() {
         fabiAbrirSemPlanoModal('Seu plano atual não possui sessão disponível para criar uma nova conexão. Escolha um plano e tente novamente.');
         return;
     }
-    const numero = String($('#inputNumero').val() || '').trim();
+    const numeroDigitado = String($('#inputNumero').val() || '').trim();
+    const normalizado = fabiNormalizarNumeroBR(numeroDigitado);
+    const numero = normalizado.numero;
+    if (normalizado.adicionou55) {
+        $('#inputNumero').val(numero);
+        if (typeof toastr !== 'undefined' && toastr.info) toastr.info('Adicionamos o 55 (Brasil) ao seu número: +' + numero, 'Número completado');
+    }
     const nome = String($('#inputNome').val() || numero).trim();
     if (!/^[0-9]{10,13}$/.test(numero)) {
         toastr.error('Número inválido. Digite um número válido (10-13 dígitos).', 'Erro'); return;
@@ -5842,8 +5895,18 @@ $(document).ready(function() {
         if (e.which === 13) criarNovaSessao(); 
     });
     
-    $('#inputNumero').on('input', function() { 
-        $(this).val($(this).val().replace(/\D/g, '')); 
+    $('#inputNumero').on('input', function() {
+        $(this).val($(this).val().replace(/\D/g, ''));
+        const ajuda = document.getElementById('inputNumeroAjuda');
+        if (!ajuda) return;
+        const digitos = $(this).val();
+        if (digitos.length >= 10 && digitos.length <= 11 && !digitos.startsWith('55')) {
+            ajuda.innerHTML = '🇧🇷 Número brasileiro — vamos adicionar o <strong>55</strong> no começo automaticamente.';
+        } else if (digitos.startsWith('55') && digitos.length >= 12) {
+            ajuda.innerHTML = '<i class="fas fa-check-circle" style="color:#10b981;"></i> Com o código do Brasil (55).';
+        } else {
+            ajuda.innerHTML = 'Digite o número completo com código do país. Ex.: 55 (Brasil) + DDD + número. Se for brasileiro e esquecer o 55, a gente completa pra você.';
+        }
     });
 
     // binds de exclusão ficam no handler do modal (off/on)
