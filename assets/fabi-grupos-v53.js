@@ -561,9 +561,61 @@
     else if (window.FabiGruposPublic?.openDetails) window.FabiGruposPublic.openDetails(g.id, false, 'top10');
     else if (g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
   }
+  function linhaTop10Pessoa(p) {
+    const li = el('li', 'fg53-top10-linha' + (p.posicao === 1 ? ' is-ouro' : p.posicao === 2 ? ' is-prata' : p.posicao === 3 ? ' is-bronze' : ''));
+    li.append(el('span', 'fg53-top10-pos', '#' + p.posicao));
+    const foto = el('div', 'fg53-top10-foto');
+    const url = safeUrl(p.foto);
+    if (url) {
+      const img = document.createElement('img');
+      img.src = url; img.alt = 'Foto de ' + (p.nome || 'pessoa'); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.onerror = () => { img.remove(); foto.textContent = (p.inicial || iniciaisCampeao(p.nome)); };
+      foto.append(img);
+    } else foto.textContent = (p.inicial || iniciaisCampeao(p.nome));
+    li.append(foto);
+    const info = el('div', 'fg53-top10-info');
+    info.append(el('span', 'fg53-top10-nome', (p.nome || 'Pessoa')));
+    info.append(el('span', '', 'do grupo ' + (p.grupoNome || 'Grupo WhatsApp')));
+    li.append(info);
+    li.append(el('span', 'fg53-top10-golds', '💎 ' + niceInt(p.golds)));
+    return li;
+  }
+  async function carregarTopPessoas() {
+    try {
+      const response = await fetch(API + '/top-pessoas', { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      window.__fabiTopPessoas = { pessoas: Array.isArray(data.pessoas) ? data.pessoas : [], atualizadoEm: data.atualizadoEm || null, erro: false };
+    } catch (_) {
+      window.__fabiTopPessoas = { pessoas: [], atualizadoEm: null, erro: true };
+    }
+    if (abaTop10Atual === 'pessoas') renderTop10();
+  }
   function renderTop10() {
     const lista = $('listaTop10');
     if (!lista) return;
+    if (abaTop10Atual === 'pessoas') {
+      const dados = window.__fabiTopPessoas || null;
+      lista.replaceChildren();
+      if (!dados) {
+        lista.append(el('li', 'fg53-top10-vazio', 'Carregando o Top 10 de pessoas…'));
+        carregarTopPessoas();
+        return;
+      }
+      if (dados.erro) {
+        lista.append(el('li', 'fg53-top10-vazio', 'O Top 10 de pessoas entra no ar depois do restart do bot.'));
+        return;
+      }
+      if (!dados.pessoas.length) { lista.append(el('li', 'fg53-top10-vazio', 'Ainda não há Golds suficientes para montar o Top 10 de pessoas.')); return; }
+      for (const p of dados.pessoas.slice(0, 10)) lista.append(linhaTop10Pessoa(p));
+      const rodape = $('modalTop10Rodape');
+      if (rodape) {
+        const d = dados.atualizadoEm ? new Date(dados.atualizadoEm) : new Date();
+        const hhmm = isNaN(d) ? null : d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+        rodape.textContent = (hhmm ? 'Atualizado às ' + hhmm : 'Atualizado agora') + ' · ' + textoContagem();
+      }
+      return;
+    }
     const dados = window.__fabiLiveRanking || {};
     const linhas = Array.isArray(dados[abaTop10Atual]) ? dados[abaTop10Atual] : [];
     lista.replaceChildren();
@@ -577,10 +629,14 @@
     }
   }
   function trocarAbaTop10(aba) {
-    abaTop10Atual = aba === 'golds' ? 'golds' : 'ativos';
-    const aAtivos = $('abaTop10Ativos'), aGolds = $('abaTop10Golds');
-    if (aAtivos) { aAtivos.classList.toggle('is-ativa', abaTop10Atual === 'ativos'); aAtivos.setAttribute('aria-selected', String(abaTop10Atual === 'ativos')); }
-    if (aGolds) { aGolds.classList.toggle('is-ativa', abaTop10Atual === 'golds'); aGolds.setAttribute('aria-selected', String(abaTop10Atual === 'golds')); }
+    abaTop10Atual = aba === 'golds' ? 'golds' : aba === 'pessoas' ? 'pessoas' : 'ativos';
+    const abas = [['abaTop10Ativos', 'ativos'], ['abaTop10Golds', 'golds'], ['abaTop10Pessoas', 'pessoas']];
+    for (const [id, nome] of abas) {
+      const botao = $(id);
+      if (!botao) continue;
+      botao.classList.toggle('is-ativa', abaTop10Atual === nome);
+      botao.setAttribute('aria-selected', String(abaTop10Atual === nome));
+    }
     renderTop10();
   }
   async function atualizarRankingTop10() {
@@ -626,14 +682,20 @@
     // Modal Top 10 do dia.
     const btnTop10 = $('btnVerTop10');
     if (btnTop10) btnTop10.addEventListener('click', abrirModalTop10);
-    const abaA = $('abaTop10Ativos'), abaG = $('abaTop10Golds');
+    const abaA = $('abaTop10Ativos'), abaG = $('abaTop10Golds'), abaP = $('abaTop10Pessoas');
     if (abaA) abaA.addEventListener('click', () => trocarAbaTop10('ativos'));
     if (abaG) abaG.addEventListener('click', () => trocarAbaTop10('golds'));
+    if (abaP) abaP.addEventListener('click', () => trocarAbaTop10('pessoas'));
     document.querySelectorAll('[data-fechar-top10]').forEach(n => n.addEventListener('click', fecharModalTop10));
     document.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') fecharModalTop10();
       const modal = $('modalTop10');
-      if (modal && !modal.hidden && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) trocarAbaTop10(abaTop10Atual === 'ativos' ? 'golds' : 'ativos');
+      if (modal && !modal.hidden && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) {
+        const ordem = ['ativos', 'golds', 'pessoas'];
+        const i = ordem.indexOf(abaTop10Atual);
+        const prox = ordem[(i + (ev.key === 'ArrowRight' ? 1 : ordem.length - 1)) % ordem.length];
+        trocarAbaTop10(prox);
+      }
     });
     const start = () => {
       const groups = window.FabiGruposPublic?.groups;

@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v51.js?v=83"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=13"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=14"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -164,6 +164,8 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-top10-info span{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
     .fg53-top10-entrar{flex:none;height:34px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;background:#25d366;color:#fff;font-size:13px;font-weight:800;text-decoration:none}
     .fg53-top10-entrar:hover{background:#1fb857}
+    .fg53-top10-golds{flex:none;font-size:14px;font-weight:900;color:var(--fg53-gold,#b8860b);white-space:nowrap}
+    .fg53-top10-nome{display:block;font-weight:800;font-size:15px}
     .fg53-top10-vazio{padding:20px 4px;text-align:center;font-weight:700}
     .fg53-top10-rodape{margin:12px 0 0;font-size:12px;font-weight:700;opacity:.8}
   </style>
@@ -225,6 +227,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
         <div class="fg53-top10-abas" role="tablist" aria-label="Categorias do ranking">
           <button type="button" id="abaTop10Ativos" class="fg53-aba is-ativa" role="tab" aria-selected="true">🔥 Mais ativos</button>
           <button type="button" id="abaTop10Golds" class="fg53-aba" role="tab" aria-selected="false">💎 Mais ricos</button>
+          <button type="button" id="abaTop10Pessoas" class="fg53-aba" role="tab" aria-selected="false">👑 Pessoas</button>
         </div>
         <ol id="listaTop10" class="fg53-top10-lista"></ol>
         <p id="modalTop10Rodape" class="fg53-top10-rodape">Atualizado agora · o dia vira às 22h</p>
