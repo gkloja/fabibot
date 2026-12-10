@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v51.js?v=83"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=15"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=16"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -161,7 +161,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-top10-info{flex:1;min-width:0}
     .fg53-top10-info a{color:inherit;text-decoration:none;font-weight:800;font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .fg53-top10-info a:hover{color:var(--fg53-purple,#5b3df5)}
-    .fg53-top10-info span{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
+    .fg53-top10-info span{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .fg53-top10-entrar{flex:none;height:34px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;background:#25d366;color:#fff;font-size:13px;font-weight:800;text-decoration:none}
     .fg53-top10-entrar:hover{background:#1fb857}
     .fg53-top10-golds{flex:none;font-size:14px;font-weight:900;color:var(--fg53-gold,#b8860b);white-space:nowrap}
@@ -171,7 +171,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     /* Carrossel Top 10 pessoas do dia: arrastar pro lado (toque/mouse) + setas. */
     .fg53-pessoas-dia{padding-top:4px}
     .fg53-carrossel-wrap{position:relative}
-    .fg53-carrossel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 16px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+    .fg53-carrossel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 46px 16px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
     .fg53-carrossel::-webkit-scrollbar{display:none}
     .fg53-carrossel.pressionado{cursor:grabbing;scroll-snap-type:none}
     .fg53-carrossel.pressionado *{user-select:none}
@@ -185,9 +185,9 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-pessoa-card.is-bronze .fg53-pessoa-selo{background:#e0a370;color:#5b2f10}
     .fg53-pessoa-foto{width:88px;height:88px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#9c79f8,#6050d8);color:#fff;font-weight:900;font-size:32px;flex:none}
     .fg53-pessoa-foto img{width:100%;height:100%;object-fit:cover;display:block}
-    .fg53-pessoa-nome{font-size:15px;font-weight:800;line-height:1.25;margin:0;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .fg53-pessoa-nome{font-size:15px;font-weight:800;line-height:1.25;margin:0;width:100%;min-width:0;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .fg53-pessoa-golds{font-size:15px;font-weight:900;color:var(--fg53-gold,#b8860b);white-space:nowrap}
-    .fg53-pessoa-grupo{font-size:12px;font-weight:600;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fg53-pessoa-grupo{font-size:12px;font-weight:600;opacity:.85;width:100%;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .fg53-pessoa-carregando,.fg53-pessoa-vazio{justify-content:center;min-height:190px;font-weight:700}
     .fg53-carrossel-seta{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--fg53-line,#e7e8f1);background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
     .fg53-carrossel-seta:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
@@ -199,7 +199,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-pessoas-rodape{display:flex;justify-content:flex-end;margin-top:10px}
     .fg53-link-top10{background:none;border:0;color:var(--fg53-purple,#5b3df5);font-weight:800;cursor:pointer;font-size:14px;padding:4px 2px}
     .fg53-link-top10:hover{text-decoration:underline}
-    @media (max-width:767px){.fg53-carrossel-seta{display:none}.fg53-pessoa-card{flex-basis:172px}}
+    @media (max-width:767px){.fg53-carrossel-seta{display:none}.fg53-carrossel{padding:8px 4px 16px}.fg53-pessoa-card{flex-basis:172px}}
   </style>
 </head>
 <body>

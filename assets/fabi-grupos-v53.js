@@ -698,6 +698,8 @@
   }
   function trocarAbaTop10(aba) {
     abaTop10Atual = aba === 'golds' ? 'golds' : aba === 'pessoas' ? 'pessoas' : 'ativos';
+    const periodo = $('modalTop10Periodo');
+    if (periodo) periodo.textContent = abaTop10Atual === 'pessoas' ? 'As 10 pessoas com mais Golds hoje.' : 'Os 10 grupos mais fortes de hoje.';
     const abas = [['abaTop10Ativos', 'ativos'], ['abaTop10Golds', 'golds'], ['abaTop10Pessoas', 'pessoas']];
     for (const [id, nome] of abas) {
       const botao = $(id);
