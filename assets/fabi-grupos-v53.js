@@ -412,57 +412,6 @@
     if (m > 0) return '⏳ o dia vira em ' + m + 'min';
     return '⏳ o dia vira em ' + s + 's';
   }
-  function cartaoCampeao(row, rotulo) {
-    const article = el('article', 'fg53-card');
-    if (!row) {
-      const body = el('div', 'fg53-card-body');
-      body.append(el('span', 'fg53-kicker', rotulo), el('h3', '', 'Sem líder ainda'), el('p', '', 'Ninguém assumiu a liderança hoje.'));
-      article.append(body);
-      return article;
-    }
-    // Resolve a linha para o grupo do catálogo: só o id do catálogo (24 hex)
-    // abre no /r/; o JID do ranking não resolve nem no proxy nem no backend.
-    const g = adaptarLinhaRanking(row, rotulo);
-    const media = el('div', 'fg53-card-media');
-    const foto = safeUrl(g.photo);
-    if (foto) {
-      const img = document.createElement('img');
-      img.src = foto; img.alt = 'Foto de ' + (g.name || 'comunidade'); img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
-      img.onerror = () => { img.remove(); media.prepend(el('div', 'fg53-card-fallback', iniciaisCampeao(g.name))); };
-      media.append(img);
-    } else media.append(el('div', 'fg53-card-fallback', iniciaisCampeao(g.name)));
-    media.append(el('span', 'fg53-card-cat', g.category || 'Comunidade'));
-    const flags = el('div', 'fg53-card-flags');
-    flags.append(el('span', 'fg53-vip', row.posicao === 1 ? '#1 ' + (rotulo.includes('ATIVO') ? '🔥' : '💎') : '#' + row.posicao));
-    media.append(flags);
-    article.append(media);
-    const body = el('div', 'fg53-card-body');
-    body.append(el('span', 'fg53-kicker', rotulo));
-    const titulo = el('h3', '');
-    const linkNome = document.createElement('a');
-    linkNome.href = '#'; linkNome.textContent = g.name || 'Comunidade'; linkNome.style.color = 'inherit'; linkNome.style.textDecoration = 'none';
-    linkNome.addEventListener('click', ev => { ev.preventDefault(); abrirCampeao(row); });
-    titulo.append(linkNome);
-    body.append(titulo);
-    const membros = Number(g.members || 0) > 0 ? '👥 ' + niceInt(g.members) + ' membros · ' : '';
-    body.append(el('p', '', membros + textoTendencia(row)));
-    article.append(body);
-    const foot = el('div', 'fg53-card-foot');
-    const entrar = document.createElement('a');
-    if (g._rankOnly && g.link) { entrar.href = g.link; }
-    else entrar.href = window.FabiGruposPublic?.joinUrl ? window.FabiGruposPublic.joinUrl({ id: g.id }, 'campeao-dia') : API + '/r/' + encodeURIComponent(g.id) + '?src=campeao-dia';
-    entrar.target = '_blank'; entrar.rel = 'noopener noreferrer'; entrar.className = 'fg53-join'; entrar.innerHTML = 'Entrar no grupo <span aria-hidden="true">↗</span>';
-    armarBotaoEntrar(entrar);
-    const ver = document.createElement('button');
-    ver.type = 'button'; ver.className = 'fg53-btn-detalhes'; ver.textContent = 'Detalhes'; ver.title = 'Ver detalhes'; ver.setAttribute('aria-label', 'Ver detalhes de ' + String(g.name || 'grupo'));
-    ver.addEventListener('click', () => abrirCampeao(row));
-    foot.append(entrar, ver);
-    article.append(foot);
-    const abrirSeNaoForBotao = (ev) => { if (!ev.target.closest('a,button')) abrirCampeao(row); };
-    media.addEventListener('click', abrirSeNaoForBotao);
-    body.addEventListener('click', abrirSeNaoForBotao);
-    return article;
-  }
   // O redirecionamento /r/ passa pelo proxy e pelo backend: mostra "Abrindo…"
   // no clique para a pessoa não clicar duas vezes achando que não funcionou.
   function armarBotaoEntrar(link) {
@@ -475,52 +424,6 @@
       setTimeout(() => { delete link.dataset.abrindo; link.innerHTML = original; link.classList.remove('is-loading'); }, 4000);
     });
   }
-  function abrirCampeao(row) {
-    if (!row) return;
-    const g = adaptarLinhaRanking(row, 'detalhe');
-    if (!g) return;
-    if (g._rankOnly && g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
-    else if (window.FabiGruposPublic?.openDetails) window.FabiGruposPublic.openDetails(g.id, false, 'campeao-dia');
-    else if (g.link) window.open(g.link, '_blank', 'noopener,noreferrer');
-  }
-  function renderCampeaoDia(ativos0, golds0, atualizadoEm) {
-    const wrap = $('campeaoDiaCards');
-    if (!wrap) return;
-    wrap.replaceChildren(cartaoCampeao(ativos0, '🔥 MAIS ATIVO HOJE'), cartaoCampeao(golds0, '💎 MAIS RICO HOJE'));
-    const periodo = $('campeaoDiaPeriodo');
-    if (periodo) { periodo.textContent = 'Os líderes de hoje, atualizados em tempo real · o dia vira às 22h'; periodo.dataset.ok = '1'; }
-    const atualizado = $('campeaoDiaAtualizado');
-    if (atualizado) {
-      const d = atualizadoEm ? new Date(atualizadoEm) : new Date();
-      const hhmm = isNaN(d) ? null : d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
-      atualizado.textContent = hhmm ? 'Atualizado às ' + hhmm : 'Atualizado agora';
-    }
-  }
-  // Último ranking do dia recebido (para re-renderizar o campeão quando o
-  // catálogo carregar: a primeira renderização pode acontecer antes dele).
-  let ultimoRankingDia = null;
-  function reRenderCampeaoDia() {
-    if (ultimoRankingDia) renderCampeaoDia(ultimoRankingDia.ativos, ultimoRankingDia.golds, ultimoRankingDia.atualizadoEm);
-  }
-  async function carregarCampeaoDia() {
-    const section = $('campeao-dia');
-    if (!section) return;
-    try {
-      const response = await fetch(API + '/live-ranking', { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const data = await response.json();
-      const ativos = Array.isArray(data.ativos) ? data.ativos : [];
-      const golds = Array.isArray(data.golds) ? data.golds : [];
-      if (!ativos.length && !golds.length) throw new Error('ranking vazio');
-      ultimoRankingDia = { ativos: ativos[0] || null, golds: golds[0] || null, atualizadoEm: data.atualizadoEm };
-      renderCampeaoDia(ultimoRankingDia.ativos, ultimoRankingDia.golds, ultimoRankingDia.atualizadoEm);
-    } catch (_) {
-      // Mantém o último conteúdo (ou o "Carregando…"); a próxima volta tenta de novo.
-      const periodo = $('campeaoDiaPeriodo');
-      if (periodo && !periodo.dataset.ok) periodo.textContent = 'O ranking do dia aparece aqui assim que a Fabi atualizar.';
-    }
-  }
-
   /* ---------- Modal Top 10 do dia ---------- */
   let abaTop10Atual = 'ativos';
   function linhaTop10(row) {
@@ -737,16 +640,8 @@
   }
   function init() {
     bindDirectory(); bindPreview();
-    // Campeão do dia: renderiza com o ranking que o loadLiveFeatured já
-    // buscou (evento), busca direto na abertura e atualiza a cada 60s.
-    window.addEventListener('fabi-live-ranking', (ev) => {
-      const d = ev?.detail || {};
-      ultimoRankingDia = { ativos: (d.ativos || [])[0] || null, golds: (d.golds || [])[0] || null, atualizadoEm: d.atualizadoEm };
-      renderCampeaoDia(ultimoRankingDia.ativos, ultimoRankingDia.golds, ultimoRankingDia.atualizadoEm);
-    });
-    carregarCampeaoDia();
-    setInterval(() => { carregarCampeaoDia(); carregarTopPessoas(); }, 60000);
-    // Carrossel Top 10 pessoas: carrega na abertura e atualiza junto (60s).
+    // Top 10 pessoas: carrega na abertura e atualiza a cada 60s.
+    setInterval(carregarTopPessoas, 60000);
     renderCarrosselPessoas();
     const trilho = $('carrosselPessoas');
     if (trilho) {
@@ -767,12 +662,7 @@
     if (prox) prox.addEventListener('click', () => rolarCarrossel(1));
     const btnCompleto = $('btnTop10Pessoas');
     if (btnCompleto) btnCompleto.addEventListener('click', () => { abrirModalTop10(); trocarAbaTop10('pessoas'); });
-    const tickContagem = () => { const n = $('campeaoDiaContagem'); if (n) n.textContent = textoContagem(); };
-    tickContagem();
-    setInterval(tickContagem, 1000);
     // Modal Top 10 do dia.
-    const btnTop10 = $('btnVerTop10');
-    if (btnTop10) btnTop10.addEventListener('click', abrirModalTop10);
     const abaA = $('abaTop10Ativos'), abaG = $('abaTop10Golds'), abaP = $('abaTop10Pessoas');
     if (abaA) abaA.addEventListener('click', () => trocarAbaTop10('ativos'));
     if (abaG) abaG.addEventListener('click', () => trocarAbaTop10('golds'));
@@ -790,7 +680,7 @@
     });
     const start = () => {
       const groups = window.FabiGruposPublic?.groups;
-      if (Array.isArray(groups) && groups.length) { updateHero(groups); reRenderCampeaoDia(); }
+      if (Array.isArray(groups) && groups.length) { updateHero(groups); }
       else setTimeout(start, 160);
     };
     start();
@@ -800,7 +690,7 @@
       let last = '';
       new MutationObserver(() => {
         const value = total.textContent;
-        if (value !== last && value && value !== '—') { last = value; const groups = window.FabiGruposPublic?.groups; if (Array.isArray(groups)) { updateHero(groups); reRenderCampeaoDia(); } }
+        if (value !== last && value && value !== '—') { last = value; const groups = window.FabiGruposPublic?.groups; if (Array.isArray(groups)) { updateHero(groups); } }
       }).observe(total, { childList: true, characterData: true, subtree: true });
     }
   }

@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v51.js?v=83"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=16"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=17"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -134,9 +134,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-card-foot .fg53-btn-detalhes{flex:none;width:auto;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--fg53-line,#e7e8f1);background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);font-size:13px;font-weight:800;cursor:pointer}
     .fg53-card-foot .fg53-btn-detalhes:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
     .fg53-join.is-loading{opacity:.65}
-    /* Botão "Ver Top 10" + modal do ranking do dia. */
-    .fg53-btn-top10{flex:none;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--fg53-purple,#5b3df5);background:var(--fg53-purple,#5b3df5);color:#fff;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
-    .fg53-btn-top10:hover{filter:brightness(1.08)}
+    /* Modal do ranking do dia. */
     .fg53-top10-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
     .fg53-top10-modal[hidden]{display:none}
     .fg53-top10-backdrop{position:fixed;inset:0;z-index:1;background:rgba(10,10,25,.6)}
@@ -235,20 +233,6 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     </div>
   </header>
   <main id="publicMain">
-    <section class="fg53-trending-section" id="campeao-dia" aria-labelledby="campeaoDiaTitulo">
-      <div class="container">
-        <div class="fg53-section-head">
-          <div><span class="fg53-kicker"><span class="fg53-dia-live-dot" aria-hidden="true"></span> AO VIVO · CAMPEÃO DO DIA</span><h2 id="campeaoDiaTitulo">🏆 Campeão do dia</h2><p id="campeaoDiaPeriodo">Carregando o ranking do dia…</p></div>
-          <div class="fg53-live-meta"><span id="campeaoDiaAtualizado">Atualizando…</span><span id="campeaoDiaContagem">O dia vira às 22h</span></div>
-          <button type="button" id="btnVerTop10" class="fg53-btn-top10">Ver Top 10 <span aria-hidden="true">→</span></button>
-        </div>
-        <div class="fg53-trending" id="campeaoDiaCards">
-          <article class="fg53-card"><div class="fg53-card-body"><span class="fg53-kicker">🔥 MAIS ATIVO HOJE</span><h3>Carregando…</h3><p>O grupo mais ativo de hoje aparece aqui.</p></div></article>
-          <article class="fg53-card"><div class="fg53-card-body"><span class="fg53-kicker">💎 MAIS RICO HOJE</span><h3>Carregando…</h3><p>O grupo mais rico de hoje aparece aqui.</p></div></article>
-        </div>
-      </div>
-    </section>
-
     <section class="fg53-trending-section fg53-pessoas-dia" id="top-pessoas-dia" aria-labelledby="topPessoasTitulo">
       <div class="container">
         <div class="fg53-section-head">
