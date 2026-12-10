@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v51.js?v=83"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=12"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=13"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -125,8 +125,8 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-quick-filters .check-label:has(input:checked){background:var(--fg53-purple,#5b3df5);border-color:var(--fg53-purple,#5b3df5);color:#fff}
     .fg53-quick-filters .check-label:has(input:checked) input{accent-color:#fff}
     /* Campeão do dia (ao vivo): bolinha pulsante + meta à direita. */
-    .fg53-live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;margin-right:6px;vertical-align:1px;animation:fg53-pulse 1.6s ease-in-out infinite}
-    @keyframes fg53-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+    .fg53-dia-live-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;margin-right:6px;vertical-align:1px;animation:fg53-dia-pulse 1.6s ease-in-out infinite}
+    @keyframes fg53-dia-pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
     .fg53-live-meta{display:flex;flex-direction:column;gap:4px;text-align:right;font-size:13px;font-weight:700;color:var(--fg53-soft,#3d3a5c)}
     .fg53-live-meta span{display:block}
     /* Botões dos cards: "Detalhes" escrito (o "i" sozinho não dizia nada) e
@@ -137,16 +137,16 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     /* Botão "Ver Top 10" + modal do ranking do dia. */
     .fg53-btn-top10{flex:none;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--fg53-purple,#5b3df5);background:var(--fg53-purple,#5b3df5);color:#fff;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap}
     .fg53-btn-top10:hover{filter:brightness(1.08)}
-    .fg53-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
-    .fg53-modal[hidden]{display:none}
-    .fg53-modal-backdrop{position:fixed;inset:0;background:rgba(10,10,25,.6)}
-    .fg53-modal-painel{position:relative;width:100%;max-width:640px;background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);border:1px solid var(--fg53-line,#e7e8f1);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-    .fg53-modal-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-    .fg53-modal-topo h2{margin:4px 0 2px;font-size:22px}
-    .fg53-modal-topo p{margin:0;font-size:14px}
-    .fg53-modal-fechar{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--fg53-line,#e7e8f1);background:transparent;color:inherit;font-size:15px;font-weight:800;cursor:pointer}
-    .fg53-modal-fechar:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
-    .fg53-modal-abas{display:flex;gap:8px;margin:16px 0 8px}
+    .fg53-top10-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+    .fg53-top10-modal[hidden]{display:none}
+    .fg53-top10-backdrop{position:fixed;inset:0;z-index:1;background:rgba(10,10,25,.6)}
+    .fg53-top10-painel{position:relative;z-index:2;width:100%;max-width:640px;background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);border:1px solid var(--fg53-line,#e7e8f1);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+    .fg53-top10-topo{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    .fg53-top10-topo h2{margin:4px 0 2px;font-size:22px}
+    .fg53-top10-topo p{margin:0;font-size:14px}
+    .fg53-top10-fechar{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--fg53-line,#e7e8f1);background:transparent;color:inherit;font-size:15px;font-weight:800;cursor:pointer}
+    .fg53-top10-fechar:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
+    .fg53-top10-abas{display:flex;gap:8px;margin:16px 0 8px}
     .fg53-aba{flex:1;height:40px;border-radius:999px;border:1px solid var(--fg53-line,#e7e8f1);background:transparent;color:inherit;font-size:14px;font-weight:800;cursor:pointer}
     .fg53-aba.is-ativa{background:var(--fg53-purple,#5b3df5);border-color:var(--fg53-purple,#5b3df5);color:#fff}
     .fg53-top10-lista{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
@@ -165,7 +165,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-top10-entrar{flex:none;height:34px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;background:#25d366;color:#fff;font-size:13px;font-weight:800;text-decoration:none}
     .fg53-top10-entrar:hover{background:#1fb857}
     .fg53-top10-vazio{padding:20px 4px;text-align:center;font-weight:700}
-    .fg53-modal-rodape{margin:12px 0 0;font-size:12px;font-weight:700;opacity:.8}
+    .fg53-top10-rodape{margin:12px 0 0;font-size:12px;font-weight:700;opacity:.8}
   </style>
 </head>
 <body>
@@ -204,7 +204,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     <section class="fg53-trending-section" id="campeao-dia" aria-labelledby="campeaoDiaTitulo">
       <div class="container">
         <div class="fg53-section-head">
-          <div><span class="fg53-kicker"><span class="fg53-live-dot" aria-hidden="true"></span> AO VIVO · CAMPEÃO DO DIA</span><h2 id="campeaoDiaTitulo">🏆 Campeão do dia</h2><p id="campeaoDiaPeriodo">Carregando o ranking do dia…</p></div>
+          <div><span class="fg53-kicker"><span class="fg53-dia-live-dot" aria-hidden="true"></span> AO VIVO · CAMPEÃO DO DIA</span><h2 id="campeaoDiaTitulo">🏆 Campeão do dia</h2><p id="campeaoDiaPeriodo">Carregando o ranking do dia…</p></div>
           <div class="fg53-live-meta"><span id="campeaoDiaAtualizado">Atualizando…</span><span id="campeaoDiaContagem">O dia vira às 22h</span></div>
           <button type="button" id="btnVerTop10" class="fg53-btn-top10">Ver Top 10 <span aria-hidden="true">→</span></button>
         </div>
@@ -215,19 +215,19 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
       </div>
     </section>
 
-    <div id="modalTop10" class="fg53-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTop10Titulo">
-      <div class="fg53-modal-backdrop" data-fechar-top10></div>
-      <div class="fg53-modal-painel">
-        <div class="fg53-modal-topo">
-          <div><span class="fg53-kicker"><span class="fg53-live-dot" aria-hidden="true"></span> AO VIVO · TOP 10 DO DIA</span><h2 id="modalTop10Titulo">🏆 Top 10 do dia</h2><p id="modalTop10Periodo">Os 10 grupos mais fortes de hoje.</p></div>
-          <button type="button" class="fg53-modal-fechar" data-fechar-top10 aria-label="Fechar">✕</button>
+    <div id="modalTop10" class="fg53-top10-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTop10Titulo">
+      <div class="fg53-top10-backdrop" data-fechar-top10></div>
+      <div class="fg53-top10-painel">
+        <div class="fg53-top10-topo">
+          <div><span class="fg53-kicker"><span class="fg53-dia-live-dot" aria-hidden="true"></span> AO VIVO · TOP 10 DO DIA</span><h2 id="modalTop10Titulo">🏆 Top 10 do dia</h2><p id="modalTop10Periodo">Os 10 grupos mais fortes de hoje.</p></div>
+          <button type="button" class="fg53-top10-fechar" data-fechar-top10 aria-label="Fechar">✕</button>
         </div>
-        <div class="fg53-modal-abas" role="tablist" aria-label="Categorias do ranking">
+        <div class="fg53-top10-abas" role="tablist" aria-label="Categorias do ranking">
           <button type="button" id="abaTop10Ativos" class="fg53-aba is-ativa" role="tab" aria-selected="true">🔥 Mais ativos</button>
           <button type="button" id="abaTop10Golds" class="fg53-aba" role="tab" aria-selected="false">💎 Mais ricos</button>
         </div>
         <ol id="listaTop10" class="fg53-top10-lista"></ol>
-        <p id="modalTop10Rodape" class="fg53-modal-rodape">Atualizado agora · o dia vira às 22h</p>
+        <p id="modalTop10Rodape" class="fg53-top10-rodape">Atualizado agora · o dia vira às 22h</p>
       </div>
     </div>
 
@@ -294,7 +294,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     <section class="fg53-hero" aria-labelledby="fg53HeroTitle">
       <div class="container fg53-hero-shell">
         <div class="fg53-hero-copy">
-          <div class="fg53-eyebrow"><span class="fg53-live-dot"></span> O DIRETÓRIO DE COMUNIDADES DO WHATSAPP</div>
+          <div class="fg53-eyebrow"><span class="fg53-dia-live-dot"></span> O DIRETÓRIO DE COMUNIDADES DO WHATSAPP</div>
           <h1 id="fg53HeroTitle">Encontre sua <em>próxima comunidade.</em></h1>
           <p>Grupos e canais de verdade, organizados por assunto. Veja foto, descrição e regras antes de entrar — ou divulgue o seu com a Fabi em poucos segundos.</p>
           <form class="fg53-search" id="heroSearchForm" role="search">
@@ -542,8 +542,8 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
   <div aria-hidden="true" class="modal-backdrop fg53-modal-backdrop" id="modal">
 <div aria-labelledby="modalTitle" aria-modal="true" class="modal-card fg53-modal" role="dialog">
 <button aria-label="Fechar" class="modal-close" id="closeModal" type="button">×</button>
-<div class="fg53-modal-head">
-  <span class="fg53-modal-badge" id="modalKicker">✦ PRÉVIA AUTOMÁTICA</span>
+<div class="fg53-top10-modal-head">
+  <span class="fg53-top10-modal-badge" id="modalKicker">✦ PRÉVIA AUTOMÁTICA</span>
   <h2 id="modalTitle">Divulgue seu grupo em poucos segundos.</h2>
   <p class="modal-sub" id="modalSub">Cole o convite. A Fabi lê a foto, o nome e a descrição do grupo, sugere regras e monta a prévia para você confirmar.</p>
   <div class="fg53-steps" aria-label="Etapas do cadastro"><span class="is-active" data-step="1"><b>1</b> Cole o link</span><i></i><span data-step="2"><b>2</b> Revise a prévia</span><i></i><span data-step="3"><b>3</b> Publique</span></div>

@@ -595,6 +595,9 @@
   function abrirModalTop10() {
     const modal = $('modalTop10');
     if (!modal) return;
+    // O modal vai para o fim do <body>: fora de qualquer ancestral com
+    // transform/filter, que quebraria o position:fixed e o empilhamento.
+    if (modal.parentNode !== document.body && document.body.appendChild) document.body.appendChild(modal);
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
     renderTop10();
@@ -627,7 +630,11 @@
     if (abaA) abaA.addEventListener('click', () => trocarAbaTop10('ativos'));
     if (abaG) abaG.addEventListener('click', () => trocarAbaTop10('golds'));
     document.querySelectorAll('[data-fechar-top10]').forEach(n => n.addEventListener('click', fecharModalTop10));
-    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharModalTop10(); });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') fecharModalTop10();
+      const modal = $('modalTop10');
+      if (modal && !modal.hidden && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) trocarAbaTop10(abaTop10Atual === 'ativos' ? 'golds' : 'ativos');
+    });
     const start = () => {
       const groups = window.FabiGruposPublic?.groups;
       if (Array.isArray(groups) && groups.length) { updateHero(groups); reRenderCampeaoDia(); }
