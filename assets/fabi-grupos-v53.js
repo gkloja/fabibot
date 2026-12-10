@@ -580,6 +580,73 @@
     li.append(el('span', 'fg53-top10-golds', '💎 ' + niceInt(p.golds)));
     return li;
   }
+  // Carrossel "Pessoas mais ricas do dia": 10 cards em ordem, arrastar pro lado.
+  function cartaoPessoa(p) {
+    const card = el('article', 'fg53-pessoa-card' + (p.posicao === 1 ? ' is-ouro' : p.posicao === 2 ? ' is-prata' : p.posicao === 3 ? ' is-bronze' : ''));
+    card.append(el('span', 'fg53-pessoa-selo', (p.posicao === 1 ? '👑 ' : '') + '#' + p.posicao));
+    const foto = el('div', 'fg53-pessoa-foto');
+    const url = safeUrl(p.foto);
+    if (url) {
+      const img = document.createElement('img');
+      img.src = url; img.alt = 'Foto de ' + (p.nome || 'pessoa'); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.onerror = () => { img.remove(); foto.textContent = (p.inicial || iniciaisCampeao(p.nome)); };
+      foto.append(img);
+    } else foto.textContent = (p.inicial || iniciaisCampeao(p.nome));
+    card.append(foto);
+    card.append(el('h3', 'fg53-pessoa-nome', (p.nome || 'Pessoa')));
+    card.append(el('span', 'fg53-pessoa-golds', '💎 ' + niceInt(p.golds)));
+    card.append(el('span', 'fg53-pessoa-grupo', 'do grupo ' + (p.grupoNome || 'Grupo WhatsApp')));
+    return card;
+  }
+  function atualizarCarrosselProgresso() {
+    const trilho = $('carrosselPessoas'), barra = $('carrosselPessoasProgresso');
+    if (!trilho || !barra) return;
+    const max = (trilho.scrollWidth || 0) - (trilho.clientWidth || 0);
+    const pct = max > 0 ? Math.min(100, Math.max(0, ((trilho.scrollLeft || 0) / max) * 100)) : 100;
+    barra.style.width = pct + '%';
+    const ant = $('carrosselPessoasAnt'), prox = $('carrosselPessoasProx');
+    if (ant) ant.disabled = (trilho.scrollLeft || 0) <= 0;
+    if (prox) prox.disabled = (trilho.scrollLeft || 0) >= max;
+  }
+  function rolarCarrossel(dir) {
+    const trilho = $('carrosselPessoas');
+    if (!trilho) return;
+    const card = trilho.children && trilho.children[0];
+    const passo = (card && card.offsetWidth ? card.offsetWidth : 208) + 14;
+    const alvo = (trilho.scrollLeft || 0) + dir * passo;
+    if (typeof trilho.scrollTo === 'function') trilho.scrollTo({ left: alvo, behavior: 'smooth' });
+    else trilho.scrollLeft = alvo;
+    setTimeout(atualizarCarrosselProgresso, 350);
+  }
+  function renderCarrosselPessoas() {
+    const trilho = $('carrosselPessoas');
+    if (!trilho) return;
+    const dados = window.__fabiTopPessoas || null;
+    const atualizar = $('topPessoasAtualizado');
+    if (!dados) {
+      trilho.replaceChildren();
+      for (let i = 0; i < 3; i++) trilho.append(el('article', 'fg53-pessoa-card fg53-pessoa-carregando', 'Carregando…'));
+      if (atualizar) atualizar.textContent = 'Atualizando…';
+      carregarTopPessoas();
+      return;
+    }
+    if (dados.erro) {
+      trilho.replaceChildren(el('article', 'fg53-pessoa-card fg53-pessoa-vazio', 'O Top 10 de pessoas entra no ar depois do restart do bot.'));
+      return;
+    }
+    if (!dados.pessoas.length) {
+      trilho.replaceChildren(el('article', 'fg53-pessoa-card fg53-pessoa-vazio', 'Ainda não há Golds suficientes para montar o Top 10 de pessoas.'));
+      return;
+    }
+    trilho.replaceChildren();
+    for (const p of dados.pessoas.slice(0, 10)) trilho.append(cartaoPessoa(p));
+    if (atualizar) {
+      const d = dados.atualizadoEm ? new Date(dados.atualizadoEm) : new Date();
+      const hhmm = isNaN(d) ? null : d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+      atualizar.textContent = hhmm ? 'Atualizado às ' + hhmm : 'Atualizado agora';
+    }
+    atualizarCarrosselProgresso();
+  }
   async function carregarTopPessoas() {
     try {
       const response = await fetch(API + '/top-pessoas', { headers: { Accept: 'application/json' } });
@@ -590,6 +657,7 @@
       window.__fabiTopPessoas = { pessoas: [], atualizadoEm: null, erro: true };
     }
     if (abaTop10Atual === 'pessoas') renderTop10();
+    renderCarrosselPessoas();
   }
   function renderTop10() {
     const lista = $('listaTop10');
@@ -675,7 +743,28 @@
       renderCampeaoDia(ultimoRankingDia.ativos, ultimoRankingDia.golds, ultimoRankingDia.atualizadoEm);
     });
     carregarCampeaoDia();
-    setInterval(carregarCampeaoDia, 60000);
+    setInterval(() => { carregarCampeaoDia(); carregarTopPessoas(); }, 60000);
+    // Carrossel Top 10 pessoas: carrega na abertura e atualiza junto (60s).
+    renderCarrosselPessoas();
+    const trilho = $('carrosselPessoas');
+    if (trilho) {
+      trilho.addEventListener('scroll', atualizarCarrosselProgresso);
+      let arrastando = false, inicioX = 0, inicioScroll = 0;
+      trilho.addEventListener('pointerdown', (ev) => { arrastando = true; inicioX = ev.clientX || 0; inicioScroll = trilho.scrollLeft || 0; trilho.classList.add('pressionado'); });
+      trilho.addEventListener('pointermove', (ev) => { if (!arrastando) return; trilho.scrollLeft = inicioScroll - ((ev.clientX || 0) - inicioX); });
+      const soltar = () => { if (!arrastando) return; arrastando = false; trilho.classList.remove('pressionado'); atualizarCarrosselProgresso(); };
+      trilho.addEventListener('pointerup', soltar);
+      trilho.addEventListener('pointerleave', soltar);
+      trilho.addEventListener('keydown', (ev) => {
+        if (ev.key === 'ArrowRight') { rolarCarrossel(1); ev.preventDefault(); }
+        if (ev.key === 'ArrowLeft') { rolarCarrossel(-1); ev.preventDefault(); }
+      });
+    }
+    const ant = $('carrosselPessoasAnt'), prox = $('carrosselPessoasProx');
+    if (ant) ant.addEventListener('click', () => rolarCarrossel(-1));
+    if (prox) prox.addEventListener('click', () => rolarCarrossel(1));
+    const btnCompleto = $('btnTop10Pessoas');
+    if (btnCompleto) btnCompleto.addEventListener('click', () => { abrirModalTop10(); trocarAbaTop10('pessoas'); });
     const tickContagem = () => { const n = $('campeaoDiaContagem'); if (n) n.textContent = textoContagem(); };
     tickContagem();
     setInterval(tickContagem, 1000);

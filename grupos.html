@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v51.js?v=83"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=14"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=15"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -168,6 +168,38 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-top10-nome{display:block;font-weight:800;font-size:15px}
     .fg53-top10-vazio{padding:20px 4px;text-align:center;font-weight:700}
     .fg53-top10-rodape{margin:12px 0 0;font-size:12px;font-weight:700;opacity:.8}
+    /* Carrossel Top 10 pessoas do dia: arrastar pro lado (toque/mouse) + setas. */
+    .fg53-pessoas-dia{padding-top:4px}
+    .fg53-carrossel-wrap{position:relative}
+    .fg53-carrossel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 16px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+    .fg53-carrossel::-webkit-scrollbar{display:none}
+    .fg53-carrossel.pressionado{cursor:grabbing;scroll-snap-type:none}
+    .fg53-carrossel.pressionado *{user-select:none}
+    .fg53-pessoa-card{flex:0 0 208px;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:24px 12px 16px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:18px;background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+    .fg53-pessoa-card.is-ouro{border:2px solid #f6c453;box-shadow:0 6px 20px rgba(246,196,83,.4)}
+    .fg53-pessoa-card.is-prata{border:2px solid #dfe3ea}
+    .fg53-pessoa-card.is-bronze{border:2px solid #e0a370}
+    .fg53-pessoa-selo{position:absolute;top:10px;left:10px;font-size:12px;font-weight:900;padding:3px 9px;border-radius:999px;background:var(--fg53-line,#e7e8f1);color:var(--fg53-soft,#3d3a5c)}
+    .fg53-pessoa-card.is-ouro .fg53-pessoa-selo{background:#f6c453;color:#5b4300}
+    .fg53-pessoa-card.is-prata .fg53-pessoa-selo{background:#dfe3ea;color:#3d4452}
+    .fg53-pessoa-card.is-bronze .fg53-pessoa-selo{background:#e0a370;color:#5b2f10}
+    .fg53-pessoa-foto{width:88px;height:88px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#9c79f8,#6050d8);color:#fff;font-weight:900;font-size:32px;flex:none}
+    .fg53-pessoa-foto img{width:100%;height:100%;object-fit:cover;display:block}
+    .fg53-pessoa-nome{font-size:15px;font-weight:800;line-height:1.25;margin:0;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .fg53-pessoa-golds{font-size:15px;font-weight:900;color:var(--fg53-gold,#b8860b);white-space:nowrap}
+    .fg53-pessoa-grupo{font-size:12px;font-weight:600;opacity:.85;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fg53-pessoa-carregando,.fg53-pessoa-vazio{justify-content:center;min-height:190px;font-weight:700}
+    .fg53-carrossel-seta{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--fg53-line,#e7e8f1);background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+    .fg53-carrossel-seta:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
+    .fg53-carrossel-seta:disabled{opacity:.3;cursor:default}
+    #carrosselPessoasAnt{left:-6px}
+    #carrosselPessoasProx{right:-6px}
+    .fg53-carrossel-progresso{height:4px;border-radius:999px;background:var(--fg53-line,#e7e8f1);overflow:hidden;margin:0 4px}
+    .fg53-carrossel-progresso span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#9c79f8,#6050d8);transition:width .3s}
+    .fg53-pessoas-rodape{display:flex;justify-content:flex-end;margin-top:10px}
+    .fg53-link-top10{background:none;border:0;color:var(--fg53-purple,#5b3df5);font-weight:800;cursor:pointer;font-size:14px;padding:4px 2px}
+    .fg53-link-top10:hover{text-decoration:underline}
+    @media (max-width:767px){.fg53-carrossel-seta{display:none}.fg53-pessoa-card{flex-basis:172px}}
   </style>
 </head>
 <body>
@@ -214,6 +246,26 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
           <article class="fg53-card"><div class="fg53-card-body"><span class="fg53-kicker">🔥 MAIS ATIVO HOJE</span><h3>Carregando…</h3><p>O grupo mais ativo de hoje aparece aqui.</p></div></article>
           <article class="fg53-card"><div class="fg53-card-body"><span class="fg53-kicker">💎 MAIS RICO HOJE</span><h3>Carregando…</h3><p>O grupo mais rico de hoje aparece aqui.</p></div></article>
         </div>
+      </div>
+    </section>
+
+    <section class="fg53-trending-section fg53-pessoas-dia" id="top-pessoas-dia" aria-labelledby="topPessoasTitulo">
+      <div class="container">
+        <div class="fg53-section-head">
+          <div><span class="fg53-kicker"><span class="fg53-dia-live-dot" aria-hidden="true"></span> AO VIVO · TOP 10 DO DIA</span><h2 id="topPessoasTitulo">👑 Pessoas mais ricas do dia</h2><p id="topPessoasPeriodo">As 10 pessoas com mais Golds hoje. Arraste para o lado.</p></div>
+          <div class="fg53-live-meta"><span id="topPessoasAtualizado">Atualizando…</span></div>
+        </div>
+        <div class="fg53-carrossel-wrap">
+          <button type="button" id="carrosselPessoasAnt" class="fg53-carrossel-seta" aria-label="Ver pessoas anteriores">‹</button>
+          <div class="fg53-carrossel" id="carrosselPessoas" tabindex="0" aria-label="Top 10 pessoas mais ricas do dia, arraste para o lado">
+            <article class="fg53-pessoa-card fg53-pessoa-carregando">Carregando…</article>
+            <article class="fg53-pessoa-card fg53-pessoa-carregando">Carregando…</article>
+            <article class="fg53-pessoa-card fg53-pessoa-carregando">Carregando…</article>
+          </div>
+          <button type="button" id="carrosselPessoasProx" class="fg53-carrossel-seta" aria-label="Ver próximas pessoas">›</button>
+        </div>
+        <div class="fg53-carrossel-progresso" aria-hidden="true"><span id="carrosselPessoasProgresso"></span></div>
+        <div class="fg53-pessoas-rodape"><button type="button" id="btnTop10Pessoas" class="fg53-link-top10">Ver Top 10 completo <span aria-hidden="true">→</span></button></div>
       </div>
     </section>
 
