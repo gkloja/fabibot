@@ -1105,7 +1105,15 @@ async function v51AssegurarToken(force=false){
 
 /* ---------- Cabeçalho: chip do usuário + menu ---------- */
 function v51AvatarHTML(s,size){
-  const url=v51ResolverFoto(s&&(s.avatar||s.foto||s.fotoPerfil));
+  // v4: tenta CADA candidato em ordem (avatar, foto, fotoPerfil) e usa o
+  // primeiro que resolve para URL válida. Antes, só o primeiro truthy era
+  // tentado — um avatar='/flogo.jpg' (truthy, mas inválido) bloqueava o
+  // fotoPerfil válido que vinha depois.
+  let url=null;
+  for(const campo of ['avatar','foto','fotoPerfil']){
+    url=v51ResolverFoto(s&&s[campo]);
+    if(url)break;
+  }
   const letra=(v51Nome()[0]||'F').toUpperCase();
   if(url)return '<img src="'+url.replace(/"/g,'')+'" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(\''+letra+'\'))">';
   return letra;

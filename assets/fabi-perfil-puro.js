@@ -11,10 +11,9 @@
  * (foto do registro, absoluta) primeiro, avatar do /meu-perfil (foto do
  * WhatsApp) depois, inicial só como último fallback — e corte da carteira
  * em 5 grupos + "Ver mais".
- * V3: fonte única de identidade — fabi_session é a fonte (espelhada em
- * neconecta_user_session em toda escrita); fundirSessoes() junta as duas
- * chaves preenchendo o que falta na principal, e a foto do WhatsApp vira
- * última fonte, nunca primeira (a ordem de resolverAvatar não muda).
+ * V4: resolverAvatar passa a consultar fotoPerfil (campo canônico do
+ * bot/registro) na sessão e nos dados do /meu-perfil — antes, uma foto
+ * guardada só sob fotoPerfil era invisível para o modal do perfil.
  */
 'use strict';
 (function (root) {
@@ -93,14 +92,17 @@
     return null;
   }
 
-  // Ordem de fontes do avatar (v2): foto do registro da Conta Fabi
+  // Ordem de fontes do avatar (v2, v4): foto do registro da Conta Fabi
   // (fabi_session.avatar, vinda do login / de /api/me) primeiro; campo
   // avatar do /meu-perfil (foto do WhatsApp, quase sempre null) depois;
   // null por último — quem chama cai no fallback de inicial.
+  // v4: fotoPerfil entra na lista — é o campo canônico da foto no bot
+  // (registro.json:fotoPerfil, /alterar-foto salva nele). Uma foto que
+  // existe só sob fotoPerfil era invisível para o modal do perfil.
   function resolverAvatar(sessao, dados, resolverRelativa) {
     sessao = sessao || {};
     dados = dados || {};
-    var candidatos = [sessao.avatar, sessao.foto, dados.avatar, dados.foto];
+    var candidatos = [sessao.avatar, sessao.foto, sessao.fotoPerfil, dados.avatar, dados.foto, dados.fotoPerfil];
     for (var i = 0; i < candidatos.length; i++) {
       var r = resolverFotoAbsoluta(candidatos[i], resolverRelativa);
       if (r) return r;

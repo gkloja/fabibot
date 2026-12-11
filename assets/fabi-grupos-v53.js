@@ -813,6 +813,10 @@
     if (!modal) return;
     if (modal.parentNode !== document.body && document.body.appendChild) document.body.appendChild(modal);
     if (!perfilDados && perfilSessao()) carregarMeuPerfil();
+    // v4: o modal re-deriva o avatar da sessão a cada abertura (renderPerfil
+    // usa avatarPerfilAtual) — não fica refém do snapshot de perfilDados
+    // construído na carga da página.
+    else if (perfilDados) renderPerfil();
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
   }
@@ -860,13 +864,13 @@
   function renderPerfilConvite() {
     const stats = $('perfilStats');
     if (stats) stats.hidden = true;
+    const carteira = $('perfilCarteira');
+    if (carteira) carteira.hidden = true;
     const sub = $('perfilSub');
     if (sub) sub.textContent = 'Entre com sua conta Fabi para ver seu saldo vivo, sua colocação no ranking e jogar o Tigrinho.';
     const cta = $('perfilCta');
     if (cta) { cta.textContent = 'Ver meu perfil'; cta.href = '/login?redirect=/grupos'; cta.hidden = false; }
     ['btnAbrirComprar', 'btnAbrirTransferir', 'btnAbrirTigrinho', 'btnAtualizarPerfil'].forEach((id) => { const b = $(id); if (b) b.hidden = true; });
-    const nota = $('perfilNota');
-    if (nota) nota.textContent = 'Seus Golds e sua colocação são só seus — a vitrine continua igual para todo mundo.';
     atualizarChipPerfil();
   }
   function renderPerfil() {
@@ -875,13 +879,22 @@
     const avatar = $('perfilAvatar');
     if (avatar) {
       avatar.textContent = '';
-      const url = safeUrl(p.avatar);
+      // v4: a MESMA cadeia do chip (avatarPerfilAtual: perfilDados.avatar
+      // → sessão via resolverAvatar, que inclui fotoPerfil). Antes, só
+      // safeUrl(p.avatar) — foto só sob fotoPerfil virava a inicial "C".
+      const url = avatarPerfilAtual();
       if (url) {
         const img = document.createElement('img');
         img.src = url; img.alt = 'Foto de ' + (p.nome || 'você'); img.referrerPolicy = 'no-referrer';
         img.onerror = () => { img.remove(); avatar.textContent = (p.nome || 'V')[0].toUpperCase(); };
         avatar.append(img);
       } else avatar.textContent = (p.nome || 'V')[0].toUpperCase();
+    }
+    const selo = $('perfilSeloPosicao');
+    if (selo) {
+      const pos = p.posicaoGeral || p.posicaoDia;
+      selo.hidden = !pos;
+      if (pos) selo.textContent = '#' + pos;
     }
     const titulo = $('meuPerfilTitulo');
     if (titulo) titulo.textContent = 'Olá, ' + (p.nome || 'você');
@@ -897,40 +910,33 @@
     if (dia) dia.textContent = p.posicaoDia ? '#' + p.posicaoDia : '—';
     const geral = $('perfilPosGeral');
     if (geral) geral.textContent = p.posicaoGeral ? '#' + p.posicaoGeral : '—';
-    const nota = $('perfilNota');
-    if (nota) {
-      const txtDia = PERFIL ? PERFIL.textoPosicaoDia(p.posicaoDia) : (p.posicaoDia ? 'Top 10 do dia · #' + p.posicaoDia : 'fora do Top 10 do dia');
-      nota.textContent = txtDia + (p.posicaoGeral ? ' · #' + p.posicaoGeral + ' no geral' : ' · posição geral indisponível no momento') + '.';
-    }
+    // v4: rodapé #perfilNota removido — repetia literalmente os cartões
+    // HOJE/GERAL acima ("Top 10 do dia · #31 · #31 no geral").
     const lista = $('perfilGrupos');
+    const carteira = $('perfilCarteira');
+    if (carteira) carteira.hidden = false;
     if (lista) {
       lista.replaceChildren();
-      if (!p.grupos.length) lista.append(el('span', 'fg53-perfil-grupo', 'Você ainda não tem Golds em nenhum grupo'));
-      // Carteira: 5 primeiros + "Ver mais (N)" que expande o resto.
+      // v4: carteira como LISTA de linhas (nome com ellipsis + 💎 valor
+      // alinhado à direita), não mais chips apertados numa linha de stats.
+      if (!p.grupos.length) lista.append(el('div', 'fg53-perfil-linha-vazia', 'Você ainda não tem Golds em nenhum grupo'));
       const divisao = PERFIL
         ? PERFIL.dividirCarteira(p.grupos, PERFIL.GRUPOS_CARTEIRA_VISIVEIS, perfilGruposExpandido)
         : { visiveis: p.grupos, restantes: 0, mostrarVerMais: false };
       for (const g of divisao.visiveis) {
         const nome = g.nome || ('Grupo ' + String(g.grupoId).split('@')[0]);
-        const chip = document.createElement('span');
-        chip.className = 'fg53-perfil-grupo';
         const catalogo = PERFIL ? PERFIL.resolverLinkCatalogo(g.grupoId, publicGroups) : null;
-        if (catalogo && window.FabiGruposPublic?.detailUrl) {
-          const a = document.createElement('a');
-          a.className = 'fg53-perfil-grupo';
-          a.href = window.FabiGruposPublic.detailUrl(catalogo.id);
-          a.textContent = nome + ' · ';
-          const b = document.createElement('b');
-          b.textContent = '💎 ' + niceInt(g.golds);
-          a.append(b);
-          lista.append(a);
-        } else {
-          chip.textContent = nome + ' · ';
-          const b = document.createElement('b');
-          b.textContent = '💎 ' + niceInt(g.golds);
-          chip.append(b);
-          lista.append(chip);
-        }
+        const linha = (catalogo && window.FabiGruposPublic?.detailUrl)
+          ? document.createElement('a') : document.createElement('div');
+        linha.className = 'fg53-perfil-linha';
+        if (linha.tagName === 'A') linha.href = window.FabiGruposPublic.detailUrl(catalogo.id);
+        const nomeEl = document.createElement('span');
+        nomeEl.className = 'fg53-perfil-linha-nome';
+        nomeEl.textContent = nome;
+        const valor = document.createElement('b');
+        valor.textContent = '💎 ' + niceInt(g.golds);
+        linha.append(nomeEl, valor);
+        lista.append(linha);
       }
       if (divisao.mostrarVerMais) {
         const mais = el('button', 'fg53-perfil-ver-mais', 'Ver mais (' + divisao.restantes + ')');
@@ -990,7 +996,11 @@
       const data = await r.json().catch(() => ({}));
       const u = data && data.success && data.user;
       if (!u) return;
-      const url = PERFIL.resolverAvatar({ avatar: u.avatar || u.foto || u.fotoPerfil }, {}, resolverFotoRelativa);
+      // v4: passa o objeto inteiro — resolverAvatar tenta avatar, foto e
+      // fotoPerfil em ordem. Antes, o primeiro truthy de
+      // u.avatar||u.foto||u.fotoPerfil podia ser um '/flogo.jpg' e bloquear
+      // o fotoPerfil válido (mesmo detalhe do v51AvatarHTML).
+      const url = PERFIL.resolverAvatar(u, {}, resolverFotoRelativa);
       if (!url) return;
       gravarAvatarSessao(url);
       if (perfilDados) { perfilDados.avatar = url; renderPerfil(); }
@@ -1104,8 +1114,10 @@
   }
   async function carregarMeuPerfil() {
     if (!PERFIL) {
-      const nota = $('perfilNota');
-      if (nota) nota.textContent = 'O Meu Perfil não carregou (arquivo de apoio indisponível). Recarregue a página.';
+      // v4: #perfilNota foi removido (repetia os cartões); o erro vai para
+      // o subtítulo do modal, que é visível.
+      const sub = $('perfilSub');
+      if (sub) sub.textContent = 'O Meu Perfil não carregou (arquivo de apoio indisponível). Recarregue a página.';
       return;
     }
     if (perfilCarregando) return;
@@ -1145,7 +1157,7 @@
         posDia = PERFIL.posicaoTop10PorNome(sessao.nome || sessao.id || '', (window.__fabiTopPessoas && window.__fabiTopPessoas.pessoas) || null);
       }
       perfilDados = PERFIL.normalizarPerfil({
-        nome: sessao.nome || sessao.id, numero, avatar: sessao.avatar || sessao.foto,
+        nome: sessao.nome || sessao.id, numero, avatar: sessao.avatar || sessao.foto || sessao.fotoPerfil,
         goldsTotal: total, grupos, posicaoDia: posDia, posicaoGeral: null
       }, sessao, resolverFotoRelativa);
       perfilFonte = 'fallback';
@@ -1153,8 +1165,8 @@
       renderPerfil();
       atualizarFotoDaConta();
     } catch (_) {
-      const nota = $('perfilNota');
-      if (nota) nota.textContent = 'Não foi possível carregar seu perfil agora. Toque em Atualizar para tentar de novo.';
+      const sub = $('perfilSub');
+      if (sub) sub.textContent = 'Não foi possível carregar seu perfil agora. Toque em Atualizar para tentar de novo.';
     } finally { perfilCarregando = false; }
   }
 
