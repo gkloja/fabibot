@@ -2286,6 +2286,24 @@ body[data-fabi-plan="free"] #fb61FreeWalletActions{margin:16px 0}
   background: linear-gradient(135deg, #ef4444, #dc2626) !important;
   color: #fff !important;
 }
+.fb-btn-reconectar{
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  color: #fff !important;
+}
+/* Lote Reconectar + vídeo (2026-12-11): cartão de sucesso pós-conexão */
+.fb61-sucesso-conexao{
+  background: linear-gradient(135deg,#ecfdf5,#d1fae5);
+  border: 1px solid #6ee7b7;
+  border-radius: 16px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  color: #064e3b;
+}
+.fb61-sucesso-conexao h5{ font-weight: 800; margin: 0 0 4px; }
+.fb61-sucesso-conexao p{ margin: 0 0 12px; font-size: 14px; }
+.fb61-sucesso-video{ position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; background: #064e3b; margin-bottom: 12px; }
+.fb61-sucesso-video iframe{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+.fb61-sucesso-fechar{ float: right; border: 0; background: transparent; color: #065f46; font-size: 18px; line-height: 1; padding: 4px 8px; cursor: pointer; }
 /* Fabi Privado: identidade visual própria, para não confundir com a Fabi Pro */
 .fb-badge-privado{
   background: linear-gradient(135deg, #6d28d9, #0891b2) !important;
@@ -2623,7 +2641,7 @@ try{if(sessionStorage.getItem('fabi-notify-fechado')==='1'){var nc=document.getE
                             <li>Volte aqui, localize o número na lista e clique em <strong>Verificar</strong></li>
                             <li>Pronto — a sessão conecta automaticamente</li>
                         </ol>
-                        <a class="fb-video-link" href="#fb23VideoTitle" onclick="return fabi23AbrirVideoTutorial(event)">
+                        <a class="fb-video-link" href="#fb25HelpTitle" onclick="return fabi23AbrirVideoTutorial(event)">
                             <i class="fab fa-youtube text-danger"></i> Tutorial em vídeo (30s)
                         </a>
                     </div>
@@ -2632,7 +2650,7 @@ try{if(sessionStorage.getItem('fabi-notify-fechado')==='1'){var nc=document.getE
                         <ul class="text-muted">
                             <li>Cada código expira em cerca de 1 minuto</li>
                             <li>Se cancelar o pareamento, a sessão <strong>não será recriada automaticamente</strong></li>
-                            <li>Caso desconecte sozinho: delete a sessão e conecte de novo</li>
+                            <li>Caso desconecte sozinho: use o botão <strong>Reconectar</strong> no cartão da sessão para gerar um código novo</li>
                             <li>Suporte humano: <a class="fb-contact-pill" href="https://wa.me/5521989047220" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> +55 21 98904-7220</a></li>
                         </ul>
                     </div>
@@ -2804,7 +2822,23 @@ try{if(sessionStorage.getItem('fabi-notify-fechado')==='1'){var nc=document.getE
             <strong>Seu plano não transforma uma sessão Free automaticamente.</strong>
             Para liberar os recursos Pro neste WhatsApp, clique em <strong>“Transformar em Pro”</strong> no cartão da Fabi Free abaixo. O número continua conectado: não é necessário parear novamente. A conversão usa uma sessão disponível do plano.
         </div>
-        
+
+        <!-- Lote Reconectar + vídeo (2026-12-11): cartão de sucesso pós-conexão.
+             Começa oculto; aparece quando uma sessão vira ONLINE (ver
+             fabiMostrarSucessoConexao). O vídeo só carrega ao aparecer. -->
+        <div id="fabiSucessoConexao" class="fb61-sucesso-conexao" hidden>
+            <button type="button" class="fb61-sucesso-fechar" onclick="fabiFecharSucessoConexao()" aria-label="Fechar">✕</button>
+            <h5>🎉 Fabi conectada!</h5>
+            <p>Sua sessão <strong id="fabiSucessoSessao"></strong> está online. Agora configure seu grupo para a Fabi trabalhar nele — assista ao tutorial:</p>
+            <div class="fb61-sucesso-video">
+                <iframe id="fabiSucessoVideo" data-fabi-yt="5UsyLmYi9jQ" title="Como configurar grupos e recursos da Fabi" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="index.html?configurar" class="btn btn-success"><i class="fas fa-sliders-h"></i> Configurar meu grupo</a>
+                <a href="https://www.youtube.com/watch?v=5UsyLmYi9jQ" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success"><i class="fab fa-youtube"></i> Assistir no YouTube</a>
+            </div>
+        </div>
+
         <div id="listaSessoes">
             <div class="empty-state text-center py-4">
                 <span class="loading"></span>
@@ -2974,7 +3008,7 @@ try{if(sessionStorage.getItem('fabi-notify-fechado')==='1'){var nc=document.getE
                             Entre <strong>manualmente</strong> no WhatsApp e cole o código.
                             Não espere a notificação — em muitos celulares ela não aparece.
                         </p>
-                        <a class="fb-video-link" href="#fb23VideoTitle" onclick="return fabi23AbrirVideoTutorial(event)">
+                        <a class="fb-video-link" href="#fb25HelpTitle" onclick="return fabi23AbrirVideoTutorial(event)">
                             <i class="fab fa-youtube text-danger"></i> Ver como fazer no vídeo
                         </a>
                     </div>
@@ -3032,16 +3066,19 @@ try{if(sessionStorage.getItem('fabi-notify-fechado')==='1'){var nc=document.getE
                         <strong>🚀 Atualização:</strong> Se a notificação pedindo o código <strong>não chegar</strong>,
                         entre <strong>manualmente</strong> no WhatsApp e cole o código!
                     </p>
-                    <a class="fb-video-link" href="#fb23VideoTitle" onclick="return fabi23AbrirVideoTutorial(event)">
+                    <a class="fb-video-link" href="#fb25HelpTitle" onclick="return fabi23AbrirVideoTutorial(event)">
                         <i class="fab fa-youtube text-danger"></i> Assistir tutorial rápido
                     </a>
                 </div>
 
                 <div class="alert alert-info small" id="timerAlerta">
-                    <i class="fas fa-clock me-1"></i> Código expira em <span id="timerContador">70</span> segundos
+                    <i class="fas fa-clock me-1"></i> Código expira em <span id="timerContador">60</span> segundos
                 </div>
 
                 <div class="d-flex gap-2 justify-content-center flex-wrap mb-3">
+                    <button class="btn btn-outline-success" id="btnGerarOutroCodigo" onclick="fabiGerarOutroCodigoImediato()" hidden>
+                        <i class="fas fa-redo me-2"></i> Gerar outro código
+                    </button>
                     <button class="btn btn-success" onclick="copiarCodigoImediato()">
                         <i class="fas fa-copy me-2"></i> Copiar Código
                     </button>
@@ -3061,6 +3098,30 @@ try{if(sessionStorage.getItem('fabi-notify-fechado')==='1'){var nc=document.getE
                     <a class="btn-wa-support" href="https://wa.me/5521989047220?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20o%20c%C3%B3digo%20da%20Fabi%20Bot" target="_blank" rel="noopener">
                         <i class="fab fa-whatsapp"></i> Falar no WhatsApp
                     </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal Reconectar (lote 2026-12-11): confirmação antes de gerar um código novo.
+     O botão só aparece em cartões de sessão OFFLINE. -->
+<div class="modal fade" id="reconectarModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content fb-code-modal">
+            <div class="modal-header" style="background: linear-gradient(135deg, #10b981, #059669);">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-plug fa-lg text-white"></i>
+                    <h5 class="modal-title text-white">Reconectar sessão</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center p-4">
+                <p class="mb-2">Vamos gerar um <strong>código novo</strong> para a sessão <strong id="reconectarSessaoNome"></strong>.</p>
+                <p class="mb-3">Você já está com o <strong>WhatsApp aberto</strong> e pronta para digitar o código? Ele expira em <strong>cerca de 1 minuto</strong>.</p>
+                <p class="text-muted small mb-3">O número e o plano continuam os mesmos — nada é apagado da sua conta.</p>
+                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Agora não</button>
+                    <button type="button" class="btn btn-success" id="reconectarConfirmarBtn" onclick="fabiConfirmarReconectar()"><i class="fas fa-plug me-2"></i> Sim, gerar novo código</button>
                 </div>
             </div>
         </div>
@@ -3986,6 +4047,7 @@ function renderizarListaSessoes(sessoes) {
                           <button class="btn btn-sm fb-btn-verificar mb-1" onclick="verificarSessao('${name}')">
                               <i class="fas fa-sync-alt"></i> Verificar
                           </button>
+                          ${!isActive ? `<button class="btn btn-sm fb-btn-reconectar mb-1" onclick="fabiAbrirReconectar('${name}')" title="Gerar um código novo para esta sessão, sem apagar nada"><i class="fas fa-plug"></i> Reconectar</button>` : ''}
                           <a href="index.html?configurar" class="btn btn-sm fb-btn-configurar mb-1" title="Configurar grupos desta sessão">
                               <i class="fas fa-sliders-h"></i> Configurar
                           </a>
@@ -4173,6 +4235,7 @@ function atualizarSessao(sessionName) {
                 card.find('small:first').html(`<i class="fas fa-info-circle"></i> ${data.status.message || ''}`);
                 card.find('.update-time').text('agora mesmo');
                 // ONLINE se isActive (socket vivo); senão OFFLINE — não confia só no texto do status
+                var eraOnline = card.find('h6 .badge.bg-success').length > 0;
                 var stU = String((data.status && data.status.status) || data.status || '').toLowerCase();
                 var onlineU = data.isActive === true;
                 if (data.isActive == null) {
@@ -4187,6 +4250,12 @@ function atualizarSessao(sessionName) {
                     card.find('h6').append(' <span class="badge bg-success ms-2">ONLINE</span>');
                 } else {
                     card.find('h6').append(' <span class="badge bg-secondary ms-2">OFFLINE</span>');
+                }
+                // Virou ONLINE agora: mostra o cartão de sucesso com o vídeo
+                // de configurar (lote 2026-12-11). Só na transição, para o
+                // cartão não reaparecer a cada Verificar.
+                if (onlineU && !eraOnline && typeof fabiMostrarSucessoConexao === 'function') {
+                    fabiMostrarSucessoConexao(sessionName);
                 }
                 // mensagem de status
                 var msgEl = card.find('p.mb-1.mt-2.small, p.small').first();
@@ -4221,7 +4290,13 @@ function atualizarTodasEstatisticas() {
 }
 // Variáveis para o timer do código imediato
 let codigoImediatoTimer = null;
-let codigoImediatoSegundos = 70;
+// Prazo real do código de pareamento: ~60 s, imposto pelo WhatsApp.
+// O bot só mantém o socket de pareamento vivo por 70 s, e o `expiresAt`
+// de +10 min gravado no pairing-code.json não é validado por nada. O
+// timer do modal contava 300 s (5x o prazo real) e a variável
+// codigoImediatoSegundos (70) estava morta — ambos corrigidos/removidos
+// no lote 2026-12-11. Ver fabiCodigoContagemClasse() (função pura).
+const FABI_CODIGO_PRAZO_SEGUNDOS = 60;
 let windowCodigoAtualImediato = '';
 let windowSessaoAtualImediato = '';
 
@@ -4481,13 +4556,13 @@ async function buscarMostrarCodigoImediato(sessionName) {
           mostrarCodigoImediato(data.pairing.code,sessionName); const btn=$('#btnCriarSessao'); btn.prop('disabled',false).text(fabi57Modo()==='free'?'Criar Fabi Free grátis':fabi57Modo()==='private'?'Conectar no Modo Privado':'Criar sessão Pro'); return;
         }
         if(data&&['connected','open'].includes(String(data.status||'').toLowerCase())){
-          toastr.success('A sessão já está conectada!'); const btn=$('#btnCriarSessao'); btn.prop('disabled',false).text(fabi57Modo()==='free'?'Criar Fabi Free grátis':fabi57Modo()==='private'?'Conectar no Modo Privado':'Criar sessão Pro'); return;
+          toastr.success('A sessão já está conectada!'); if(typeof fabiMostrarSucessoConexao==='function')fabiMostrarSucessoConexao(sessionName); const btn=$('#btnCriarSessao'); btn.prop('disabled',false).text(fabi57Modo()==='free'?'Criar Fabi Free grátis':fabi57Modo()==='private'?'Conectar no Modo Privado':'Criar sessão Pro'); return;
         }
       }catch(e){ if(tentativa===maxTentativas-1) console.warn('Status pareamento:',e.message||e); }
       await new Promise(r=>setTimeout(r,2000));
     }
     if(!pollingAtivo()) return;
-    toastr.warning('Não recebemos o código a tempo. Confira o status da sessão e use Verificar para tentar novamente.','Atenção');
+    toastr.warning('Não recebemos o código a tempo. Se a sessão travou, use o botão Reconectar no cartão dela para gerar um código novo.','Atenção');
     const btn=$('#btnCriarSessao'); btn.prop('disabled',false).text(fabi57Modo()==='free'?'Criar Fabi Free grátis':fabi57Modo()==='private'?'Conectar no Modo Privado':'Criar sessão Pro');
 }
 
@@ -4506,8 +4581,8 @@ function mostrarCodigoImediato(codigo, sessaoNome) {
         modalCodigoAberto.hide();
     }
     
-    // Reseta os segundos
-    let segundosRestantes = 300; // AUMENTEI PARA 5 MINUTOS
+    // Reseta os segundos (prazo real do WhatsApp: ~60 s)
+    let segundosRestantes = FABI_CODIGO_PRAZO_SEGUNDOS;
     
     // Atualiza os elementos do modal
     document.getElementById('codigoImediatoNumero').textContent = codigo;
@@ -4529,6 +4604,14 @@ function mostrarCodigoImediato(codigo, sessaoNome) {
     if (copyBtn) {
         copyBtn.disabled = false;
         copyBtn.innerHTML = '<i class="fas fa-copy me-2"></i> Copiar Código';
+    }
+
+    // Esconde o "Gerar outro código" (só aparece quando o código expira)
+    const btnOutroCodigo = document.getElementById('btnGerarOutroCodigo');
+    if (btnOutroCodigo) {
+        btnOutroCodigo.hidden = true;
+        btnOutroCodigo.disabled = false;
+        btnOutroCodigo.innerHTML = '<i class="fas fa-redo me-2"></i> Gerar outro código';
     }
     
     // Inicia o timer regressivo (apenas visual, não fecha o modal)
@@ -4555,8 +4638,11 @@ function mostrarCodigoImediato(codigo, sessaoNome) {
             if (alertElement) {
                 alertElement.classList.remove('alert-info', 'alert-warning', 'alert-danger');
                 alertElement.classList.add('alert-secondary');
-                alertElement.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Código expirado! Feche e gere um novo código clicando em "Verificar" na sessão.';
+                alertElement.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> Código expirado! Toque em "Gerar outro código" abaixo. Se nenhum código novo aparecer, a sessão travou — feche aqui e use "Reconectar" no cartão da sessão.';
             }
+            // Mostra o botão para gerar outro código sem sair do modal
+            var btnOutro = document.getElementById('btnGerarOutroCodigo');
+            if (btnOutro) btnOutro.hidden = false;
             // Desabilita o botão de copiar mas NÃO FECHA O MODAL
             if (copyBtn) {
                 copyBtn.disabled = true;
@@ -4650,6 +4736,106 @@ function copiarCodigoImediato() {
             toastr.error('Erro ao copiar código', 'Erro');
         });
     }
+}
+
+// ========== RECONECTAR + VÍDEO DE CONFIGURAÇÃO (lote 2026-12-11) ==========
+// Lógica pura do Reconectar (sem DOM nem rede — testada em
+// testes/test-reconectar.cjs, extraída deste arquivo).
+function fabiReconectarPode(sessao) {
+    if (!sessao) return { permitido: false, motivo: 'sessao-invalida' };
+    if (sessao.isActive === true) return { permitido: false, motivo: 'online' };
+    return { permitido: true, motivo: 'offline' };
+}
+function fabiReconectarMensagemErro(resp) {
+    var status = Number(resp && resp.status) || 0;
+    var code = String((resp && resp.code) || '');
+    if (status === 404 || code === 'SESSAO_NAO_ENCONTRADA') return 'Este recurso ainda não chegou ao bot — por enquanto, delete a sessão e crie de novo com o mesmo número.';
+    if (status === 409 && code === 'SESSAO_ONLINE') return 'A sessão já está online. Use Verificar.';
+    if (status === 409 && code === 'FREE_FULL') return 'As vagas da Fabi Free estão esgotadas no momento. Tente novamente mais tarde.';
+    if (status === 401) return 'Sua sessão de login expirou. Entre novamente para continuar.';
+    if (status === 403) return 'Você não tem permissão para reconectar esta sessão.';
+    return 'Não foi possível reconectar agora. Tente novamente em instantes.';
+}
+function fabiCodigoContagemClasse(segundos) {
+    if (segundos <= 0) return 'expirado';
+    if (segundos <= 10) return 'danger';
+    if (segundos <= 30) return 'warning';
+    return 'info';
+}
+function fabiSucessoDeveMostrar(eraOnline, estaOnline) {
+    return eraOnline !== true && estaOnline === true;
+}
+
+// --- Reconectar: diálogo + chamada ao endpoint novo ---
+let fabiReconectarSessaoAtual = '';
+function fabiAbrirReconectar(sessaoNome) {
+    fabiReconectarSessaoAtual = String(sessaoNome || '');
+    var nomeEl = document.getElementById('reconectarSessaoNome');
+    if (nomeEl) nomeEl.textContent = fabiReconectarSessaoAtual;
+    var btn = document.getElementById('reconectarConfirmarBtn');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-plug me-2"></i> Sim, gerar novo código'; }
+    fabiOpenModalById('reconectarModal');
+}
+async function fabiConfirmarReconectar() {
+    var sessao = fabiReconectarSessaoAtual || '';
+    if (!sessao) return;
+    var btn = document.getElementById('reconectarConfirmarBtn');
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="loading"></span> Gerando código...'; }
+    try {
+        const resp = await fetch(apiUrl(withAuth('/api/sessoes/' + encodeURIComponent(sessao) + '/reconectar')), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify((typeof authBodyFields === 'function' ? authBodyFields() : {}))
+        });
+        const data = await resp.json().catch(function() { return {}; });
+        fabiHideModalById('reconectarModal');
+        if (resp.ok && data && data.success) {
+            toastr.success('Sessão recriada. Gerando o novo código...', 'Reconectando');
+            buscarMostrarCodigoImediato(sessao);
+            setTimeout(function() { try { if (typeof carregarSessoes === 'function') carregarSessoes(); } catch (e) {} }, 2500);
+            return;
+        }
+        // 404 = bot ainda sem o endpoint: mensagem honesta, sem fingir sucesso.
+        toastr.warning(fabiReconectarMensagemErro({ status: resp.status, code: data && data.code }), 'Reconectar');
+    } catch (e) {
+        fabiHideModalById('reconectarModal');
+        toastr.error('Erro de conexão ao reconectar. Tente novamente.', 'Erro');
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-plug me-2"></i> Sim, gerar novo código'; }
+    }
+}
+// "Gerar outro código" no modal de código expirado: tenta o ciclo normal
+// (Verificar + polling). Se a sessão estiver travada, o polling não traz
+// código e o aviso orienta a usar Reconectar no cartão da sessão.
+async function fabiGerarOutroCodigoImediato() {
+    var sessao = windowSessaoAtualImediato || '';
+    if (!sessao) return;
+    var btnOutro = document.getElementById('btnGerarOutroCodigo');
+    if (btnOutro) { btnOutro.disabled = true; btnOutro.innerHTML = '<span class="loading"></span> Gerando...'; }
+    try {
+        await fetch(apiUrl('/api/sessoes/' + encodeURIComponent(sessao) + '/verificar'), { method: 'POST' });
+    } catch (e) {}
+    if (modalCodigoAberto) { try { modalCodigoAberto.hide(); } catch (e) {} }
+    buscarMostrarCodigoImediato(sessao);
+}
+
+// --- Cartão de sucesso pós-conexão + vídeo de configurar ---
+// O iframe só recebe o src ao aparecer (não carrega o YouTube à toa).
+function fabiMostrarSucessoConexao(sessaoNome) {
+    var card = document.getElementById('fabiSucessoConexao');
+    if (!card) return;
+    var nomeEl = document.getElementById('fabiSucessoSessao');
+    if (nomeEl) nomeEl.textContent = String(sessaoNome || '');
+    var frame = document.getElementById('fabiSucessoVideo');
+    if (frame && !frame.getAttribute('src')) {
+        frame.setAttribute('src', 'https://www.youtube.com/embed/5UsyLmYi9jQ');
+    }
+    card.hidden = false;
+    try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+function fabiFecharSucessoConexao() {
+    var card = document.getElementById('fabiSucessoConexao');
+    if (card) card.hidden = true;
 }
 
 // ========== FUNÇÕES DE CARTEIRA E PLANOS (SEM VERIFICAÇÃO ATIVA) ==========

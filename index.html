@@ -8513,6 +8513,17 @@ body.light-mode .close-user-modal:hover { background: #d1d5db; }
         <div class="fz-cfg-form-card">
             <h3><i class="fas fa-sliders"></i> Configurações Gerais do Grupo</h3>
             <p class="fz-cfg-hint">Selecione um grupo abaixo e ative ou desative os recursos da Fabi Bot para ele.</p>
+
+            <!-- Vídeo: como configurar (lote 2026-12-11). O iframe só recebe
+                 o src quando a seção é aberta (ver fabiCarregarVideoConfigurar). -->
+            <div class="fz-cfg-video" style="margin:16px 0 20px;padding:16px;border-radius:14px;border:1px solid rgba(139,92,246,.35);background:linear-gradient(145deg,rgba(139,92,246,.10),rgba(15,23,42,.45));">
+                <h4 style="margin:0 0 6px;font-size:15px;"><i class="fab fa-youtube" style="color:#ff0000"></i> Prefere ver como configurar?</h4>
+                <p class="fz-cfg-hint" style="margin-bottom:12px;">Assista ao tutorial "Configurar a Fabi Bot" e ative proteções, boas-vindas e anti-link no seu grupo.</p>
+                <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#000;">
+                    <iframe id="fzCfgVideoFrame" data-fabi-yt="5UsyLmYi9jQ" title="Como configurar grupos e recursos da Fabi" loading="lazy" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <p style="margin:10px 0 0;font-size:12.5px;"><a href="https://www.youtube.com/watch?v=5UsyLmYi9jQ" target="_blank" rel="noopener noreferrer">▶ Assistir no YouTube</a></p>
+            </div>
             <div class="fz30-grupo-acesso" id="fz30AcessoGrupo" hidden aria-live="polite">
                 <div class="fz30-grupo-selecionado">
                     <span class="fz30-icon"><i class="fas fa-sliders"></i></span>
@@ -20705,6 +20716,7 @@ function mudarSecao(section, options = {}) {
         case 'configurar':
             if (configurarContainer) {
                 configurarContainer.style.display = 'block';
+                if (typeof fabiCarregarVideoConfigurar === 'function') fabiCarregarVideoConfigurar();
                 if (!currentUser) {
                     if (fz30GrupoDaUrl() && typeof Swal !== 'undefined') {
                       Swal.fire({
@@ -20785,6 +20797,15 @@ case 'comandos':
     }
     
     window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Lote Reconectar + vídeo (2026-12-11): carrega o tutorial de configurar
+// só quando a seção é aberta (o iframe nasce sem src para não pesar a home).
+function fabiCarregarVideoConfigurar() {
+    var frame = document.getElementById('fzCfgVideoFrame');
+    if (frame && !frame.getAttribute('src')) {
+        frame.setAttribute('src', 'https://www.youtube.com/embed/5UsyLmYi9jQ');
+    }
 }
 
 // ==================== GERAR IMAGEM COM IA ====================
