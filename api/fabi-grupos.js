@@ -14,14 +14,44 @@ module.exports=async function handler(req,res){
   const rewriteValue=url.searchParams.get('endpoint');
   const tail=rewriteValue!==null?'/'+rewriteValue.replace(/^\/+/, ''):url.pathname.replace(/^\/api\/fabi-grupos/,'');
   url.searchParams.delete('endpoint');
-  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?)$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
+  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?|meu-perfil|comprar-golds-site|verificar-pagamento\/[A-Za-z0-9_-]+|grupos-usuario-comprar\/[0-9]+|check-user-golds|golds\/wallet\/[A-Za-z0-9@._%-]+|game\/(?:tigrinho|transfer(?:\/preview)?|me))$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
   if(tail==='/boost/pix'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   if(tail.startsWith('/boost/status/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
   // Pódio/rankings existentes no index.html; nenhuma outra origem ou caminho arbitrário.
   if((tail==='/podium'||tail==='/live-ranking'||tail==='/resumo-semana'||tail==='/top-pessoas')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
-  const fixedRankPath=tail==='/podium'?'/api/top3-medalhistas':tail==='/live-ranking'?'/api/ranking-live':tail==='/resumo-semana'?'/resumo-semana.json':tail==='/top-pessoas'?'/api/top-pessoas':null;
+  // Lote Meu Perfil + Golds (v20): só os endpoints que o /grupos chama.
+  if(tail==='/meu-perfil'&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
+  if(tail==='/comprar-golds-site'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
+  if(tail.startsWith('/verificar-pagamento/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
+  if(tail.startsWith('/grupos-usuario-comprar/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
+  if(tail==='/check-user-golds'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
+  if(tail.startsWith('/golds/wallet/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
+  if(tail.startsWith('/game/')&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
+  // Caminhos fixos no bot. Os endpoints do jogo vivem em /cliente06/game/*
+  // no bot (mesmo caminho que o golds.html antigo usava via worker); o
+  // front chama o atalho /game/* pelo proxy.
+  const FIXED={
+    '/podium':'/api/top3-medalhistas',
+    '/live-ranking':'/api/ranking-live',
+    '/resumo-semana':'/resumo-semana.json',
+    '/top-pessoas':'/api/top-pessoas',
+    '/meu-perfil':'/api/grupos/meu-perfil',
+    '/comprar-golds-site':'/comprar-golds-site',
+    '/check-user-golds':'/api/check-user-golds',
+    '/game/tigrinho':'/cliente06/game/tigrinho',
+    '/game/transfer/preview':'/cliente06/game/transfer/preview',
+    '/game/transfer':'/cliente06/game/transfer',
+    '/game/me':'/cliente06/game/me'
+  };
+  let fixedRankPath=FIXED[tail]||null;
+  if(!fixedRankPath&&tail.startsWith('/verificar-pagamento/'))fixedRankPath='/verificar-pagamento/'+tail.split('/')[2];
+  if(!fixedRankPath&&tail.startsWith('/grupos-usuario-comprar/'))fixedRankPath='/grupos-usuario-comprar/'+tail.split('/')[2];
+  if(!fixedRankPath&&tail.startsWith('/golds/wallet/')){try{fixedRankPath='/api/golds/wallet/'+decodeURIComponent(tail.slice('/golds/wallet/'.length))}catch{fixedRankPath='/api/golds/wallet/'+tail.slice('/golds/wallet/'.length)}}
   const upstream=new URL((fixedRankPath||'/api/fabi-grupos'+tail)+(fixedRankPath?'':url.search),origin);
   const headers={'accept':'application/json'};
+  // O token de grupo só é repassado ao endpoint autenticado do Meu Perfil;
+  // nenhum outro endpoint do lote o recebe.
+  if(tail==='/meu-perfil'){const t=String(req.headers['x-fabi-grupo-token']||'');if(t)headers['x-fabi-grupo-token']=t;}
   let body;
   if(method==='POST'){
     body=typeof req.body==='string'?req.body:JSON.stringify(req.body||{});

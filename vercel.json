@@ -93,7 +93,12 @@
     },
     {
       "source": "/golds.html",
-      "destination": "/golds",
+      "destination": "/grupos",
+      "permanent": true
+    },
+    {
+      "source": "/golds",
+      "destination": "/grupos",
       "permanent": true
     },
     {
@@ -153,7 +158,7 @@
     },
     {
       "source": "/golds/",
-      "destination": "/golds",
+      "destination": "/grupos",
       "permanent": true
     },
     {
@@ -243,12 +248,12 @@
     },
     {
       "source": "/golds (13).html",
-      "destination": "/golds",
+      "destination": "/grupos",
       "permanent": true
     },
     {
       "source": "/golds (13)",
-      "destination": "/golds",
+      "destination": "/grupos",
       "permanent": true
     },
     {
@@ -363,10 +368,6 @@
     {
       "source": "/comandos",
       "destination": "/comandos.html"
-    },
-    {
-      "source": "/golds",
-      "destination": "/golds.html"
     },
     {
       "source": "/melhor-bot-whatsapp",

@@ -700,11 +700,641 @@
     // Só devolve o scroll se o modal Top 10 também estiver fechado.
     if (!$('modalTop10') || $('modalTop10').hidden) document.body.style.overflow = '';
   }
+
+  /* ---------- Meu Perfil + Golds (lote v20) ---------- */
+  // Contrato com a frente BOT:
+  //   GET /api/grupos/meu-perfil (via proxy /api/fabi-grupos/meu-perfil),
+  //   header x-fabi-grupo-token, resposta {ok, nome, numero, avatar,
+  //   goldsTotal, grupos:[{grupoId, nome, golds}], posicaoDia, posicaoGeral}.
+  // Enquanto o bot não tiver o endpoint, degrada para os endpoints
+  // públicos existentes (wallet + check-user-golds + Top 10 por nome) e
+  // NUNCA mostra posição inventada.
+  // Identidade: Conta Fabi (v51Session/v51ContaNumero, já existentes no
+  // v51). fabi_session.golds é snapshot do login — nunca é usado como saldo.
+  const PERFIL = window.FabiPerfilPuro || null;
+  let perfilDados = null;
+  let perfilFonte = null; // 'meu-perfil' | 'fallback'
+  let perfilCarregando = false;
+  let destinosCompraCache = null;
+  let credsJogo = null; // {username, password} — SÓ em memória, nunca salvo.
+  let compraPollTimer = null;
+  let compraTxId = null;
+
+  function perfilSessao() {
+    try { if (typeof v51Session === 'function') { const s = v51Session(); if (s) return s; } } catch (_) {}
+    try {
+      const raw = localStorage.getItem('fabi_session') || localStorage.getItem('neconecta_user_session');
+      const s = raw ? JSON.parse(raw) : null;
+      if (s && s.logado !== false && (s.nome || s.id || s.numero)) return s;
+    } catch (_) {}
+    return null;
+  }
+  function perfilNumero() {
+    try { if (typeof v51ContaNumero === 'function') { const n = v51ContaNumero(); if (n) return n; } } catch (_) {}
+    const s = perfilSessao();
+    return s ? String(s.numero || '').replace(/\D/g, '') : '';
+  }
+  async function perfilToken() {
+    try { if (typeof v51AssegurarToken === 'function') await v51AssegurarToken(); } catch (_) {}
+    try { return sessionStorage.getItem('fabi_group_token') || ''; } catch (_) { return ''; }
+  }
+  async function perfilFetch(path, opts) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 25000);
+    try {
+      const r = await fetch(API + path, { ...opts, signal: controller.signal });
+      const data = await r.json().catch(() => ({}));
+      return { ok: r.ok, status: r.status, data };
+    } finally { clearTimeout(timer); }
+  }
+  function abrirGoldsModal(id) {
+    const modal = $(id);
+    if (!modal) return;
+    if (modal.parentNode !== document.body && document.body.appendChild) document.body.appendChild(modal);
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function fecharGoldsModal(id) {
+    const modal = $(id);
+    if (!modal) return;
+    modal.hidden = true;
+    const outroAberto = ['modalTop10', 'modalPessoa', 'modalComprar', 'modalTransferir', 'modalTigrinho']
+      .some((mid) => mid !== id && $(mid) && !$(mid).hidden);
+    if (!outroAberto) document.body.style.overflow = '';
+    if (id === 'modalComprar') pararPollCompra();
+  }
+  function renderPerfilConvite() {
+    const stats = $('perfilStats');
+    if (stats) stats.hidden = true;
+    const sub = $('perfilSub');
+    if (sub) sub.textContent = 'Entre com sua conta Fabi para ver seu saldo vivo, sua colocação no ranking e jogar o Tigrinho.';
+    const cta = $('perfilCta');
+    if (cta) { cta.textContent = 'Ver meu perfil'; cta.href = '/login?redirect=/grupos'; cta.hidden = false; }
+    ['btnAbrirComprar', 'btnAbrirTransferir', 'btnAbrirTigrinho', 'btnAtualizarPerfil'].forEach((id) => { const b = $(id); if (b) b.hidden = true; });
+    const nota = $('perfilNota');
+    if (nota) nota.textContent = 'A vitrine abaixo continua igual para todo mundo — o perfil só aparece para você.';
+  }
+  function renderPerfil() {
+    const p = perfilDados;
+    if (!p) { renderPerfilConvite(); return; }
+    const avatar = $('perfilAvatar');
+    if (avatar) {
+      avatar.textContent = '';
+      const url = safeUrl(p.avatar);
+      if (url) {
+        const img = document.createElement('img');
+        img.src = url; img.alt = 'Foto de ' + (p.nome || 'você'); img.referrerPolicy = 'no-referrer';
+        img.onerror = () => { img.remove(); avatar.textContent = (p.nome || 'V')[0].toUpperCase(); };
+        avatar.append(img);
+      } else avatar.textContent = (p.nome || 'V')[0].toUpperCase();
+    }
+    const titulo = $('meuPerfilTitulo');
+    if (titulo) titulo.textContent = 'Olá, ' + (p.nome || 'você');
+    const sub = $('perfilSub');
+    if (sub) sub.textContent = 'Seus Golds ao vivo · ' + (perfilFonte === 'meu-perfil' ? 'perfil oficial da Fabi' : 'saldo consultado nos endpoints públicos');
+    const stats = $('perfilStats');
+    if (stats) stats.hidden = false;
+    const total = $('perfilGoldsTotal');
+    if (total) total.textContent = '💎 ' + niceInt(p.goldsTotal);
+    const fonte = $('perfilGoldsFonte');
+    if (fonte) fonte.textContent = perfilFonte === 'meu-perfil' ? 'saldo ao vivo' : 'saldo ao vivo (fallback)';
+    const dia = $('perfilPosDia');
+    if (dia) dia.textContent = p.posicaoDia ? '#' + p.posicaoDia : '—';
+    const geral = $('perfilPosGeral');
+    if (geral) geral.textContent = p.posicaoGeral ? '#' + p.posicaoGeral : '—';
+    const nota = $('perfilNota');
+    if (nota) {
+      const txtDia = PERFIL ? PERFIL.textoPosicaoDia(p.posicaoDia) : (p.posicaoDia ? 'Top 10 do dia · #' + p.posicaoDia : 'fora do Top 10 do dia');
+      nota.textContent = txtDia + (p.posicaoGeral ? ' · #' + p.posicaoGeral + ' no geral' : ' · posição geral indisponível no momento') + '.';
+    }
+    const lista = $('perfilGrupos');
+    if (lista) {
+      lista.replaceChildren();
+      if (!p.grupos.length) lista.append(el('span', 'fg53-perfil-grupo', 'Você ainda não tem Golds em nenhum grupo'));
+      for (const g of p.grupos) {
+        const nome = g.nome || ('Grupo ' + String(g.grupoId).split('@')[0]);
+        const chip = document.createElement('span');
+        chip.className = 'fg53-perfil-grupo';
+        const catalogo = PERFIL ? PERFIL.resolverLinkCatalogo(g.grupoId, publicGroups) : null;
+        if (catalogo && window.FabiGruposPublic?.detailUrl) {
+          const a = document.createElement('a');
+          a.className = 'fg53-perfil-grupo';
+          a.href = window.FabiGruposPublic.detailUrl(catalogo.id);
+          a.textContent = nome + ' · ';
+          const b = document.createElement('b');
+          b.textContent = '💎 ' + niceInt(g.golds);
+          a.append(b);
+          lista.append(a);
+        } else {
+          chip.textContent = nome + ' · ';
+          const b = document.createElement('b');
+          b.textContent = '💎 ' + niceInt(g.golds);
+          chip.append(b);
+          lista.append(chip);
+        }
+      }
+    }
+    const cta = $('perfilCta');
+    if (cta) cta.hidden = true;
+    ['btnAbrirComprar', 'btnAbrirTransferir', 'btnAbrirTigrinho', 'btnAtualizarPerfil'].forEach((id) => { const b = $(id); if (b) b.hidden = false; });
+  }
+  async function carregarSaldosPorGrupo(numero) {
+    // Lista de grupos com saldo vivo por grupo. Fonte: /grupos-usuario-
+    // comprar (grupoId do ledger) + /check-user-golds por grupo.
+    let base = [];
+    try {
+      const r = await perfilFetch('/grupos-usuario-comprar/' + encodeURIComponent(numero), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (r.ok && Array.isArray(r.data.grupos)) base = r.data.grupos;
+    } catch (_) {}
+    if (!base.length && Array.isArray(perfilDados?.grupos)) base = perfilDados.grupos;
+    const out = [];
+    for (const g of base.slice(0, 20)) {
+      const grupoId = String(g.grupoId || g.grupo || g.id || '');
+      if (!grupoId) continue;
+      let golds = null;
+      try {
+        const r = await perfilFetch('/check-user-golds', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, cache: 'no-store',
+          body: JSON.stringify({ userId: numero, userGroup: grupoId })
+        });
+        if (r.ok && r.data && r.data.success !== false && typeof r.data.golds === 'number') golds = r.data.golds;
+      } catch (_) {}
+      if (golds === null) golds = Number(g.goldsAtuais ?? g.golds ?? 0) || 0;
+      out.push({ grupoId, nome: String(g.nome || g.name || '').trim() || null, golds });
+    }
+    return out;
+  }
+  async function carregarMeuPerfil() {
+    if (!PERFIL) {
+      const nota = $('perfilNota');
+      if (nota) nota.textContent = 'O Meu Perfil não carregou (arquivo de apoio indisponível). Recarregue a página.';
+      return;
+    }
+    if (perfilCarregando) return;
+    const sessao = perfilSessao();
+    if (!sessao) { perfilDados = null; renderPerfilConvite(); return; }
+    perfilCarregando = true;
+    const sub = $('perfilSub');
+    if (sub) sub.textContent = 'Carregando seu saldo ao vivo…';
+    try {
+      // 1) Endpoint novo (frente BOT). 404/erro = bot ainda sem o endpoint.
+      const token = await perfilToken();
+      if (token) {
+        try {
+          const r = await perfilFetch('/meu-perfil', { headers: { Accept: 'application/json', 'x-fabi-grupo-token': token }, cache: 'no-store' });
+          if (r.ok && r.data && (r.data.goldsTotal !== undefined || Array.isArray(r.data.grupos))) {
+            perfilDados = PERFIL.normalizarPerfil(r.data, sessao);
+            perfilFonte = 'meu-perfil';
+            renderPerfil();
+            return;
+          }
+        } catch (_) { /* cai para o fallback */ }
+      }
+      // 2) Fallback com endpoints públicos existentes.
+      const numero = perfilNumero();
+      let total = null;
+      try {
+        const r = await perfilFetch('/golds/wallet/' + encodeURIComponent(numero), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+        if (r.ok) total = PERFIL.extrairTotalWallet(r.data);
+      } catch (_) {}
+      const grupos = await carregarSaldosPorGrupo(numero);
+      if (total === null) total = grupos.reduce((a, g) => a + (Number(g.golds) || 0), 0);
+      let posDia = PERFIL.posicaoTop10PorNome(sessao.nome || sessao.id || '', (window.__fabiTopPessoas && window.__fabiTopPessoas.pessoas) || null);
+      if (posDia === null && !(window.__fabiTopPessoas && window.__fabiTopPessoas.pessoas)) {
+        await carregarTopPessoas();
+        posDia = PERFIL.posicaoTop10PorNome(sessao.nome || sessao.id || '', (window.__fabiTopPessoas && window.__fabiTopPessoas.pessoas) || null);
+      }
+      perfilDados = PERFIL.normalizarPerfil({
+        nome: sessao.nome || sessao.id, numero, avatar: sessao.avatar || sessao.foto,
+        goldsTotal: total, grupos, posicaoDia: posDia, posicaoGeral: null
+      }, sessao);
+      perfilFonte = 'fallback';
+      renderPerfil();
+    } catch (_) {
+      const nota = $('perfilNota');
+      if (nota) nota.textContent = 'Não foi possível carregar seu perfil agora. Toque em Atualizar para tentar de novo.';
+    } finally { perfilCarregando = false; }
+  }
+
+  /* ----- Comprar Golds (PIX, R$ 1 = 1.000.000 Golds) ----- */
+  async function carregarDestinosCompra(numero) {
+    if (destinosCompraCache) return destinosCompraCache;
+    let lista = [];
+    try {
+      const r = await perfilFetch('/grupos-usuario-comprar/' + encodeURIComponent(numero), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (r.ok && Array.isArray(r.data.grupos)) lista = r.data.grupos.map((g) => ({ grupoId: String(g.grupoId || g.grupo || ''), nome: String(g.nome || '').trim() || null }));
+    } catch (_) {}
+    if (!lista.length && Array.isArray(perfilDados?.grupos)) lista = perfilDados.grupos.map((g) => ({ grupoId: g.grupoId, nome: g.nome }));
+    destinosCompraCache = lista.filter((g) => g.grupoId);
+    return destinosCompraCache;
+  }
+  function renderPacotes() {
+    const box = $('comprarPacotes');
+    if (!box || !PERFIL) return;
+    box.replaceChildren();
+    for (const p of PERFIL.pacotes()) {
+      const b = el('button', 'fg53-pacote');
+      b.type = 'button';
+      b.dataset.milhoes = String(p.milhoes);
+      b.append(el('strong', '', niceInt(p.golds) + ' Golds'), el('span', '', 'R$ ' + p.precoReais.toFixed(2).replace('.', ',')));
+      b.addEventListener('click', () => comprarPacote(p.milhoes, b));
+      box.append(b);
+    }
+  }
+  async function abrirComprar() {
+    if (!perfilSessao()) { location.href = '/login?redirect=/grupos'; return; }
+    const numero = perfilNumero();
+    const sel = $('comprarGrupo');
+    if (sel) {
+      sel.replaceChildren(el('option', '', 'Carregando seus grupos…'));
+      const destinos = await carregarDestinosCompra(numero);
+      sel.replaceChildren();
+      if (!destinos.length) sel.append(el('option', '', 'Não foi possível listar seus grupos'));
+      for (const d of destinos) {
+        const o = document.createElement('option');
+        o.value = d.grupoId;
+        o.textContent = (d.nome || ('Grupo ' + d.grupoId.split('@')[0]));
+        sel.append(o);
+      }
+      sel.disabled = !destinos.length;
+    }
+    const pix = $('comprarPix');
+    if (pix) pix.hidden = true;
+    renderPacotes();
+    abrirGoldsModal('modalComprar');
+  }
+  async function comprarPacote(milhoes, botao) {
+    const numero = perfilNumero();
+    const grupoId = $('comprarGrupo')?.value || '';
+    if (!grupoId) { const n = $('comprarNota'); if (n) n.textContent = 'Escolha o grupo que vai receber os Golds antes de comprar.'; return; }
+    document.querySelectorAll('#comprarPacotes .fg53-pacote').forEach((b) => b.classList.remove('is-selecionado'));
+    botao?.classList.add('is-selecionado');
+    const nota = $('comprarNota');
+    if (nota) nota.textContent = 'Gerando o PIX…';
+    try {
+      const r = await perfilFetch('/comprar-golds-site', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, cache: 'no-store',
+        body: JSON.stringify({ amount: milhoes * 1000000, userId: numero, grupoId, phoneNumber: numero })
+      });
+      if (!r.ok || !r.data || r.data.success === false) throw new Error((r.data && (r.data.error || r.data.message)) || ('HTTP ' + r.status));
+      compraTxId = String(r.data.transactionId || '');
+      const pix = $('comprarPix');
+      if (pix) pix.hidden = false;
+      const info = $('comprarPixInfo');
+      if (info) info.textContent = 'Pacote ' + niceInt(r.data.amount || milhoes * 1000000) + ' Golds · R$ ' + Number(r.data.price || milhoes).toFixed(2).replace('.', ',');
+      const qr = $('comprarQr');
+      const qrCode = String(r.data.qrCode || '');
+      if (qr) {
+        if (/^data:image\//i.test(qrCode) || /^https?:\/\//i.test(qrCode)) { qr.src = qrCode; qr.hidden = false; }
+        else qr.hidden = true;
+      }
+      const copia = $('comprarCopiaCola');
+      if (copia) copia.value = String(r.data.copyPaste || '');
+      const st = $('comprarStatus');
+      if (st) st.textContent = 'Aguardando pagamento… (o PIX expira em 10 minutos)';
+      if (nota) nota.textContent = 'Pague o PIX acima. Assim que o pagamento for aprovado, os Golds caem no grupo escolhido.';
+      pararPollCompra();
+      compraPollTimer = setInterval(verificarCompra, 8000);
+      setTimeout(verificarCompra, 2000);
+    } catch (e) {
+      if (nota) nota.textContent = 'Não foi possível gerar o PIX: ' + (e.message || 'tente novamente.');
+    }
+  }
+  function pararPollCompra() {
+    if (compraPollTimer) { clearInterval(compraPollTimer); compraPollTimer = null; }
+  }
+  async function verificarCompra(manual) {
+    if (!compraTxId) return;
+    const st = $('comprarStatus');
+    try {
+      const r = await perfilFetch('/verificar-pagamento/' + encodeURIComponent(compraTxId), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const status = String((r.data && (r.data.status || r.data.state)) || '').toLowerCase();
+      if (r.ok && (status === 'approved' || status === 'aprovado' || status === 'paid' || r.data?.approved === true)) {
+        pararPollCompra();
+        if (st) st.textContent = '✅ Pagamento aprovado! Golds creditados no grupo.';
+        destinosCompraCache = null;
+        await carregarMeuPerfil();
+      } else if (status === 'expired' || status === 'cancelled' || status === 'rejected' || status === 'expirado' || status === 'cancelado') {
+        pararPollCompra();
+        if (st) st.textContent = 'Este PIX expirou ou foi cancelado. Gere um novo pacote.';
+      } else if (manual && st) {
+        st.textContent = 'Ainda aguardando pagamento… tente de novo em alguns segundos.';
+      }
+    } catch (_) {
+      if (manual && st) st.textContent = 'Não foi possível verificar agora. Tente de novo.';
+    }
+  }
+
+  /* ----- Login do jogo (/rg) — só dentro dos modais, só em memória ----- */
+  // O golds.html antigo guardava usuário+senha em localStorage (fabi_ge_v6)
+  // e tentava SSO com campos de fabi_session — que não tem senha. Aqui o
+  // login do jogo é pedido só dentro do modal do Tigrinho/Transferir e a
+  // senha vive apenas na variável credsJogo desta página (some ao recarregar).
+  function renderLoginJogo(slotId, aoEntrar) {
+    const slot = $(slotId);
+    if (!slot) return;
+    slot.replaceChildren();
+    const form = el('div', 'fg53-golds-login');
+    form.append(el('p', 'fg53-golds-lead', 'Entre com a conta do jogo (/rg do WhatsApp) para usar Golds. É a mesma conta que você usa no grupo da Fabi.'));
+    const u = document.createElement('input');
+    u.className = 'fg53-golds-input'; u.placeholder = 'Usuário (nome ou número do /rg)'; u.autocomplete = 'username';
+    u.id = slotId + '-usuario';
+    const p = document.createElement('input');
+    p.className = 'fg53-golds-input'; p.type = 'password'; p.placeholder = 'Senha do /rg'; p.autocomplete = 'current-password';
+    p.id = slotId + '-senha'; p.style.marginTop = '8px';
+    const btn = el('button', 'fg53-golds-btn', 'Entrar no jogo');
+    btn.type = 'button'; btn.style.marginTop = '10px';
+    const msg = el('p', 'fg53-golds-nota', 'Primeira vez? No grupo da Fabi, use /rg para criar a conta.');
+    msg.id = slotId + '-msg';
+    btn.addEventListener('click', async () => {
+      const username = u.value.trim();
+      const password = p.value;
+      if (!username || !password) { msg.textContent = 'Informe usuário e senha do /rg.'; return; }
+      btn.disabled = true;
+      msg.textContent = 'Verificando…';
+      try {
+        const grupo = (perfilDados?.grupos?.[0]?.grupoId) || '';
+        const r = await perfilFetch('/game/me', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, cache: 'no-store',
+          body: JSON.stringify({ username, password, grupo })
+        });
+        if (!r.ok || !r.data || r.data.success === false) throw new Error((r.data && (r.data.message || r.data.error)) || ('HTTP ' + r.status));
+        credsJogo = { username, password };
+        slot.replaceChildren();
+        if (typeof aoEntrar === 'function') await aoEntrar();
+      } catch (e) {
+        msg.textContent = 'Não foi possível entrar: ' + (e.message || 'conta não encontrada. Use /rg no grupo da Fabi.');
+      } finally { btn.disabled = false; }
+    });
+    form.append(u, p, btn, msg);
+    slot.append(form);
+  }
+  async function chamarJogo(path, body) {
+    if (!credsJogo) return null;
+    const r = await perfilFetch(path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, cache: 'no-store',
+      body: JSON.stringify({ username: credsJogo.username, password: credsJogo.password, ...(body || {}) })
+    });
+    if (!r.ok || !r.data || r.data.success === false) {
+      throw new Error((r.data && (r.data.message || r.data.error)) || ('HTTP ' + r.status));
+    }
+    return r.data;
+  }
+
+  /* ----- Transferir Golds ----- */
+  function preencherSelectsTransferencia() {
+    const grupos = perfilDados?.grupos || [];
+    for (const id of ['trFrom', 'trTo']) {
+      const sel = $(id);
+      if (!sel) continue;
+      sel.replaceChildren();
+      for (const g of grupos) {
+        const o = document.createElement('option');
+        o.value = g.grupoId;
+        o.textContent = (g.nome || ('Grupo ' + String(g.grupoId).split('@')[0])) + ' · 💎 ' + niceInt(g.golds);
+        sel.append(o);
+      }
+    }
+    const from = $('trFrom'), to = $('trTo');
+    if (from && to && grupos.length > 1) to.value = grupos[1].grupoId;
+  }
+  async function abrirTransferir() {
+    if (!perfilSessao()) { location.href = '/login?redirect=/grupos'; return; }
+    if (!perfilDados) await carregarMeuPerfil();
+    const form = $('transferirForm');
+    if (credsJogo) {
+      $('transferirLoginSlot')?.replaceChildren();
+      if (form) form.hidden = false;
+      preencherSelectsTransferencia();
+      atualizarPreviewTransferencia();
+    } else {
+      if (form) form.hidden = true;
+      renderLoginJogo('transferirLoginSlot', () => {
+        if (form) form.hidden = false;
+        preencherSelectsTransferencia();
+        atualizarPreviewTransferencia();
+      });
+    }
+    abrirGoldsModal('modalTransferir');
+  }
+  async function atualizarPreviewTransferencia() {
+    const elPrev = $('trPreview');
+    if (!elPrev || !PERFIL) return;
+    const from = $('trFrom')?.value || '';
+    const to = $('trTo')?.value || '';
+    const amount = Math.floor(Number($('trAmount')?.value) || 0);
+    const erro = PERFIL.validarTransferencia({ from, to, amount, saldoOrigem: (perfilDados?.grupos || []).find((g) => g.grupoId === from)?.golds });
+    if (erro) { elPrev.innerHTML = ''; elPrev.textContent = erro + ' Taxa 8% sai do valor · mín. 200 Golds.'; return; }
+    try {
+      const d = await chamarJogo('/game/transfer/preview', { from, to, amount });
+      if (!d) return;
+      elPrev.innerHTML = '';
+      elPrev.append(
+        document.createTextNode('Saldo origem: '),
+        el('b', '', niceInt(d.saldoOrigem)), document.createTextNode(' · Envia '),
+        el('b', '', niceInt(d.bruto)), document.createTextNode(' · Taxa '),
+        el('b', '', niceInt(d.taxa) + ' (' + (d.feePct ?? 8) + '%)'), document.createTextNode(' · Destino recebe '),
+        el('b', '', niceInt(d.liquido)),
+        document.createTextNode(d.cooldownSec ? ' · aguarde ' + d.cooldownSec + 's' : ' · sem limite diário informado')
+      );
+    } catch (_) {
+      const prev = PERFIL.previaTransferencia(amount);
+      elPrev.innerHTML = '';
+      elPrev.append(
+        document.createTextNode('Prévia estimada (servidor indisponível): Envia '),
+        el('b', '', niceInt(prev.bruto)), document.createTextNode(' · Taxa '),
+        el('b', '', niceInt(prev.taxa) + ' (8%)'), document.createTextNode(' · Destino recebe '),
+        el('b', '', niceInt(prev.liquido)), document.createTextNode('. O valor final é confirmado pelo servidor.')
+      );
+    }
+  }
+  async function executarTransferencia() {
+    const btn = $('btnTransfer');
+    if (!btn || !PERFIL) return;
+    const from = $('trFrom')?.value || '';
+    const to = $('trTo')?.value || '';
+    const amount = Math.floor(Number($('trAmount')?.value) || 0);
+    const erro = PERFIL.validarTransferencia({ from, to, amount, saldoOrigem: (perfilDados?.grupos || []).find((g) => g.grupoId === from)?.golds });
+    if (erro) { const elPrev = $('trPreview'); if (elPrev) elPrev.textContent = erro; return; }
+    if (btn.dataset.confirmar !== '1') {
+      btn.dataset.confirmar = '1';
+      btn.textContent = 'Confirmar envio de ' + niceInt(amount) + ' Golds?';
+      btn.classList.add('perigo');
+      setTimeout(() => { delete btn.dataset.confirmar; btn.textContent = 'Transferir'; btn.classList.remove('perigo'); }, 8000);
+      return;
+    }
+    delete btn.dataset.confirmar;
+    btn.textContent = 'Transferir';
+    btn.classList.remove('perigo');
+    btn.disabled = true;
+    try {
+      const d = await chamarJogo('/game/transfer', { from, to, amount });
+      const elPrev = $('trPreview');
+      if (elPrev) elPrev.textContent = '✨ +' + niceInt(d.liquido) + ' no destino (taxa ' + niceInt(d.taxa) + ').';
+      const input = $('trAmount');
+      if (input) input.value = '';
+      await carregarMeuPerfil();
+      preencherSelectsTransferencia();
+    } catch (e) {
+      const elPrev = $('trPreview');
+      if (elPrev) elPrev.textContent = 'Remessa recusada: ' + (e.message || 'tente novamente.');
+    } finally { btn.disabled = false; }
+  }
+
+  /* ----- Tigrinho ----- */
+  function saldoGrupoJogo(grupoId) {
+    const g = (perfilDados?.grupos || []).find((x) => x.grupoId === grupoId);
+    return g ? Number(g.golds) || 0 : 0;
+  }
+  async function abrirTigrinho() {
+    if (!perfilSessao()) { location.href = '/login?redirect=/grupos'; return; }
+    if (!perfilDados) await carregarMeuPerfil();
+    const jogo = $('tigrinhoJogo');
+    if (credsJogo) {
+      $('tigrinhoLoginSlot')?.replaceChildren();
+      if (jogo) jogo.hidden = false;
+      preencherGrupoTigrinho();
+    } else {
+      if (jogo) jogo.hidden = true;
+      renderLoginJogo('tigrinhoLoginSlot', () => {
+        if (jogo) jogo.hidden = false;
+        preencherGrupoTigrinho();
+      });
+    }
+    abrirGoldsModal('modalTigrinho');
+  }
+  function preencherGrupoTigrinho() {
+    const sel = $('tigrinhoGrupo');
+    if (!sel) return;
+    sel.replaceChildren();
+    for (const g of perfilDados?.grupos || []) {
+      const o = document.createElement('option');
+      o.value = g.grupoId;
+      o.textContent = (g.nome || ('Grupo ' + String(g.grupoId).split('@')[0])) + ' · 💎 ' + niceInt(g.golds);
+      sel.append(o);
+    }
+    atualizarSaldoTigrinho();
+  }
+  function atualizarSaldoTigrinho() {
+    const saldo = $('tigrinhoSaldo');
+    if (saldo) saldo.textContent = '💎 ' + niceInt(saldoGrupoJogo($('tigrinhoGrupo')?.value || ''));
+  }
+  async function girarTigrinho() {
+    const btn = $('btnGirar');
+    if (!btn || !PERFIL) return;
+    const grupo = $('tigrinhoGrupo')?.value || '';
+    if (!grupo) return;
+    const saldo = saldoGrupoJogo(grupo);
+    const bet = PERFIL.clampBet($('tigrinhoBet')?.value, saldo);
+    const input = $('tigrinhoBet');
+    if (input) input.value = String(bet);
+    if (saldo < bet) { const log = $('tigrinhoLog'); if (log) log.textContent = 'Saldo insuficiente neste grupo.'; return; }
+    btn.disabled = true;
+    const celulas = Array.from(document.querySelectorAll('#tigerGrid .fg53-tiger-celula'));
+    const simbolos = PERFIL.TIGRINHO_SIMBOLOS;
+    const anim = setInterval(() => { for (const c of celulas) c.textContent = simbolos[Math.floor(Math.random() * simbolos.length)]; }, 80);
+    try {
+      const d = await chamarJogo('/game/tigrinho', { grupo, bet });
+      clearInterval(anim);
+      if (!d) return;
+      if (Array.isArray(d.reels) && d.reels.length === 3) {
+        let i = 0;
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (celulas[i]) celulas[i++].textContent = d.reels[r][c];
+      }
+      const log = $('tigrinhoLog');
+      const net = Number(d.delta || 0);
+      if (log) {
+        if (d.jackpot && net > 0) log.textContent = '🎉 JACKPOT · prêmio ' + niceInt(d.ganho) + ' · lucro +' + niceInt(net);
+        else if (net > 0) log.textContent = 'Prêmio ' + niceInt(d.ganho) + ' · lucro líquido +' + niceInt(net);
+        else if (net === 0) log.textContent = 'Empate · saldo não mudou';
+        else log.textContent = 'Prejuízo -' + niceInt(Math.abs(net));
+      }
+      if (typeof d.golds === 'number') {
+        const g = (perfilDados?.grupos || []).find((x) => x.grupoId === grupo);
+        if (g) {
+          perfilDados.goldsTotal = perfilDados.goldsTotal - Number(g.golds) + d.golds;
+          g.golds = d.golds;
+          renderPerfil();
+          preencherGrupoTigrinho();
+        } else await carregarMeuPerfil();
+      }
+    } catch (e) {
+      clearInterval(anim);
+      const log = $('tigrinhoLog');
+      if (log) log.textContent = 'Não foi possível girar: ' + (e.message || 'tente novamente.');
+    } finally { btn.disabled = false; }
+  }
+  function initMeuPerfil() {
+    if (!$('perfilCard') || !PERFIL) { renderPerfilConvite(); return; }
+    $('btnAbrirComprar')?.addEventListener('click', abrirComprar);
+    $('btnAbrirTransferir')?.addEventListener('click', abrirTransferir);
+    $('btnAbrirTigrinho')?.addEventListener('click', abrirTigrinho);
+    $('btnAtualizarPerfil')?.addEventListener('click', () => { destinosCompraCache = null; carregarMeuPerfil(); });
+    document.querySelectorAll('[data-fechar-comprar]').forEach((n) => n.addEventListener('click', () => fecharGoldsModal('modalComprar')));
+    document.querySelectorAll('[data-fechar-transferir]').forEach((n) => n.addEventListener('click', () => fecharGoldsModal('modalTransferir')));
+    document.querySelectorAll('[data-fechar-tigrinho]').forEach((n) => n.addEventListener('click', () => fecharGoldsModal('modalTigrinho')));
+    $('comprarCopiar')?.addEventListener('click', async () => {
+      const v = $('comprarCopiaCola')?.value || '';
+      try { await navigator.clipboard.writeText(v); const s = $('comprarStatus'); if (s) s.textContent = 'Código PIX copiado.'; }
+      catch (_) { $('comprarCopiaCola')?.select(); }
+    });
+    $('comprarVerificar')?.addEventListener('click', () => verificarCompra(true));
+    $('comprarGrupo')?.addEventListener('change', () => { const p = $('comprarPix'); if (p) p.hidden = true; });
+    const debouncedPreview = debounce(() => atualizarPreviewTransferencia(), 400);
+    ['trFrom', 'trTo'].forEach((id) => $(id)?.addEventListener('change', () => atualizarPreviewTransferencia()));
+    $('trAmount')?.addEventListener('input', debouncedPreview);
+    $('btnTrMax')?.addEventListener('click', async () => {
+      const from = $('trFrom')?.value || '';
+      const to = $('trTo')?.value || '';
+      if (!from) return;
+      try {
+        const d = await chamarJogo('/game/transfer/preview', { from, to: to || from, amount: 0 });
+        const saldo = Number(d?.saldoOrigem) || 0;
+        if (saldo < 200) { const elPrev = $('trPreview'); if (elPrev) elPrev.textContent = 'Saldo de origem abaixo do mínimo (200).'; return; }
+        const input = $('trAmount');
+        if (input) input.value = String(saldo);
+        atualizarPreviewTransferencia();
+      } catch (_) { /* mantém o valor atual */ }
+    });
+    $('btnTransfer')?.addEventListener('click', executarTransferencia);
+    $('tigrinhoGrupo')?.addEventListener('change', atualizarSaldoTigrinho);
+    document.querySelectorAll('#modalTigrinho [data-aposta]').forEach((b) => b.addEventListener('click', () => {
+      const input = $('tigrinhoBet');
+      if (!input) return;
+      const v = b.dataset.aposta;
+      if (v === 'ALL') input.value = String(saldoGrupoJogo($('tigrinhoGrupo')?.value || ''));
+      else input.value = String(Number(v) || 100);
+    }));
+    $('btnGirar')?.addEventListener('click', girarTigrinho);
+    $('btnSairJogo')?.addEventListener('click', () => {
+      credsJogo = null;
+      const jogo = $('tigrinhoJogo');
+      if (jogo) jogo.hidden = true;
+      renderLoginJogo('tigrinhoLoginSlot', () => {
+        if (jogo) jogo.hidden = false;
+        preencherGrupoTigrinho();
+      });
+    });
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return;
+      for (const id of ['modalComprar', 'modalTransferir', 'modalTigrinho']) {
+        const m = $(id);
+        if (m && !m.hidden) { fecharGoldsModal(id); return; }
+      }
+    });
+    // Reage a login/logout feitos em outra aba (o v51 já escuta 'storage').
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'fabi_session' || e.key === 'neconecta_user_session') { destinosCompraCache = null; carregarMeuPerfil(); }
+    });
+    carregarMeuPerfil();
+  }
+
   function init() {
     bindDirectory(); bindPreview();
     // Top 10 pessoas: carrega na abertura e atualiza a cada 60s.
     setInterval(carregarTopPessoas, 60000);
     renderCarrosselPessoas();
+    initMeuPerfil();
     const trilho = $('carrosselPessoas');
     if (trilho) {
       trilho.addEventListener('scroll', atualizarCarrosselProgresso);

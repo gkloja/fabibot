@@ -27,7 +27,8 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v51.js?v=83"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=19"></script>
+  <script defer src="/assets/fabi-perfil-puro.js?v=1"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=20"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -222,6 +223,68 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-link-top10:hover{text-decoration:underline}
     @media (max-width:767px){.fg53-carrossel-seta{display:none}.fg53-carrossel{padding:8px 4px 16px}.fg53-pessoa-card{flex-basis:172px}}
   </style>
+  <style id="fabi-perfil-v20">
+    /* Meu Perfil + Golds (lote v20): faixa compacta no topo, junto ao
+       carrossel Top 10 — não empurra a vitrine para baixo demais. */
+    .fg53-perfil{padding:18px 0 2px}
+    .fg53-perfil-card{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:18px 20px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:20px;background:linear-gradient(135deg,var(--fg53-paper,#fff),#f6f2ff);color:var(--fg53-soft,#3d3a5c);box-shadow:0 4px 18px rgba(0,0,0,.06)}
+    .fg53-perfil-ident{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 280px}
+    .fg53-perfil-avatar{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9c79f8,#6050d8);color:#fff;font-weight:900;font-size:24px;overflow:hidden}
+    .fg53-perfil-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    .fg53-perfil-ident h2{margin:4px 0 2px;font-size:20px;line-height:1.2}
+    .fg53-perfil-ident p{margin:0;font-size:13px;line-height:1.45;opacity:.85}
+    .fg53-perfil-stats{display:flex;flex-wrap:wrap;gap:10px;flex:2 1 320px}
+    .fg53-perfil-stat{min-width:110px;flex:1;padding:10px 12px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:14px;background:var(--fg53-paper,#fff)}
+    .fg53-perfil-stat small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;opacity:.75}
+    .fg53-perfil-stat strong{display:block;font-size:18px;margin-top:2px;white-space:nowrap}
+    .fg53-perfil-stat span{display:block;font-size:12px;font-weight:700;opacity:.85;margin-top:1px}
+    .fg53-perfil-grupos{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+    .fg53-perfil-grupo{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:999px;background:var(--fg53-paper,#fff);font-size:12px;font-weight:800;color:var(--fg53-soft,#3d3a5c);text-decoration:none}
+    .fg53-perfil-grupo:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
+    .fg53-perfil-grupo b{color:var(--fg53-gold,#b8860b)}
+    .fg53-perfil-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .fg53-perfil-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:10px 16px;border-radius:12px;border:1px solid var(--fg53-purple,#5b3df5);background:var(--fg53-purple,#5b3df5);color:#fff;font-size:14px;font-weight:850;text-decoration:none;cursor:pointer}
+    .fg53-perfil-btn:hover{filter:brightness(1.07)}
+    .fg53-perfil-btn.secundario{background:var(--fg53-paper,#fff);color:var(--fg53-purple,#5b3df5)}
+    .fg53-perfil-btn:disabled{opacity:.55;cursor:default}
+    .fg53-perfil-nota{flex-basis:100%;margin:0;font-size:12px;opacity:.8}
+    /* Modais Comprar / Transferir / Tigrinho (mesmo padrão do Top 10). */
+    .fg53-golds-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+    .fg53-golds-modal[hidden]{display:none}
+    .fg53-golds-backdrop{position:fixed;inset:0;z-index:1;background:rgba(10,10,25,.6)}
+    .fg53-golds-painel{position:relative;z-index:2;width:100%;max-width:560px;background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);border:1px solid var(--fg53-line,#e7e8f1);border-radius:16px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+    .fg53-golds-painel h2{margin:4px 0 6px;font-size:22px}
+    .fg53-golds-lead{margin:0 0 14px;font-size:14px;line-height:1.5;opacity:.9}
+    .fg53-golds-fechar{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--fg53-line,#e7e8f1);background:transparent;color:inherit;font-size:15px;font-weight:800;cursor:pointer}
+    .fg53-golds-fechar:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
+    .fg53-golds-label{display:block;font-size:13px;font-weight:800;margin:12px 0 6px}
+    .fg53-golds-select,.fg53-golds-input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:12px;background:var(--fg53-paper,#fff);color:inherit;font:inherit;font-size:15px}
+    .fg53-pacotes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+    .fg53-pacote{min-height:58px;padding:8px 6px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:12px;background:var(--fg53-paper,#fff);color:inherit;font:inherit;cursor:pointer}
+    .fg53-pacote strong{display:block;font-size:15px}
+    .fg53-pacote span{font-size:12px;font-weight:700;color:var(--fg53-gold,#b8860b)}
+    .fg53-pacote:hover,.fg53-pacote.is-selecionado{border-color:var(--fg53-purple,#5b3df5);box-shadow:0 0 0 1px var(--fg53-purple,#5b3df5)}
+    .fg53-pix{margin-top:16px;padding:14px;border:1px dashed var(--fg53-purple,#5b3df5);border-radius:14px;text-align:center}
+    .fg53-pix img{width:180px;height:180px;max-width:100%;border-radius:10px;background:#fff}
+    .fg53-pix-copia{display:flex;gap:8px;margin-top:10px}
+    .fg53-pix-copia input{flex:1;min-width:0;padding:10px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:10px;font:inherit;font-size:12px}
+    .fg53-golds-status{font-weight:800;margin:12px 0 6px}
+    .fg53-golds-nota{font-size:12px;opacity:.8;margin:12px 0 0;line-height:1.5}
+    .fg53-golds-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .fg53-golds-btn{min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--fg53-purple,#5b3df5);background:var(--fg53-purple,#5b3df5);color:#fff;font:inherit;font-size:14px;font-weight:850;cursor:pointer}
+    .fg53-golds-btn.secundario{background:var(--fg53-paper,#fff);color:var(--fg53-purple,#5b3df5)}
+    .fg53-golds-btn:disabled{opacity:.55;cursor:default}
+    .fg53-golds-btn.perigo{border-color:#c0392b;background:#c0392b}
+    .fg53-tiger-grade{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:14px 0}
+    .fg53-tiger-celula{width:64px;height:64px;display:grid;place-items:center;font-size:34px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:12px;background:var(--fg53-surface,#f7f7fb)}
+    .fg53-tiger-aposta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .fg53-tiger-aposta .fg53-golds-input{flex:1;min-width:120px}
+    .fg53-tiger-rapido{flex:none;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--fg53-line,#e7e8f1);background:var(--fg53-paper,#fff);color:inherit;font:inherit;font-weight:800;cursor:pointer}
+    .fg53-tiger-rapido:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
+    .fg53-tiger-tabela{font-size:13px;line-height:1.7;margin:10px 0 0}
+    .fg53-golds-alerta{padding:10px 12px;border-radius:12px;background:#fff7d6;color:#5b4300;font-size:13px;font-weight:700;line-height:1.45}
+    @media (max-width:640px){.fg53-perfil-card{padding:16px}.fg53-perfil-stats{flex-basis:100%}.fg53-pacotes{grid-template-columns:repeat(2,1fr)}.fg53-tiger-grade{grid-template-columns:repeat(3,56px)}.fg53-tiger-celula{width:56px;height:56px;font-size:30px}}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#explorar">Pular para os grupos</a>
@@ -276,6 +339,39 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
       </div>
     </section>
 
+    <!-- Meu Perfil + Golds (lote v20): faixa compacta no topo, junto ao
+         carrossel Top 10. O conteúdo é preenchido pelo JS (v53): sem login,
+         mostra o convite para entrar; logado, mostra Golds vivos, carteira
+         por grupo e colocações. fabi_session.golds NUNCA é usado como saldo. -->
+    <section class="fg53-perfil" id="meu-perfil" aria-labelledby="meuPerfilTitulo">
+      <div class="container">
+        <div class="fg53-perfil-card" id="perfilCard">
+          <div class="fg53-perfil-ident">
+            <span class="fg53-perfil-avatar" id="perfilAvatar" aria-hidden="true">💎</span>
+            <div>
+              <span class="fg53-kicker">MEU PERFIL · GOLDS</span>
+              <h2 id="meuPerfilTitulo">Seus Golds em um só lugar</h2>
+              <p id="perfilSub">Entre com sua conta Fabi para ver seu saldo vivo, sua colocação no ranking e jogar o Tigrinho.</p>
+            </div>
+          </div>
+          <div class="fg53-perfil-stats" id="perfilStats" hidden>
+            <div class="fg53-perfil-stat"><small>GOLDS TOTAIS</small><strong id="perfilGoldsTotal">—</strong><span id="perfilGoldsFonte">saldo ao vivo</span></div>
+            <div class="fg53-perfil-stat"><small>HOJE</small><strong id="perfilPosDia">—</strong><span>Top 10 do dia</span></div>
+            <div class="fg53-perfil-stat"><small>GERAL</small><strong id="perfilPosGeral">—</strong><span>ranking permanente</span></div>
+            <div class="fg53-perfil-grupos" id="perfilGrupos"></div>
+          </div>
+          <div class="fg53-perfil-acoes">
+            <a class="fg53-perfil-btn" id="perfilCta" href="/login?redirect=/grupos">Ver meu perfil</a>
+            <button type="button" class="fg53-perfil-btn secundario" id="btnAbrirComprar" hidden>Comprar Golds</button>
+            <button type="button" class="fg53-perfil-btn secundario" id="btnAbrirTransferir" hidden>Transferir</button>
+            <button type="button" class="fg53-perfil-btn secundario" id="btnAbrirTigrinho" hidden>🐯 Tigrinho</button>
+            <button type="button" class="fg53-perfil-btn secundario" id="btnAtualizarPerfil" hidden>Atualizar</button>
+          </div>
+          <p class="fg53-perfil-nota" id="perfilNota">A vitrine abaixo continua igual para todo mundo — o perfil só aparece para você.</p>
+        </div>
+      </div>
+    </section>
+
     <div id="modalTop10" class="fg53-top10-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTop10Titulo">
       <div class="fg53-top10-backdrop" data-fechar-top10></div>
       <div class="fg53-top10-painel">
@@ -311,6 +407,85 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
         <div class="fg53-pessoa-acoes">
           <a id="modalPessoaEntrar" class="fg53-join" href="#" target="_blank" rel="noopener noreferrer">Entrar no grupo <span aria-hidden="true">↗</span></a>
           <button type="button" class="fg53-btn-detalhes" id="modalPessoaDetalhes">Detalhes do grupo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comprar Golds (lote v20): PIX, R$ 1,00 = 1.000.000 Golds, grupo de destino escolhido. -->
+    <div id="modalComprar" class="fg53-golds-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalComprarTitulo">
+      <div class="fg53-golds-backdrop" data-fechar-comprar></div>
+      <div class="fg53-golds-painel">
+        <button type="button" class="fg53-golds-fechar" data-fechar-comprar aria-label="Fechar">✕</button>
+        <span class="fg53-kicker">COMPRAR GOLDS · PIX</span>
+        <h2 id="modalComprarTitulo">Comprar Golds</h2>
+        <p class="fg53-golds-lead">R$ 1,00 = 1.000.000 Golds. Os Golds caem no grupo que você escolher assim que o PIX for aprovado.</p>
+        <label class="fg53-golds-label" for="comprarGrupo">Grupo que vai receber os Golds</label>
+        <select id="comprarGrupo" class="fg53-golds-select"></select>
+        <span class="fg53-golds-label">Escolha o pacote</span>
+        <div class="fg53-pacotes" id="comprarPacotes" role="group" aria-label="Pacotes de Golds"></div>
+        <div id="comprarPix" class="fg53-pix" hidden>
+          <img id="comprarQr" alt="QR Code do PIX" hidden>
+          <p id="comprarPixInfo" class="fg53-golds-status"></p>
+          <div class="fg53-pix-copia"><input id="comprarCopiaCola" readonly aria-label="PIX copia e cola"><button type="button" class="fg53-golds-btn secundario" id="comprarCopiar">Copiar</button></div>
+          <p id="comprarStatus" class="fg53-golds-status">Aguardando pagamento…</p>
+          <div class="fg53-golds-acoes"><button type="button" class="fg53-golds-btn secundario" id="comprarVerificar">Já paguei — verificar agora</button></div>
+        </div>
+        <p class="fg53-golds-nota" id="comprarNota">Pagamento só via PIX. Não faça outra compra enquanto uma estiver aguardando pagamento.</p>
+      </div>
+    </div>
+
+    <!-- Transferir Golds (lote v20): só entre os próprios grupos, taxa 8%, mínimo 200. -->
+    <div id="modalTransferir" class="fg53-golds-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTransferirTitulo">
+      <div class="fg53-golds-backdrop" data-fechar-transferir></div>
+      <div class="fg53-golds-painel">
+        <button type="button" class="fg53-golds-fechar" data-fechar-transferir aria-label="Fechar">✕</button>
+        <span class="fg53-kicker">PORTAL DE OURO · TRANSFERIR</span>
+        <h2 id="modalTransferirTitulo">Transferir Golds</h2>
+        <p class="fg53-golds-lead">Mova seus Golds entre os seus próprios grupos. A taxa de 8% sai do valor enviado.</p>
+        <div id="transferirLoginSlot"></div>
+        <div id="transferirForm" hidden>
+          <label class="fg53-golds-label" for="trFrom">Do grupo (origem)</label>
+          <select id="trFrom" class="fg53-golds-select"></select>
+          <label class="fg53-golds-label" for="trTo">Para o grupo (destino)</label>
+          <select id="trTo" class="fg53-golds-select"></select>
+          <label class="fg53-golds-label" for="trAmount">Quantidade de Golds</label>
+          <div class="fg53-tiger-aposta"><input id="trAmount" class="fg53-golds-input" type="number" min="200" step="1" inputmode="numeric" placeholder="Ex.: 1000"><button type="button" class="fg53-tiger-rapido" id="btnTrMax">Máx.</button></div>
+          <p class="fg53-golds-status" id="trPreview">Informe origem, destino e valor. Taxa <b>8%</b> sai do valor · pode enviar o <b>saldo total</b> · mín. 200 Golds.</p>
+          <div class="fg53-golds-acoes"><button type="button" class="fg53-golds-btn" id="btnTransfer">Transferir</button></div>
+        </div>
+        <p class="fg53-golds-nota">A transferência usa o login do jogo (/rg). A senha é usada só nesta página e não fica salva no navegador.</p>
+      </div>
+    </div>
+
+    <!-- Tigrinho (lote v20): mesmo jogo do golds.html antigo, com Golds REAIS. -->
+    <div id="modalTigrinho" class="fg53-golds-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTigrinhoTitulo">
+      <div class="fg53-golds-backdrop" data-fechar-tigrinho></div>
+      <div class="fg53-golds-painel">
+        <button type="button" class="fg53-golds-fechar" data-fechar-tigrinho aria-label="Fechar">✕</button>
+        <span class="fg53-kicker">🐯 TIGRINHO · FORTUNE 3×3</span>
+        <h2 id="modalTigrinhoTitulo">Tigrinho</h2>
+        <p class="fg53-golds-alerta">⚠️ Aposta Golds de verdade: o giro debita do seu saldo no grupo e o prêmio (se houver) é creditado pelo servidor.</p>
+        <div id="tigrinhoLoginSlot"></div>
+        <div id="tigrinhoJogo" hidden>
+          <label class="fg53-golds-label" for="tigrinhoGrupo">Grupo (de onde saem os Golds)</label>
+          <select id="tigrinhoGrupo" class="fg53-golds-select"></select>
+          <p class="fg53-golds-status">Saldo no grupo: <strong id="tigrinhoSaldo">—</strong></p>
+          <div class="fg53-tiger-grade" id="tigerGrid" aria-label="Grade do Tigrinho">
+            <span class="fg53-tiger-celula">🐯</span><span class="fg53-tiger-celula">🎰</span><span class="fg53-tiger-celula">🍒</span>
+            <span class="fg53-tiger-celula">🍊</span><span class="fg53-tiger-celula">🃏</span><span class="fg53-tiger-celula">🍀</span>
+            <span class="fg53-tiger-celula">🍇</span><span class="fg53-tiger-celula">🐯</span><span class="fg53-tiger-celula">🎰</span>
+          </div>
+          <div class="fg53-tiger-aposta">
+            <input id="tigrinhoBet" class="fg53-golds-input" type="number" min="1" step="1" value="100" inputmode="numeric" aria-label="Valor da aposta em Golds">
+            <button type="button" class="fg53-tiger-rapido" data-aposta="10">10</button>
+            <button type="button" class="fg53-tiger-rapido" data-aposta="50">50</button>
+            <button type="button" class="fg53-tiger-rapido" data-aposta="100">100</button>
+            <button type="button" class="fg53-tiger-rapido" data-aposta="500">500</button>
+            <button type="button" class="fg53-tiger-rapido" data-aposta="ALL">ALL</button>
+          </div>
+          <div class="fg53-golds-acoes"><button type="button" class="fg53-golds-btn" id="btnGirar">🎰 Girar</button><button type="button" class="fg53-golds-btn secundario" id="btnSairJogo">Sair do jogo</button></div>
+          <p class="fg53-golds-status" id="tigrinhoLog">Modo difícil · 8 linhas (horizontais, verticais e diagonais) · 🍇 devolve a aposta, sem lucro.</p>
+          <p class="fg53-tiger-tabela">Tabela de prêmios: 🐯 18x · 🎰 10x · 🃏 6x · 🍊 4x · 🍀 3x · 🍒 2x · 🍇 1x. Vence com 3 símbolos iguais em uma das 8 linhas. O giro é debitado uma vez.</p>
         </div>
       </div>
     </div>
