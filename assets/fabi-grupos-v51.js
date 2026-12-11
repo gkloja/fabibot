@@ -895,15 +895,73 @@ function v51Proxy(pathAndQuery){
   let p=String(pathAndQuery||'/');if(!p.startsWith('/'))p='/'+p;
   return V51_PROXY+'?url='+encodeURIComponent(V51_ORIGIN.replace(/\/$/,'')+p);
 }
+function v51LerSessaoChave(chave){
+  try{const raw=localStorage.getItem(chave);if(!raw)return null;const s=JSON.parse(raw);return (s&&typeof s==='object')?s:null;}catch{return null}
+}
+// v3 — fonte única de identidade: fabi_session é a fonte,
+// neconecta_user_session é o espelho. Junta as duas preenchendo na
+// principal o que falta com a secundária (escritas antigas atualizavam
+// só uma delas: salvarSessao só neconecta, troca de foto só fabi_session).
+// '/flogo.jpg' não conta como avatar (não é foto da pessoa).
 function v51Session(){
+  const a=v51LerSessaoChave('fabi_session');
+  const b=v51LerSessaoChave('neconecta_user_session');
+  if(a&&a.logado===false)return null;
+  if(!a&&b&&b.logado===false)return null;
+  if(!a&&!b)return null;
+  if(typeof window!=='undefined'&&window.FabiPerfilPuro&&typeof window.FabiPerfilPuro.fundirSessoes==='function'){
+    try{const f=window.FabiPerfilPuro.fundirSessoes(a||{},b||{});if(f)return f;}catch(_){}
+  }
+  const valido=(u)=>{const s=String(u||'').trim();return Boolean(s)&&s!=='/flogo.jpg'&&s!=='flogo.jpg';};
+  const out={logado:true};
+  for(const c of ['id','nome','email','numero','avatar','foto','fotoPerfil','golds','rank','provider']){
+    const va=a?a[c]:undefined,vb=b?b[c]:undefined;
+    if(c==='avatar'||c==='foto'||c==='fotoPerfil')out[c]=valido(va)?va:(valido(vb)?vb:null);
+    else out[c]=(va!==undefined&&va!==null&&va!=='')?va:vb;
+  }
+  if((a&&a.at)||(b&&b.at))out.at=(a&&a.at)||(b&&b.at);
+  if(!out.nome&&!out.id&&!out.numero)return null;
+  return out;
+}
+// v3 — escrita espelhada: avatar (ou sessão inteira) vai para as DUAS
+// chaves, quando existirem. Não cria chave nova a partir do nada.
+function v51SalvarAvatar(url){
+  if(!url)return false;
+  let ok=false;
+  for(const chave of ['fabi_session','neconecta_user_session']){
+    try{const raw=localStorage.getItem(chave);if(!raw)continue;const s=JSON.parse(raw);s.avatar=url;localStorage.setItem(chave,JSON.stringify(s));ok=true;}catch(_){}
+  }
+  return ok;
+}
+function v51EspelharSessao(sessao){
+  if(!sessao||typeof sessao!=='object')return;
+  try{localStorage.setItem('fabi_session',JSON.stringify(sessao));}catch(_){}
+  try{localStorage.setItem('neconecta_user_session',JSON.stringify(sessao));}catch(_){}
+}
+// v3 — resolvedor único de foto (mesma regra do resolverUrlFoto do index
+// e do resolverFotoAbsoluta do módulo puro): https como está; relativo
+// '/uploads/...' ou http do bot via proxy do bot; '/flogo.jpg' descartado.
+function v51ResolverFotoRelativa(valor){
+  const u=String(valor||'').trim();
+  if(!u)return null;
   try{
-    const raw=localStorage.getItem('fabi_session')||localStorage.getItem('neconecta_user_session');
-    if(!raw)return null;
-    const s=JSON.parse(raw);
-    if(!s||s.logado===false)return null;
-    if(!s.nome&&!s.id&&!s.numero)return null;
-    return s;
-  }catch{return null}
+    if(u.charAt(0)==='/')return v51Proxy(u);
+    const m=u.match(/^https?:\/\/[^/]+(\/.*)$/);
+    if(m)return v51Proxy(m[1]);
+  }catch(_){}
+  return null;
+}
+function v51ResolverFoto(url){
+  try{
+    if(typeof window!=='undefined'&&window.FabiPerfilPuro&&typeof window.FabiPerfilPuro.resolverFotoAbsoluta==='function'){
+      const r=window.FabiPerfilPuro.resolverFotoAbsoluta(url,v51ResolverFotoRelativa);
+      if(r)return r;
+    }
+  }catch(_){}
+  const u=String(url||'').trim();
+  if(!u||u==='/flogo.jpg'||u==='flogo.jpg')return null;
+  if(/^https:\/\//i.test(u))return u;
+  return v51ResolverFotoRelativa(u);
 }
 function v51ContaNumero(){
   const s=v51Session();
@@ -952,9 +1010,9 @@ async function v51AssegurarToken(force=false){
 
 /* ---------- Cabeçalho: chip do usuário + menu ---------- */
 function v51AvatarHTML(s,size){
-  const url=String((s&&(s.avatar||s.foto))||'');
+  const url=v51ResolverFoto(s&&(s.avatar||s.foto||s.fotoPerfil));
   const letra=(v51Nome()[0]||'F').toUpperCase();
-  if(/^https?:\/\//i.test(url))return '<img src="'+url.replace(/"/g,'')+'" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(\''+letra+'\'))">';
+  if(url)return '<img src="'+url.replace(/"/g,'')+'" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(\''+letra+'\'))">';
   return letra;
 }
 function v51RenderAuth(){

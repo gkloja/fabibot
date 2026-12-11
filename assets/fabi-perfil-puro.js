@@ -11,6 +11,10 @@
  * (foto do registro, absoluta) primeiro, avatar do /meu-perfil (foto do
  * WhatsApp) depois, inicial só como último fallback — e corte da carteira
  * em 5 grupos + "Ver mais".
+ * V3: fonte única de identidade — fabi_session é a fonte (espelhada em
+ * neconecta_user_session em toda escrita); fundirSessoes() junta as duas
+ * chaves preenchendo o que falta na principal, e a foto do WhatsApp vira
+ * última fonte, nunca primeira (a ordem de resolverAvatar não muda).
  */
 'use strict';
 (function (root) {
@@ -102,6 +106,38 @@
       if (r) return r;
     }
     return null;
+  }
+
+  // V3 — sessão única: fabi_session é a fonte da identidade e
+  // neconecta_user_session é o espelho. Quando as duas divergem (uma
+  // escrita antiga só atualizou uma delas), junta as duas preenchendo
+  // na principal o que falta com a secundária — nunca o contrário.
+  // '/flogo.jpg' não conta como avatar (não é foto da pessoa).
+  function avatarValido(url) {
+    var u = String(url || '').trim();
+    return Boolean(u) && u !== '/flogo.jpg' && u !== 'flogo.jpg';
+  }
+  function fundirSessoes(primaria, secundaria) {
+    var a = (primaria && typeof primaria === 'object') ? primaria : {};
+    var b = (secundaria && typeof secundaria === 'object') ? secundaria : {};
+    if (a.logado === false) return null;
+    if (a.logado !== true && b.logado === false) return null;
+    var campos = ['id', 'nome', 'email', 'numero', 'avatar', 'foto', 'fotoPerfil', 'golds', 'rank', 'provider'];
+    var out = {};
+    for (var i = 0; i < campos.length; i++) {
+      var c = campos[i];
+      var va = a[c];
+      var vb = b[c];
+      if (c === 'avatar' || c === 'foto' || c === 'fotoPerfil') {
+        out[c] = avatarValido(va) ? va : (avatarValido(vb) ? vb : null);
+      } else {
+        out[c] = (va !== undefined && va !== null && va !== '') ? va : vb;
+      }
+    }
+    out.logado = true;
+    if (a.at || b.at) out.at = a.at || b.at;
+    if (!out.nome && !out.id && !out.numero) return null;
+    return out;
   }
 
   // Carteira: 5 primeiros grupos + "Ver mais (N)" que expande o resto.
@@ -239,6 +275,8 @@
     GRUPOS_CARTEIRA_VISIVEIS: GRUPOS_CARTEIRA_VISIVEIS,
     resolverFotoAbsoluta: resolverFotoAbsoluta,
     resolverAvatar: resolverAvatar,
+    avatarValido: avatarValido,
+    fundirSessoes: fundirSessoes,
     dividirCarteira: dividirCarteira,
     textoChipPerfil: textoChipPerfil,
     PACOTES_MILHOES: PACOTES_MILHOES,

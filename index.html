@@ -12126,13 +12126,19 @@ function resolverUrlFoto(url) {
 function salvarSessao() {
     if (!currentUser) {
         localStorage.removeItem(USER_SESSION_KEY);
+        // v3: fonte única — sem usuário, as duas chaves saem juntas.
+        try { localStorage.removeItem("fabi_session"); } catch (_) {}
         return;
     }
     
+    // v3: inclui numero + logado e espelha em fabi_session (antes, só
+    // neconecta_user_session e sem numero — as chaves divergiam).
     const sessao = {
         id: currentUser.id,
         nome: currentUser.nome,
         email: currentUser.email,
+        numero: currentUser.numero || '',
+        logado: true,
         avatar: currentUser.avatar,
         provider: currentUser.provider,
         seguidores: currentUser.seguidores || [],
@@ -12141,6 +12147,11 @@ function salvarSessao() {
     };
     
     localStorage.setItem(USER_SESSION_KEY, JSON.stringify(sessao));
+    try {
+        const raw = localStorage.getItem("fabi_session");
+        const fs = raw ? JSON.parse(raw) : {};
+        localStorage.setItem("fabi_session", JSON.stringify(Object.assign({}, fs, sessao)));
+    } catch (_) {}
     console.log('💾 Sessão completa salva:', sessao.nome, '| Seguidores:', sessao.seguidores.length, '| Seguindo:', sessao.seguindo.length);
 }
 
@@ -15920,6 +15931,11 @@ async function mostrarUsuariosOnline() {
                         fs.golds = currentUser.golds;
                         fs.numero = currentUser.numero;
                         localStorage.setItem('fabi_session', JSON.stringify(fs));
+                        // v3: espelha o avatar também em neconecta_user_session.
+                        try {
+                            const raw2 = localStorage.getItem('neconecta_user_session');
+                            if (raw2) { const ns = JSON.parse(raw2); ns.avatar = currentUser.avatar; localStorage.setItem('neconecta_user_session', JSON.stringify(ns)); }
+                        } catch (_) {}
                     } catch (_) {}
                     if (typeof atualizarPerfilUI === 'function') atualizarPerfilUI();
                 }

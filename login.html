@@ -24,6 +24,18 @@
  const BACKEND='http://br2.bronxyshost.com:4009';
  function urlsFor(p){const target=BACKEND+p,hostPath=BACKEND.replace(/^https?:\/\//,'');return [PROXY_HOST+'/'+hostPath+'/proxy?url='+encodeURIComponent(target),PROXY_HOST+'/proxy?url='+encodeURIComponent(target)];}
  const params=new URLSearchParams(location.search),redirectTo=params.get('redirect')||'/';
+ // v3: resolve o avatar para URL absoluta https no login (foto do
+ // registro, registro.json:fotoPerfil): relativo '/uploads/...' via
+ // proxy do bot; https como está; '/flogo.jpg' vira null (não é foto
+ // da pessoa) — assim nenhum consumidor precisa resolver relativo
+ // depois e sessão velha nunca nasce com '/flogo.jpg'.
+ function resolverAvatarLogin(v){
+   const u=String(v||'').trim();
+   if(!u||u==='/flogo.jpg'||u==='flogo.jpg')return null;
+   if(/^https?:\/\//i.test(u))return u;
+   if(u.charAt(0)==='/')return PROXY_HOST+'/'+BACKEND.replace(/^https?:\/\//,'')+'/proxy?url='+encodeURIComponent(BACKEND+u);
+   return null;
+ }
  const msg=document.getElementById('msg'),form=document.getElementById('loginForm'),btn=document.getElementById('btn');
  function show(text,ok){msg.className='fabi-status '+(ok?'ok':'error');msg.textContent=text;}
  async function tryLogin(username,password){
@@ -40,7 +52,7 @@
      if(res.ok&&data&&data.success){
        const u=data.user||{};
        try{localStorage.removeItem('fabi_session');localStorage.removeItem('neconecta_user_session');localStorage.removeItem('fabi_group_refresh_v33');sessionStorage.removeItem('fabi_group_token');}catch(_){}
-       const sess={logado:true,id:u.id||u.nome||username,nome:u.nome||username,email:u.email||'',numero:u.numero||'',golds:u.golds||u.dinheiro||0,rank:0,avatar:u.avatar||u.foto||u.fotoPerfil||'/flogo.jpg',provider:'servidor',at:Date.now()};
+       const sess={logado:true,id:u.id||u.nome||username,nome:u.nome||username,email:u.email||'',numero:u.numero||'',golds:u.golds||u.dinheiro||0,rank:0,avatar:resolverAvatarLogin(u.avatar||u.foto||u.fotoPerfil),provider:'servidor',at:Date.now()};
        localStorage.setItem('fabi_session',JSON.stringify(sess));
        localStorage.setItem('neconecta_user_session',JSON.stringify({id:sess.id,nome:sess.nome,email:sess.email,numero:sess.numero,avatar:sess.avatar,provider:'servidor',seguidores:[],seguindo:[]}));
        // V33: acesso curto + renovação limitada ao navegador desta conta.

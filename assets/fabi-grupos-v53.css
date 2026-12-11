@@ -15,6 +15,7 @@
   --fg53-green-dark:#12813c;
   --fg53-green-soft:#e8f8ee;
   --fg53-gold:#ffc83d;
+  --fg53-surface:#f7f7fb; /* v3: era referenciada 2× e definida 0× (fallback #f7f7fb sempre) */
   --fg53-radius:20px;
 }
 html[data-theme="dark"]{
@@ -29,6 +30,7 @@ html[data-theme="dark"]{
   --fg53-green-dark:#3ec273;
   --fg53-green-soft:#1d3a2b;
   --fg53-gold:#ffd465;
+  --fg53-surface:#232842; /* v3: superfície elevada sobre o navy #1b2037 */
 }
 body{background:var(--fg53-wash);color:var(--fg53-ink)}
 .fg53-announcement{background:#17152e}

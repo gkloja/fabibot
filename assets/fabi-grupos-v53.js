@@ -749,6 +749,21 @@
     if (s && PERFIL) return PERFIL.resolverAvatar(s, {}, resolverFotoRelativa);
     return null;
   }
+  // v3 — grava o avatar nas DUAS chaves da sessão (fabi_session é a
+  // fonte, neconecta_user_session o espelho); usa o v51 quando disponível.
+  function gravarAvatarSessao(url) {
+    if (!url) return;
+    try { if (typeof v51SalvarAvatar === 'function' && v51SalvarAvatar(url)) return; } catch (_) {}
+    for (const chave of ['fabi_session', 'neconecta_user_session']) {
+      try {
+        const raw = localStorage.getItem(chave);
+        if (!raw) continue;
+        const fs = JSON.parse(raw);
+        fs.avatar = url;
+        localStorage.setItem(chave, JSON.stringify(fs));
+      } catch (_) {}
+    }
+  }
 
   function perfilSessao() {
     try { if (typeof v51Session === 'function') { const s = v51Session(); if (s) return s; } } catch (_) {}
@@ -813,16 +828,23 @@
   // anônimos não veem o chip — o v51 o mantém hidden). O avatar do chip
   // também é atualizado aqui, porque o v51RenderAuth só conhece a foto
   // da sessão e pode voltar a mostrar a inicial.
+  // v3: o avatar da sessão é renderizado mesmo sem perfil carregado
+  // (antes, sem perfilDados a função retornava cedo e o chip ficava com
+  // a inicial do v51); só Golds/posição dependem de perfilDados.
   function atualizarChipPerfil() {
     const golds = $('userChipGolds');
     if (!golds) return;
-    if (!perfilDados || !perfilSessao()) { golds.hidden = true; return; }
-    golds.hidden = false;
-    const total = $('userChipGoldsTotal');
-    if (total) total.textContent = '💎 ' + niceInt(perfilDados.goldsTotal);
-    const pos = $('userChipGoldsPos');
-    const p = perfilDados.posicaoDia || perfilDados.posicaoGeral;
-    if (pos) { pos.textContent = p ? ' · #' + p : ''; pos.hidden = !p; }
+    if (!perfilSessao()) { golds.hidden = true; return; }
+    if (!perfilDados) {
+      golds.hidden = true;
+    } else {
+      golds.hidden = false;
+      const total = $('userChipGoldsTotal');
+      if (total) total.textContent = '💎 ' + niceInt(perfilDados.goldsTotal);
+      const pos = $('userChipGoldsPos');
+      const p = perfilDados.posicaoDia || perfilDados.posicaoGeral;
+      if (pos) { pos.textContent = p ? ' · #' + p : ''; pos.hidden = !p; }
+    }
     const av = $('userChipAvatar');
     if (av) {
       const url = avatarPerfilAtual();
@@ -830,7 +852,7 @@
         av.textContent = '';
         const img = document.createElement('img');
         img.src = url; img.alt = ''; img.referrerPolicy = 'no-referrer';
-        img.onerror = () => { img.remove(); av.textContent = (perfilDados.nome || 'V')[0].toUpperCase(); };
+        img.onerror = () => { img.remove(); av.textContent = ((perfilDados && perfilDados.nome) || v51Nome() || 'V')[0].toUpperCase(); };
         av.append(img);
       }
     }
@@ -949,27 +971,28 @@
     return out;
   }
   // Foto da conta (best-effort): se a sessão não trouxe avatar (login
-  // antigo ou /flogo.jpg), tenta o GET /api/me do bot — igual ao
-  // index.html — e grava o resultado em fabi_session. O /api/me exige
-  // sessão no servidor e pode responder 401 pelo proxy; nesse caso nada
-  // muda e o fallback de inicial continua valendo.
+  // antigo ou /flogo.jpg), tenta o GET /api/me do bot com o token de
+  // grupo (header x-fabi-grupo-token) e grava o resultado nas duas
+  // chaves da sessão. O /api/me antigo exigia cookie de sessão do bot e
+  // sempre respondia 401 pelo proxy — por isso o reparo era morto; a
+  // versão com token depende do bot pós-restart (v3) e, sem ele, falha
+  // silenciosamente como antes (401/404 → nada muda).
   async function atualizarFotoDaConta() {
     try {
       const s = perfilSessao();
       if (!s || !PERFIL) return;
       if (s.avatar && s.avatar !== '/flogo.jpg' && s.avatar !== 'flogo.jpg') return;
       if (typeof v51Proxy !== 'function') return;
-      const r = await fetch(v51Proxy('/api/me?id=' + encodeURIComponent(s.id || s.nome || '')), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      const token = await perfilToken();
+      if (!token) return;
+      const r = await fetch(v51Proxy('/api/me'), { headers: { Accept: 'application/json', 'x-fabi-grupo-token': token }, cache: 'no-store' });
       if (!r.ok) return;
       const data = await r.json().catch(() => ({}));
       const u = data && data.success && data.user;
       if (!u) return;
       const url = PERFIL.resolverAvatar({ avatar: u.avatar || u.foto || u.fotoPerfil }, {}, resolverFotoRelativa);
       if (!url) return;
-      try {
-        const raw = localStorage.getItem('fabi_session');
-        if (raw) { const fs = JSON.parse(raw); fs.avatar = url; localStorage.setItem('fabi_session', JSON.stringify(fs)); }
-      } catch (_) {}
+      gravarAvatarSessao(url);
       if (perfilDados) { perfilDados.avatar = url; renderPerfil(); }
       try { if (typeof v51RenderAuth === 'function') v51RenderAuth(); } catch (_) {}
       atualizarChipPerfil();
@@ -982,14 +1005,24 @@
   // precisa do tamanho original. Em sucesso, atualiza chip + modal +
   // menu sem recarregar; em erro, mostra o motivo e mantém a foto antiga.
   let fotoEnviando = false;
+  // v3: HEIC/HEIF (foto de câmera de alguns Samsung) não é decodificado
+  // pelo Chrome e o bot o salvaria como .heic — rejeita antes de enviar.
+  // Se o navegador não decodificar a imagem, rejeita em vez de enviar o
+  // original sem redimensionar (antes, img.onerror resolvia o original).
   function fotoParaBase64(arquivo) {
     return new Promise((resolve, reject) => {
+      const tipo = String(arquivo.type || '').toLowerCase();
+      const nomeArq = String(arquivo.name || '').toLowerCase();
+      if (tipo === 'image/heic' || tipo === 'image/heif' || nomeArq.endsWith('.heic') || nomeArq.endsWith('.heif')) {
+        reject(new Error('essa foto está em HEIC — escolha ou converta para JPEG ou PNG'));
+        return;
+      }
       const leitor = new FileReader();
       leitor.onerror = () => reject(new Error('não consegui ler o arquivo'));
       leitor.onload = () => {
         const original = String(leitor.result || '');
         const img = new Image();
-        img.onerror = () => resolve(original);
+        img.onerror = () => reject(new Error('não consegui ler essa imagem — tente JPEG ou PNG'));
         img.onload = () => {
           try {
             const MAX = 512;
@@ -1000,7 +1033,7 @@
             canvas.height = Math.round(img.height * escala);
             canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', 0.85));
-          } catch (_) { resolve(original); }
+          } catch (_) { reject(new Error('não consegui processar essa imagem — tente JPEG ou PNG')); }
         };
         img.src = original;
       };
@@ -1025,10 +1058,14 @@
     fotoEnviando = true;
     if (btn) btn.disabled = true;
     if (status) status.textContent = 'Enviando sua foto…';
+    // v3: timeout de 60 s (antes, sem AbortController, a rede móvel podia
+    // deixar "Enviando sua foto…" + botão desabilitado para sempre).
+    const controller = new AbortController();
+    const timerFoto = setTimeout(() => controller.abort(), 60000);
     try {
       const base64 = await fotoParaBase64(arquivo);
       const r = await fetch(v51Proxy('/alterar-foto'), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
         body: JSON.stringify({
           fotoUrl: base64, filename: arquivo.name || 'foto.jpg', timestamp: Date.now(),
           nome: sessao.nome || sessao.id || '', nomeConta: sessao.nome || sessao.id || '',
@@ -1036,20 +1073,31 @@
         })
       });
       const data = await r.json().catch(() => ({}));
+      // v3: distingue os erros — 500 do bot (antes do fix v3 o bot salvava
+      // a foto e crashava depois, respondendo {success:false, erro}) não é
+      // "falha de rede", e sessão expirada pede novo login em vez de texto
+      // genérico.
+      if (data && data.mensagem === 'Faça login primeiro!') throw new Error('LOGIN_EXPIRADO');
+      if (r.status >= 500 || (data && data.success === false && data.erro)) {
+        throw new Error('o servidor falhou ao confirmar a troca (erro ' + r.status + ') — se a foto foi salva, ela aparece no próximo login');
+      }
       if (!data || !data.sucesso || !data.novaFoto) throw new Error((data && data.mensagem) || 'o servidor não confirmou a troca');
-      const nova = resolverFotoRelativa(data.novaFoto) || String(data.novaFoto);
-      try {
-        const raw = localStorage.getItem('fabi_session');
-        if (raw) { const fs = JSON.parse(raw); fs.avatar = nova; localStorage.setItem('fabi_session', JSON.stringify(fs)); }
-      } catch (_) {}
+      const nova = resolverFotoRelativa(data.novaFoto) || (String(data.novaFoto).indexOf('https://') === 0 ? String(data.novaFoto) : null);
+      if (!nova) throw new Error('o servidor devolveu uma foto inválida');
+      gravarAvatarSessao(nova);
       if (perfilDados) perfilDados.avatar = nova;
       renderPerfil();
       try { if (typeof v51RenderAuth === 'function') v51RenderAuth(); } catch (_) {}
       atualizarChipPerfil();
       if (status) status.textContent = 'Foto atualizada! ✅';
     } catch (e) {
-      if (status) status.textContent = 'Não foi possível trocar a foto: ' + (e.message || 'tente novamente.') + ' Sua foto antiga continua valendo.';
+      if (e && e.name === 'AbortError') {
+        if (status) status.textContent = 'O envio demorou demais (rede lenta?). Tente de novo — sua foto antiga continua valendo.';
+      } else if (e && e.message === 'LOGIN_EXPIRADO') {
+        if (status) status.textContent = 'Sua sessão expirou — entre de novo em /login?redirect=/grupos para trocar a foto.';
+      } else if (status) status.textContent = 'Não foi possível trocar a foto: ' + (e.message || 'tente novamente.') + ' Sua foto antiga continua valendo.';
     } finally {
+      clearTimeout(timerFoto);
       fotoEnviando = false;
       if (btn) btn.disabled = false;
     }
