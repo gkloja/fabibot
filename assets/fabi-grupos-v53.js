@@ -745,6 +745,11 @@
   function v51Fn(nome) { const api = v51Api(); const f = api && api[nome]; return typeof f === 'function' ? f : null; }
   let perfilDados = null;
   let perfilFonte = null; // 'meu-perfil' | 'fallback'
+  // Lote perfil-golds: true quando o modal está no estado honesto de
+  // "saldo não confirmado" (fallback 0 + carteira vazia para logado).
+  // Nesse estado perfilDados fica null (nunca afirmar um 0 falso) e o
+  // chip do cabeçalho esconde os Golds em vez de mostrar "💎 0".
+  let perfilNaoConfirmado = false;
   let perfilCarregando = false;
   let perfilGruposExpandido = false; // carteira: 5 primeiros + "Ver mais"
   let destinosCompraCache = null;
@@ -1006,6 +1011,61 @@
     ['btnAbrirComprar', 'btnAbrirTransferir', 'btnAbrirTigrinho', 'btnAtualizarPerfil'].forEach((id) => { const b = $(id); if (b) b.hidden = false; });
     atualizarChipPerfil();
   }
+  // Lote perfil-golds: estado honesto de "saldo não confirmado". Usado
+  // quando o fallback volta 0 + carteira vazia para um usuário logado
+  // (caminho 1 nulo ou zerado sem fallback positivo). NUNCA afirma um
+  // saldo: o total mostra "💎 —" (não "💎 0"), a carteira não diz que o
+  // usuário "não tem Golds", e o botão "Tentar de novo" refaz a consulta
+  // (caminho 1 + fallback). A foto continua vindo da MESMA cadeia da v4
+  // (avatarPerfilAtual — sessão via resolverAvatar, inclui fotoPerfil);
+  // nada aqui toca no resolverAvatar. Comprar/Transferir/Tigrinho ficam
+  // visíveis como no render normal (os fluxos não dependem do saldo
+  // exibido); o "↻ Atualizar dados" também continua como segundo retry.
+  function renderPerfilNaoConfirmado() {
+    const s = perfilSessao();
+    const avatar = $('perfilAvatar');
+    if (avatar) {
+      avatar.textContent = '';
+      const url = avatarPerfilAtual();
+      if (url) {
+        const img = document.createElement('img');
+        img.src = url; img.alt = 'Foto de ' + ((s && (s.nome || s.id)) || 'você'); img.referrerPolicy = 'no-referrer';
+        img.onerror = () => { img.remove(); avatar.textContent = ((s && (s.nome || s.id)) || 'V')[0].toUpperCase(); };
+        avatar.append(img);
+      } else avatar.textContent = ((s && (s.nome || s.id)) || 'V')[0].toUpperCase();
+    }
+    const selo = $('perfilSeloPosicao');
+    if (selo) selo.hidden = true;
+    const titulo = $('meuPerfilTitulo');
+    if (titulo) titulo.textContent = 'Olá, ' + ((s && (s.nome || s.id)) || 'você');
+    const sub = $('perfilSub');
+    if (sub) sub.textContent = 'Não foi possível confirmar seus Golds agora';
+    const stats = $('perfilStats');
+    if (stats) stats.hidden = false;
+    const total = $('perfilGoldsTotal');
+    if (total) total.textContent = '💎 —';
+    const fonte = $('perfilGoldsFonte');
+    if (fonte) fonte.textContent = 'saldo não confirmado';
+    const dia = $('perfilPosDia');
+    if (dia) dia.textContent = '—';
+    const geral = $('perfilPosGeral');
+    if (geral) geral.textContent = '—';
+    const lista = $('perfilGrupos');
+    const carteira = $('perfilCarteira');
+    if (carteira) carteira.hidden = false;
+    if (lista) {
+      lista.replaceChildren();
+      lista.append(el('div', 'fg53-perfil-linha-vazia', 'Seus Golds podem estar intactos — a consulta não conseguiu confirmar o saldo. Toque em Tentar de novo.'));
+      const tentar = el('button', 'fg53-top10-tentar', 'Tentar de novo');
+      tentar.type = 'button';
+      tentar.addEventListener('click', () => { renderPerfilCarregando(); carregarMeuPerfil(); });
+      lista.append(tentar);
+    }
+    const cta = $('perfilCta');
+    if (cta) cta.hidden = true;
+    ['btnAbrirComprar', 'btnAbrirTransferir', 'btnAbrirTigrinho', 'btnAtualizarPerfil'].forEach((id) => { const b = $(id); if (b) b.hidden = false; });
+    atualizarChipPerfil();
+  }
   async function carregarSaldosPorGrupo(numero) {
     // Lista de grupos com saldo vivo por grupo. Fonte: /grupos-usuario-
     // comprar (grupoId do ledger) + /check-user-golds por grupo.
@@ -1155,7 +1215,11 @@
       if (!nova) throw new Error('o servidor devolveu uma foto inválida');
       gravarAvatarSessao(nova);
       if (perfilDados) perfilDados.avatar = nova;
-      renderPerfil();
+      // Lote perfil-golds: com perfilDados null (saldo não confirmado),
+      // renderPerfil() cairia no convite de login — re-renderiza o
+      // estado honesto em vez disso.
+      if (perfilDados) renderPerfil();
+      else if (perfilNaoConfirmado) renderPerfilNaoConfirmado();
       const renderAuth = v51Fn('v51RenderAuth');
       try { if (renderAuth) renderAuth(); } catch (_) {}
       atualizarChipPerfil();
@@ -1187,6 +1251,28 @@
     if (Array.isArray(d.grupos) && d.grupos.length) return true;
     return false;
   }
+  // Lote perfil-golds: decide o que o modal mostra depois da consulta.
+  // Função pura (testável sem DOM/rede). O fallback consulta tudo pelo
+  // telefone da sessão, mas o ledger é quase todo @lid — o telefone puro
+  // devolve 0 mesmo para quem tem Golds. Um fallback 0 + carteira vazia
+  // para um usuário logado é, portanto, "saldo não confirmado", não
+  // "usuário sem Golds". Não há como distinguir no front um usuário novo
+  // de verdade de uma falha de resolução do @lid — por isso o estado
+  // honesto vale para TODO logado em fallback zerado (decisão
+  // documentada): um usuário novo vê "não confirmado" com retry em vez
+  // de "você ainda não tem Golds", e o caminho 1, quando traz saldo
+  // plausível, continua mostrando o saldo real.
+  // Retorna 'convite' | 'saldo' | 'nao-confirmado'.
+  function decidirEstadoPerfil(estado) {
+    const e = estado || {};
+    if (!e.logado) return 'convite';
+    if (e.caminho1Plausivel) return 'saldo';
+    if (e.fonte !== 'fallback') return 'saldo';
+    const total = Number(e.goldsTotal);
+    if (Number.isFinite(total) && total > 0) return 'saldo';
+    if (Array.isArray(e.grupos) && e.grupos.length) return 'saldo';
+    return 'nao-confirmado';
+  }
   async function carregarMeuPerfil() {
     if (!PERFIL) {
       // v4: #perfilNota foi removido (repetia os cartões); o erro vai para
@@ -1199,6 +1285,7 @@
     const sessao = perfilSessao();
     if (!sessao) { perfilDados = null; renderPerfilConvite(); return; }
     perfilCarregando = true;
+    perfilNaoConfirmado = false;
     const sub = $('perfilSub');
     if (sub) sub.textContent = 'Carregando seu saldo ao vivo…';
     try {
@@ -1215,6 +1302,7 @@
       if (caminho1 && caminho1Plausivel(caminho1)) {
         perfilDados = PERFIL.normalizarPerfil(caminho1, sessao, resolverFotoRelativa);
         perfilFonte = 'meu-perfil';
+        perfilNaoConfirmado = false;
         perfilGruposExpandido = false;
         renderPerfil();
         atualizarFotoDaConta();
@@ -1234,14 +1322,27 @@
         await carregarTopPessoas();
         posDia = PERFIL.posicaoTop10PorNome(sessao.nome || sessao.id || '', (window.__fabiTopPessoas && window.__fabiTopPessoas.pessoas) || null);
       }
-      if (caminho1 && total <= 0 && !(grupos && grupos.length)) {
-        // O fallback também veio zerado: o caminho 1 é o dado oficial e o
-        // usuário provavelmente é novo de verdade — usa o caminho 1 em vez
-        // de mostrar o fallback (mesmo 0, mas com a fonte certa).
-        perfilDados = PERFIL.normalizarPerfil(caminho1, sessao, resolverFotoRelativa);
-        perfilFonte = 'meu-perfil';
+      // Lote perfil-golds: fallback 0 + carteira vazia para logado NÃO é
+      // "sem Golds" — é saldo não confirmado (o fallback por telefone não
+      // enxerga o ledger @lid). Isso vale também quando o caminho 1 veio
+      // zerado: um 0 do caminho 1 é indistinguível de falha de resolução
+      // do @lid no bot, então a antiga regra do zero (renderizar o
+      // caminho 1 zerado como "usuário novo de verdade") foi removida —
+      // o estado honesto com retry a substitui. Custo documentado: um
+      // usuário novo de verdade também vê "não confirmado" em vez de
+      // "você ainda não tem Golds", porque o front não distingue os dois
+      // casos — e o caminho 1 com 0+[] continua implausível para o
+      // caminho1Plausivel, então o retry não muda isso sozinho. O saldo
+      // real (inclusive o 0 de usuário novo) só volta a aparecer quando
+      // o bot resolver o @lid e o caminho 1 passar a responder valores
+      // confiáveis; até lá, não afirmar um 0 falso é o comportamento
+      // correto.
+      if (decidirEstadoPerfil({ logado: true, caminho1Plausivel: false, fonte: 'fallback', goldsTotal: total, grupos }) === 'nao-confirmado') {
+        perfilDados = null;
+        perfilFonte = 'fallback';
+        perfilNaoConfirmado = true;
         perfilGruposExpandido = false;
-        renderPerfil();
+        renderPerfilNaoConfirmado();
         atualizarFotoDaConta();
         return;
       }
@@ -1250,6 +1351,7 @@
         goldsTotal: total, grupos, posicaoDia: posDia, posicaoGeral: null
       }, sessao, resolverFotoRelativa);
       perfilFonte = 'fallback';
+      perfilNaoConfirmado = false;
       perfilGruposExpandido = false;
       renderPerfil();
       atualizarFotoDaConta();
