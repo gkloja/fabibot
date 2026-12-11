@@ -1591,6 +1591,13 @@ window.addEventListener('storage',e=>{
 loadPodium();
 
 window.FabiGruposPublic={get groups(){return groups},openDetails,detailUrl,joinUrl,openSubmit:()=>openModal('submit'),showToast:showSiteToast,reload:loadGroups};
+// Lote topo-perfil: o v51.js é uma IIFE — sem este export, as funções
+// v51* NÃO existem como globais e o v53 (que as chama via typeof) as
+// considerava ausentes: resolverFotoRelativa sempre null (foto relativa
+// nunca resolvia no modal), atualizarFotoDaConta e trocarFotoPerfil
+// mortos, e a renovação de token pulada. O v53 lê tudo por
+// window.FabiGruposV51 (com guarda, caso o v51 ainda não tenha carregado).
+window.FabiGruposV51={v51Proxy,v51Session,v51ContaNumero,v51AssegurarToken,v51SalvarAvatar,v51RenderAuth,v51CloseUserMenu,v51Nome,v51ResolverFoto};
 loadGroups().then(()=>{
   try{
     v51AtualizarContadores();

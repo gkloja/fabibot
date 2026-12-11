@@ -546,7 +546,7 @@
       return;
     }
     if (dados.erro) {
-      trilho.replaceChildren(el('article', 'fg53-pessoa-card fg53-pessoa-vazio', 'O Top 10 de pessoas entra no ar depois do restart do bot.'));
+      trilho.replaceChildren(el('article', 'fg53-pessoa-card fg53-pessoa-vazio', 'Não foi possível carregar o Top 10 de pessoas agora. Verifique a conexão e tente de novo.'));
       return;
     }
     if (!dados.pessoas.length) {
@@ -586,7 +586,16 @@
         return;
       }
       if (dados.erro) {
-        lista.append(el('li', 'fg53-top10-vazio', 'O Top 10 de pessoas entra no ar depois do restart do bot.'));
+        // Lote topo-perfil: o backend já está no ar — a frase antiga
+        // (que dizia que o Top 10 entraria no ar depois de um restart)
+        // mentia e fazia qualquer falha transitória de rede parecer
+        // recurso fora do ar.
+        const li = el('li', 'fg53-top10-vazio', 'Não foi possível carregar o Top 10 de pessoas agora. Verifique a conexão e toque em Tentar de novo.');
+        const btn = el('button', 'fg53-top10-tentar', 'Tentar de novo');
+        btn.type = 'button';
+        btn.addEventListener('click', () => { li.textContent = 'Carregando o Top 10 de pessoas…'; carregarTopPessoas(); });
+        li.append(document.createElement('br'), btn);
+        lista.append(li);
         return;
       }
       if (!dados.pessoas.length) { lista.append(el('li', 'fg53-top10-vazio', 'Ainda não há Golds suficientes para montar o Top 10 de pessoas.')); return; }
@@ -727,6 +736,13 @@
   // Identidade: Conta Fabi (v51Session/v51ContaNumero, já existentes no
   // v51). fabi_session.golds é snapshot do login — nunca é usado como saldo.
   const PERFIL = window.FabiPerfilPuro || null;
+  // Lote topo-perfil: o v51.js é uma IIFE e só exporta window.FabiGruposPublic
+  // — v51Proxy/v51Session/etc. NÃO existem como globais (typeof v51Proxy era
+  // 'undefined' no v53). O v51 v89 exporta window.FabiGruposV51; tudo aqui
+  // resolve as funções por ele. v51Fn devolve null quando o v51 ainda não
+  // carregou, e cada uso mantém o fallback local que já tinha.
+  function v51Api() { try { return (typeof window !== 'undefined' && window.FabiGruposV51) || null; } catch (_) { return null; } }
+  function v51Fn(nome) { const api = v51Api(); const f = api && api[nome]; return typeof f === 'function' ? f : null; }
   let perfilDados = null;
   let perfilFonte = null; // 'meu-perfil' | 'fallback'
   let perfilCarregando = false;
@@ -743,10 +759,11 @@
     const u = String(valor || '').trim();
     if (!u) return null;
     try {
-      if (typeof v51Proxy === 'function') {
-        if (u.charAt(0) === '/') return v51Proxy(u);
+      const proxy = v51Fn('v51Proxy');
+      if (proxy) {
+        if (u.charAt(0) === '/') return proxy(u);
         const m = u.match(/^https?:\/\/[^/]+(\/.*)$/);
-        if (m) return v51Proxy(m[1]);
+        if (m) return proxy(m[1]);
       }
     } catch (_) {}
     return null;
@@ -763,7 +780,8 @@
   // fonte, neconecta_user_session o espelho); usa o v51 quando disponível.
   function gravarAvatarSessao(url) {
     if (!url) return;
-    try { if (typeof v51SalvarAvatar === 'function' && v51SalvarAvatar(url)) return; } catch (_) {}
+    const salvar = v51Fn('v51SalvarAvatar');
+    try { if (salvar && salvar(url)) return; } catch (_) {}
     for (const chave of ['fabi_session', 'neconecta_user_session']) {
       try {
         const raw = localStorage.getItem(chave);
@@ -776,7 +794,8 @@
   }
 
   function perfilSessao() {
-    try { if (typeof v51Session === 'function') { const s = v51Session(); if (s) return s; } } catch (_) {}
+    const ler = v51Fn('v51Session');
+    try { if (ler) { const s = ler(); if (s) return s; } } catch (_) {}
     try {
       const raw = localStorage.getItem('fabi_session') || localStorage.getItem('neconecta_user_session');
       const s = raw ? JSON.parse(raw) : null;
@@ -785,12 +804,14 @@
     return null;
   }
   function perfilNumero() {
-    try { if (typeof v51ContaNumero === 'function') { const n = v51ContaNumero(); if (n) return n; } } catch (_) {}
+    const contar = v51Fn('v51ContaNumero');
+    try { if (contar) { const n = contar(); if (n) return n; } } catch (_) {}
     const s = perfilSessao();
     return s ? String(s.numero || '').replace(/\D/g, '') : '';
   }
   async function perfilToken() {
-    try { if (typeof v51AssegurarToken === 'function') await v51AssegurarToken(); } catch (_) {}
+    const assegurar = v51Fn('v51AssegurarToken');
+    try { if (assegurar) await assegurar(); } catch (_) {}
     try { return sessionStorage.getItem('fabi_group_token') || ''; } catch (_) { return ''; }
   }
   async function perfilFetch(path, opts) {
@@ -818,15 +839,40 @@
     if (!outroAberto) document.body.style.overflow = '';
     if (id === 'modalComprar') pararPollCompra();
   }
+  // Lote topo-perfil: quando perfilDados ainda é null, o modal abria com o
+  // HTML inicial cru ("💎", "—", stats ocultos) e nada dizia que estava
+  // carregando. Este estado honesto é substituído pelo renderPerfil() quando
+  // o fetch em andamento terminar.
+  function renderPerfilCarregando() {
+    const s = perfilSessao();
+    const avatar = $('perfilAvatar');
+    if (avatar) avatar.textContent = String((s && (s.nome || s.id)) || 'V')[0].toUpperCase();
+    const selo = $('perfilSeloPosicao');
+    if (selo) selo.hidden = true;
+    const titulo = $('meuPerfilTitulo');
+    if (titulo) titulo.textContent = 'Olá, ' + ((s && (s.nome || s.id)) || 'você');
+    const sub = $('perfilSub');
+    if (sub) sub.textContent = 'Carregando seu saldo ao vivo…';
+    const stats = $('perfilStats');
+    if (stats) stats.hidden = true;
+    const carteira = $('perfilCarteira');
+    if (carteira) carteira.hidden = true;
+    const cta = $('perfilCta');
+    if (cta) cta.hidden = true;
+    ['btnAbrirComprar', 'btnAbrirTransferir', 'btnAbrirTigrinho', 'btnAtualizarPerfil'].forEach((id) => { const b = $(id); if (b) b.hidden = true; });
+  }
   function abrirModalPerfil() {
     const modal = $('modalPerfil');
     if (!modal) return;
     if (modal.parentNode !== document.body && document.body.appendChild) document.body.appendChild(modal);
-    if (!perfilDados && perfilSessao()) carregarMeuPerfil();
+    if (!perfilDados) {
+      if (perfilSessao()) { renderPerfilCarregando(); carregarMeuPerfil(); }
+      else renderPerfilConvite();
+    }
     // v4: o modal re-deriva o avatar da sessão a cada abertura (renderPerfil
     // usa avatarPerfilAtual) — não fica refém do snapshot de perfilDados
     // construído na carga da página.
-    else if (perfilDados) renderPerfil();
+    else renderPerfil();
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
   }
@@ -866,7 +912,7 @@
         av.textContent = '';
         const img = document.createElement('img');
         img.src = url; img.alt = ''; img.referrerPolicy = 'no-referrer';
-        img.onerror = () => { img.remove(); av.textContent = ((perfilDados && perfilDados.nome) || v51Nome() || 'V')[0].toUpperCase(); };
+        img.onerror = () => { img.remove(); const nomeFn = v51Fn('v51Nome'); av.textContent = ((perfilDados && perfilDados.nome) || (nomeFn ? nomeFn() : '') || 'V')[0].toUpperCase(); };
         av.append(img);
       }
     }
@@ -998,10 +1044,11 @@
       const s = perfilSessao();
       if (!s || !PERFIL) return;
       if (s.avatar && s.avatar !== '/flogo.jpg' && s.avatar !== 'flogo.jpg') return;
-      if (typeof v51Proxy !== 'function') return;
+      const proxy = v51Fn('v51Proxy');
+      if (!proxy) return;
       const token = await perfilToken();
       if (!token) return;
-      const r = await fetch(v51Proxy('/api/me'), { headers: { Accept: 'application/json', 'x-fabi-grupo-token': token }, cache: 'no-store' });
+      const r = await fetch(proxy('/api/me'), { headers: { Accept: 'application/json', 'x-fabi-grupo-token': token }, cache: 'no-store' });
       if (!r.ok) return;
       const data = await r.json().catch(() => ({}));
       const u = data && data.success && data.user;
@@ -1014,7 +1061,8 @@
       if (!url) return;
       gravarAvatarSessao(url);
       if (perfilDados) { perfilDados.avatar = url; renderPerfil(); }
-      try { if (typeof v51RenderAuth === 'function') v51RenderAuth(); } catch (_) {}
+      const renderAuth = v51Fn('v51RenderAuth');
+      try { if (renderAuth) renderAuth(); } catch (_) {}
       atualizarChipPerfil();
     } catch (_) { /* foto da conta é opcional */ }
   }
@@ -1074,7 +1122,8 @@
     }
     const sessao = perfilSessao();
     if (!sessao) { if (status) status.textContent = 'Entre com sua conta Fabi para trocar a foto.'; return; }
-    if (typeof v51Proxy !== 'function') { if (status) status.textContent = 'Não foi possível trocar a foto agora.'; return; }
+    const proxy = v51Fn('v51Proxy');
+    if (!proxy) { if (status) status.textContent = 'Não foi possível trocar a foto agora.'; return; }
     fotoEnviando = true;
     if (btn) btn.disabled = true;
     if (status) status.textContent = 'Enviando sua foto…';
@@ -1084,7 +1133,7 @@
     const timerFoto = setTimeout(() => controller.abort(), 60000);
     try {
       const base64 = await fotoParaBase64(arquivo);
-      const r = await fetch(v51Proxy('/alterar-foto'), {
+      const r = await fetch(proxy('/alterar-foto'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
         body: JSON.stringify({
           fotoUrl: base64, filename: arquivo.name || 'foto.jpg', timestamp: Date.now(),
@@ -1107,7 +1156,8 @@
       gravarAvatarSessao(nova);
       if (perfilDados) perfilDados.avatar = nova;
       renderPerfil();
-      try { if (typeof v51RenderAuth === 'function') v51RenderAuth(); } catch (_) {}
+      const renderAuth = v51Fn('v51RenderAuth');
+      try { if (renderAuth) renderAuth(); } catch (_) {}
       atualizarChipPerfil();
       if (status) status.textContent = 'Foto atualizada! ✅';
     } catch (e) {
@@ -1121,6 +1171,21 @@
       fotoEnviando = false;
       if (btn) btn.disabled = false;
     }
+  }
+  // Lote topo-perfil: o caminho 1 (/meu-perfil) pode devolver goldsTotal 0
+  // + grupos [] quando o @lid não resolve no bot (a falha é cacheada 24 h
+  // no servidor) — mas um usuário logado com Golds nunca tem total zero E
+  // carteira vazia ao mesmo tempo. Resultado assim é implausível: não dar
+  // return nele, e sim cair no fallback (que lê o ledger público). Um total
+  // > 0, ou qualquer grupo na carteira, é plausível e aceita o caminho 1.
+  // Um usuário novo de verdade (0 Golds, sem grupos) também cai no fallback
+  // — que devolve 0 do mesmo jeito, e o caminho 1 é usado então (§ abaixo).
+  function caminho1Plausivel(d) {
+    if (!d || typeof d !== 'object') return false;
+    const total = Number(d.goldsTotal);
+    if (Number.isFinite(total) && total > 0) return true;
+    if (Array.isArray(d.grupos) && d.grupos.length) return true;
+    return false;
   }
   async function carregarMeuPerfil() {
     if (!PERFIL) {
@@ -1138,19 +1203,22 @@
     if (sub) sub.textContent = 'Carregando seu saldo ao vivo…';
     try {
       // 1) Endpoint novo (frente BOT). 404/erro = bot ainda sem o endpoint.
+      // Só aceita o caminho 1 se for plausível — ver caminho1Plausivel.
       const token = await perfilToken();
+      let caminho1 = null;
       if (token) {
         try {
           const r = await perfilFetch('/meu-perfil', { headers: { Accept: 'application/json', 'x-fabi-grupo-token': token }, cache: 'no-store' });
-          if (r.ok && r.data && (r.data.goldsTotal !== undefined || Array.isArray(r.data.grupos))) {
-            perfilDados = PERFIL.normalizarPerfil(r.data, sessao, resolverFotoRelativa);
-            perfilFonte = 'meu-perfil';
-            perfilGruposExpandido = false;
-            renderPerfil();
-            atualizarFotoDaConta();
-            return;
-          }
+          if (r.ok && r.data && (r.data.goldsTotal !== undefined || Array.isArray(r.data.grupos))) caminho1 = r.data;
         } catch (_) { /* cai para o fallback */ }
+      }
+      if (caminho1 && caminho1Plausivel(caminho1)) {
+        perfilDados = PERFIL.normalizarPerfil(caminho1, sessao, resolverFotoRelativa);
+        perfilFonte = 'meu-perfil';
+        perfilGruposExpandido = false;
+        renderPerfil();
+        atualizarFotoDaConta();
+        return;
       }
       // 2) Fallback com endpoints públicos existentes.
       const numero = perfilNumero();
@@ -1165,6 +1233,17 @@
       if (posDia === null && !(window.__fabiTopPessoas && window.__fabiTopPessoas.pessoas)) {
         await carregarTopPessoas();
         posDia = PERFIL.posicaoTop10PorNome(sessao.nome || sessao.id || '', (window.__fabiTopPessoas && window.__fabiTopPessoas.pessoas) || null);
+      }
+      if (caminho1 && total <= 0 && !(grupos && grupos.length)) {
+        // O fallback também veio zerado: o caminho 1 é o dado oficial e o
+        // usuário provavelmente é novo de verdade — usa o caminho 1 em vez
+        // de mostrar o fallback (mesmo 0, mas com a fonte certa).
+        perfilDados = PERFIL.normalizarPerfil(caminho1, sessao, resolverFotoRelativa);
+        perfilFonte = 'meu-perfil';
+        perfilGruposExpandido = false;
+        renderPerfil();
+        atualizarFotoDaConta();
+        return;
       }
       perfilDados = PERFIL.normalizarPerfil({
         nome: sessao.nome || sessao.id, numero, avatar: sessao.avatar || sessao.foto || sessao.fotoPerfil,
@@ -1550,7 +1629,8 @@
       if (t && typeof t.closest === 'function' && t.closest('.user-chip-caret')) return;
       ev.stopPropagation();
       ev.preventDefault();
-      try { if (typeof v51CloseUserMenu === 'function') v51CloseUserMenu(); } catch (_) {}
+      const fecharMenu = v51Fn('v51CloseUserMenu');
+      try { if (fecharMenu) fecharMenu(); } catch (_) {}
       abrirModalPerfil();
     }, true);
     document.addEventListener('keydown', (ev) => {
@@ -1562,7 +1642,8 @@
     }, true);
     document.querySelectorAll('[data-fechar-perfil]').forEach((n) => n.addEventListener('click', fecharModalPerfil));
     $('umPerfil')?.addEventListener('click', () => {
-      try { if (typeof v51CloseUserMenu === 'function') v51CloseUserMenu(); } catch (_) {}
+      const fecharMenu = v51Fn('v51CloseUserMenu');
+      try { if (fecharMenu) fecharMenu(); } catch (_) {}
       abrirModalPerfil();
     });
     $('btnTrocarFoto')?.addEventListener('click', () => $('fotoPerfilInput')?.click());
@@ -1682,8 +1763,11 @@
     // abre o modal do perfil (para anônimos, o modal mostra o convite de
     // login). O botão do carrossel acima não existe mais; estas são as
     // novas entradas do Top 10 e do perfil.
+    // Lote topo-perfil: Rank abre direto na aba Pessoas — é o Top 10 que o
+    // Gabriel (e quem toca em Rank) quer ver; grupos continuam nas outras
+    // abas, a um toque.
     const navRank = $('navRank');
-    if (navRank) navRank.addEventListener('click', () => { navAtivo('navRank'); abrirModalTop10(); });
+    if (navRank) navRank.addEventListener('click', () => { navAtivo('navRank'); abrirModalTop10(); trocarAbaTop10('pessoas'); });
     const navPerfil = $('navPerfil');
     if (navPerfil) navPerfil.addEventListener('click', () => { navAtivo('navPerfil'); abrirModalPerfil(); });
     // Modal Top 10 do dia.

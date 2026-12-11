@@ -27,9 +27,9 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=9">
   <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=88"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=89"></script>
   <script defer src="/assets/fabi-perfil-puro.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=25"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=26"></script>
 
   <!-- ========== OneSignal — Push Fabi Grupos (mesmo app da Fabi Bot) ==========
        Lote /grupos notificações: o /grupos não tinha OneSignal. Mesmo padrão
@@ -248,6 +248,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-top10-golds{flex:none;font-size:14px;font-weight:900;color:var(--fg53-gold,#b8860b);white-space:nowrap}
     .fg53-top10-nome{display:block;font-weight:800;font-size:15px}
     .fg53-top10-vazio{padding:20px 4px;text-align:center;font-weight:700}
+    .fg53-top10-tentar{margin-top:12px;padding:10px 18px;border-radius:999px;border:1px solid var(--fg53-purple,#5b3df5);background:var(--fg53-purple,#5b3df5);color:#fff;font:800 14px Outfit,sans-serif;cursor:pointer}
     .fg53-top10-rodape{margin:12px 0 0;font-size:12px;font-weight:700;opacity:.8}
     /* Carrossel Top 10 pessoas do dia: arrastar pro lado (toque/mouse) + setas. */
     .fg53-pessoas-dia{padding-top:4px}
@@ -624,10 +625,13 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
       </div>
     </div>
 
-    <section class="catalog-section fg53-catalog-section" id="explorar" aria-labelledby="fg53CatalogTitle">
+    <section class="catalog-section fg53-catalog-section" id="explorar">
       <div class="container">
         <div class="fg53-catalog-head">
-          <div><span class="fg53-kicker">EXPLORE O DIRETÓRIO</span><h2 id="fg53CatalogTitle">Todos os grupos e canais</h2><p>Use a busca e os filtros para encontrar a comunidade certa para você.</p></div>
+          <!-- Lote topo-perfil: o cabeçalho de texto do catálogo
+               (kicker + título + subtítulo) foi removido — a página já
+               começa com o "Publicar meu grupo" e o contador; o herói
+               grande (.fg53-hero) continua abaixo. -->
           <button type="button" class="fg53-catalog-submit" data-modal="submit"><span>＋</span> Publicar meu grupo</button>
           <div class="fg53-catalog-counter"><div><strong id="totalGroups">—</strong><span>comunidades</span></div><div><strong id="totalCategories">—</strong><span>categorias</span></div></div>
         </div>
