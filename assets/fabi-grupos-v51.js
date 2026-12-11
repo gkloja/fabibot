@@ -1147,40 +1147,101 @@ function v51TokenDados(token){
   try{if(!token)return null;return JSON.parse(atob(String(token).split('.')[0].replace(/-/g,'+').replace(/_/g,'/')))}catch{return null}
 }
 let v51RefreshPending=null;
+// v94 — motivo da última falha de autorização de grupos (null = ok):
+// 'sem-conta' (sem número na sessão e sem refresh), 'sem-refresh',
+// 'refresh-expirado' (401/403 na renovação), 'rede' (falha de rede ou
+// resposta inválida do bot), 'indisponivel' (404: endpoint ainda não
+// existe no bot em execução). Lido por v51ErroToken /
+// v51TextoSessaoExpirada e exposto em window.FabiGruposV51.
+let v51TokenMotivo=null;
 async function v51AssegurarToken(force=false){
   try{
     const conta=v51ContaNumero();
-    if(!conta)return false;
     let atual=sessionStorage.getItem('fabi_group_token')||'';
-    const dados=v51TokenDados(atual);
-    if(atual&&(!dados||String(dados.num||'')!==conta)){sessionStorage.removeItem('fabi_group_token');atual=''}
-    if(!force&&dados&&Number(dados.exp)>Date.now()+120000)return true;
-    let refresh='';
+    let dados=v51TokenDados(atual);
+    // Token inválido ou de outra conta: remove E zera o payload, senão
+    // o `dados` obsoleto faria a função retornar true sem token guardado.
+    // Com conta vazia não dá para julgar divergência: mantém o token e
+    // deixa o refresh (auto-suficiente, com o número dentro) decidir.
+    if(atual&&(!dados||(conta&&String(dados.num||'')!==conta))){sessionStorage.removeItem('fabi_group_token');atual='';dados=null}
+    if(!force&&dados&&Number(dados.exp)>Date.now()+120000){v51TokenMotivo=null;return true}
+    // Seleção do refresh: vale se o número dele bater com a conta, ou
+    // a conta estiver vazia (sessão gravada antes do fix 063e7b41), ou
+    // bater com o num do token de acesso atual.
+    let refresh='',refreshNum='';
     try{
       const r=JSON.parse(localStorage.getItem('fabi_group_refresh_v33')||'null');
-      if(r&&String(r.numero||'').replace(/\D/g,'')===conta)refresh=String(r.token||'');
+      if(r&&String(r.token||'')){
+        const rn=String(r.numero||'').replace(/\D/g,'');
+        const tokenNum=dados?String(dados.num||'').replace(/\D/g,''):'';
+        if(!conta||rn===conta||(tokenNum&&rn===tokenNum)){refresh=String(r.token);refreshNum=rn;}
+      }
     }catch{}
-    if(!refresh)return Boolean(dados&&Number(dados.exp)>Date.now()+15000);
+    if(!refresh){
+      const ok=Boolean(dados&&Number(dados.exp)>Date.now()+15000);
+      v51TokenMotivo=ok?null:(!conta?'sem-conta':'sem-refresh');
+      return ok;
+    }
     if(v51RefreshPending)return v51RefreshPending;
     v51RefreshPending=(async()=>{
-      const response=await fetch(v51Proxy('/api/grupos/renovar-token'),{
-        method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
-        body:JSON.stringify({fabiGrupoRefreshToken:refresh})
-      });
-      const data=await response.json().catch(()=>({}));
-      if(response.status===401||response.status===403){
-        localStorage.removeItem('fabi_group_refresh_v33');
-        sessionStorage.removeItem('fabi_group_token');
-        return false;
-      }
-      if(!response.ok||!data.success)return false;
-      if(!data.fabiGrupoToken||String(data.numero||'').replace(/\D/g,'')!==conta)return false;
-      sessionStorage.setItem('fabi_group_token',data.fabiGrupoToken);
-      if(data.fabiGrupoRefreshToken)localStorage.setItem('fabi_group_refresh_v33',JSON.stringify({numero:conta,token:data.fabiGrupoRefreshToken}));
-      return true;
+      try{
+        const response=await fetch(v51Proxy('/api/grupos/renovar-token'),{
+          method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+          body:JSON.stringify({fabiGrupoRefreshToken:refresh})
+        });
+        const data=await response.json().catch(()=>({}));
+        if(response.status===404){v51TokenMotivo='indisponivel';return false}
+        if(response.status===401||response.status===403){
+          localStorage.removeItem('fabi_group_refresh_v33');
+          sessionStorage.removeItem('fabi_group_token');
+          v51TokenMotivo='refresh-expirado';
+          return false;
+        }
+        if(!response.ok||!data.success){v51TokenMotivo='rede';return false}
+        const numResp=String(data.numero||'').replace(/\D/g,'');
+        if(!data.fabiGrupoToken||!numResp||(conta&&numResp!==conta&&numResp!==refreshNum)){v51TokenMotivo='rede';return false}
+        sessionStorage.setItem('fabi_group_token',data.fabiGrupoToken);
+        if(data.fabiGrupoRefreshToken)localStorage.setItem('fabi_group_refresh_v33',JSON.stringify({numero:numResp,token:data.fabiGrupoRefreshToken}));
+        // Conta sem número (ou divergente): o bot acabou de provar o
+        // número certo — repara a sessão local com ele.
+        if(!conta||numResp!==conta)v51RepararNumeroSessao(numResp);
+        v51TokenMotivo=null;
+        return true;
+      }catch(err){v51TokenMotivo='rede';return false}
     })().finally(()=>{v51RefreshPending=null});
     return await v51RefreshPending;
-  }catch(err){console.warn('[Fabi Grupos V51] renovação:',err.message);return false}
+  }catch(err){console.warn('[Fabi Grupos V51] renovação:',err.message);if(!v51TokenMotivo)v51TokenMotivo='rede';return false}
+}
+// v94 — repara o número da conta nos dois storages de sessão com o
+// número VERIFICADO que veio na resposta do bot (nunca inventa número).
+// Devolve true se reparou ao menos uma chave.
+function v51RepararNumeroSessao(numero){
+  const num=String(numero||'').replace(/\D/g,'');
+  if(!num)return false;
+  let reparou=false;
+  for(const chave of ['fabi_session','neconecta_user_session']){
+    try{
+      const raw=localStorage.getItem(chave);
+      if(!raw)continue;
+      const s=JSON.parse(raw);
+      if(!s||typeof s!=='object')continue;
+      if(String(s.numero||'').replace(/\D/g,'')!==num){s.numero=num;localStorage.setItem(chave,JSON.stringify(s));reparou=true;}
+    }catch(_){}
+  }
+  if(reparou){try{v51RenderAuth()}catch(_){}}
+  return reparou;
+}
+// v94 — erro que os loaders lançam quando não há autorização válida:
+// 'indisponivel' se o endpoint de renovação ainda não existe no bot,
+// 'sessao-expirada' nos demais casos.
+function v51ErroToken(){return Error(v51TokenMotivo==='indisponivel'?'indisponivel':'sessao-expirada')}
+// v94 — texto honesto para a falha de autorização. `acao` é o que o
+// usuário queria fazer; `retryId` é o id do botão de retry (o wiring
+// já existente nos loaders cobre mgRetry / mgAdminRetry).
+function v51TextoSessaoExpirada(acao,retryId){
+  if(v51TokenMotivo==='rede')return 'Não foi possível renovar sua autorização agora — parece falha de rede. <button type="button" id="'+retryId+'">Tentar novamente</button>';
+  if(v51TokenMotivo==='indisponivel')return 'A sincronização ainda está sendo ativada no servidor. Você já pode cadastrar e divulgar normalmente.';
+  return 'Sua autorização de grupos neste aparelho expirou (sua conta continua ativa). <a href="/login?redirect=%2Fgrupos%23meus-grupos">Entre novamente</a> '+acao+' — basta um login para renovar.';
 }
 
 /* ---------- Cabeçalho: chip do usuário + menu ---------- */
@@ -1471,8 +1532,8 @@ async function v51CarregarMeusGrupos(){
   }
   try{
     const okToken=await v51AssegurarToken();
-    let token=localStorage.getItem('fabi_group_token')||'';
-    if(!okToken&&!token)throw Error('sessao-expirada');
+    let token=sessionStorage.getItem('fabi_group_token')||'';
+    if(!okToken&&!token)throw v51ErroToken();
 
     async function fetchMeus(t){
       const response=await fetch(v51Proxy('/api/grupos/meus-grupos'),{
@@ -1489,10 +1550,10 @@ async function v51CarregarMeusGrupos(){
 
     if(response.status===401){
       const retry=await v51AssegurarToken(true);
-      if(!retry)throw Error('sessao-expirada');
-      token=localStorage.getItem('fabi_group_token')||'';
+      if(!retry)throw v51ErroToken();
+      token=sessionStorage.getItem('fabi_group_token')||'';
       ({response,data}=await fetchMeus(token));
-      if(response.status===401||!response.ok)throw Error('sessao-expirada');
+      if(response.status===401||!response.ok)throw v51ErroToken();
     }
 
     if(!response.ok||data.success===false){
@@ -1520,7 +1581,7 @@ async function v51CarregarMeusGrupos(){
     if(sync){
       sync.hidden=false;
       const msg=err.message==='sessao-expirada'
-        ? 'Sua sessão expirou. <a href="/login?redirect=/grupos">Entre novamente</a> para sincronizar seus grupos.'
+        ? v51TextoSessaoExpirada('para sincronizar seus grupos.','mgRetry')
         : err.message==='indisponivel'
           ? 'A sincronização ainda está sendo ativada no servidor. Você já pode cadastrar e divulgar normalmente.'
           : 'Não foi possível sincronizar agora. <button type="button" id="mgRetry">Tentar novamente</button>';
@@ -1637,6 +1698,21 @@ function v51RenderMeusGruposUnica(){
       return;
     }
     if(v51MeusGruposErro&&v51AdminErro){
+      // v94 — as duas listas falharam por autorização expirada (e não
+      // por rede nem por endpoint ausente): bloco honesto, sem retry
+      // inútil — só um novo login renova a autorização deste aparelho.
+      if(v51MeusGruposErro==='sessao-expirada'&&v51AdminErro==='sessao-expirada'&&v51TokenMotivo!=='rede'&&v51TokenMotivo!=='indisponivel'){
+        const empty=el('div','mg-empty');
+        empty.append(el('span','mg-empty-icon','🔑'));
+        empty.append(el('strong','','Sua autorização de grupos expirou'));
+        empty.append(el('p','','Sua conta continua ativa — só a autorização de grupos deste aparelho venceu. Entre novamente para renovar e ver suas comunidades.'));
+        const row=el('div','mygroups-actions');row.style.justifyContent='center';
+        const entrar=el('a','btn btn-primary','Entrar novamente');
+        entrar.href='/login?redirect=%2Fgrupos%23meus-grupos';
+        row.append(entrar);empty.append(row);
+        grid.append(empty);
+        return;
+      }
       const empty=el('div','mg-empty');
       empty.append(el('span','mg-empty-icon','📶'));
       empty.append(el('strong','','Não foi possível carregar suas comunidades'));
@@ -1724,8 +1800,8 @@ async function v51CarregarMeusGruposAdmin(forcar){
   }
   try{
     const okToken=await v51AssegurarToken();
-    let token=localStorage.getItem('fabi_group_token')||'';
-    if(!okToken&&!token)throw Error('sessao-expirada');
+    let token=sessionStorage.getItem('fabi_group_token')||'';
+    if(!okToken&&!token)throw v51ErroToken();
     async function fetchAdmin(t){
       const response=await fetch(v51Proxy('/api/grupos/meus-grupos-admin'),{
         method:'POST',
@@ -1739,10 +1815,10 @@ async function v51CarregarMeusGruposAdmin(forcar){
     let {response,data}=await fetchAdmin(token);
     if(response.status===401){
       const retry=await v51AssegurarToken(true);
-      if(!retry)throw Error('sessao-expirada');
-      let token=localStorage.getItem('fabi_group_token')||'';
+      if(!retry)throw v51ErroToken();
+      let token=sessionStorage.getItem('fabi_group_token')||'';
       ({response,data}=await fetchAdmin(token));
-      if(response.status===401||!response.ok)throw Error('sessao-expirada');
+      if(response.status===401||!response.ok)throw v51ErroToken();
     }
     if(!response.ok||data.success===false){
       if(response.status===404)throw Error('indisponivel');
@@ -1764,7 +1840,7 @@ async function v51CarregarMeusGruposAdmin(forcar){
     if(sync){
       sync.hidden=false;
       const msg=err.message==='sessao-expirada'
-        ? 'Sua sessão expirou. <a href="/login?redirect=/grupos">Entre novamente</a> para ver os grupos onde você é ADM.'
+        ? v51TextoSessaoExpirada('para ver os grupos onde você é ADM.','mgAdminRetry')
         : err.message==='indisponivel'
           ? 'A lista de grupos administrados ainda está sendo ativada no servidor.'
           : 'Não foi possível buscar os grupos onde você é ADM agora. <button type="button" id="mgAdminRetry">Tentar novamente</button>';
@@ -1923,7 +1999,7 @@ window.FabiGruposPublic={get groups(){return groups},openDetails,detailUrl,joinU
 // nunca resolvia no modal), atualizarFotoDaConta e trocarFotoPerfil
 // mortos, e a renovação de token pulada. O v53 lê tudo por
 // window.FabiGruposV51 (com guarda, caso o v51 ainda não tenha carregado).
-window.FabiGruposV51={v51Proxy,v51Session,v51ContaNumero,v51AssegurarToken,v51SalvarAvatar,v51RenderAuth,v51CloseUserMenu,v51Nome,v51ResolverFoto,v51CarregarMeusGrupos,v51CarregarMeusGruposAdmin,v51RenderMeusGruposUnica,v51MergeMeusGrupos,v51OrdenarMeusGrupos,v51MeusGruposKey,v51FindGroup,v51NormGroupRef,v51AtualizarListaUnica};
+window.FabiGruposV51={v51Proxy,v51Session,v51ContaNumero,v51AssegurarToken,v51RepararNumeroSessao,v51ErroToken,v51TextoSessaoExpirada,get v51TokenMotivo(){return v51TokenMotivo},v51SalvarAvatar,v51RenderAuth,v51CloseUserMenu,v51Nome,v51ResolverFoto,v51CarregarMeusGrupos,v51CarregarMeusGruposAdmin,v51RenderMeusGruposUnica,v51MergeMeusGrupos,v51OrdenarMeusGrupos,v51MeusGruposKey,v51FindGroup,v51NormGroupRef,v51AtualizarListaUnica};
 loadGroups().then(()=>{
   try{
     v51AtualizarContadores();

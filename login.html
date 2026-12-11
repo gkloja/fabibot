@@ -68,6 +68,20 @@
           const player=await response.json();if(!response.ok||!player.success)throw new Error(player.error||'Não foi possível iniciar a jornada Pokémon.');
           localStorage.setItem('pk_player_session',JSON.stringify({token:player.token,guest:false,account:String(sess.numero).replace(/\D/g,'')}));
        }
+       // v94: login ok, mas sem token de grupos = conta sem número
+       // vinculado (o bot não conseguiu emitir o token). Não redireciona
+       // em silêncio: avisa e deixa o usuário decidir se continua.
+       if(!data.fabiGrupoToken){
+         msg.className='fabi-status error';
+         msg.innerHTML='';
+         msg.append(document.createTextNode('Login feito, mas sua conta não tem número vinculado — os grupos não vão carregar. Fale com o suporte da Fabi para vincular o número. '));
+         const cont=document.createElement('button');
+         cont.type='button';cont.className='fabi-btn fabi-btn-primary';cont.style.marginTop='10px';
+         cont.textContent='Continuar mesmo assim →';
+         cont.addEventListener('click',()=>{location.href=redirectTo;});
+         msg.append(cont);
+         return;
+       }
        show('Tudo certo. Abrindo sua conta…',true);
        setTimeout(()=>{location.href=redirectTo;},350);return;
      }
