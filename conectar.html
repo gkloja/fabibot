@@ -4101,6 +4101,25 @@ function aplicarStatsSessoes(data, listaFiltrada) {
     }
 }
 
+// Estado honesto quando o /api/sessoes/status não autoriza (401,
+// success:false) ou a rede falha: antes a lista ficava para sempre em
+// "Carregando sessões…" sem nenhuma explicação nem saída.
+function fabiMostrarErroSessoes() {
+    const $lista = $('#listaSessoes');
+    if ($lista.length) {
+        $lista.html(`
+            <div class="empty-state">
+                <i class="fas fa-user-lock"></i>
+                <h4>Não foi possível carregar suas sessões</h4>
+                <p class="mb-4">Não foi possível carregar suas sessões — entre novamente na conta.</p>
+                <a href="login.html?redirect=conectar.html" class="btn btn-whatsapp btn-sm mt-2">
+                    <i class="fas fa-sign-in-alt"></i> Entrar novamente
+                </a>
+            </div>`);
+    }
+    $('#contadorSessoes').text('0');
+}
+
 async function carregarSessoes() {
     const sess = (typeof getSessaoLocal === 'function') ? getSessaoLocal() : null;
     if (!sess || !(sess.numero || sess.id || sess.nome)) {
@@ -4126,26 +4145,22 @@ async function carregarSessoes() {
         .then(r => r.json())
         .then(data => {
             if (!data) return;
-            let lista = data.sessoes || data.sessions || [];
-            // Filtro rígido no client: só sessões com dono = conta logada
-            const meuNum = String(sess.numero || '').replace(/\D/g, '');
-            if (meuNum && Array.isArray(lista)) {
-                lista = lista.filter(s => {
-                    const dono = String((s && (s.dono || s.usuario || (s.config && (s.config.usuario || s.config.dono || s.config.contaNumero)))) || '').replace(/\D/g, '');
-                    if (!dono) return false;
-                    return dono === meuNum;
-                });
-            } else {
-                lista = [];
-            }
+            // Sem filtro de dono no front (2026-12-11): o backend já
+            // devolve só as sessões da conta autenticada. O filtro antigo
+            // comparava dono=@lid (112266200490027) com o numero guardado
+            // (telefone ou ausente) e apagava a lista inteira.
+            const lista = data.sessoes || data.sessions || [];
             if (typeof aplicarStatsSessoes === 'function') aplicarStatsSessoes(data, lista);
-            if (data.success !== false) {
+            if (data.success === false) {
+                fabiMostrarErroSessoes();
+            } else {
                 renderizarListaSessoes(lista);
             }
             atualizarHora();
         })
         .catch(err => {
             console.error('Erro ao carregar sessões:', err);
+            fabiMostrarErroSessoes();
         });
 }
 
@@ -4272,17 +4287,10 @@ function atualizarTodasEstatisticas() {
         .then(response => response.json())
         .then(data => {
             if (!data || data.success === false) return;
+            // Sem filtro de dono no front (2026-12-11): o backend já
+            // devolve só as sessões da conta autenticada (mesmo motivo
+            // do filtro removido em carregarSessoes()).
             var lista = data.sessoes || data.sessions || [];
-            try {
-                var sess = (typeof getSessaoLocal === 'function') ? getSessaoLocal() : null;
-                var meuNum = sess && sess.numero ? String(sess.numero).replace(/\D/g, '') : '';
-                if (meuNum && Array.isArray(lista)) {
-                    lista = lista.filter(function (s) {
-                        var dono = String((s && (s.dono || s.usuario || (s.config && (s.config.usuario || s.config.dono || s.config.contaNumero)))) || '').replace(/\D/g, '');
-                        return dono && dono === meuNum;
-                    });
-                }
-            } catch (e) {}
             if (typeof aplicarStatsSessoes === 'function') aplicarStatsSessoes(data, lista);
             atualizarHora();
         })

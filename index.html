@@ -12144,11 +12144,17 @@ function salvarSessao() {
     
     // v3: inclui numero + logado e espelha em fabi_session (antes, só
     // neconecta_user_session e sem numero — as chaves divergiam).
+    // Painel V33 (2026-12-11): numero SÓ entra quando currentUser o tem.
+    // Antes, `numero: currentUser.numero || ''` gravava '' a cada load da
+    // home e apagava o numero que o login gravou — sem numero, o
+    // fz33AssegurarGrupoToken() retorna false antes de qualquer rede e o
+    // painel mostra "Conexão indisponível". Omitir a chave preserva o
+    // valor já gravado nas duas chaves.
     const sessao = {
         id: currentUser.id,
         nome: currentUser.nome,
         email: currentUser.email,
-        numero: currentUser.numero || '',
+        ...(currentUser.numero ? { numero: currentUser.numero } : {}),
         logado: true,
         avatar: currentUser.avatar,
         provider: currentUser.provider,
@@ -12161,6 +12167,10 @@ function salvarSessao() {
     try {
         const raw = localStorage.getItem("fabi_session");
         const fs = raw ? JSON.parse(raw) : {};
+        // Painel V33 (2026-12-11): um numero '' (ou ausente) em sessao
+        // nunca apaga o fs.numero existente — é ele que o
+        // fz33ContaAtualNumero() lê para validar o token do painel.
+        if (!sessao.numero) delete sessao.numero;
         localStorage.setItem("fabi_session", JSON.stringify(Object.assign({}, fs, sessao)));
     } catch (_) {}
     console.log('💾 Sessão completa salva:', sessao.nome, '| Seguidores:', sessao.seguidores.length, '| Seguindo:', sessao.seguindo.length);
@@ -12181,6 +12191,7 @@ function restaurarSessao() {
                 id: dados.id,
                 nome: dados.nome,
                 email: dados.email || "",
+                numero: dados.numero || '',
                 avatar: av,
                 provider: dados.provider || "servidor",
                 seguidores: dados.seguidores || [],
@@ -15913,6 +15924,9 @@ async function mostrarUsuariosOnline() {
             id: sessao.id,
             nome: sessao.nome || sessao.id,
             email: sessao.email || '',
+            // Painel V33 (2026-12-11): window.SERVER_SESSION já carrega o
+            // numero do localStorage — ele só se perdia nesta remontagem.
+            numero: sessao.numero || '',
             avatar: (sessao.avatar && sessao.avatar !== '/flogo.jpg') ? sessao.avatar : 'https://dl.dropboxusercontent.com/scl/fi/pe6liwd0tixj39cn1o5o4/1752896153979.jpeg?rlkey=9dchim7lrqdo2zpl1f1usultf&dl=0',
             golds: sessao.golds || 0,
             rank: sessao.rank || 0,
