@@ -23,11 +23,11 @@
   <link rel="icon" href="/favicon-32x32.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=76">
+  <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=77">
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=9">
   <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=91"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=92"></script>
   <script defer src="/assets/fabi-perfil-puro.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v53.js?v=27"></script>
 
@@ -769,7 +769,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
             <div>
               <span class="eyeline">SEU PAINEL DE COMUNIDADES</span>
               <h2 id="myGroupsTitle">Olá, <span id="mgUserName">você</span>! <span>Estas são suas comunidades.</span></h2>
-              <p class="mygroups-sub">Grupos e canais cadastrados com o WhatsApp da sua conta Fabi aparecem aqui — e na aba Sou ADM, todos os grupos do WhatsApp onde você é administradora e a Fabi está.</p>
+              <p class="mygroups-sub">Abaixo estão suas comunidades juntas: primeiro os grupos e canais cadastrados com o WhatsApp da sua conta Fabi, depois todos os grupos do WhatsApp onde você é administradora e a Fabi está.</p>
             </div>
           </div>
           <div class="mygroups-actions">
@@ -777,17 +777,28 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
             <a class="btn btn-secondary" href="#impulsionar">✦ Impulsionar</a>
           </div>
         </div>
-        <div class="mg-tabs" role="tablist" aria-label="Abas de Meus grupos">
-          <button type="button" class="mg-tab active" id="mgTabCadastrados" role="tab" aria-selected="true" aria-controls="mgPanelCadastrados" data-mg-tab="cadastrados">🗂️ Cadastrados <span class="mg-tab-count" id="mgCountCadastrados">0</span></button>
-          <button type="button" class="mg-tab" id="mgTabAdmin" role="tab" aria-selected="false" aria-controls="mgPanelAdmin" data-mg-tab="admin">👑 Sou ADM <span class="mg-tab-count" id="mgCountAdmin">–</span></button>
+        <!-- Lote "Meus grupos juntos + boost de canal" (2026-12-11): as duas
+             listas aparecem JUNTAS na mesma rolagem, sem aba para clicar.
+             Cada seção tem título, contador e empty state próprios. -->
+        <div class="mg-section" id="mgSectionCadastrados">
+          <div class="mg-section-head">
+            <h3>🗂️ Seus grupos cadastrados <span class="mg-count" id="mgCountCadastrados">0</span></h3>
+            <p class="mg-section-sub">Comunidades que você cadastrou no catálogo com o WhatsApp da sua conta Fabi.</p>
+          </div>
+          <div id="mgPanelCadastrados">
+            <div class="mg-sync" id="mgSync" hidden><span class="spin" aria-hidden="true"></span> Sincronizando seus grupos com a conta Fabi…</div>
+            <div class="mygroups-grid" id="myGroupsGrid" aria-live="polite"></div>
+          </div>
         </div>
-        <div id="mgPanelCadastrados">
-          <div class="mg-sync" id="mgSync" hidden><span class="spin" aria-hidden="true"></span> Sincronizando seus grupos com a conta Fabi…</div>
-          <div class="mygroups-grid" id="myGroupsGrid" aria-live="polite"></div>
-        </div>
-        <div id="mgPanelAdmin" class="hidden">
-          <div class="mg-sync" id="mgSyncAdmin" hidden><span class="spin" aria-hidden="true"></span> Procurando os grupos onde você é ADM…</div>
-          <div class="mygroups-grid" id="myGroupsAdminGrid" aria-live="polite"></div>
+        <div class="mg-section" id="mgSectionAdmin">
+          <div class="mg-section-head">
+            <h3>👑 Grupos que você administra <span class="mg-count" id="mgCountAdmin">–</span></h3>
+            <p class="mg-section-sub">Todos os grupos do WhatsApp onde você é ADM e a Fabi está — mesmo os que ainda não foram publicados no catálogo.</p>
+          </div>
+          <div id="mgPanelAdmin">
+            <div class="mg-sync" id="mgSyncAdmin" hidden><span class="spin" aria-hidden="true"></span> Procurando os grupos onde você é ADM…</div>
+            <div class="mygroups-grid" id="myGroupsAdminGrid" aria-live="polite"></div>
+          </div>
         </div>
       </div>
     </section>

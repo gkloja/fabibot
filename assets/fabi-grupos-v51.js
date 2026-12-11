@@ -62,12 +62,15 @@ async function api(path,opts={}){
 async function freeBumpGroup(groupId){
   const group=groups.find(g=>String(g.id)===String(groupId));
   if(!group)return;
-  if(!confirm('Subir este grupo gratuitamente agora? O impulso dura 24 horas e pode ser renovado uma vez por dia.'))return;
+  // Lote "Meus grupos juntos + boost de canal": canais também podem usar o
+  // impulso gratuito (o backend aceita canais agora) — texto por tipo.
+  const ehCanal=groupKind(group)==='channel';
+  if(!confirm('Subir este '+(ehCanal?'canal':'grupo')+' gratuitamente agora? O impulso dura 24 horas e pode ser renovado uma vez por dia.'))return;
   try{
     const data=await api('/boost/free',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({groupId:String(groupId)})});
     if(data.group)Object.assign(group,data.group);
     render();v51AtualizarFomo();
-    showSiteToast('↟ Grupo subiu como recém-publicado! O próximo impulso gratuito estará disponível em 24 horas.');
+    showSiteToast('↟ '+(ehCanal?'Canal':'Grupo')+' subiu como recém-publicado! O próximo impulso gratuito estará disponível em 24 horas.');
     if(window.FabiGruposPublic?.reload)setTimeout(()=>window.FabiGruposPublic.reload().catch(()=>{}),350);
   }catch(error){showSiteToast(error.message||'Não foi possível impulsionar gratuitamente agora.');}
 }
@@ -647,17 +650,28 @@ async function boostGoldsCarregarSaldo(){
   if(btn)btn.disabled=!numero;
   if(!numero){if(elSaldo)elSaldo.textContent='Entre com sua conta Fabi para ver seus Golds neste grupo.';return}
   if(!group){if(elSaldo)elSaldo.textContent='';return}
-  if(elSaldo)elSaldo.textContent='Consultando seus Golds neste grupo…';
+  // Lote "Meus grupos juntos + boost de canal": canais não têm ledger
+  // próprio — o débito sai da carteira TOTAL (soma dos Golds em todos os
+  // grupos, GET /api/golds/wallet). Grupos continuam mostrando só o saldo
+  // daquele grupo (o débito de grupo não mudou).
+  const ehCanal=groupKind(group)==='channel';
+  if(elSaldo)elSaldo.textContent=ehCanal?'Consultando seus Golds (carteira total)…':'Consultando seus Golds neste grupo…';
   try{
-    const data=await api('/check-user-golds',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:numero,userGroup:boostGoldsGrupoLedger(group.id)})});
+    let saldo=0;
+    if(ehCanal){
+      const data=await api('/golds/wallet/'+encodeURIComponent(numero));
+      saldo=typeof data.balance==='number'?data.balance:0;
+    }else{
+      const data=await api('/check-user-golds',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:numero,userGroup:boostGoldsGrupoLedger(group.id)})});
+      saldo=typeof data.golds==='number'?data.golds:0;
+    }
     if(seq!==boostGoldsSaldoSeq)return;
-    const saldo=typeof data.golds==='number'?data.golds:0;
     const plano=boostGoldsPreco($('boostPlan').value);
-    if(elSaldo)elSaldo.textContent='Seus Golds neste grupo: '+niceInt(saldo)+' Golds.'+(plano&&saldo<plano.golds?' Saldo insuficiente para o plano escolhido — compre Golds ou escolha outro plano.':'');
+    if(elSaldo)elSaldo.textContent=(ehCanal?'Seus Golds (carteira total — soma de todos os seus grupos): ':'Seus Golds neste grupo: ')+niceInt(saldo)+' Golds.'+(plano&&saldo<plano.golds?' Saldo insuficiente para o plano escolhido — compre Golds ou escolha outro plano.':'');
     if(btn)btn.disabled=Boolean(plano&&saldo<plano.golds);
   }catch(_){
     if(seq!==boostGoldsSaldoSeq)return;
-    if(elSaldo)elSaldo.textContent='Não foi possível consultar seus Golds neste grupo agora.';
+    if(elSaldo)elSaldo.textContent=ehCanal?'Não foi possível consultar seus Golds (carteira total) agora.':'Não foi possível consultar seus Golds neste grupo agora.';
   }
 }
 for(const b of document.querySelectorAll('[data-boost-pay]'))b.addEventListener('click',()=>boostSelecionarPagamento(b.dataset.boostPay));
@@ -668,7 +682,9 @@ $('boostGoldsBtn').onclick=async()=>{
   const numero=v51ContaNumero();
   if(!groupId||!plano){toast('modalToast','Escolha o grupo e o plano para turbinar.',true);return}
   if(!numero){toast('modalToast','Entre com sua conta Fabi para pagar com Golds.',true);return}
-  if(!confirm('Confirmar o destaque de '+plano.rotulo+' por '+niceInt(plano.golds)+' Golds (≈ '+plano.reais+')? O valor será debitado dos seus Golds neste grupo e não pode ser desfeito.'))return;
+  const groupBtn=groups.find(g=>String(g.id)===String(groupId));
+  const ehCanalBtn=groupBtn&&groupKind(groupBtn)==='channel';
+  if(!confirm('Confirmar o destaque de '+plano.rotulo+' por '+niceInt(plano.golds)+' Golds (≈ '+plano.reais+')? O valor será debitado '+(ehCanalBtn?'dos seus Golds (carteira total — soma de todos os seus grupos)':'dos seus Golds neste grupo')+' e não pode ser desfeito.'))return;
   const btn=$('boostGoldsBtn');btn.disabled=true;btn.textContent='Confirmando…';
   try{
     await v51AssegurarToken();
@@ -681,7 +697,7 @@ $('boostGoldsBtn').onclick=async()=>{
     render();v51AtualizarFomo();
     closeModal();
     const novoSaldo=d.golds&&typeof d.golds.novoSaldo==='number'?d.golds.novoSaldo:null;
-    showSiteToast('✦ Grupo em destaque até '+dateFmt(d.boostUntil||(d.duration&&d.duration.expiraEm))+'.'+(novoSaldo===null?'':' Novo saldo neste grupo: '+niceInt(novoSaldo)+' Golds.'));
+    showSiteToast('✦ '+(ehCanalBtn?'Canal':'Grupo')+' em destaque até '+dateFmt(d.boostUntil||(d.duration&&d.duration.expiraEm))+'.'+(novoSaldo===null?'':' Novo saldo '+(ehCanalBtn?'(carteira total)':'(neste grupo)')+': '+niceInt(novoSaldo)+' Golds.'));
     setTimeout(()=>{if(window.FabiGruposPublic?.reload)window.FabiGruposPublic.reload().catch(()=>{})},350);
   }catch(err){toast('modalToast',err.message,true)}
   finally{btn.disabled=false;boostGoldsAtualizar()}
@@ -1235,8 +1251,7 @@ function v51IrParaMeusGrupos(){
     v51NavAtivo('navMeusGrupos');
     document.getElementById('meus-grupos')?.scrollIntoView({block:'start'});
     v51CarregarMeusGrupos();
-    // Pré-busca em segundo plano: o contador da aba "Sou ADM" já aparece
-    // e a lista está pronta quando a pessoa trocar de aba (cache de 5 min).
+    // As duas listas carregam juntas (cache de 5 min na ADM).
     v51CarregarMeusGruposAdmin();
   }else{
     // Anônimos não veem a seção #meus-grupos (fica hidden): o convite
@@ -1500,27 +1515,18 @@ function v51AtualizarBadgeMenu(){
 // vindos de POST /api/grupos/meus-grupos-admin. A aba "Cadastrados" acima
 // não muda: esta é uma lista separada, com selo ADM e ações próprias.
 let v51MeusGruposAdmin=[];
-let v51AbaMeusGrupos='cadastrados';
 let v51AdminCarregado=false;
 let v51AdminCarregando=false;
 let v51AdminTotal=0;
 let v51AdminHasMore=false;
 let v51AdminLimite=50;
-function v51InitAbasMeusGrupos(){
-  $('mgTabCadastrados')?.addEventListener('click',()=>v51TrocarAbaMeusGrupos('cadastrados'));
-  $('mgTabAdmin')?.addEventListener('click',()=>v51TrocarAbaMeusGrupos('admin'));
-}
-function v51TrocarAbaMeusGrupos(aba){
-  v51AbaMeusGrupos=aba==='admin'?'admin':'cadastrados';
-  const ehAdmin=v51AbaMeusGrupos==='admin';
-  $('mgTabCadastrados')?.classList.toggle('active',!ehAdmin);
-  $('mgTabAdmin')?.classList.toggle('active',ehAdmin);
-  $('mgTabCadastrados')?.setAttribute('aria-selected',String(!ehAdmin));
-  $('mgTabAdmin')?.setAttribute('aria-selected',String(ehAdmin));
-  $('mgPanelCadastrados')?.classList.toggle('hidden',ehAdmin);
-  $('mgPanelAdmin')?.classList.toggle('hidden',!ehAdmin);
-  if(ehAdmin&&!v51AdminCarregado)v51CarregarMeusGruposAdmin();
-}
+// Lote "Meus grupos juntos + boost de canal" (2026-12-11): as duas listas
+// aparecem JUNTAS na mesma rolagem — sem aba para clicar. O bloco de abas
+// (v51AbaMeusGrupos, v51InitAbasMeusGrupos, v51TrocarAbaMeusGrupos) foi
+// removido: a reclamação do Gabriel era justamente o clique extra, e aba
+// como filtro opcional manteria a complexidade e o conteúdo escondido. As
+// duas listas carregam em paralelo quando a seção carrega (a ADM já era
+// pré-buscada no clique do menu; agora carrega junto com a de cadastrados).
 function v51AtualizarContadorAdmin(){
   const c=$('mgCountAdmin');
   if(c)c.textContent=v51AdminCarregado?String(v51AdminTotal):'–';
@@ -1816,14 +1822,13 @@ v51InitAuthChrome();
 v51RenderAuth();
 v51InitBoostPlans();
 v51InitBottomNav();
-v51InitAbasMeusGrupos();
 v51InitPushCard();
 v51InitReveal();
 // Lote v5: voltar do login com #meus-grupos rola para a seção (que o
 // v51RenderAuth acabou de exibir para quem está logado).
 if(location.hash==='#meus-grupos'&&v51Session())setTimeout(()=>document.getElementById('meus-grupos')?.scrollIntoView({block:'start'}),400);
 window.addEventListener('storage',e=>{
-  if(e.key==='fabi_session'||e.key==='neconecta_user_session'){v51RenderAuth();v51CarregarMeusGrupos()}
+  if(e.key==='fabi_session'||e.key==='neconecta_user_session'){v51RenderAuth();v51CarregarMeusGrupos();v51CarregarMeusGruposAdmin()}
 });
 
 loadPodium();
@@ -1841,6 +1846,6 @@ loadGroups().then(()=>{
     v51AtualizarContadores();
     v51AtualizarFomo();
   }catch(err){console.warn('[Fabi Grupos V51]',err.message)}
-  if(v51Session())v51CarregarMeusGrupos();
+  if(v51Session()){v51CarregarMeusGrupos();v51CarregarMeusGruposAdmin()}
 }).catch(()=>{});
 })();
