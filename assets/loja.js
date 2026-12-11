@@ -21,7 +21,7 @@
   const boostPlanLabels = { 1: '1 dia', 2: '2 dias', 7: '7 dias', 14: '14 dias', 30: '1 mês' };
   const boostPlanPrices = { 1: 100, 2: 180, 7: 500, 14: 900, 30: 1500 };
   const boostOrderKey = 'fabi_sticker_pending_boost_v1';
-  const state = { items: [], index: {}, packs: [], packsLoaded: false, boosts: new Map(), catalogMode: 'stickers', filter: 'all', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '', boostOrderId: '', boostPollTimer: null, boostPollAttempts: 0, boostStickerId: '' };
+  const state = { items: [], index: {}, packs: [], packsLoaded: false, boosts: new Map(), catalogMode: 'stickers', filter: 'all', origin: 'official', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '', boostOrderId: '', boostPollTimer: null, boostPollAttempts: 0, boostStickerId: '' };
   try {
     const saved = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
     if (Array.isArray(saved)) state.favorites = new Set(saved.filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(id)).slice(0, 2000));
@@ -206,11 +206,28 @@
     toast(persisted ? (state.favorites.has(id) ? 'Figurinha salva nas favoritas.' : 'Figurinha removida das favoritas.') : 'Favorita salva só nesta visita. O navegador bloqueou o armazenamento.');
   }
 
+  // Origem da figurinha: oficiais não têm `source`; criações da comunidade
+  // recebem `source: 'community'` (e id prefixado `creator_`). Função pura,
+  // usada por filteredItems() e pelos testes de filtro por origem.
+  function matchOrigin(item, origin) {
+    if (origin === 'official') return item.source !== 'community';
+    if (origin === 'community') return item.source === 'community';
+    return true;
+  }
+
+  function catalogCategories() {
+    const source = state.catalogMode === 'packs'
+      ? state.packs.map(pack => pack.category)
+      : state.items.filter(item => matchOrigin(item, state.origin)).map(item => item.categoria);
+    return [...new Set(source)].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }
+
   function filteredItems() {
     const query = fold(state.query.trim());
     return state.items.filter(item => {
       // Destaques pagos permanecem visíveis no topo mesmo quando os filtros ativos os excluiriam.
       if (state.boosts.has(item.id)) return true;
+      if (!matchOrigin(item, state.origin)) return false;
       if (state.filter === 'audio' && !item.temAudio) return false;
       if (state.filter === 'no-audio' && item.temAudio) return false;
       if (state.filter === 'animated' && !item.isAnimated) return false;
@@ -471,6 +488,7 @@
 
   function renderPacks() {
     $('.type-filters').hidden = true;
+    $('.origin-switch').hidden = true;
     $('#sortSelect').parentElement.hidden = true;
     stopHoverVideos();
     const query = fold(state.query.trim());
@@ -562,6 +580,8 @@
     $('#packGrid').hidden = true;
     $('#packEmpty').hidden = true;
     $('.type-filters').hidden = false;
+    $('.origin-switch').hidden = false;
+    syncOriginButtons();
     $('#sortSelect').parentElement.hidden = false;
     document.querySelectorAll('[data-catalog-tab]').forEach(button => {
       if (button.matches('[role="tab"]')) { button.classList.toggle('active', button.dataset.catalogTab === 'stickers'); button.setAttribute('aria-selected', String(button.dataset.catalogTab === 'stickers')); }
@@ -687,7 +707,13 @@
       startCatalogMotionVideos(collage);
       bindCommunityVideos(collage);
     }
-    $('#heroCount').textContent = state.items.length ? state.items.length + ' figurinhas · de R$ 0,15 a R$ 0,25' : 'Seu próximo meme está aqui';
+    // Números reais do catálogo carregado (nada de snapshot aqui): total,
+    // oficiais (sem `source`) e packs publicados.
+    const officialCount = state.items.filter(item => item.source !== 'community').length;
+    const packCount = state.packs.length;
+    $('#heroCount').textContent = state.items.length
+      ? state.items.length + ' figurinhas · ' + officialCount + ' oficiais' + (packCount ? ' · ' + packCount + (packCount === 1 ? ' pack' : ' packs') : '')
+      : 'Seu próximo meme está aqui';
     $('#surpriseButton').disabled = !state.items.length;
   }
 
@@ -726,7 +752,7 @@
       $('#connectionBox').className = 'connection-box ' + (result.source === 'snapshot' ? 'warning' : result.source === 'error' ? 'error' : '');
       $('#connectionText').textContent = result.source === 'live' ? 'Conectado ao bot · ' + state.items.length + ' figurinhas (' + communityCount + ' da comunidade) · atualizado às ' + time : result.source === 'snapshot' ? 'Catálogo de prévias do site · não está ao vivo. ' + result.error : 'Falha de conexão. ' + result.error;
       const select = $('#categorySelect');
-      const categories = [...new Set((state.catalogMode === 'packs' ? state.packs.map(pack => pack.category) : state.items.map(item => item.categoria)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const categories = catalogCategories();
       select.innerHTML = '<option value="all">Todas as categorias</option>' + categories.map(category => '<option value="' + escape(category) + '">' + escape(category.charAt(0).toUpperCase() + category.slice(1)) + '</option>').join('');
       if (!categories.includes(state.category)) state.category = 'all';
       select.value = state.category;
@@ -740,6 +766,11 @@
       if (openBoostOnLoad) openBoost(requestedSticker);
       else openPreview(requestedSticker);
       requestedStickerOpened = true;
+    }
+    // ?pack=<id> abre o dialog do pack (como ?sticker= abre a prévia).
+    const requestedPack = new URLSearchParams(location.search).get('pack');
+    if (!requestedStickerOpened && requestedPack && state.packs.some(pack => pack.id === requestedPack)) {
+      openPack(requestedPack);
     }
     communityRequest.then(community => {
       if (requestGeneration !== catalogGeneration) return;
@@ -757,10 +788,30 @@
     state.catalogMode = 'stickers';
     state.filter = filter;
     state.category = 'all';
-    const categories = [...new Set(state.items.map(item => item.categoria))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const categories = catalogCategories();
     $('#categorySelect').innerHTML = '<option value="all">Todas as categorias</option>' + categories.map(category => '<option value="' + escape(category) + '">' + escape(category.charAt(0).toUpperCase() + category.slice(1)) + '</option>').join('');
     $('#categorySelect').value = 'all';
     state.limit = config.pageSize;
+    render();
+  }
+
+  function syncOriginButtons() {
+    document.querySelectorAll('[data-origin]').forEach(button => {
+      const active = button.dataset.origin === state.origin;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function setOrigin(origin) {
+    if (origin !== 'official' && origin !== 'community' && origin !== 'all') return;
+    state.origin = origin;
+    state.category = 'all';
+    state.limit = config.pageSize;
+    const categories = catalogCategories();
+    $('#categorySelect').innerHTML = '<option value="all">Todas as categorias</option>' + categories.map(category => '<option value="' + escape(category) + '">' + escape(category.charAt(0).toUpperCase() + category.slice(1)) + '</option>').join('');
+    $('#categorySelect').value = 'all';
+    syncOriginButtons();
     render();
   }
 
@@ -1661,19 +1712,20 @@
     openPack(card.dataset.packId);
   });
   document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setFilter(button.dataset.filter)));
+  document.querySelectorAll('[data-origin]').forEach(button => button.addEventListener('click', () => setOrigin(button.dataset.origin)));
   $('#savedButton').addEventListener('click', () => { setFilter(state.filter === 'favorites' ? 'all' : 'favorites'); $('#catalogo').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   $('#searchInput').addEventListener('input', event => { state.query = event.target.value; state.limit = config.pageSize; state.packLimit = config.pageSize; render(); });
   $('#searchClear').addEventListener('click', () => { state.query = ''; $('#searchInput').value = ''; render(); $('#searchInput').focus(); });
   $('#categorySelect').addEventListener('change', event => { state.category = event.target.value; state.limit = config.pageSize; state.packLimit = config.pageSize; render(); });
   $('#sortSelect').addEventListener('change', event => { state.sort = event.target.value; render(); });
-  $('#resetButton').addEventListener('click', () => { state.filter = 'all'; state.category = 'all'; state.query = ''; state.limit = config.pageSize; state.packLimit = config.pageSize; $('#searchInput').value = ''; $('#categorySelect').value = 'all'; render(); });
+  $('#resetButton').addEventListener('click', () => { state.filter = 'all'; state.origin = 'official'; state.category = 'all'; state.query = ''; state.limit = config.pageSize; state.packLimit = config.pageSize; $('#searchInput').value = ''; $('#categorySelect').value = 'all'; syncOriginButtons(); render(); });
   $('#loadMoreButton').addEventListener('click', () => { if (state.catalogMode === 'packs') state.packLimit += config.pageSize; else state.limit += config.pageSize; render(); });
   document.querySelectorAll('[data-catalog-tab]').forEach(button => button.addEventListener('click', () => {
     const mode = button.dataset.catalogTab;
     if (mode !== 'stickers' && mode !== 'packs') return;
     state.catalogMode = mode;
     state.category = 'all';
-    const categories = [...new Set((mode === 'packs' ? state.packs.map(pack => pack.category) : state.items.map(item => item.categoria)))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const categories = catalogCategories();
     $('#categorySelect').innerHTML = '<option value="all">Todas as categorias</option>' + categories.map(category => '<option value="' + escape(category) + '">' + escape(category.charAt(0).toUpperCase() + category.slice(1)) + '</option>').join('');
     $('#categorySelect').value = 'all';
     render();
@@ -1797,6 +1849,13 @@
       $('#checkoutPanel').scrollIntoView({ behavior: 'auto', block: 'start' });
     }, 80);
   }
+  // Origem inicial pela URL: a página SSR /figurinhas/oficial aponta para cá
+  // com ?origem=oficial. Aceita os dois idiomas para não quebrar links.
+  const initialOrigin = new URLSearchParams(location.search).get('origem');
+  if (initialOrigin === 'oficial' || initialOrigin === 'official') state.origin = 'official';
+  else if (initialOrigin === 'comunidade' || initialOrigin === 'community') state.origin = 'community';
+  else if (initialOrigin === 'todas' || initialOrigin === 'all') state.origin = 'all';
+  syncOriginButtons();
   loadCatalog().catch(error => {
     state.loading = false;
     state.source = 'error';

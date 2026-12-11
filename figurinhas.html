@@ -28,16 +28,16 @@
   <meta name="twitter:image" content="https://www.fabibot.com.br/og-image.jpg">
   <meta name="twitter:image:alt" content="Catálogo de figurinhas da Fabi Bot para WhatsApp">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Figurinhas com áudio para WhatsApp | Fabi Bot","description":"Catálogo de figurinhas animadas com e sem áudio para usar no WhatsApp.","url":"https://www.fabibot.com.br/figurinhas","isPartOf":{"@type":"WebSite","name":"Fabi Bot","url":"https://www.fabibot.com.br/"}},{"@type":"Organization","name":"Fabi Bot","url":"https://www.fabibot.com.br/","logo":"https://www.fabibot.com.br/assets/fabi-logo.webp"}]}
+  {"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"Figurinhas com áudio para WhatsApp | Fabi Bot","description":"Catálogo de figurinhas animadas com e sem áudio para usar no WhatsApp.","url":"https://www.fabibot.com.br/figurinhas","isPartOf":{"@type":"WebSite","name":"Fabi Bot","url":"https://www.fabibot.com.br/"}},{"@type":"Organization","name":"Fabi Bot","url":"https://www.fabibot.com.br/","logo":"https://www.fabibot.com.br/assets/fabi-logo.webp"},{"@type":"ItemList","name":"Figurinhas Fabi Oficial mais compradas","description":"As figurinhas oficiais mais compradas na Fabi Bot. Snapshot dos dados ao vivo de 2026-12-10 (29 compras no total das oficiais); a ordem muda com as vendas.","numberOfItems":10,"itemListElement":[{"@type":"ListItem","position":1,"name":"Eu só quero que você vá se fuder","url":"https://www.fabibot.com.br/figurinhas/fig_0030"},{"@type":"ListItem","position":2,"name":"Saudades sua (Gatinho +18)","url":"https://www.fabibot.com.br/figurinhas/fig_0025"},{"@type":"ListItem","position":3,"name":"É tão lisinha, imagino saindo da casca do ovo","url":"https://www.fabibot.com.br/figurinhas/fig_0020"},{"@type":"ListItem","position":4,"name":"Dominó, cervejinha e churrasco","url":"https://www.fabibot.com.br/figurinhas/fig_0001"},{"@type":"ListItem","position":5,"name":"Eu não comi ninguém – Ogre falando","url":"https://www.fabibot.com.br/figurinhas/fig_0033"},{"@type":"ListItem","position":6,"name":"Algo familiar","url":"https://www.fabibot.com.br/figurinhas/fig_0017"},{"@type":"ListItem","position":7,"name":"Aprovado, parabéns","url":"https://www.fabibot.com.br/figurinhas/fig_0009"},{"@type":"ListItem","position":8,"name":"Maldito traidor, não foi o inimigo que me destruiu","url":"https://www.fabibot.com.br/figurinhas/fig_0026"},{"@type":"ListItem","position":9,"name":"Ninguém escapa de mim","url":"https://www.fabibot.com.br/figurinhas/fig_0013"},{"@type":"ListItem","position":10,"name":"Para com essa mania de ficar ligando","url":"https://www.fabibot.com.br/figurinhas/fig_0075"}]}]}
   </script>
   <link rel="icon" type="image/png" href="/assets/fabi-favicon.png?v=20261126f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/loja.css?v=20261130boost1">
+  <link rel="stylesheet" href="/assets/loja.css?v=20261210origem1">
   <script defer src="/assets/loja-config.js?v=20261130prices1"></script>
   <script defer src="/assets/loja-api.js?v=20261208catalog2"></script>
-  <script defer src="/assets/loja.js?v=20261201detail1"></script>
+  <script defer src="/assets/loja.js?v=20261210origem1"></script>
   <script defer src="/assets/creator-studio.js?v=20261201detail1"></script>
 <style id="fabi-channel-notice-css">.fabi-channel-notice{display:flex;align-items:center;gap:13px;margin:18px auto 0;padding:13px 16px;max-width:1180px;border:1px solid #25d36666;border-radius:17px;background:linear-gradient(105deg,#0c2b1c,#10251b);color:#effff4;box-shadow:0 10px 24px #09211522}.fabi-channel-notice__icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#25d366;color:#062b18;font-weight:950}.fabi-channel-notice__copy{min-width:0;display:flex;flex-direction:column;gap:2px}.fabi-channel-notice__copy strong{font-size:14px;line-height:1.25}.fabi-channel-notice__copy span{font-size:11px;line-height:1.4;color:#c9f4d6}.fabi-channel-notice a{margin-left:auto;white-space:nowrap;border-radius:999px;padding:8px 12px;background:#25d366;color:#062b18;text-decoration:none;font-size:11px;font-weight:900}.fabi-channel-notice a:hover{filter:brightness(1.08)}@media(max-width:620px){.fabi-channel-notice{margin:14px 14px 0;align-items:flex-start;flex-wrap:wrap}.fabi-channel-notice a{margin-left:47px;margin-top:-3px}}</style>
 <style id="fabi-floating-sticker-ad-css">
@@ -257,6 +257,12 @@
         <button class="catalog-tab active" id="stickerTab" type="button" role="tab" aria-selected="true" aria-controls="catalogGrid" data-catalog-tab="stickers">Avulsas <span>R$ 0,15–0,25</span></button>
         <button class="catalog-tab" id="packTab" type="button" role="tab" aria-selected="false" aria-controls="packGrid" data-catalog-tab="packs">Packs <span>15% de economia</span></button>
       </div>
+      <div class="origin-switch" role="group" aria-label="Origem das figurinhas">
+        <span class="origin-switch__label">Origem</span>
+        <button class="origin-switch__button active" type="button" data-origin="official" aria-pressed="true">✦ Fabi Oficial</button>
+        <button class="origin-switch__button" type="button" data-origin="community" aria-pressed="false">Comunidade</button>
+        <button class="origin-switch__button" type="button" data-origin="all" aria-pressed="false">Todas</button>
+      </div>
       <div class="catalog-toolbar">
         <div class="type-filters" role="group" aria-label="Tipo de figurinha">
           <button class="filter-chip active" type="button" data-filter="all" aria-pressed="true">Todas</button>
@@ -274,6 +280,21 @@
       <div class="catalog-empty" id="catalogEmpty" hidden><span class="empty-icon"><svg class="icon"><use href="#i-search"/></svg></span><h3 id="emptyTitle">Nenhuma figurinha por aqui.</h3><p id="emptyDescription">Tente outro nome ou filtro para encontrar uma reação.</p><button class="button button-secondary" type="button" id="resetButton">Limpar os filtros<svg class="icon"><use href="#i-refresh"/></svg></button></div>
       <button class="button button-secondary load-more" type="button" id="loadMoreButton" hidden>Ver mais figurinhas<svg class="icon"><use href="#i-arrow"/></svg></button>
       <p class="catalog-note">Avulsas custam R$ 0,15 sem áudio e R$ 0,25 com áudio. Packs publicados reúnem 2–30 figurinhas e têm 15% de desconto sobre a soma avulsa; o total final é calculado pelo servidor. A marca Fabi Bot aparece nos vídeos de exemplo; no WhatsApp você recebe os arquivos originais.</p>
+      <nav class="category-links" aria-label="Explorar por categoria">
+        <span class="category-links__label">Explorar por categoria</span>
+        <a href="/figurinhas/oficial">✦ Fabi Oficial</a>
+        <a href="/figurinhas/categoria/humor">Humor</a>
+        <a href="/figurinhas/categoria/romantica">Romântica</a>
+        <a href="/figurinhas/categoria/reacao">Reação</a>
+        <a href="/figurinhas/categoria/adulto">Adulto</a>
+        <a href="/figurinhas/categoria/geral">Geral</a>
+        <a href="/figurinhas/categoria/futebol">Futebol</a>
+        <a href="/figurinhas/categoria/comunidade">Comunidade</a>
+        <a href="/figurinhas/categoria/musica">Música</a>
+        <span class="category-links__label">Packs</span>
+        <a href="/figurinhas/pack/pack_cirilo_do_carrossel_1">Cirilo do Carrossel 1</a>
+        <a href="/figurinhas/pack/pack_bistecone_1">Bistecone 1</a>
+      </nav>
     </section>
 
     <section class="how-section" id="como-funciona" aria-labelledby="howTitle"><div class="shell">
@@ -290,6 +311,8 @@
       <details><summary>O que acontece se o PIX estiver pendente?<span>+</span></summary><p>O código de resgate só aparece depois de o servidor confirmar o pagamento no Mercado Pago. Não envie comprovantes nem códigos recebidos por terceiros.</p></details>
       <details><summary>O pagamento funciona se eu fechar a página?<span>+</span></summary><p>O PIX pendente pode ser recuperado neste navegador. Depois da aprovação, o código fica salvo aqui até você apagar os dados do site. Copie-o e envie ao WhatsApp da Fabi.</p></details>
       <details><summary>Onde ficam minhas favoritas?<span>+</span></summary><p>Elas são salvas apenas neste navegador. Não exigem login, não são enviadas ao bot e podem desaparecer se você limpar os dados do site ou trocar de aparelho.</p></details>
+      <details><summary>O que é a Fabi Oficial e o que é a Comunidade?<span>+</span></summary><p>As figurinhas Fabi Oficial são as criações da própria Fabi Bot — todas com áudio e com o selo FABI OFICIAL no cartão. As da Comunidade são criações publicadas por criadores pelo Fabi Creator; também têm áudio, custam R$ 0,25 e o criador recebe 80% de cada venda confirmada. Você escolhe a origem no controle “Origem” acima da vitrine.</p></details>
+      <details><summary>Como funcionam os packs?<span>+</span></summary><p>Packs publicados reúnem de 2 a 30 figurinhas e custam 15% menos que a soma avulsa; o valor final do PIX é calculado pelo servidor. Depois da aprovação, você recebe todas as figurinhas do pack no WhatsApp, com o mesmo código de resgate das figurinhas avulsas.</p></details>
     </div></section>
   </main>
 

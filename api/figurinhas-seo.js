@@ -169,6 +169,21 @@ function categoryRows(rows) {
   return [...counts.values()].filter(category => category.items.length >= 3);
 }
 
+const collectionCss = `:root{--ink:#11140f;--paper:#f5f7ee;--green:#b6ff5b;--deep:#103b25;--muted:#687463;--line:#dce4d5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#dfffad,transparent 28rem),var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}.wrap{width:min(1180px,calc(100% - 40px));margin:auto}.header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0}.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}.brand img{width:44px;height:44px;border-radius:13px}.brand strong{display:block;font-size:18px;letter-spacing:-.06em;line-height:1}.brand strong span{color:#48a928}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.18em}.back{color:var(--deep);font-weight:800;text-decoration:none}.hero{padding:48px 0 32px}.eyebrow{margin:0 0 12px;color:#4a8c2b;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.hero h1{max-width:760px;margin:0;font-size:clamp(42px,7vw,76px);line-height:.94;letter-spacing:-.07em}.hero p{max-width:650px;margin:20px 0 0;color:var(--muted);font-size:18px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-bottom:70px}.sticker-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:10px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 12px 30px #19351b0b;transition:transform .18s ease,box-shadow .18s ease}.sticker-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px #19351b18}.sticker-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#e9f1e4}.sticker-card__kind{align-self:flex-start;margin:10px 0 5px;padding:4px 7px;border-radius:999px;background:#e8f7d8;color:#3d7e2d;font-size:8px;font-weight:950;letter-spacing:.08em}.sticker-card strong{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.sticker-card small{display:-webkit-box;overflow:hidden;margin-top:4px;color:var(--muted);font-size:11px;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}.footer{padding:24px 0 50px;border-top:1px solid var(--line);color:var(--muted)}.footer a{color:var(--deep);font-weight:800}@media(max-width:820px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.wrap{width:calc(100% - 28px)}.header{align-items:flex-start;flex-direction:column}.hero{padding-top:28px}.hero h1{font-size:clamp(42px,14vw,68px)}.hero p{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sticker-card{padding:8px;border-radius:16px}.sticker-card strong{font-size:12px}.sticker-card small{font-size:10px}}`;
+
+function stickerCardHtml(item) {
+  const id = String(item.id);
+  const name = String(item.nome || 'Figurinha da Fabi Bot');
+  const poster = posterUrl(item, id);
+  return `<a class="sticker-card" href="${SITE}/figurinhas/${encodeURIComponent(id)}"><img src="${esc(poster)}" alt="Prévia da figurinha ${esc(name)}" width="180" height="180" loading="lazy"><span class="sticker-card__kind">${item.temAudio ? 'COM ÁUDIO' : 'SEM ÁUDIO'}</span><strong>${esc(name)}</strong><small>${esc(String(item.descricao || item.description || 'Figurinha para WhatsApp'))}</small></a>`;
+}
+
+// Página de coleção genérica (categoria, pack, oficial): mesmo cabeçalho,
+// hero, grade e rodapé das páginas de categoria que já existiam.
+function collectionPage({ canonical, title, description, eyebrow, heading, introHtml, gridLabel, cardsHtml, extraHtml, schema }) {
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${esc(canonical)}"><link rel="icon" href="${SITE}/assets/fabi-favicon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Fabi Bot"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${SITE}/og-image.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${SITE}/og-image.jpg"><script type="application/ld+json">${jsonLd(schema)}</script><style>${collectionCss}</style></head><body><header class="header wrap"><a class="brand" href="${SITE}/figurinhas"><img src="${SITE}/assets/fabi-logo.webp" alt="Fabi Bot" width="44" height="44"><span><strong>FABI<span>BOT</span></strong><small>FIGURINHAS</small></span></a><a class="back" href="${SITE}/figurinhas">← Voltar para a vitrine</a></header><main class="wrap"><section class="hero" aria-labelledby="category-title"><p class="eyebrow">${esc(eyebrow)}</p><h1 id="category-title">${esc(heading)}</h1><p>${introHtml}</p></section>${extraHtml || ''}<section class="grid" aria-label="${esc(gridLabel)}">${cardsHtml}</section></main><footer class="footer"><div class="wrap"><a href="${SITE}/criar-figurinha">Criar minha própria figurinha com áudio</a><p>Fabi Bot · figurinhas com personalidade para suas conversas no WhatsApp.</p></div></footer></body></html>`;
+}
+
 function categoryPage(category) {
   const canonical = `${SITE}/figurinhas/categoria/${encodeURIComponent(category.slug)}`;
   const title = `Figurinhas de ${category.name} para WhatsApp | Fabi Bot`;
@@ -178,16 +193,101 @@ function categoryPage(category) {
     { '@type': 'CollectionPage', name: title, description, url: canonical, isPartOf: { '@type': 'WebSite', name: 'Fabi Bot', url: `${SITE}/` } },
     { '@type': 'ItemList', name: `Figurinhas de ${category.name}`, numberOfItems: itemList.length, itemListElement: itemList }
   ] };
-  const cards = category.items.map(item => {
-    const id = String(item.id);
-    const name = String(item.nome || 'Figurinha da Fabi Bot');
-    const poster = posterUrl(item, id);
-    return `<a class="sticker-card" href="${SITE}/figurinhas/${encodeURIComponent(id)}"><img src="${esc(poster)}" alt="Prévia da figurinha ${esc(name)}" width="180" height="180" loading="lazy"><span class="sticker-card__kind">${item.temAudio ? 'COM ÁUDIO' : 'SEM ÁUDIO'}</span><strong>${esc(name)}</strong><small>${esc(String(item.descricao || item.description || 'Figurinha para WhatsApp'))}</small></a>`;
-  }).join('');
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="index,follow,max-image-preview:large"><link rel="canonical" href="${esc(canonical)}"><link rel="icon" href="${SITE}/assets/fabi-favicon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Fabi Bot"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${SITE}/og-image.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${SITE}/og-image.jpg"><script type="application/ld+json">${jsonLd(schema)}</script><style>:root{--ink:#11140f;--paper:#f5f7ee;--green:#b6ff5b;--deep:#103b25;--muted:#687463;--line:#dce4d5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#dfffad,transparent 28rem),var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}.wrap{width:min(1180px,calc(100% - 40px));margin:auto}.header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0}.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}.brand img{width:44px;height:44px;border-radius:13px}.brand strong{display:block;font-size:18px;letter-spacing:-.06em;line-height:1}.brand strong span{color:#48a928}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.18em}.back{color:var(--deep);font-weight:800;text-decoration:none}.hero{padding:48px 0 32px}.eyebrow{margin:0 0 12px;color:#4a8c2b;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.hero h1{max-width:760px;margin:0;font-size:clamp(42px,7vw,76px);line-height:.94;letter-spacing:-.07em}.hero p{max-width:650px;margin:20px 0 0;color:var(--muted);font-size:18px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-bottom:70px}.sticker-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:10px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 12px 30px #19351b0b;transition:transform .18s ease,box-shadow .18s ease}.sticker-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px #19351b18}.sticker-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#e9f1e4}.sticker-card__kind{align-self:flex-start;margin:10px 0 5px;padding:4px 7px;border-radius:999px;background:#e8f7d8;color:#3d7e2d;font-size:8px;font-weight:950;letter-spacing:.08em}.sticker-card strong{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.sticker-card small{display:-webkit-box;overflow:hidden;margin-top:4px;color:var(--muted);font-size:11px;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}.footer{padding:24px 0 50px;border-top:1px solid var(--line);color:var(--muted)}.footer a{color:var(--deep);font-weight:800}@media(max-width:820px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.wrap{width:calc(100% - 28px)}.header{align-items:flex-start;flex-direction:column}.hero{padding-top:28px}.hero h1{font-size:clamp(42px,14vw,68px)}.hero p{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sticker-card{padding:8px;border-radius:16px}.sticker-card strong{font-size:12px}.sticker-card small{font-size:10px}}</style></head><body><header class="header wrap"><a class="brand" href="${SITE}/figurinhas"><img src="${SITE}/assets/fabi-logo.webp" alt="Fabi Bot" width="44" height="44"><span><strong>FABI<span>BOT</span></strong><small>FIGURINHAS</small></span></a><a class="back" href="${SITE}/figurinhas">← Voltar para a vitrine</a></header><main class="wrap"><section class="hero" aria-labelledby="category-title"><p class="eyebrow">FABI BOT · CATEGORIA</p><h1 id="category-title">Figurinhas de ${esc(category.name)} para WhatsApp.</h1><p>${esc(description)} Explore ${category.items.length} opções e abra qualquer figurinha para ver detalhes, preço e exemplo.</p></section><section class="grid" aria-label="Figurinhas da categoria ${esc(category.name)}">${cards}</section></main><footer class="footer"><div class="wrap"><a href="${SITE}/criar-figurinha">Criar minha própria figurinha com áudio</a><p>Fabi Bot · figurinhas com personalidade para suas conversas no WhatsApp.</p></div></footer></body></html>`;
+  return collectionPage({
+    canonical, title, description,
+    eyebrow: 'FABI BOT · CATEGORIA',
+    heading: `Figurinhas de ${category.name} para WhatsApp.`,
+    introHtml: `${esc(description)} Explore ${category.items.length} opções e abra qualquer figurinha para ver detalhes, preço e exemplo.`,
+    gridLabel: `Figurinhas da categoria ${category.name}`,
+    cardsHtml: category.items.map(stickerCardHtml).join(''),
+    schema
+  });
 }
 
-function sitemap(rows) {
+function formatBRL(cents) { return 'R$ ' + (cents / 100).toFixed(2).replace('.', ','); }
+
+// Preço do pack: 15% off sobre a soma avulsa dos membros encontrados, mesmo
+// cálculo do SPA (packPriceCents em assets/loja.js). Só contam membros que
+// existem no catálogo carregado.
+function packPriceCents(pack, rows) {
+  const byId = new Map(rows.map(item => [String(item.id), item]));
+  const singlesCents = pack.stickerIds.reduce((sum, id) => {
+    const item = byId.get(String(id));
+    return sum + (item ? Math.round(Number(price(item)) * 100) : 0);
+  }, 0);
+  return { singlesCents, packCents: Math.round(singlesCents * 0.85) };
+}
+
+// Um pack é um produto comprável (tem preço, disponibilidade e devolução
+// como as figurinhas avulsas), por isso vai como Product com Offer; a
+// composição vai num ItemList separado no mesmo @graph, para o Google
+// enxergar as figurinhas do pack sem JS.
+function packPage(pack, members, rows) {
+  const canonical = `${SITE}/figurinhas/pack/${encodeURIComponent(pack.id)}`;
+  const { singlesCents, packCents } = packPriceCents(pack, rows);
+  const priceText = (packCents / 100).toFixed(2);
+  const name = String(pack.name || 'Pack de figurinhas').trim().slice(0, 60);
+  const title = `${name} | Fabi Bot`;
+  const description = `${pack.description || name + ' — pack de figurinhas para WhatsApp.'} ${members.length} figurinhas por ${formatBRL(packCents)} (15% off).`.slice(0, 155);
+  const cover = members.find(item => String(item.id) === String(pack.coverId)) || members[0];
+  const coverImage = cover ? posterUrl(cover, String(cover.id)) : '';
+  const itemList = members.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: String(item.nome || item.id), url: `${SITE}/figurinhas/${encodeURIComponent(item.id)}` }));
+  const schema = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Product', name, description, category: String(pack.category || 'geral'), sku: pack.id, url: canonical, image: coverImage ? [coverImage] : [`${SITE}/assets/fabi-logo.webp`], brand: { '@type': 'Brand', name: 'Fabi Bot', logo: `${SITE}/assets/fabi-logo.webp` }, offers: { '@type': 'Offer', price: priceText, priceCurrency: 'BRL', availability: 'https://schema.org/InStock', url: canonical, hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'BR', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 7 }, seller: { '@type': 'Organization', name: 'Fabi Bot', url: SITE } } },
+    { '@type': 'ItemList', name: `Figurinhas do pack ${name}`, numberOfItems: itemList.length, itemListElement: itemList },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Figurinhas', item: `${SITE}/figurinhas` }, { '@type': 'ListItem', position: 2, name, item: canonical }] }
+  ] };
+  const intro = `${esc(pack.description || name + ' — pack de figurinhas para WhatsApp.')} Pack com ${members.length} de ${pack.stickerIds.length} figurinhas por <b>${esc(formatBRL(packCents))}</b> — 15% menos que a soma avulsa de ${esc(formatBRL(singlesCents))}. Abra qualquer figurinha para ver detalhes, preço e exemplo.`;
+  return collectionPage({
+    canonical, title, description,
+    eyebrow: 'FABI BOT · PACK',
+    heading: `${name} para WhatsApp.`,
+    introHtml: intro,
+    gridLabel: `Figurinhas do pack ${name}`,
+    cardsHtml: members.map(stickerCardHtml).join(''),
+    extraHtml: `<p style="margin:0 0 26px"><a href="/figurinhas?pack=${encodeURIComponent(pack.id)}" style="color:#103b25;font-weight:800">Ver o pack na vitrine ↗</a> · <a href="/figurinhas" style="color:#103b25;font-weight:800">Explorar avulsas</a></p>`,
+    schema
+  });
+}
+
+function officialPage(officials) {
+  const canonical = `${SITE}/figurinhas/oficial`;
+  const title = 'Figurinhas Fabi Oficial para WhatsApp | Fabi Bot';
+  const description = `${officials.length} figurinhas oficiais da Fabi Bot para WhatsApp — todas com áudio, criadas pela Fabi. Veja prévias animadas e escolha sua reação.`.slice(0, 155);
+  const itemList = officials.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: String(item.nome || item.id), url: `${SITE}/figurinhas/${encodeURIComponent(item.id)}` }));
+  const schema = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'CollectionPage', name: title, description, url: canonical, isPartOf: { '@type': 'WebSite', name: 'Fabi Bot', url: `${SITE}/` } },
+    { '@type': 'ItemList', name: 'Figurinhas Fabi Oficial', numberOfItems: itemList.length, itemListElement: itemList }
+  ] };
+  return collectionPage({
+    canonical, title, description,
+    eyebrow: 'FABI BOT · FABI OFICIAL',
+    heading: 'Figurinhas Fabi Oficial para WhatsApp.',
+    introHtml: `${esc(description)} Explore as ${officials.length} oficiais e abra qualquer figurinha para ver detalhes, preço e exemplo.`,
+    gridLabel: 'Figurinhas Fabi Oficial',
+    cardsHtml: officials.map(stickerCardHtml).join(''),
+    extraHtml: `<p style="margin:0 0 26px"><a href="/figurinhas?origem=oficial" style="color:#103b25;font-weight:800">Ver na vitrine com a origem Fabi Oficial já selecionada ↗</a></p>`,
+    schema
+  });
+}
+
+async function loadPacks() {
+  const response = await fetch(BACKEND.replace(/\/$/, '') + '/figurinhas_packs.json', { headers: { accept: 'application/json' } });
+  if (!response.ok) throw new Error('packs_http_' + response.status);
+  const rows = await response.json();
+  const seen = new Set();
+  return (Array.isArray(rows) ? rows : []).filter(row => row && typeof row === 'object').map(row => {
+    const id = slugId(row.id);
+    const rawStickerIds = Array.isArray(row.stickerIds) ? row.stickerIds.map(value => String(value || '')) : [];
+    const stickerIds = [...new Set(rawStickerIds.filter(value => slugId(value)))];
+    if (!id || seen.has(id) || rawStickerIds.length < 2 || rawStickerIds.length > 30 || stickerIds.length !== rawStickerIds.length || row.published !== true) return null;
+    seen.add(id);
+    return { id, name: String(row.name || 'Pack de figurinhas'), baseName: String(row.baseName || row.name || 'Pack'), number: Math.max(0, Number(row.number) || 0), category: String(row.category || 'geral'), description: String(row.description || ''), coverId: stickerIds.includes(String(row.coverId || '')) ? String(row.coverId) : stickerIds[0], stickerIds, createdAt: String(row.createdAt || ''), publishedAt: String(row.publishedAt || ''), salesCount: Math.max(0, Number(row.salesCount) || 0) };
+  }).filter(Boolean);
+}
+
+
+function sitemap(rows, packs) {
   const urls = rows.map(item => {
     const id = String(item.id);
     const pageUrl = `${SITE}/figurinhas/${encodeURIComponent(id)}`;
@@ -198,16 +298,34 @@ function sitemap(rows) {
     return `<url><loc>${pageUrl}</loc><lastmod>${lastmod}</lastmod>${image}</url>`;
   }).join('');
   const categories = categoryRows(rows).map(category => `<url><loc>${SITE}/figurinhas/categoria/${encodeURIComponent(category.slug)}</loc></url>`).join('');
-  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${SITE}/figurinhas</loc></url>${categories}${urls}</urlset>`;
+  const official = `<url><loc>${SITE}/figurinhas/oficial</loc></url>`;
+  const packUrls = (packs || []).map(pack => `<url><loc>${SITE}/figurinhas/pack/${encodeURIComponent(pack.id)}</loc></url>`).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${SITE}/figurinhas</loc></url>${official}${packUrls}${categories}${urls}</urlset>`;
 }
 
 module.exports = async (req, res) => {
   try {
     const rows = await loadCatalog();
     if (String(req.query.mode || '') === 'sitemap') {
+      const packs = await loadPacks().catch(() => []);
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
-      return res.status(200).send(sitemap(rows));
+      return res.status(200).send(sitemap(rows, packs));
+    }
+    if (String(req.query.mode || '') === 'pack') {
+      const packs = await loadPacks().catch(() => []);
+      const pack = packs.find(entry => entry.id === slugId(req.query.id));
+      if (!pack) return res.status(404).setHeader('X-Robots-Tag', 'noindex, nofollow').send('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Pack não encontrado | Fabi Bot</title></head><body><main><h1>Pack não encontrado</h1><a href="/figurinhas">Voltar para a loja</a></main></body></html>');
+      const members = pack.stickerIds.map(id => rows.find(row => String(row.id) === id)).filter(Boolean);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
+      return res.status(200).send(packPage(pack, members, rows));
+    }
+    if (String(req.query.mode || '') === 'official') {
+      const officials = rows.filter(item => item && item.source !== 'community');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
+      return res.status(200).send(officialPage(officials));
     }
     if (String(req.query.mode || '') === 'category') {
       const category = categoryRows(rows).find(entry => entry.slug === categorySlug(req.query.slug));

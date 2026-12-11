@@ -301,6 +301,14 @@
       "destination": "/api/figurinhas-seo?mode=sitemap"
     },
     {
+      "source": "/figurinhas/pack/:id",
+      "destination": "/api/figurinhas-seo?mode=pack&id=:id"
+    },
+    {
+      "source": "/figurinhas/oficial",
+      "destination": "/api/figurinhas-seo?mode=official"
+    },
+    {
       "source": "/figurinhas/categoria/:slug",
       "destination": "/api/figurinhas-seo?mode=category&slug=:slug"
     },
