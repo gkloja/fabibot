@@ -209,6 +209,9 @@ function render(){
   const {list,cat,q}=filteredGroups();
   for(const chip of $('chips').children)chip.classList.toggle('active',chip.dataset.cat===cat);
   $('favoritesFilter').setAttribute('aria-pressed',String(onlyFavorites));$('favoritesFilter').classList.toggle('selected',onlyFavorites);
+  // Lote v5: o chip "♡ Favoritos" da linha de filtros espelha o botão
+  // da toolbar — os dois leem/escrevem o mesmo onlyFavorites.
+  const favChip=$('filtroFavoritos');if(favChip)favChip.checked=onlyFavorites;
   $('resultsCount').textContent=niceInt(list.length)+' '+(typeFilter==='channel'?'canal'+(list.length===1?'':'is'):typeFilter==='group'?'grupo'+(list.length===1?'':'s'):'comunidade'+(list.length===1?'':'s'))+' encontrado'+(list.length===1?'':'s');
   const root=$('groups');root.replaceChildren();
   if(!list.length){drawEmpty(root,onlyFavorites?'Nenhum favorito encontrado':q?'Nenhuma comunidade encontrada':'Nenhuma comunidade publicada ainda',onlyFavorites?'Salve grupos ou canais tocando no coração de cada card.':q?'Tente outras palavras ou categorias.':'Cadastre gratuitamente seu grupo ou canal para aparecer aqui.');$('pagination').replaceChildren();return}
@@ -362,6 +365,19 @@ function openDetails(id,fromUrl=false,origem='detalhe'){
  $('detailsRules')?.classList.toggle('hidden',!group.rules);
  if($('detailsRulesText'))$('detailsRulesText').textContent=group.rules||'';
  $('detailsBadge').textContent=boosted?'✦ Em destaque':verified?'✓ Verificado pela Fabi':groupKind(group)==='channel'?'📢 Canal':group.managed?(group.plan==='free'?'🛡 Fabi Free':group.plan==='pro'?'💎 Fabi Pro':'✓ Fabi conectada'):(group.category||'Comunidade');
+ // Lote v5: selos do modal redesenhado — categoria, verificado, plano,
+ // destaque e posição no ranking do dia (mesmos dados dos selos do card).
+ const badges=$('detailsBadges');
+ if(badges){
+   badges.replaceChildren();
+   const selo=(texto,classe)=>{badges.append(el('span','detail-badge'+(classe?' '+classe:''),texto))};
+   const tema=themeFor(group.category);
+   selo((tema.icon||'✳')+' '+(group.category||'Comunidade'),'is-cat');
+   if(verified)selo('✓ Verificado','is-verified');
+   if(group.managed)selo(group.plan==='free'?'🛡 Fabi Free':group.plan==='pro'?'💎 Fabi Pro':'✓ Fabi conectada','is-plan');
+   if(boosted)selo('✦ Em destaque','is-boost');
+   for(const b of liveRankBadges(group))selo(b.kind==='ativos'?'🔥 #'+b.pos+' mais ativo':'💎 #'+b.pos+' mais rico','is-rank');
+ }
  $('detailsUpdated').textContent='Atualizado em '+dateFmt(group.updatedAt);
  $('detailsHero').replaceChildren();
  const cover=makePhotoBackdrop(group);if(cover)$('detailsHero').append(cover);
@@ -371,19 +387,12 @@ function openDetails(id,fromUrl=false,origem='detalhe'){
  const titleWrap=el('div','detail-cover-name');titleWrap.append(el('span','detail-cover-eyebrow','CONHEÇA A COMUNIDADE'),el('h3','',group.name||'Grupo'),el('small','',group.category||'Comunidade'));
  hero.append(avatar,titleWrap);$('detailsHero').append(hero);
  const facts=$('detailsFacts');facts.replaceChildren();
- const items=[['Tipo',communityLabel(group)],['Categoria',group.category||'Comunidade'],...(groupKind(group)==='channel'?[]:[['Membros',group.members>0?niceInt(group.members):'Não informado'],['Fabi Bot',group.managed?(group.plan==='free'?'Free · proteção gratuita':group.plan==='pro'?'Pro · versão completa':'Conectada'):'Não confirmada']]),['Atualização',dateFmt(group.updatedAt)]];
+ const items=[['Tipo',communityLabel(group)],['Categoria',group.category||'Comunidade'],...(groupKind(group)==='channel'?[]:[['Membros',group.members>0?niceInt(group.members):'Não informado'],['Fabi Bot',group.managed?(group.plan==='free'?'Free · proteção gratuita':group.plan==='pro'?'Pro · versão completa':'Conectada'):'Não confirmada']]),['Visualizações',niceInt(group.views||group.clicks||0)],['Atualização',dateFmt(group.updatedAt)]];
  for(const [label,value] of items){const item=el('div','detail-item');item.append(el('small','',label),el('strong','',value));facts.append(item)}
  $('detailsBotText').textContent=groupKind(group)==='channel'?'Este canal pode receber destaque no catálogo, mas a Fabi Free só pode ser instalada em grupos do WhatsApp.':group.managed?'A Fabi aparece como conectada nesta comunidade. A participação nos rankings depende da contagem de atividade habilitada.':'Este grupo está no catálogo. A instalação da Fabi Free e a participação nos rankings dependem de aprovação, conexão da robô e contagem de atividade.';
  $('detailsJoin').href=joinUrl(group,origem);$('detailsJoin').textContent=groupKind(group)==='channel'?'Seguir canal ↗':'Entrar no grupo ↗';
- // Lote /grupos: QR code do convite + compartilhar no WhatsApp (marcação #detailsQr/#detailsShareWhats no HTML).
- const qrImg=$('detailsQr'),qrFallback=$('detailsQrFallback');
- if(qrImg){
-   if(qrFallback)qrFallback.hidden=true;
-   qrImg.hidden=false;
-   qrImg.alt='QR code para entrar no grupo';
-   qrImg.onerror=()=>{qrImg.hidden=true;if(qrFallback)qrFallback.hidden=false};
-   qrImg.src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(new URL(joinUrl(group,origem),location.origin).href);
- }
+ // Lote v5: sem QR no modal — a entrada é o botão "Entrar no grupo"
+ // (#detailsJoin) + compartilhar no WhatsApp (#detailsShareWhats).
  const shareWhats=$('detailsShareWhats');
  if(shareWhats)shareWhats.href='https://wa.me/?text='+encodeURIComponent((group.name||'Grupo')+' — entre no grupo: '+detailUrl(id));
  $('detailsLink').value=detailUrl(id);updateDetailFavorite();
@@ -638,7 +647,7 @@ $('boostGoldsBtn').onclick=async()=>{
 
 ['search','category','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{page=1;render()}));
 // Lote /grupos: filtros Verificados/Fabi — delegação para não quebrar se os checkboxes ainda não existirem no HTML.
-document.addEventListener('change',e=>{if(e.target&&(e.target.id==='filtroVerificados'||e.target.id==='filtroFabi')){page=1;render()}});
+document.addEventListener('change',e=>{if(e.target&&(e.target.id==='filtroVerificados'||e.target.id==='filtroFabi')){page=1;render()}else if(e.target&&e.target.id==='filtroFavoritos'){onlyFavorites=e.target.checked;page=1;render()}});
 
 function openMobileFilters(){if(window.innerWidth>760)return;document.body.classList.add('filters-open');$('mobileFilterOverlay').classList.add('show');$('mobileFilterOverlay').setAttribute('aria-hidden','false')}
 function closeMobileFilters(){document.body.classList.remove('filters-open');$('mobileFilterOverlay').classList.remove('show');$('mobileFilterOverlay').setAttribute('aria-hidden','true')}
@@ -866,7 +875,7 @@ $('diagnoseGroups').onclick=async()=>{const btn=$('diagnoseGroups');btn.disabled
 $('importGroups').onclick=async()=>{const btn=$('importGroups');btn.disabled=true; try{const d=await adminApi('/import-existing','POST',{}); await Promise.all([loadAdmin(),loadGroups()]); adminToast(`Importação concluída: ${d.added||0} novos, ${d.changed||0} atualizados, ${d.skipped||0} ignorados.`);}catch(err){adminToast(err.message,true)} finally{btn.disabled=false}};
 $('publishEligible').onclick=async()=>{const btn=$('publishEligible');if(!confirm('Publicar agora os grupos pendentes que tenham foto e convite funcional?'))return;btn.disabled=true;btn.textContent='Verificando convites…';try{const d=await adminApi('/publish-eligible','POST',{});await Promise.all([loadAdmin(),loadGroups()]);adminToast(`Verificação concluída: ${d.published||0} publicados, ${(d.skipped||[]).length} aguardando correção.`)}catch(err){adminToast(err.message,true)}finally{btn.disabled=false;btn.textContent='Publicar elegíveis'}};
 
-if(new URLSearchParams(location.search).has('admin')){$('adminPanel').classList.remove('hidden'); $('publicMain').classList.add('hidden'); document.querySelector('.footer')?.classList.add('hidden'); $('adminPanel').scrollIntoView({block:'start'});if(location.hash==='#tabFree'){document.querySelector('[data-tab=free]')?.click()}}
+if(new URLSearchParams(location.search).has('admin')){$('adminPanel').classList.remove('hidden'); $('publicMain').classList.add('hidden'); document.querySelector('.footer')?.classList.add('hidden'); $('fg53BottomNav')?.setAttribute('hidden',''); document.body.classList.remove('has-fabi-bottom-nav'); $('adminPanel').scrollIntoView({block:'start'});if(location.hash==='#tabFree'){document.querySelector('[data-tab=free]')?.click()}}
 
 
 // Ranking real: o mesmo backend utilizado pelo pódio e pelo ranking ao vivo do index.html.
@@ -1166,6 +1175,29 @@ function v51InitAuthChrome(){
   }));
 }
 
+/* ---------- Menu inferior fixo (lote v5) ---------- */
+// O componente é o mesmo do /figurinhas (fabi-bottom-nav.css); o estado
+// ativo usa aria-current="page", como lá. Rank e Perfil são ligados no
+// v53 (as funções abrirModalTop10/abrirModalPerfil vivem na IIFE dele).
+function v51NavAtivo(id){for(const b of document.querySelectorAll('.fabi-bottom-nav__item')){if(b.id===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
+function v51IrParaMeusGrupos(){
+  if(v51Session()){
+    v51NavAtivo('navMeusGrupos');
+    document.getElementById('meus-grupos')?.scrollIntoView({block:'start'});
+    v51CarregarMeusGrupos();
+  }else{
+    // Anônimos não veem a seção #meus-grupos (fica hidden): o convite
+    // para entrar é o login, com volta para a seção depois de entrar.
+    showSiteToast('Entre com sua conta Fabi para ver seus grupos.');
+    setTimeout(()=>{location.href='/login?redirect='+encodeURIComponent('/grupos#meus-grupos')},700);
+  }
+}
+function v51InitBottomNav(){
+  $('navInicio')?.addEventListener('click',()=>{v51NavAtivo('navInicio');document.getElementById('explorar')?.scrollIntoView({block:'start'})});
+  $('navAdicionar')?.addEventListener('click',()=>{v51NavAtivo('navAdicionar');openModal('submit')});
+  $('navMeusGrupos')?.addEventListener('click',v51IrParaMeusGrupos);
+}
+
 /* ---------- Meus grupos ---------- */
 let v51MeusGrupos=[];
 const V51_STATUS={pending:'Aguardando análise',published:'Publicado',paused:'Pausado',rejected:'Rejeitado'};
@@ -1452,7 +1484,11 @@ function v51InitReveal(){
 v51InitAuthChrome();
 v51RenderAuth();
 v51InitBoostPlans();
+v51InitBottomNav();
 v51InitReveal();
+// Lote v5: voltar do login com #meus-grupos rola para a seção (que o
+// v51RenderAuth acabou de exibir para quem está logado).
+if(location.hash==='#meus-grupos'&&v51Session())setTimeout(()=>document.getElementById('meus-grupos')?.scrollIntoView({block:'start'}),400);
 window.addEventListener('storage',e=>{
   if(e.key==='fabi_session'||e.key==='neconecta_user_session'){v51RenderAuth();v51CarregarMeusGrupos()}
 });

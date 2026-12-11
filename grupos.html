@@ -24,11 +24,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=75">
-  <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=6">
+  <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=7">
+  <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=85"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=86"></script>
   <script defer src="/assets/fabi-perfil-puro.js?v=3"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=22"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=23"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -114,8 +115,8 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     /* Lote /grupos: botão Compartilhar no WhatsApp (não existia regra própria). */
     .btn-whats{background:#25d366;color:#fff;border-color:#25d366}
     .btn-whats:hover{background:#1fb857;color:#fff}
-    #detailsQrWrap{margin:14px 0;text-align:center}
-    #detailsQr{width:200px;height:200px;max-width:100%;border-radius:12px;background:#fff}
+    /* Lote v5: QR do modal de detalhes removido — a entrada é o botão
+       "Entrar no grupo" (#detailsJoin) + compartilhar no WhatsApp. */
     /* Correção de design: os filtros rápidos usavam .check-label do formulário
        (checkbox de consentimento, sem estilo de filtro). Aqui eles viram chips
        iguais aos demais filtros da página, nas variáveis do tema (claro/escuro). */
@@ -315,7 +316,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     @media (max-width:640px){.fg53-perfil-painel{padding:16px}.fg53-pacotes{grid-template-columns:repeat(2,1fr)}.fg53-tiger-grade{grid-template-columns:repeat(3,56px)}.fg53-tiger-celula{width:56px;height:56px;font-size:30px}}
   </style>
 </head>
-<body>
+<body class="has-fabi-bottom-nav">
   <a class="skip-link" href="#explorar">Pular para os grupos</a>
   <div class="announcement fg53-announcement"><div class="container announcement-inner"><span class="announce-spark">✦</span><strong>Novidade: prévia automática pela Fabi</strong><span>Cole o link, veja foto, descrição e regras do seu grupo antes de publicar.</span><a href="#explorar">Explorar grupos <span aria-hidden="true">↗</span></a></div></div>
   <header class="topbar">
@@ -350,25 +351,10 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     </div>
   </header>
   <main id="publicMain">
-    <section class="fg53-trending-section fg53-pessoas-dia" id="top-pessoas-dia" aria-labelledby="topPessoasTitulo">
-      <div class="container">
-        <div class="fg53-section-head">
-          <div><span class="fg53-kicker"><span class="fg53-dia-live-dot" aria-hidden="true"></span> AO VIVO · TOP 10 DO DIA</span><h2 id="topPessoasTitulo">👑 Pessoas mais ricas do dia</h2><p id="topPessoasPeriodo">As 10 pessoas com mais Golds hoje. Arraste para o lado.</p></div>
-          <div class="fg53-live-meta"><span id="topPessoasAtualizado">Atualizando…</span></div>
-        </div>
-        <div class="fg53-carrossel-wrap">
-          <button type="button" id="carrosselPessoasAnt" class="fg53-carrossel-seta" aria-label="Ver pessoas anteriores">‹</button>
-          <div class="fg53-carrossel" id="carrosselPessoas" tabindex="0" aria-label="Top 10 pessoas mais ricas do dia, arraste para o lado">
-            <article class="fg53-pessoa-card fg53-pessoa-carregando">Carregando…</article>
-            <article class="fg53-pessoa-card fg53-pessoa-carregando">Carregando…</article>
-            <article class="fg53-pessoa-card fg53-pessoa-carregando">Carregando…</article>
-          </div>
-          <button type="button" id="carrosselPessoasProx" class="fg53-carrossel-seta" aria-label="Ver próximas pessoas">›</button>
-        </div>
-        <div class="fg53-carrossel-progresso" aria-hidden="true"><span id="carrosselPessoasProgresso"></span></div>
-        <div class="fg53-pessoas-rodape"><button type="button" id="btnTop10Pessoas" class="fg53-link-top10">Ver Top 10 completo <span aria-hidden="true">→</span></button></div>
-      </div>
-    </section>
+    <!-- Lote v5: o carrossel "Pessoas mais ricas do dia" saiu do topo —
+         o catálogo é a primeira seção. O Top 10 continua vivo por baixo
+         (o v53 carrega /top-pessoas na abertura e a cada 60 s) e abre
+         pelo item "Rank" do menu inferior (#modalTop10, com as 3 abas). -->
 
     <!-- Meu Perfil v21: a seção inline do topo saiu — o Top 10 e o
          catálogo voltam a aparecer logo no começo. O perfil vive neste
@@ -545,6 +531,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
         <div class="fg53-quick-filters" role="group" aria-label="Filtros rápidos do catálogo">
           <label class="check-label"><input type="checkbox" id="filtroVerificados"><span>Só verificados</span></label>
           <label class="check-label"><input type="checkbox" id="filtroFabi"><span>Só com Fabi conectada</span></label>
+          <label class="check-label"><input type="checkbox" id="filtroFavoritos"><span>♡ Favoritos</span></label>
         </div>
         <div class="fg53-catalog-layout">
           <aside class="fg53-sidebar" aria-label="Filtros do catálogo">
@@ -935,12 +922,12 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
 <span class="subtle-text" id="detailsUpdated"></span>
 </div>
 <h2 id="detailsTitle">Detalhes do grupo</h2>
+<div class="detail-badges" id="detailsBadges" aria-label="Selos da comunidade"></div>
 <p id="detailsDescription"></p>
 <div class="detail-rules hidden" id="detailsRules"><h4>📋 Regras do grupo</h4><p id="detailsRulesText"></p></div>
 <div class="detail-list" id="detailsFacts"></div>
 <div class="detail-benefits" id="detailsBenefits"><span class="detail-benefits-icon">✦</span><div><strong>Fabi conectada ou disponível?</strong><p id="detailsBotText">Confira a situação desta comunidade. Proteções e participação nos rankings dependem da robô estar conectada e da contagem de atividade.</p></div></div>
 <div class="detail-share-link"><label for="detailsLink">Link desta página</label><div class="share-row"><input aria-label="Link do grupo" id="detailsLink" readonly="" type="text"/><button class="btn btn-secondary" id="detailsCopy" type="button">Copiar</button></div></div>
-<div id="detailsQrWrap"><img id="detailsQr" alt="QR Code para entrar no grupo" width="200" height="200"><p id="detailsQrFallback" class="hidden">Aponte a câmera para o link acima para entrar no grupo.</p></div>
 <a id="detailsShareWhats" class="btn btn-whats" target="_blank" rel="noopener" href="#">Compartilhar no WhatsApp</a>
 <a class="btn btn-secondary detail-full-page" id="detailsFullPage" href="/grupos#explorar" target="_self">Abrir página completa do grupo ↗</a>
 <div class="detail-actions"><button class="btn btn-secondary" id="detailsFavorite" type="button">♡ Salvar</button><button class="btn btn-secondary" id="detailsShare" type="button">Compartilhar</button>
@@ -1269,4 +1256,32 @@ html[data-theme="dark"] .pix-state{color:#5eead4}
   });
 })();
 </script>
+<!-- Lote v5: menu inferior fixo — reutiliza o componente do /figurinhas
+     (/assets/fabi-bottom-nav.css, pill centralizada; variante de 5 itens
+     em fabi-grupos-v53.css). Início volta ao catálogo, Rank abre o modal
+     Top 10, Adicionar abre o cadastro, Meus grupos usa a seção que já
+     existe (com login Conta Fabi; sem login vai para /login), Perfil abre
+     o modal do perfil (para anônimos, mostra o convite). -->
+<nav class="fabi-bottom-nav fg53-nav5" id="fg53BottomNav" aria-label="Navegação rápida">
+  <button type="button" class="fabi-bottom-nav__item" id="navInicio" aria-current="page" aria-label="Início — voltar ao catálogo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+    <span>Início</span>
+  </button>
+  <button type="button" class="fabi-bottom-nav__item" id="navRank" aria-label="Rank — abrir o Top 10 do dia">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H5a2 2 0 0 0 2 4M17 6h2a2 2 0 0 1-2 4"/><path d="M12 14v3M8 21h8M10 17h4"/></svg>
+    <span>Rank</span>
+  </button>
+  <button type="button" class="fabi-bottom-nav__item fabi-bottom-nav__create" id="navAdicionar" aria-label="Adicionar — publicar meu grupo">
+    <span class="fabi-bottom-nav__create-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    <span>Adicionar</span>
+  </button>
+  <button type="button" class="fabi-bottom-nav__item" id="navMeusGrupos" aria-label="Meus grupos">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6l2 3h8v12H4V4z"/></svg>
+    <span>Meus grupos</span>
+  </button>
+  <button type="button" class="fabi-bottom-nav__item" id="navPerfil" aria-label="Perfil — abrir meu perfil">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+    <span>Perfil</span>
+  </button>
+</nav>
 </body></html>

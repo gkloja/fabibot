@@ -537,3 +537,48 @@ html[data-theme="dark"] .fg53-consent{background:#20233a;border-color:#3c3f5e}
 .fg53-fixed-ribbon.is-active{background:linear-gradient(135deg,#087d77,#1bc8a2);color:#eafffb}
 .fg53-fixed-star{left:auto;right:12px;bottom:12px;width:34px;height:34px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.94);color:#ae7600;font-size:18px;box-shadow:0 6px 16px rgba(20,14,50,.25)}
 @media (max-width:680px){.fg53-catalog-submit{width:100%}.fg53-fixed-ribbon{font-size:9px;padding:7px 10px}.fg53-fixed-star{right:9px;bottom:9px;width:31px;height:31px;font-size:16px}}
+
+/* ==========================================================================
+   LOTE v5 — Modal de detalhes + menu inferior + filtros
+   ========================================================================== */
+/* Menu inferior: reutiliza o componente /assets/fabi-bottom-nav.css (a
+   mesma pílula do /figurinhas; body.has-fabi-bottom-nav já reserva o
+   padding inferior e levanta o pop-up de figurinhas). Aqui só a variante
+   de 5 itens: grade de 5 colunas e pill um pouco mais larga, com o
+   "Adicionar" central em destaque. No desktop a pill centralizada é
+   proposital: o top nav já existe, a barra é um dock de atalhos e uma
+   barra de borda a borda desperdiçaria a tela larga; no mobile a mesma
+   pill ocupa quase toda a largura, no padrão de tab bar de app. */
+.fabi-bottom-nav.fg53-nav5{grid-template-columns:repeat(5,minmax(0,1fr));width:min(560px,calc(100vw - 24px));transition:transform .25s ease,opacity .25s ease}
+.fabi-bottom-nav[hidden]{display:none}
+/* Com qualquer modal ou sheet aberto, a barra some: o componente tem
+   z-index 10120, acima do Top 10 (9999) e do modal de pessoa (10000) —
+   sem isso ela flutuaria sobre o conteúdo do modal. O :has() cobre
+   todos os modais da página; se o navegador não suportar :has, a barra
+   apenas continua visível por cima — degradação cosmética. */
+body:has(#modal.show, #detailsModal.show, #pixModal.show, #modalTop10:not([hidden]), #modalPessoa:not([hidden]), #modalPerfil:not([hidden]), #modalComprar:not([hidden]), #modalTransferir:not([hidden]), #modalTigrinho:not([hidden]), .free-choice-overlay.is-open, .fabi-confirm-overlay.is-visible, .mobile-filter-overlay.show) .fabi-bottom-nav{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+/* Toast e anúncio patrocinado ficam acima da barra (o componente só
+   levanta o pop-up de figurinhas). */
+body.has-fabi-bottom-nav .site-toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+body.has-fabi-bottom-nav .fabi-sponsored-ad{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+@media(max-width:480px){
+  .fabi-bottom-nav.fg53-nav5{width:calc(100vw - 20px)}
+  body.has-fabi-bottom-nav .fabi-sponsored-ad{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+/* Modal de detalhes redesenhado (v5): linha de selos + join em linha
+   própria e maior. Os selos usam as variáveis do tema; os fundos claros
+   das pílulas são legíveis nos dois temas (pílula clara, texto escuro). */
+.detail-badges{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.detail-badge{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:var(--fg53-purple-soft,#eeebff);color:var(--fg53-purple,#5b3df5);font-size:11px;font-weight:850;white-space:nowrap}
+.detail-badge.is-verified{background:#e5f8ec;color:#12813c}
+.detail-badge.is-plan{background:#fff4d6;color:#8a6d00}
+.detail-badge.is-boost{background:#ffe9a8;color:#6b4b00}
+.detail-badge.is-rank{background:#fff0d6;color:#8a5a00}
+.detail-badge.is-cat{background:var(--fg53-purple-soft,#eeebff);color:var(--fg53-purple,#5b3df5)}
+/* O "Entrar" vira linha própria em largura total em todos os tamanhos
+   (antes só no mobile, via v51.css) e um pouco maior. */
+.detail-actions #detailsJoin{grid-column:1/-1;grid-row:1;min-height:52px;font-size:15px}
+/* Hero um pouco maior (a foto já era o hero do modal). */
+.detail-hero{min-height:285px}
+@media(max-width:620px){.detail-hero{min-height:230px}}
+@media(prefers-reduced-motion:reduce){.fabi-bottom-nav.fg53-nav5{transition:none}}

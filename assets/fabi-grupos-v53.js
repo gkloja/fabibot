@@ -1617,9 +1617,15 @@
 
   function init() {
     bindDirectory(); bindPreview();
-    // Top 10 pessoas: carrega na abertura e atualiza a cada 60s.
+    // Estado ativo do menu inferior (mesmo padrão do v51: aria-current).
+    const navAtivo = (id) => { for (const b of document.querySelectorAll('.fabi-bottom-nav__item')) { if (b.id === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } };
+    // Lote v5: o carrossel saiu do topo, mas os dados do Top 10 continuam
+    // sendo carregados na abertura e a cada 60 s — o modal Top 10 (aba
+    // Pessoas) e a posição no perfil usam os mesmos dados. Antes, o fetch
+    // inicial era disparado por renderCarrosselPessoas(); sem o trilho no
+    // DOM ela retornaria cedo e o fetch nunca aconteceria até abrir o modal.
     setInterval(carregarTopPessoas, 60000);
-    renderCarrosselPessoas();
+    carregarTopPessoas();
     initMeuPerfil();
     const trilho = $('carrosselPessoas');
     if (trilho) {
@@ -1650,6 +1656,14 @@
     if (prox) prox.addEventListener('click', () => rolarCarrossel(1));
     const btnCompleto = $('btnTop10Pessoas');
     if (btnCompleto) btnCompleto.addEventListener('click', () => { abrirModalTop10(); trocarAbaTop10('pessoas'); });
+    // Lote v5: menu inferior — Rank abre o modal Top 10 (3 abas) e Perfil
+    // abre o modal do perfil (para anônimos, o modal mostra o convite de
+    // login). O botão do carrossel acima não existe mais; estas são as
+    // novas entradas do Top 10 e do perfil.
+    const navRank = $('navRank');
+    if (navRank) navRank.addEventListener('click', () => { navAtivo('navRank'); abrirModalTop10(); });
+    const navPerfil = $('navPerfil');
+    if (navPerfil) navPerfil.addEventListener('click', () => { navAtivo('navPerfil'); abrirModalPerfil(); });
     // Modal Top 10 do dia.
     const abaA = $('abaTop10Ativos'), abaG = $('abaTop10Golds'), abaP = $('abaTop10Pessoas');
     if (abaA) abaA.addEventListener('click', () => trocarAbaTop10('ativos'));
