@@ -82,6 +82,7 @@ function openModal(kind,gid){
  $('modalSub').textContent=kind==='boost'?'Seu grupo entra nos Destaques do Dia, aparece como anúncio no catálogo e ganha prioridade de visibilidade. Qualquer pessoa pode impulsionar — não concede administração.':'Cole o convite. A Fabi lê a foto, o nome e a descrição do grupo, sugere regras e monta a prévia para você confirmar.';
  const group=groups.find(g=>String(g.id)===String(gid))||(typeof duplicateRecord!=='undefined'&&duplicateRecord?.group?.id===gid?duplicateRecord.group:null);$('boostName').textContent=group?'✦ '+group.name:'';
  if(kind==='submit'&&$('inviteWhatsApp').value.trim())checkInviteNow();
+ if(kind==='boost'){boostSelecionarPagamento('pix');boostGoldsCarregarSaldo();}
  $('closeModal').focus();
 }
 function closeModal(){closeBackdrop('modal')}
@@ -138,12 +139,21 @@ function card(group){
  meta.append(el('span','',verified?'✓ Verificado':'✓ Divulgado'));
  body.append(meta);
  const foot=el('div','fg53-card-foot');
- const join=document.createElement('a');join.href=joinUrl(group,'catalogo');join.target='_blank';join.rel='noopener noreferrer';join.className='fg53-join';join.innerHTML=(groupKind(group)==='channel'?'Seguir canal':'Entrar no grupo')+' <span aria-hidden="true">↗</span>';
- armarBotaoEntrar(join);
- const details=createButton('Detalhes',()=>openDetails(group.id),'fg53-btn-detalhes');details.setAttribute('aria-label','Ver detalhes de '+String(group.name||'grupo'));details.title='Ver detalhes';
- const freeBump=createButton('↟',()=>freeBumpGroup(group.id),'fg53-card-icon fg53-free-bump');freeBump.setAttribute('aria-label','Subir gratuitamente por 24 horas');freeBump.title='Subir grátis · 1 vez a cada 24h';
- const boost=createButton('✦',()=>openModal('boost',group.id),'fg53-card-icon');boost.setAttribute('aria-label','Impulsionar '+String(group.name||'grupo'));boost.title=boosted?'Renovar destaque':'Impulsionar grupo';
- foot.append(join,details,freeBump,boost);article.append(media,body,foot);
+ // Lote catálogo v4: o "Entrar" abre o modal de detalhes (o botão que
+ // entra de fato é o #detailsJoin dentro do modal). Não é mais link
+ // externo — por isso NÃO usa armarBotaoEntrar aqui (o "Abrindo…"
+ // travado por 4 s não faz sentido para o modal). O armarBotaoEntrar
+ // continua existindo: o Top 10 e o modal de pessoa têm a cópia deles
+ // em v53.js e seguem entrando direto.
+ const join=document.createElement('button');join.type='button';join.className='fg53-join';join.innerHTML=(groupKind(group)==='channel'?'Seguir canal':'Entrar no grupo')+' <span aria-hidden="true">↗</span>';
+ join.setAttribute('aria-label','Ver detalhes e entrar '+(groupKind(group)==='channel'?'no canal ':'no grupo ')+String(group.name||'grupo'));
+ join.addEventListener('click',()=>openDetails(group.id,false,'catalogo'));
+ // Lote catálogo v4: rodapé com 2 botões — "Entrar" + "Turbinar".
+ // O "Detalhes" foi absorvido pelo "Entrar"; o impulso gratuito ↟
+ // foi para dentro do fluxo Turbinar (aba Grátis); o ✦ virou o
+ // botão "Turbinar" (Pix ou Golds).
+ const boost=createButton('✦ Turbinar',()=>openModal('boost',group.id),'fg53-btn-turbinar');boost.setAttribute('aria-label','Turbinar '+String(group.name||'grupo'));boost.title=boosted?'Renovar destaque':'Turbinar grupo com Pix ou Golds';
+ foot.append(join,boost);article.append(media,body,foot);
  media.addEventListener('click',e=>{if(!e.target.closest('a,button'))openDetails(group.id)});
  body.addEventListener('click',e=>{if(!e.target.closest('a,button'))openDetails(group.id)});
  return article;
@@ -548,6 +558,82 @@ $('payBtn').onclick=async()=>{
     closeModal();openPix(data);
   }catch(err){toast('modalToast',err.message,true)}
   finally{btn.disabled=false;btn.textContent='Gerar Pix para destacar'}
+};
+
+// Lote catálogo v4 — Turbinar com Golds (mesmos planos do Pix; preço
+// em Golds PENDENTE de confirmação do Gabriel: 4M/10M/25M).
+// Débito (Opção A): dos Golds da pessoa NO GRUPO impulsionado — é o
+// que o endpoint /boost/golds faz. Opção B (carteira total) fica para
+// depois. O impulso gratuito ↟ vive na aba Grátis do mesmo fluxo.
+const BOOST_GOLDS_PLANS={
+  day:{golds:4000000,dias:1,rotulo:'24 horas',reais:'R$ 3,90'},
+  week:{golds:10000000,dias:7,rotulo:'7 dias',reais:'R$ 9,90'},
+  month:{golds:25000000,dias:30,rotulo:'30 dias',reais:'R$ 24,90'}
+};
+function boostGoldsPreco(plan){return BOOST_GOLDS_PLANS[String(plan||'').toLowerCase()]||null}
+function boostGoldsGrupoLedger(id){const s=String(id||'');return s?(s.includes('@')?s:s+'@g.us'):''}
+function boostSelecionarPagamento(metodo){
+  for(const b of document.querySelectorAll('[data-boost-pay]')){const ativo=b.dataset.boostPay===metodo;b.classList.toggle('is-active',ativo);b.setAttribute('aria-selected',String(ativo))}
+  $('boostPixPanel').classList.toggle('hidden',metodo!=='pix');
+  $('boostGoldsPanel').classList.toggle('hidden',metodo!=='golds');
+  $('boostFreePanel').classList.toggle('hidden',metodo!=='free');
+  if(metodo==='golds')boostGoldsAtualizar();
+}
+function boostGoldsAtualizar(){
+  const plano=boostGoldsPreco($('boostPlan').value);
+  const elPrecos=$('boostGoldsPrecos');
+  if(elPrecos)elPrecos.textContent=plano?('Plano escolhido: '+plano.rotulo+' · '+niceInt(plano.golds)+' Golds (≈ '+plano.reais+')'):'Escolha um plano acima.';
+  const btn=$('boostGoldsBtn');
+  if(btn)btn.textContent=plano?('Confirmar com '+niceInt(plano.golds)+' Golds'):'Confirmar com Golds';
+}
+let boostGoldsSaldoSeq=0;
+async function boostGoldsCarregarSaldo(){
+  const seq=++boostGoldsSaldoSeq;
+  const elSaldo=$('boostGoldsSaldo'),elLogin=$('boostGoldsLogin'),btn=$('boostGoldsBtn');
+  const group=groups.find(g=>String(g.id)===String(boostId));
+  const numero=v51ContaNumero();
+  if(elLogin)elLogin.classList.toggle('hidden',Boolean(numero));
+  if(btn)btn.disabled=!numero;
+  if(!numero){if(elSaldo)elSaldo.textContent='Entre com sua conta Fabi para ver seus Golds neste grupo.';return}
+  if(!group){if(elSaldo)elSaldo.textContent='';return}
+  if(elSaldo)elSaldo.textContent='Consultando seus Golds neste grupo…';
+  try{
+    const data=await api('/check-user-golds',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:numero,userGroup:boostGoldsGrupoLedger(group.id)})});
+    if(seq!==boostGoldsSaldoSeq)return;
+    const saldo=typeof data.golds==='number'?data.golds:0;
+    const plano=boostGoldsPreco($('boostPlan').value);
+    if(elSaldo)elSaldo.textContent='Seus Golds neste grupo: '+niceInt(saldo)+' Golds.'+(plano&&saldo<plano.golds?' Saldo insuficiente para o plano escolhido — compre Golds ou escolha outro plano.':'');
+    if(btn)btn.disabled=Boolean(plano&&saldo<plano.golds);
+  }catch(_){
+    if(seq!==boostGoldsSaldoSeq)return;
+    if(elSaldo)elSaldo.textContent='Não foi possível consultar seus Golds neste grupo agora.';
+  }
+}
+for(const b of document.querySelectorAll('[data-boost-pay]'))b.addEventListener('click',()=>boostSelecionarPagamento(b.dataset.boostPay));
+$('boostPlan').addEventListener('change',()=>{if(!$('boostGoldsPanel').classList.contains('hidden'))boostGoldsAtualizar();boostGoldsCarregarSaldo()});
+$('boostFreeBtn').onclick=()=>{const id=boostId;closeModal();if(id)freeBumpGroup(id)};
+$('boostGoldsBtn').onclick=async()=>{
+  const groupId=boostId,plano=boostGoldsPreco($('boostPlan').value);
+  const numero=v51ContaNumero();
+  if(!groupId||!plano){toast('modalToast','Escolha o grupo e o plano para turbinar.',true);return}
+  if(!numero){toast('modalToast','Entre com sua conta Fabi para pagar com Golds.',true);return}
+  if(!confirm('Confirmar o destaque de '+plano.rotulo+' por '+niceInt(plano.golds)+' Golds (≈ '+plano.reais+')? O valor será debitado dos seus Golds neste grupo e não pode ser desfeito.'))return;
+  const btn=$('boostGoldsBtn');btn.disabled=true;btn.textContent='Confirmando…';
+  try{
+    await v51AssegurarToken();
+    const token=sessionStorage.getItem('fabi_group_token')||'';
+    if(!token)throw Error('Sessão expirada. Entre novamente com sua conta Fabi e tente de novo.');
+    const data=await api('/boost/golds',{method:'POST',headers:{'Content-Type':'application/json','x-fabi-grupo-token':token},body:JSON.stringify({groupId,plan:$('boostPlan').value})});
+    const d=data.data||{};
+    const group=groups.find(g=>String(g.id)===String(groupId));
+    if(group&&d.boostUntil){group.boostUntil=d.boostUntil;if(d.boostData)group.boostData=d.boostData;}
+    render();v51AtualizarFomo();
+    closeModal();
+    const novoSaldo=d.golds&&typeof d.golds.novoSaldo==='number'?d.golds.novoSaldo:null;
+    showSiteToast('✦ Grupo em destaque até '+dateFmt(d.boostUntil||(d.duration&&d.duration.expiraEm))+'.'+(novoSaldo===null?'':' Novo saldo neste grupo: '+niceInt(novoSaldo)+' Golds.'));
+    setTimeout(()=>{if(window.FabiGruposPublic?.reload)window.FabiGruposPublic.reload().catch(()=>{})},350);
+  }catch(err){toast('modalToast',err.message,true)}
+  finally{btn.disabled=false;boostGoldsAtualizar()}
 };
 
 ['search','category','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{page=1;render()}));

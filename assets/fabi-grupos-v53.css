@@ -239,6 +239,13 @@ html[data-theme="dark"] .fg53-float small{color:#b7bdd2}
 .fg53-card-meta span{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fg53-card-meta b{color:var(--fg53-green-dark);font-weight:850}
 .fg53-card-foot{display:flex;gap:6px;padding:11px 13px 13px;margin-top:auto}
+/* Lote catálogo v4: rodapé com 2 botões. Escopado a .fg53-card-foot —
+   NÃO restyle global de .fg53-join (o modal de pessoa e o snapshot
+   usam a mesma classe). O "Entrar" agora é <button> (abre o modal),
+   então precisa de border:0 e font-family:inherit. */
+.fg53-card-foot .fg53-join{border:0;cursor:pointer;font-family:inherit;min-height:44px;font-size:12px}
+.fg53-card-foot .fg53-btn-turbinar{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--fg53-line);border-radius:12px;background:var(--fg53-paper);color:var(--fg53-purple);font-size:12px;font-weight:900;cursor:pointer;transition:.15s}
+.fg53-card-foot .fg53-btn-turbinar:hover{border-color:var(--fg53-purple);background:var(--fg53-purple-soft)}
 .fg53-join{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;border-radius:10px;background:var(--fg53-green);color:#fff;font-size:11px;font-weight:850;text-decoration:none;box-shadow:0 6px 16px rgba(22,163,74,.15);transition:.15s}
 .fg53-join:hover{background:var(--fg53-green-dark);transform:translateY(-1px)}
 .fg53-card-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--fg53-line);background:var(--fg53-paper);color:var(--fg53-soft);border-radius:10px;font-size:14px;flex:none}
@@ -392,22 +399,23 @@ html[data-theme="dark"] .fg53-consent{background:#20233a;border-color:#3c3f5e}
   .fg53-type-tabs{flex:1}
   .fg53-type-tabs .type-tab{flex:1;font-size:9px;padding:8px 5px}
   .fg53-fav-filter{font-size:9px}
-  .fg53-grid{grid-template-columns:1fr 1fr;gap:9px}
+  .fg53-grid{grid-template-columns:1fr;gap:12px}
   .fg53-card{border-radius:14px}
-  .fg53-card-media{aspect-ratio:1.65/1}
+  .fg53-card-media{aspect-ratio:2/1}
   .fg53-card-cat{font-size:7px;padding:5px 6px;left:7px;top:7px;max-width:calc(100% - 76px)}
   .fg53-card-flags{right:7px;top:7px;gap:3px}
   .fg53-vip,.fg53-managed{font-size:7px;padding:5px 6px}
   .fg53-card-fav{right:7px;bottom:7px;width:27px;height:27px;font-size:15px;border-radius:8px}
   .fg53-card-body{padding:10px 10px 0;gap:5px}
-  .fg53-card-body h3{font-size:13px}
-  .fg53-card-body p{font-size:10px;line-height:1.45;min-height:29px}
-  .fg53-card-meta{font-size:8px}
-  .fg53-card-meta span:last-child{display:none}
-  .fg53-card-foot{padding:8px 10px 10px}
+  .fg53-card-body h3{font-size:15px}
+  .fg53-card-body p{font-size:12px;line-height:1.55;-webkit-line-clamp:3;line-clamp:3;min-height:56px}
+  .fg53-card-meta{font-size:11px}
+  .fg53-card-foot{padding:10px 12px 12px}
+  .fg53-card-foot .fg53-join{min-height:48px;font-size:13px;border-radius:12px}
+  .fg53-card-foot .fg53-btn-turbinar{min-height:48px;font-size:12px;border-radius:12px}
   .fg53-join{min-height:35px;font-size:10px;border-radius:8px}
   .fg53-card-icon{width:35px;height:35px;font-size:13px;border-radius:8px}
-  .fg53-card-skeleton{aspect-ratio:.75}
+  .fg53-card-skeleton{aspect-ratio:.9}
   .fg53-modal{max-height:96dvh;border-radius:20px}
   .fg53-modal-head{padding:21px 19px 16px}
   .fg53-modal h2{font-size:25px;margin-right:32px}
@@ -423,7 +431,6 @@ html[data-theme="dark"] .fg53-consent{background:#20233a;border-color:#3c3f5e}
   .fg53-form-legal{font-size:8px}
 }
 @media(max-width:370px){
-  .fg53-grid{grid-template-columns:1fr}
   .fg53-card-media{aspect-ratio:2/1}
   .fg53-cat-grid{grid-template-columns:1fr 1fr}
   .fg53-phone{width:250px}
@@ -436,6 +443,18 @@ html[data-theme="dark"] .fg53-consent{background:#20233a;border-color:#3c3f5e}
 .fg53-join:active{transform:translateY(0);box-shadow:0 4px 10px rgba(16,145,94,.2)}
 .fg53-join:focus-visible,#detailsJoin:focus-visible{outline:3px solid rgba(52,211,153,.55);outline-offset:3px}
 #detailsJoin{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-weight:900;box-shadow:0 8px 20px rgba(16,145,94,.2)}
+/* Lote catálogo v4 — abas de pagamento do Turbinar (Pix / Golds / Grátis). */
+.boost-pay-tabs{display:flex;gap:6px;margin:14px 0 4px}
+.boost-pay-tab{flex:1;min-height:42px;border:1px solid var(--fg53-line);border-radius:11px;background:var(--fg53-paper);color:var(--fg53-soft);font-size:13px;font-weight:800;cursor:pointer}
+.boost-pay-tab.is-active{border-color:var(--fg53-purple);background:var(--fg53-purple-soft);color:var(--fg53-purple)}
+.boost-golds-precos{font-size:13px;line-height:1.6;margin:12px 0 8px}
+.boost-golds-tabela{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.boost-golds-tabela li{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--fg53-line);border-radius:10px;background:var(--fg53-paper);font-size:12px}
+.boost-golds-tabela li span{font-weight:800;color:var(--fg53-purple);white-space:nowrap}
+.boost-golds-saldo{font-size:13px;font-weight:800;line-height:1.6;margin:10px 0}
+.boost-golds-login{font-size:12px;margin:10px 0 0}
+#boostGoldsPanel .btn,#boostFreePanel .btn{width:100%}
+#boostFreePanel .boost-golds-precos{margin-top:12px}
 @media (max-width:560px){.fg53-join{min-height:40px;padding:0 11px;font-size:10px}.fg53-card-foot #detailsJoin,#detailsJoin{min-height:42px}}
 @keyframes fg53float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes fg53spin{to{transform:rotate(360deg)}}

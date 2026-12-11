@@ -14,8 +14,15 @@ module.exports=async function handler(req,res){
   const rewriteValue=url.searchParams.get('endpoint');
   const tail=rewriteValue!==null?'/'+rewriteValue.replace(/^\/+/, ''):url.pathname.replace(/^\/api\/fabi-grupos/,'');
   url.searchParams.delete('endpoint');
-  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?|meu-perfil|comprar-golds-site|verificar-pagamento\/[A-Za-z0-9_-]+|grupos-usuario-comprar\/[0-9]+|check-user-golds|golds\/wallet\/[A-Za-z0-9@._%-]+|game\/(?:tigrinho|transfer(?:\/preview)?|me))$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
+  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/golds|\/free|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?|meu-perfil|comprar-golds-site|verificar-pagamento\/[A-Za-z0-9_-]+|grupos-usuario-comprar\/[0-9]+|check-user-golds|golds\/wallet\/[A-Za-z0-9@._%-]+|game\/(?:tigrinho|transfer(?:\/preview)?|me))$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
   if(tail==='/boost/pix'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
+  // Lote catálogo v4: /boost/free NÃO passava no regex (404 "Rota
+  // desconhecida" confirmado ao vivo antes desta mudança) — o botão ↟
+  // do catálogo estava morto no proxy. Liberado junto, só POST, para
+  // a aba Grátis do Turbinar continuar existindo de verdade.
+  if(tail==='/boost/free'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
+  // Lote catálogo v4: Turbinar com Golds (POST /boost/golds -> bot /api/boost-group).
+  if(tail==='/boost/golds'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   if(tail.startsWith('/boost/status/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
   // Pódio/rankings existentes no index.html; nenhuma outra origem ou caminho arbitrário.
   if((tail==='/podium'||tail==='/live-ranking'||tail==='/resumo-semana'||tail==='/top-pessoas')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
@@ -36,6 +43,7 @@ module.exports=async function handler(req,res){
     '/resumo-semana':'/resumo-semana.json',
     '/top-pessoas':'/api/top-pessoas',
     '/meu-perfil':'/api/grupos/meu-perfil',
+    '/boost/golds':'/api/boost-group',
     '/comprar-golds-site':'/comprar-golds-site',
     '/check-user-golds':'/api/check-user-golds',
     '/game/tigrinho':'/cliente06/game/tigrinho',
@@ -49,9 +57,9 @@ module.exports=async function handler(req,res){
   if(!fixedRankPath&&tail.startsWith('/golds/wallet/')){try{fixedRankPath='/api/golds/wallet/'+decodeURIComponent(tail.slice('/golds/wallet/'.length))}catch{fixedRankPath='/api/golds/wallet/'+tail.slice('/golds/wallet/'.length)}}
   const upstream=new URL((fixedRankPath||'/api/fabi-grupos'+tail)+(fixedRankPath?'':url.search),origin);
   const headers={'accept':'application/json'};
-  // O token de grupo só é repassado ao endpoint autenticado do Meu Perfil;
-  // nenhum outro endpoint do lote o recebe.
-  if(tail==='/meu-perfil'){const t=String(req.headers['x-fabi-grupo-token']||'');if(t)headers['x-fabi-grupo-token']=t;}
+  // O token de grupo só é repassado aos endpoints autenticados do Meu
+  // Perfil e do Turbinar com Golds; nenhum outro endpoint do lote o recebe.
+  if(tail==='/meu-perfil'||tail==='/boost/golds'){const t=String(req.headers['x-fabi-grupo-token']||'');if(t)headers['x-fabi-grupo-token']=t;}
   let body;
   if(method==='POST'){
     body=typeof req.body==='string'?req.body:JSON.stringify(req.body||{});
