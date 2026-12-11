@@ -188,25 +188,42 @@ function configureCategories(){
 const EYE_SVG_PATH='M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z';
 function eyeSvgMarkup(){return '<svg class="fg53-eye-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+EYE_SVG_PATH+'"/><circle cx="12" cy="12" r="2.8"/></svg>'}
 function eyeViewsSpan(views,extraCls){const s=el('span','fg53-views'+(extraCls?' '+extraCls:''));s.innerHTML=eyeSvgMarkup();s.append(document.createTextNode(' '+niceInt(views)));return s}
-// Lote /grupos notificações: ordem "Em destaque" (padrão) —
-// 1) turbinados pagos (boostUntil no futuro);
-// 2) mais rico e mais ativo: a MELHOR posição do grupo entre os dois Top 10
-//    do dia (Golds e atividade); fora dos dois Top 10 empata e cai no próximo
-//    critério. Um #1 em Golds fica acima de um #2 em atividade; no empate da
-//    melhor posição, decide o próximo critério;
-// 3) impulsionados grátis ativos (freeBumpUntil no futuro, pelo freeBumpAt);
-// 4) destaque fixo do dia (freeHighlight);
-// 5) mais recentes: createdAt quando o payload traz — hoje o /public não
-//    traz createdAt (0 de 331 grupos em 2026-12-11), então cai para
-//    updatedAt até o bot passar a emitir a criação.
+// Lote /grupos ordem Top 1: ordem "Em destaque" (padrão) —
+// 1) Top 1 mais rico do dia (liveRankPosition(g,'golds')===1);
+// 2) Top 1 mais ativo do dia (liveRankPosition(g,'ativos')===1); se o
+//    mesmo grupo lidera os dois, é UM card, na camada 1;
+// 3) turbinados recentes, pagos antes de grátis (preserva a regra
+//    comercial atual): 3a pagos ativos por boostStartedAt DESC quando o
+//    payload traz (emitido pelo lib desde este lote: início exato do
+//    boost Pix, ou boostData.boostStart do boost Golds), fallback
+//    boostUntil DESC — proxy que favorece planos longos, porque
+//    boostUntil = início + duração do plano; 3b grátis ativos por
+//    freeBumpAt DESC (início exato do impulso);
+// 4) publicados recentemente: createdAt DESC, fallback updatedAt.
+// O destaque fixo do dia (freeHighlight) NÃO é mais camada própria: ele
+// marca exatamente os mesmos dois grupos das camadas 1–2 (fechamento
+// diário). Fica só como fallback quando o /live-ranking ainda não
+// carregou ou falhou — nesse caso um grupo conta como Top 1 rico/ativo
+// se o freeHighlight contiver 'rico'/'ativo'. Quando o ranking carrega,
+// o fallback deixa de ser usado. Selos e fita do freeHighlight continuam
+// (card/modal), só a camada de ordenação some.
+// Desempate final: membros DESC, depois id ASC (ordem determinística).
 function melhorPosicaoRanking(g){return Math.min(liveRankPosition(g,'golds'),liveRankPosition(g,'ativos'))}
 function compararDestaque(a,b){
-  const boost=x=>Date.parse(x.boostUntil||0)>Date.now()?1:0;
-  const freeBump=x=>Date.parse(x.freeBumpUntil||0)>Date.now()?Date.parse(x.freeBumpAt||0):0;
-  const highlight=x=>String(x.freeHighlight||'').includes('ativo')?3:x.freeHighlight?2:0;
-  const pos=x=>{const p=melhorPosicaoRanking(x);return Number.isFinite(p)?p:99};
-  const recente=x=>Date.parse(x.createdAt||x.updatedAt||0);
-  return boost(b)-boost(a)||pos(a)-pos(b)||Number(freeBump(b)>0)-Number(freeBump(a)>0)||freeBump(b)-freeBump(a)||highlight(b)-highlight(a)||recente(b)-recente(a);
+  const rankingOk=Array.isArray(window.__fabiLiveRanking?.golds)&&Array.isArray(window.__fabiLiveRanking?.ativos)&&(window.__fabiLiveRanking.golds.length||window.__fabiLiveRanking.ativos.length);
+  const topRico=g=>liveRankPosition(g,'golds')===1||(!rankingOk&&String(g.freeHighlight||'').toLowerCase().includes('rico'));
+  const topAtivo=g=>liveRankPosition(g,'ativos')===1||(!rankingOk&&String(g.freeHighlight||'').toLowerCase().includes('ativo'));
+  const camada=g=>topRico(g)?1:topAtivo(g)?2:(Date.parse(g.boostUntil||0)>Date.now()?3:(Date.parse(g.freeBumpUntil||0)>Date.now()?4:5));
+  const boostPagoRecente=g=>{const t=Date.parse(g.boostStartedAt||'');return Number.isFinite(t)?t:Date.parse(g.boostUntil||0)};
+  const bumpRecente=g=>Date.parse(g.freeBumpAt||0);
+  const recente=g=>Date.parse(g.createdAt||g.updatedAt||0);
+  const ca=camada(a),cb=camada(b);
+  return ca-cb
+    ||(ca===3?boostPagoRecente(b)-boostPagoRecente(a):0)
+    ||(ca===4?bumpRecente(b)-bumpRecente(a):0)
+    ||(ca===5?recente(b)-recente(a):0)
+    ||(b.members||0)-(a.members||0)
+    ||String(a.id||'').localeCompare(String(b.id||''));
 }
 
 function filteredGroups(){
@@ -219,7 +236,7 @@ function filteredGroups(){
   list.sort((a,b)=>{
     if(sort==='name')return (a.name||'').localeCompare(b.name||'','pt-BR');
     if(sort==='members')return (b.members||0)-(a.members||0);
-    if(sort==='recent')return Date.parse(b.freeBumpAt||b.updatedAt||0)-Date.parse(a.freeBumpAt||a.updatedAt||0);
+    if(sort==='recent')return Date.parse(b.createdAt||b.updatedAt||0)-Date.parse(a.createdAt||a.updatedAt||0);
     if(sort==='ativos'||sort==='golds'){
       const pa=liveRankPosition(a,sort),pb=liveRankPosition(b,sort);
       if(pa!==pb)return pa-pb; // Top 10 primeiro, por posição; fora do Top 10 cai no critério featured abaixo.
