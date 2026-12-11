@@ -638,7 +638,10 @@
     const modal = $('modalTop10');
     if (!modal) return;
     modal.hidden = true;
-    document.body.style.overflow = '';
+    // Só devolve o scroll se nenhum outro modal estiver aberto.
+    const outroAberto = ['modalPessoa', 'modalPerfil', 'modalComprar', 'modalTransferir', 'modalTigrinho']
+      .some((mid) => $(mid) && !$(mid).hidden);
+    if (!outroAberto) document.body.style.overflow = '';
   }
   // Detalhe da pessoa: foto, nome, posição, Golds e o grupo (com Entrar e
   // Detalhes quando o grupo está no catálogo). Abre por cima do carrossel e
@@ -697,11 +700,13 @@
     const modal = $('modalPessoa');
     if (!modal) return;
     modal.hidden = true;
-    // Só devolve o scroll se o modal Top 10 também estiver fechado.
-    if (!$('modalTop10') || $('modalTop10').hidden) document.body.style.overflow = '';
+    // Só devolve o scroll se nenhum outro modal estiver aberto.
+    const outroAberto = ['modalTop10', 'modalPerfil', 'modalComprar', 'modalTransferir', 'modalTigrinho']
+      .some((mid) => $(mid) && !$(mid).hidden);
+    if (!outroAberto) document.body.style.overflow = '';
   }
 
-  /* ---------- Meu Perfil + Golds (lote v20) ---------- */
+  /* ---------- Meu Perfil + Golds (lote v20, modal v21) ---------- */
   // Contrato com a frente BOT:
   //   GET /api/grupos/meu-perfil (via proxy /api/fabi-grupos/meu-perfil),
   //   header x-fabi-grupo-token, resposta {ok, nome, numero, avatar,
@@ -715,10 +720,35 @@
   let perfilDados = null;
   let perfilFonte = null; // 'meu-perfil' | 'fallback'
   let perfilCarregando = false;
+  let perfilGruposExpandido = false; // carteira: 5 primeiros + "Ver mais"
   let destinosCompraCache = null;
   let credsJogo = null; // {username, password} — SÓ em memória, nunca salvo.
   let compraPollTimer = null;
   let compraTxId = null;
+
+  // Resolve valor de foto (relativo '/uploads/...' ou http do bot) para
+  // URL https pelo proxy do bot (o mesmo que o index.html usa em API_URL).
+  // Sem o proxy, só URL https absoluta passa — igual ao safeUrl.
+  function resolverFotoRelativa(valor) {
+    const u = String(valor || '').trim();
+    if (!u) return null;
+    try {
+      if (typeof v51Proxy === 'function') {
+        if (u.charAt(0) === '/') return v51Proxy(u);
+        const m = u.match(/^https?:\/\/[^/]+(\/.*)$/);
+        if (m) return v51Proxy(m[1]);
+      }
+    } catch (_) {}
+    return null;
+  }
+  // Foto atual do perfil (absoluta https ou null): perfil carregado
+  // primeiro, sessão da Conta Fabi depois.
+  function avatarPerfilAtual() {
+    if (perfilDados && perfilDados.avatar) { const u = safeUrl(perfilDados.avatar); if (u) return u; }
+    const s = perfilSessao();
+    if (s && PERFIL) return PERFIL.resolverAvatar(s, {}, resolverFotoRelativa);
+    return null;
+  }
 
   function perfilSessao() {
     try { if (typeof v51Session === 'function') { const s = v51Session(); if (s) return s; } } catch (_) {}
@@ -758,10 +788,52 @@
     const modal = $(id);
     if (!modal) return;
     modal.hidden = true;
-    const outroAberto = ['modalTop10', 'modalPessoa', 'modalComprar', 'modalTransferir', 'modalTigrinho']
+    const outroAberto = ['modalTop10', 'modalPessoa', 'modalPerfil', 'modalComprar', 'modalTransferir', 'modalTigrinho']
       .some((mid) => mid !== id && $(mid) && !$(mid).hidden);
     if (!outroAberto) document.body.style.overflow = '';
     if (id === 'modalComprar') pararPollCompra();
+  }
+  function abrirModalPerfil() {
+    const modal = $('modalPerfil');
+    if (!modal) return;
+    if (modal.parentNode !== document.body && document.body.appendChild) document.body.appendChild(modal);
+    if (!perfilDados && perfilSessao()) carregarMeuPerfil();
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function fecharModalPerfil() {
+    const modal = $('modalPerfil');
+    if (!modal) return;
+    modal.hidden = true;
+    const outroAberto = ['modalTop10', 'modalPessoa', 'modalComprar', 'modalTransferir', 'modalTigrinho']
+      .some((mid) => $(mid) && !$(mid).hidden);
+    if (!outroAberto) document.body.style.overflow = '';
+  }
+  // Chip do cabeçalho: foto + Golds totais + colocação (só para logados;
+  // anônimos não veem o chip — o v51 o mantém hidden). O avatar do chip
+  // também é atualizado aqui, porque o v51RenderAuth só conhece a foto
+  // da sessão e pode voltar a mostrar a inicial.
+  function atualizarChipPerfil() {
+    const golds = $('userChipGolds');
+    if (!golds) return;
+    if (!perfilDados || !perfilSessao()) { golds.hidden = true; return; }
+    golds.hidden = false;
+    const total = $('userChipGoldsTotal');
+    if (total) total.textContent = '💎 ' + niceInt(perfilDados.goldsTotal);
+    const pos = $('userChipGoldsPos');
+    const p = perfilDados.posicaoDia || perfilDados.posicaoGeral;
+    if (pos) { pos.textContent = p ? ' · #' + p : ''; pos.hidden = !p; }
+    const av = $('userChipAvatar');
+    if (av) {
+      const url = avatarPerfilAtual();
+      if (url) {
+        av.textContent = '';
+        const img = document.createElement('img');
+        img.src = url; img.alt = ''; img.referrerPolicy = 'no-referrer';
+        img.onerror = () => { img.remove(); av.textContent = (perfilDados.nome || 'V')[0].toUpperCase(); };
+        av.append(img);
+      }
+    }
   }
   function renderPerfilConvite() {
     const stats = $('perfilStats');
@@ -772,7 +844,8 @@
     if (cta) { cta.textContent = 'Ver meu perfil'; cta.href = '/login?redirect=/grupos'; cta.hidden = false; }
     ['btnAbrirComprar', 'btnAbrirTransferir', 'btnAbrirTigrinho', 'btnAtualizarPerfil'].forEach((id) => { const b = $(id); if (b) b.hidden = true; });
     const nota = $('perfilNota');
-    if (nota) nota.textContent = 'A vitrine abaixo continua igual para todo mundo — o perfil só aparece para você.';
+    if (nota) nota.textContent = 'Seus Golds e sua colocação são só seus — a vitrine continua igual para todo mundo.';
+    atualizarChipPerfil();
   }
   function renderPerfil() {
     const p = perfilDados;
@@ -811,7 +884,11 @@
     if (lista) {
       lista.replaceChildren();
       if (!p.grupos.length) lista.append(el('span', 'fg53-perfil-grupo', 'Você ainda não tem Golds em nenhum grupo'));
-      for (const g of p.grupos) {
+      // Carteira: 5 primeiros + "Ver mais (N)" que expande o resto.
+      const divisao = PERFIL
+        ? PERFIL.dividirCarteira(p.grupos, PERFIL.GRUPOS_CARTEIRA_VISIVEIS, perfilGruposExpandido)
+        : { visiveis: p.grupos, restantes: 0, mostrarVerMais: false };
+      for (const g of divisao.visiveis) {
         const nome = g.nome || ('Grupo ' + String(g.grupoId).split('@')[0]);
         const chip = document.createElement('span');
         chip.className = 'fg53-perfil-grupo';
@@ -833,10 +910,17 @@
           lista.append(chip);
         }
       }
+      if (divisao.mostrarVerMais) {
+        const mais = el('button', 'fg53-perfil-ver-mais', 'Ver mais (' + divisao.restantes + ')');
+        mais.type = 'button';
+        mais.addEventListener('click', () => { perfilGruposExpandido = true; renderPerfil(); });
+        lista.append(mais);
+      }
     }
     const cta = $('perfilCta');
     if (cta) cta.hidden = true;
     ['btnAbrirComprar', 'btnAbrirTransferir', 'btnAbrirTigrinho', 'btnAtualizarPerfil'].forEach((id) => { const b = $(id); if (b) b.hidden = false; });
+    atualizarChipPerfil();
   }
   async function carregarSaldosPorGrupo(numero) {
     // Lista de grupos com saldo vivo por grupo. Fonte: /grupos-usuario-
@@ -864,6 +948,112 @@
     }
     return out;
   }
+  // Foto da conta (best-effort): se a sessão não trouxe avatar (login
+  // antigo ou /flogo.jpg), tenta o GET /api/me do bot — igual ao
+  // index.html — e grava o resultado em fabi_session. O /api/me exige
+  // sessão no servidor e pode responder 401 pelo proxy; nesse caso nada
+  // muda e o fallback de inicial continua valendo.
+  async function atualizarFotoDaConta() {
+    try {
+      const s = perfilSessao();
+      if (!s || !PERFIL) return;
+      if (s.avatar && s.avatar !== '/flogo.jpg' && s.avatar !== 'flogo.jpg') return;
+      if (typeof v51Proxy !== 'function') return;
+      const r = await fetch(v51Proxy('/api/me?id=' + encodeURIComponent(s.id || s.nome || '')), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      if (!r.ok) return;
+      const data = await r.json().catch(() => ({}));
+      const u = data && data.success && data.user;
+      if (!u) return;
+      const url = PERFIL.resolverAvatar({ avatar: u.avatar || u.foto || u.fotoPerfil }, {}, resolverFotoRelativa);
+      if (!url) return;
+      try {
+        const raw = localStorage.getItem('fabi_session');
+        if (raw) { const fs = JSON.parse(raw); fs.avatar = url; localStorage.setItem('fabi_session', JSON.stringify(fs)); }
+      } catch (_) {}
+      if (perfilDados) { perfilDados.avatar = url; renderPerfil(); }
+      try { if (typeof v51RenderAuth === 'function') v51RenderAuth(); } catch (_) {}
+      atualizarChipPerfil();
+    } catch (_) { /* foto da conta é opcional */ }
+  }
+
+  // Troca de foto (POST /alterar-foto, direto no bot via proxy — o proxy
+  // Vercel não tem essa rota e limita o corpo a 120 KB). Reduz a imagem
+  // para no máximo 512 px antes de enviar, como foto de perfil não
+  // precisa do tamanho original. Em sucesso, atualiza chip + modal +
+  // menu sem recarregar; em erro, mostra o motivo e mantém a foto antiga.
+  let fotoEnviando = false;
+  function fotoParaBase64(arquivo) {
+    return new Promise((resolve, reject) => {
+      const leitor = new FileReader();
+      leitor.onerror = () => reject(new Error('não consegui ler o arquivo'));
+      leitor.onload = () => {
+        const original = String(leitor.result || '');
+        const img = new Image();
+        img.onerror = () => resolve(original);
+        img.onload = () => {
+          try {
+            const MAX = 512;
+            const escala = Math.min(1, MAX / Math.max(img.width, img.height));
+            if (escala >= 1) { resolve(original); return; }
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * escala);
+            canvas.height = Math.round(img.height * escala);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.85));
+          } catch (_) { resolve(original); }
+        };
+        img.src = original;
+      };
+      leitor.readAsDataURL(arquivo);
+    });
+  }
+  async function trocarFotoPerfil(arquivo) {
+    const status = $('fotoStatus');
+    const btn = $('btnTrocarFoto');
+    if (!arquivo || fotoEnviando) return;
+    if (!arquivo.type || String(arquivo.type).indexOf('image/') !== 0) {
+      if (status) status.textContent = 'Escolha um arquivo de imagem.';
+      return;
+    }
+    if (arquivo.size > 10 * 1024 * 1024) {
+      if (status) status.textContent = 'A foto precisa ter menos de 10 MB.';
+      return;
+    }
+    const sessao = perfilSessao();
+    if (!sessao) { if (status) status.textContent = 'Entre com sua conta Fabi para trocar a foto.'; return; }
+    if (typeof v51Proxy !== 'function') { if (status) status.textContent = 'Não foi possível trocar a foto agora.'; return; }
+    fotoEnviando = true;
+    if (btn) btn.disabled = true;
+    if (status) status.textContent = 'Enviando sua foto…';
+    try {
+      const base64 = await fotoParaBase64(arquivo);
+      const r = await fetch(v51Proxy('/alterar-foto'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fotoUrl: base64, filename: arquivo.name || 'foto.jpg', timestamp: Date.now(),
+          nome: sessao.nome || sessao.id || '', nomeConta: sessao.nome || sessao.id || '',
+          contaNumero: perfilNumero()
+        })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!data || !data.sucesso || !data.novaFoto) throw new Error((data && data.mensagem) || 'o servidor não confirmou a troca');
+      const nova = resolverFotoRelativa(data.novaFoto) || String(data.novaFoto);
+      try {
+        const raw = localStorage.getItem('fabi_session');
+        if (raw) { const fs = JSON.parse(raw); fs.avatar = nova; localStorage.setItem('fabi_session', JSON.stringify(fs)); }
+      } catch (_) {}
+      if (perfilDados) perfilDados.avatar = nova;
+      renderPerfil();
+      try { if (typeof v51RenderAuth === 'function') v51RenderAuth(); } catch (_) {}
+      atualizarChipPerfil();
+      if (status) status.textContent = 'Foto atualizada! ✅';
+    } catch (e) {
+      if (status) status.textContent = 'Não foi possível trocar a foto: ' + (e.message || 'tente novamente.') + ' Sua foto antiga continua valendo.';
+    } finally {
+      fotoEnviando = false;
+      if (btn) btn.disabled = false;
+    }
+  }
   async function carregarMeuPerfil() {
     if (!PERFIL) {
       const nota = $('perfilNota');
@@ -883,9 +1073,11 @@
         try {
           const r = await perfilFetch('/meu-perfil', { headers: { Accept: 'application/json', 'x-fabi-grupo-token': token }, cache: 'no-store' });
           if (r.ok && r.data && (r.data.goldsTotal !== undefined || Array.isArray(r.data.grupos))) {
-            perfilDados = PERFIL.normalizarPerfil(r.data, sessao);
+            perfilDados = PERFIL.normalizarPerfil(r.data, sessao, resolverFotoRelativa);
             perfilFonte = 'meu-perfil';
+            perfilGruposExpandido = false;
             renderPerfil();
+            atualizarFotoDaConta();
             return;
           }
         } catch (_) { /* cai para o fallback */ }
@@ -907,9 +1099,11 @@
       perfilDados = PERFIL.normalizarPerfil({
         nome: sessao.nome || sessao.id, numero, avatar: sessao.avatar || sessao.foto,
         goldsTotal: total, grupos, posicaoDia: posDia, posicaoGeral: null
-      }, sessao);
+      }, sessao, resolverFotoRelativa);
       perfilFonte = 'fallback';
+      perfilGruposExpandido = false;
       renderPerfil();
+      atualizarFotoDaConta();
     } catch (_) {
       const nota = $('perfilNota');
       if (nota) nota.textContent = 'Não foi possível carregar seu perfil agora. Toque em Atualizar para tentar de novo.';
@@ -943,6 +1137,7 @@
   }
   async function abrirComprar() {
     if (!perfilSessao()) { location.href = '/login?redirect=/grupos'; return; }
+    fecharModalPerfil();
     const numero = perfilNumero();
     const sel = $('comprarGrupo');
     if (sel) {
@@ -1100,6 +1295,7 @@
   }
   async function abrirTransferir() {
     if (!perfilSessao()) { location.href = '/login?redirect=/grupos'; return; }
+    fecharModalPerfil();
     if (!perfilDados) await carregarMeuPerfil();
     const form = $('transferirForm');
     if (credsJogo) {
@@ -1188,6 +1384,7 @@
   }
   async function abrirTigrinho() {
     if (!perfilSessao()) { location.href = '/login?redirect=/grupos'; return; }
+    fecharModalPerfil();
     if (!perfilDados) await carregarMeuPerfil();
     const jogo = $('tigrinhoJogo');
     if (credsJogo) {
@@ -1266,6 +1463,45 @@
   }
   function initMeuPerfil() {
     if (!$('perfilCard') || !PERFIL) { renderPerfilConvite(); return; }
+    // Chip do cabeçalho abre o modal do perfil. O v51 já liga o clique
+    // do chip ao menu da conta; por isso o desvio é feito em captura no
+    // documento, antes do listener do v51: clique no avatar/nome/Golds
+    // abre o modal; só o caret (▼) continua abrindo o menu. Teclado
+    // (Enter/Espaço com o chip focado) segue a mesma regra.
+    const chipEhAlvo = (ev) => {
+      const chip = $('userChip');
+      if (!chip || chip.hidden) return null;
+      const t = ev.target;
+      return t && typeof t.closest === 'function' ? t.closest('#userChip') : null;
+    };
+    document.addEventListener('click', (ev) => {
+      if (!chipEhAlvo(ev)) return;
+      const t = ev.target;
+      if (t && typeof t.closest === 'function' && t.closest('.user-chip-caret')) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+      try { if (typeof v51CloseUserMenu === 'function') v51CloseUserMenu(); } catch (_) {}
+      abrirModalPerfil();
+    }, true);
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      if (!chipEhAlvo(ev)) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+      abrirModalPerfil();
+    }, true);
+    document.querySelectorAll('[data-fechar-perfil]').forEach((n) => n.addEventListener('click', fecharModalPerfil));
+    $('umPerfil')?.addEventListener('click', () => {
+      try { if (typeof v51CloseUserMenu === 'function') v51CloseUserMenu(); } catch (_) {}
+      abrirModalPerfil();
+    });
+    $('btnTrocarFoto')?.addEventListener('click', () => $('fotoPerfilInput')?.click());
+    $('fotoPerfilInput')?.addEventListener('change', (ev) => {
+      const input = ev.target;
+      const arquivo = input && input.files ? input.files[0] : null;
+      if (arquivo) trocarFotoPerfil(arquivo);
+      if (input) input.value = '';
+    });
     $('btnAbrirComprar')?.addEventListener('click', abrirComprar);
     $('btnAbrirTransferir')?.addEventListener('click', abrirTransferir);
     $('btnAbrirTigrinho')?.addEventListener('click', abrirTigrinho);
@@ -1317,6 +1553,8 @@
     });
     document.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Escape') return;
+      const perfil = $('modalPerfil');
+      if (perfil && !perfil.hidden) { fecharModalPerfil(); return; }
       for (const id of ['modalComprar', 'modalTransferir', 'modalTigrinho']) {
         const m = $(id);
         if (m && !m.hidden) { fecharGoldsModal(id); return; }

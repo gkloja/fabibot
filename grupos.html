@@ -27,8 +27,8 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=4">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v51.js?v=83"></script>
-  <script defer src="/assets/fabi-perfil-puro.js?v=1"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=20"></script>
+  <script defer src="/assets/fabi-perfil-puro.js?v=2"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=21"></script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -169,8 +169,8 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-top10-rodape{margin:12px 0 0;font-size:12px;font-weight:700;opacity:.8}
     /* Carrossel Top 10 pessoas do dia: arrastar pro lado (toque/mouse) + setas. */
     .fg53-pessoas-dia{padding-top:4px}
-    .fg53-carrossel-wrap{position:relative}
-    .fg53-carrossel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 46px 16px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+    .fg53-carrossel-wrap{position:relative;padding:0 46px}
+    .fg53-carrossel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 16px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
     .fg53-carrossel::-webkit-scrollbar{display:none}
     .fg53-carrossel.pressionado{cursor:grabbing;scroll-snap-type:none}
     .fg53-carrossel.pressionado *{user-select:none}
@@ -214,40 +214,58 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-carrossel-seta{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--fg53-line,#e7e8f1);background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c);font-size:22px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18)}
     .fg53-carrossel-seta:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
     .fg53-carrossel-seta:disabled{opacity:.3;cursor:default}
-    #carrosselPessoasAnt{left:-6px}
-    #carrosselPessoasProx{right:-6px}
+    #carrosselPessoasAnt{left:0}
+    #carrosselPessoasProx{right:0}
     .fg53-carrossel-progresso{height:4px;border-radius:999px;background:var(--fg53-line,#e7e8f1);overflow:hidden;margin:0 4px}
     .fg53-carrossel-progresso span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#9c79f8,#6050d8);transition:width .3s}
     .fg53-pessoas-rodape{display:flex;justify-content:flex-end;margin-top:10px}
     .fg53-link-top10{background:none;border:0;color:var(--fg53-purple,#5b3df5);font-weight:800;cursor:pointer;font-size:14px;padding:4px 2px}
     .fg53-link-top10:hover{text-decoration:underline}
-    @media (max-width:767px){.fg53-carrossel-seta{display:none}.fg53-carrossel{padding:8px 4px 16px}.fg53-pessoa-card{flex-basis:172px}}
+    @media (max-width:767px){.fg53-carrossel-seta{display:none}.fg53-carrossel-wrap{padding:0}.fg53-carrossel{padding:8px 4px 16px}.fg53-pessoa-card{flex-basis:172px}}
   </style>
-  <style id="fabi-perfil-v20">
-    /* Meu Perfil + Golds (lote v20): faixa compacta no topo, junto ao
-       carrossel Top 10 — não empurra a vitrine para baixo demais. */
-    .fg53-perfil{padding:18px 0 2px}
-    .fg53-perfil-card{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:18px 20px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:20px;background:linear-gradient(135deg,var(--fg53-paper,#fff),#f6f2ff);color:var(--fg53-soft,#3d3a5c);box-shadow:0 4px 18px rgba(0,0,0,.06)}
+  <style id="fabi-perfil-v21">
+    /* Meu Perfil v21: a seção inline do topo saiu; o perfil vive num
+       modal aberto pelo chip do cabeçalho (o cabeçalho é sticky, então o
+       chip fica sempre alcançável sem pílula flutuante). Todas as cores
+       usam var(--fg53-*) — o gradiente antigo terminava em #f6f2ff fixo
+       e destoava no modo escuro; agora termina em --fg53-purple-soft. */
+    .fg53-perfil-modal{position:fixed;inset:0;z-index:100100;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+    .fg53-perfil-modal[hidden]{display:none}
+    .fg53-perfil-backdrop{position:fixed;inset:0;z-index:1;background:rgba(10,10,25,.6)}
+    .fg53-perfil-painel{position:relative;z-index:2;width:100%;max-width:560px;display:flex;flex-direction:column;gap:16px;padding:20px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:20px;background:linear-gradient(135deg,var(--fg53-paper,#fff),var(--fg53-purple-soft,#f6f2ff));color:var(--fg53-soft,#3d3a5c);box-shadow:0 24px 60px rgba(0,0,0,.35)}
+    .fg53-perfil-fechar{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--fg53-line,#e7e8f1);background:transparent;color:inherit;font-size:15px;font-weight:800;cursor:pointer}
+    .fg53-perfil-fechar:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
+    .fg53-perfil-foto-linha{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+    .fg53-perfil-foto-status{font-size:12px;font-weight:700;color:var(--fg53-soft,#3d3a5c)}
     .fg53-perfil-ident{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 280px}
     .fg53-perfil-avatar{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#9c79f8,#6050d8);color:#fff;font-weight:900;font-size:24px;overflow:hidden}
     .fg53-perfil-avatar img{width:100%;height:100%;object-fit:cover;display:block}
-    .fg53-perfil-ident h2{margin:4px 0 2px;font-size:20px;line-height:1.2}
+    .fg53-perfil-ident h2{margin:4px 0 2px;font-size:20px;line-height:1.2;color:var(--fg53-ink,#181a2d)}
     .fg53-perfil-ident p{margin:0;font-size:13px;line-height:1.45;opacity:.85}
-    .fg53-perfil-stats{display:flex;flex-wrap:wrap;gap:10px;flex:2 1 320px}
-    .fg53-perfil-stat{min-width:110px;flex:1;padding:10px 12px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:14px;background:var(--fg53-paper,#fff)}
+    .fg53-perfil-stats{display:flex;flex-wrap:wrap;gap:10px}
+    .fg53-perfil-stat{min-width:110px;flex:1;padding:10px 12px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:14px;background:var(--fg53-paper,#fff);color:var(--fg53-soft,#3d3a5c)}
     .fg53-perfil-stat small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;opacity:.75}
-    .fg53-perfil-stat strong{display:block;font-size:18px;margin-top:2px;white-space:nowrap}
+    .fg53-perfil-stat strong{display:block;font-size:18px;margin-top:2px;white-space:nowrap;color:var(--fg53-ink,#181a2d)}
     .fg53-perfil-stat span{display:block;font-size:12px;font-weight:700;opacity:.85;margin-top:1px}
-    .fg53-perfil-grupos{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}
+    .fg53-perfil-grupos{display:flex;flex-wrap:wrap;gap:8px}
     .fg53-perfil-grupo{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:999px;background:var(--fg53-paper,#fff);font-size:12px;font-weight:800;color:var(--fg53-soft,#3d3a5c);text-decoration:none}
     .fg53-perfil-grupo:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
     .fg53-perfil-grupo b{color:var(--fg53-gold,#b8860b)}
+    html[data-theme="dark"] .fg53-perfil-grupo b{color:var(--fg53-gold,#ffd465)}
+    .fg53-perfil-ver-mais{display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--fg53-line,#e7e8f1);border-radius:999px;background:transparent;color:var(--fg53-purple,#5b3df5);font:inherit;font-size:12px;font-weight:850;cursor:pointer}
+    .fg53-perfil-ver-mais:hover{border-color:var(--fg53-purple,#5b3df5)}
     .fg53-perfil-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     .fg53-perfil-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:10px 16px;border-radius:12px;border:1px solid var(--fg53-purple,#5b3df5);background:var(--fg53-purple,#5b3df5);color:#fff;font-size:14px;font-weight:850;text-decoration:none;cursor:pointer}
     .fg53-perfil-btn:hover{filter:brightness(1.07)}
     .fg53-perfil-btn.secundario{background:var(--fg53-paper,#fff);color:var(--fg53-purple,#5b3df5)}
     .fg53-perfil-btn:disabled{opacity:.55;cursor:default}
-    .fg53-perfil-nota{flex-basis:100%;margin:0;font-size:12px;opacity:.8}
+    .fg53-perfil-nota{margin:0;font-size:12px;opacity:.8}
+    /* Chip do cabeçalho com Golds + colocação (v21). O dourado do texto
+       é escuro no claro e claro no escuro, para ler nos dois temas. */
+    .user-chip{max-width:280px}
+    .user-chip-golds{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:900;color:#8a6d00;white-space:nowrap}
+    html[data-theme="dark"] .user-chip-golds{color:#ffd465}
+    @media (max-width:640px){.user-chip{max-width:230px}.user-chip-golds{font-size:11px}#userChipGoldsPos{display:none}.fg53-perfil-painel{padding:16px}}
     /* Modais Comprar / Transferir / Tigrinho (mesmo padrão do Top 10). */
     .fg53-golds-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
     .fg53-golds-modal[hidden]{display:none}
@@ -283,7 +301,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
     .fg53-tiger-rapido:hover{border-color:var(--fg53-purple,#5b3df5);color:var(--fg53-purple,#5b3df5)}
     .fg53-tiger-tabela{font-size:13px;line-height:1.7;margin:10px 0 0}
     .fg53-golds-alerta{padding:10px 12px;border-radius:12px;background:#fff7d6;color:#5b4300;font-size:13px;font-weight:700;line-height:1.45}
-    @media (max-width:640px){.fg53-perfil-card{padding:16px}.fg53-perfil-stats{flex-basis:100%}.fg53-pacotes{grid-template-columns:repeat(2,1fr)}.fg53-tiger-grade{grid-template-columns:repeat(3,56px)}.fg53-tiger-celula{width:56px;height:56px;font-size:30px}}
+    @media (max-width:640px){.fg53-perfil-painel{padding:16px}.fg53-pacotes{grid-template-columns:repeat(2,1fr)}.fg53-tiger-grade{grid-template-columns:repeat(3,56px)}.fg53-tiger-celula{width:56px;height:56px;font-size:30px}}
   </style>
 </head>
 <body>
@@ -296,9 +314,10 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
       <div class="top-actions">
         <div class="auth-area" id="authArea">
           <a href="/login?redirect=/grupos" class="auth-login" id="authLoginBtn"><span class="auth-key" aria-hidden="true">🔑</span> Entrar</a>
-          <button type="button" class="user-chip" id="userChip" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu" hidden>
+          <button type="button" class="user-chip" id="userChip" aria-haspopup="dialog" aria-expanded="false" aria-controls="userMenu" title="Ver meu perfil" hidden>
             <span class="user-chip-avatar" id="userChipAvatar" aria-hidden="true">F</span>
             <span class="user-chip-name" id="userChipName">Minha conta</span>
+            <span class="user-chip-golds" id="userChipGolds" hidden><span id="userChipGoldsTotal">💎 —</span><span id="userChipGoldsPos"></span></span>
             <span class="user-chip-caret" aria-hidden="true">▼</span>
           </button>
           <div class="user-menu" id="userMenu" role="menu" hidden>
@@ -306,6 +325,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
               <span class="um-avatar" id="umAvatar" aria-hidden="true">F</span>
               <div><strong id="umName">Minha conta</strong><small id="umMeta">Conta Fabi</small></div>
             </div>
+            <button type="button" role="menuitem" id="umPerfil"><span class="um-icon" aria-hidden="true">👤</span> Meu perfil</button>
             <a href="#meus-grupos" role="menuitem" id="umMyGroups"><span class="um-icon" aria-hidden="true">🗂️</span> Meus grupos <span class="um-badge" id="umCount">0</span></a>
             <a href="#impulsionar" role="menuitem"><span class="um-icon" aria-hidden="true">✦</span> Impulsionar grupo</a>
             <a href="/" role="menuitem"><span class="um-icon" aria-hidden="true">🏠</span> Minha conta Fabi</a>
@@ -339,38 +359,47 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
       </div>
     </section>
 
-    <!-- Meu Perfil + Golds (lote v20): faixa compacta no topo, junto ao
-         carrossel Top 10. O conteúdo é preenchido pelo JS (v53): sem login,
-         mostra o convite para entrar; logado, mostra Golds vivos, carteira
-         por grupo e colocações. fabi_session.golds NUNCA é usado como saldo. -->
-    <section class="fg53-perfil" id="meu-perfil" aria-labelledby="meuPerfilTitulo">
-      <div class="container">
-        <div class="fg53-perfil-card" id="perfilCard">
-          <div class="fg53-perfil-ident">
-            <span class="fg53-perfil-avatar" id="perfilAvatar" aria-hidden="true">💎</span>
-            <div>
-              <span class="fg53-kicker">MEU PERFIL · GOLDS</span>
-              <h2 id="meuPerfilTitulo">Seus Golds em um só lugar</h2>
-              <p id="perfilSub">Entre com sua conta Fabi para ver seu saldo vivo, sua colocação no ranking e jogar o Tigrinho.</p>
-            </div>
+    <!-- Meu Perfil v21: a seção inline do topo saiu — o Top 10 e o
+         catálogo voltam a aparecer logo no começo. O perfil vive neste
+         modal, aberto pelo chip do cabeçalho (só para logados; anônimos
+         não veem o chip e continuam vendo a vitrine igual). Os mesmos
+         IDs do lote v20 foram mantidos dentro do modal, então o JS (v53)
+         continua preenchendo tudo; fabi_session.golds NUNCA é usado como
+         saldo. A foto vem da Conta Fabi (fabi_session.avatar) e pode ser
+         trocada aqui mesmo. -->
+    <div id="modalPerfil" class="fg53-perfil-modal" hidden role="dialog" aria-modal="true" aria-labelledby="meuPerfilTitulo">
+      <div class="fg53-perfil-backdrop" data-fechar-perfil></div>
+      <div class="fg53-perfil-painel" id="perfilCard">
+        <button type="button" class="fg53-perfil-fechar" data-fechar-perfil aria-label="Fechar">✕</button>
+        <div class="fg53-perfil-ident">
+          <span class="fg53-perfil-avatar" id="perfilAvatar" aria-hidden="true">💎</span>
+          <div>
+            <span class="fg53-kicker">MEU PERFIL · GOLDS</span>
+            <h2 id="meuPerfilTitulo">Seus Golds em um só lugar</h2>
+            <p id="perfilSub">Entre com sua conta Fabi para ver seu saldo vivo, sua colocação no ranking e jogar o Tigrinho.</p>
           </div>
-          <div class="fg53-perfil-stats" id="perfilStats" hidden>
-            <div class="fg53-perfil-stat"><small>GOLDS TOTAIS</small><strong id="perfilGoldsTotal">—</strong><span id="perfilGoldsFonte">saldo ao vivo</span></div>
-            <div class="fg53-perfil-stat"><small>HOJE</small><strong id="perfilPosDia">—</strong><span>Top 10 do dia</span></div>
-            <div class="fg53-perfil-stat"><small>GERAL</small><strong id="perfilPosGeral">—</strong><span>ranking permanente</span></div>
-            <div class="fg53-perfil-grupos" id="perfilGrupos"></div>
-          </div>
-          <div class="fg53-perfil-acoes">
-            <a class="fg53-perfil-btn" id="perfilCta" href="/login?redirect=/grupos">Ver meu perfil</a>
-            <button type="button" class="fg53-perfil-btn secundario" id="btnAbrirComprar" hidden>Comprar Golds</button>
-            <button type="button" class="fg53-perfil-btn secundario" id="btnAbrirTransferir" hidden>Transferir</button>
-            <button type="button" class="fg53-perfil-btn secundario" id="btnAbrirTigrinho" hidden>🐯 Tigrinho</button>
-            <button type="button" class="fg53-perfil-btn secundario" id="btnAtualizarPerfil" hidden>Atualizar</button>
-          </div>
-          <p class="fg53-perfil-nota" id="perfilNota">A vitrine abaixo continua igual para todo mundo — o perfil só aparece para você.</p>
         </div>
+        <div class="fg53-perfil-foto-linha">
+          <button type="button" class="fg53-perfil-btn secundario" id="btnTrocarFoto">📷 Alterar foto</button>
+          <span class="fg53-perfil-foto-status" id="fotoStatus" role="status"></span>
+          <input type="file" id="fotoPerfilInput" accept="image/*" hidden>
+        </div>
+        <div class="fg53-perfil-stats" id="perfilStats" hidden>
+          <div class="fg53-perfil-stat"><small>GOLDS TOTAIS</small><strong id="perfilGoldsTotal">—</strong><span id="perfilGoldsFonte">saldo ao vivo</span></div>
+          <div class="fg53-perfil-stat"><small>HOJE</small><strong id="perfilPosDia">—</strong><span>Top 10 do dia</span></div>
+          <div class="fg53-perfil-stat"><small>GERAL</small><strong id="perfilPosGeral">—</strong><span>ranking permanente</span></div>
+          <div class="fg53-perfil-grupos" id="perfilGrupos"></div>
+        </div>
+        <div class="fg53-perfil-acoes">
+          <a class="fg53-perfil-btn" id="perfilCta" href="/login?redirect=/grupos">Ver meu perfil</a>
+          <button type="button" class="fg53-perfil-btn secundario" id="btnAbrirComprar" hidden>Comprar Golds</button>
+          <button type="button" class="fg53-perfil-btn secundario" id="btnAbrirTransferir" hidden>Transferir</button>
+          <button type="button" class="fg53-perfil-btn secundario" id="btnAbrirTigrinho" hidden>🐯 Tigrinho</button>
+          <button type="button" class="fg53-perfil-btn secundario" id="btnAtualizarPerfil" hidden>Atualizar</button>
+        </div>
+        <p class="fg53-perfil-nota" id="perfilNota">Seus Golds e sua colocação são só seus — a vitrine continua igual para todo mundo.</p>
       </div>
-    </section>
+    </div>
 
     <div id="modalTop10" class="fg53-top10-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTop10Titulo">
       <div class="fg53-top10-backdrop" data-fechar-top10></div>

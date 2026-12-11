@@ -7,10 +7,15 @@
  * - Tigrinho: paytable 🐯18x · 🎰10x · 🃏6x · 🍊4x · 🍀3x · 🍒2x · 🍇1x,
  *   grade 3×3, aposta padrão 100.
  * - fabi_session.golds é snapshot do login: NUNCA é usado como saldo.
+ * V2 (modal do perfil): resolução do avatar — fabi_session.avatar
+ * (foto do registro, absoluta) primeiro, avatar do /meu-perfil (foto do
+ * WhatsApp) depois, inicial só como último fallback — e corte da carteira
+ * em 5 grupos + "Ver mais".
  */
 'use strict';
 (function (root) {
   var GOLDS_POR_REAL = 1000000;
+  var GRUPOS_CARTEIRA_VISIVEIS = 5;
   var PACOTES_MILHOES = [1, 2, 5, 10, 20, 50];
   var TAXA_TRANSFERENCIA_PCT = 8;
   var TRANSFERENCIA_MINIMA = 200;
@@ -65,10 +70,63 @@
     return null;
   }
 
+  // Resolve a foto do perfil para URL absoluta https, ou null.
+  // - https absoluta: usa como está (foto do WhatsApp, Dropbox, proxy).
+  // - '/flogo.jpg': não é foto da pessoa — descarta.
+  // - caminho relativo ('/uploads/...') ou http do bot: só vira URL
+  //   usável pelo resolverRelativa (o proxy do bot, https); sem ele,
+  //   descarta — o safeUrl do v53 rejeitaria do mesmo jeito.
+  function resolverFotoAbsoluta(url, resolverRelativa) {
+    var u = String(url || '').trim();
+    if (!u || u === '/flogo.jpg' || u === 'flogo.jpg') return null;
+    if (/^https:\/\//i.test(u)) return u;
+    if (typeof resolverRelativa === 'function') {
+      try {
+        var r = resolverRelativa(u);
+        if (typeof r === 'string' && /^https:\/\//i.test(r.trim())) return r.trim();
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  // Ordem de fontes do avatar (v2): foto do registro da Conta Fabi
+  // (fabi_session.avatar, vinda do login / de /api/me) primeiro; campo
+  // avatar do /meu-perfil (foto do WhatsApp, quase sempre null) depois;
+  // null por último — quem chama cai no fallback de inicial.
+  function resolverAvatar(sessao, dados, resolverRelativa) {
+    sessao = sessao || {};
+    dados = dados || {};
+    var candidatos = [sessao.avatar, sessao.foto, dados.avatar, dados.foto];
+    for (var i = 0; i < candidatos.length; i++) {
+      var r = resolverFotoAbsoluta(candidatos[i], resolverRelativa);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  // Carteira: 5 primeiros grupos + "Ver mais (N)" que expande o resto.
+  function dividirCarteira(grupos, limite, expandido) {
+    var lista = Array.isArray(grupos) ? grupos : [];
+    var lim = Math.max(1, Math.floor(Number(limite) || GRUPOS_CARTEIRA_VISIVEIS));
+    var visiveis = expandido ? lista.slice() : lista.slice(0, lim);
+    var restantes = lista.length - visiveis.length;
+    return { visiveis: visiveis, restantes: restantes, mostrarVerMais: restantes > 0 };
+  }
+
+  // Texto compacto do chip do cabeçalho: Golds totais + colocação do dia
+  // (ou geral, se não estiver no Top 10 do dia).
+  function textoChipPerfil(p) {
+    if (!p || typeof p !== 'object') return null;
+    var partes = ['💎 ' + formatarGolds(p.goldsTotal)];
+    var pos = posicaoOuNull(p.posicaoDia) || posicaoOuNull(p.posicaoGeral);
+    if (pos) partes.push('#' + pos);
+    return partes.join(' · ');
+  }
+
   // Normaliza a resposta do endpoint novo (/api/grupos/meu-perfil) ou do
   // fallback (wallet + check-user-golds + Top 10 por nome). Posição é
   // número ou null — nunca inventada.
-  function normalizarPerfil(data, sessao) {
+  function normalizarPerfil(data, sessao, resolverRelativa) {
     data = data || {};
     sessao = sessao || {};
     var gruposBrutos = Array.isArray(data.grupos) ? data.grupos
@@ -87,7 +145,7 @@
       ok: true,
       nome: String(data.nome || data.name || sessao.nome || sessao.id || '').trim() || 'Você',
       numero: String(data.numero || data.phoneNumber || sessao.numero || '').replace(/\D/g, ''),
-      avatar: String(data.avatar || data.foto || sessao.avatar || sessao.foto || '').trim() || null,
+      avatar: resolverAvatar(sessao, data, resolverRelativa),
       goldsTotal: total,
       grupos: grupos,
       posicaoDia: posicaoOuNull(data.posicaoDia),
@@ -178,6 +236,11 @@
 
   var api = {
     GOLDS_POR_REAL: GOLDS_POR_REAL,
+    GRUPOS_CARTEIRA_VISIVEIS: GRUPOS_CARTEIRA_VISIVEIS,
+    resolverFotoAbsoluta: resolverFotoAbsoluta,
+    resolverAvatar: resolverAvatar,
+    dividirCarteira: dividirCarteira,
+    textoChipPerfil: textoChipPerfil,
     PACOTES_MILHOES: PACOTES_MILHOES,
     TAXA_TRANSFERENCIA_PCT: TAXA_TRANSFERENCIA_PCT,
     TRANSFERENCIA_MINIMA: TRANSFERENCIA_MINIMA,
