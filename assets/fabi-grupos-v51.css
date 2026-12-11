@@ -1579,3 +1579,12 @@ html[data-theme=dark] .mg-seal-cadastrado{background:#123f2c;color:#8ef4b1;borde
   .detail-cta .btn{min-height:48px;font-size:12.5px;padding:11px 8px}
   .detail-stats{grid-template-columns:1fr 1fr}
 }
+
+/* ---------- SEO 2026-12-11 | navegação estática de categorias (v79) ----------
+   Links gerados por scripts/gerar-snapshot-grupos.cjs, abaixo do grid JS
+   #fg53CategoryGrid. Compacta, usa as variáveis de tema (claro/escuro). */
+.fg53-cat-nav{margin-top:18px;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:16px;font-size:13px;line-height:2.1;color:var(--text-soft)}
+.fg53-cat-nav-label{font-weight:900;color:var(--text);margin-right:6px}
+.fg53-cat-nav a{color:var(--purple-ink);font-weight:700;white-space:nowrap}
+.fg53-cat-nav a:hover{color:var(--purple);text-decoration:underline}
+.fg53-cat-nav span[aria-hidden="true"]{color:var(--text-faint);margin:0 2px}
