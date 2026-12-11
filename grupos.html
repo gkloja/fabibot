@@ -23,11 +23,11 @@
   <link rel="icon" href="/favicon-32x32.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=77">
+  <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=78">
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=9">
   <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=92"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=93"></script>
   <script defer src="/assets/fabi-perfil-puro.js?v=4"></script>
   <script defer src="/assets/fabi-grupos-v53.js?v=27"></script>
 
@@ -769,7 +769,7 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
             <div>
               <span class="eyeline">SEU PAINEL DE COMUNIDADES</span>
               <h2 id="myGroupsTitle">Olá, <span id="mgUserName">você</span>! <span>Estas são suas comunidades.</span></h2>
-              <p class="mygroups-sub">Abaixo estão suas comunidades juntas: primeiro os grupos e canais cadastrados com o WhatsApp da sua conta Fabi, depois todos os grupos do WhatsApp onde você é administradora e a Fabi está.</p>
+              <p class="mygroups-sub">Todas as suas comunidades numa lista só: os grupos e canais cadastrados com o WhatsApp da sua conta Fabi e os grupos onde você é ADM e a Fabi está. Quem está nos dois aparece uma única vez, com os dois selos. Primeiro os impulsionados, depois os cadastrados, depois os que ainda não foram publicados.</p>
             </div>
           </div>
           <div class="mygroups-actions">
@@ -777,28 +777,18 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
             <a class="btn btn-secondary" href="#impulsionar">✦ Impulsionar</a>
           </div>
         </div>
-        <!-- Lote "Meus grupos juntos + boost de canal" (2026-12-11): as duas
-             listas aparecem JUNTAS na mesma rolagem, sem aba para clicar.
-             Cada seção tem título, contador e empty state próprios. -->
-        <div class="mg-section" id="mgSectionCadastrados">
-          <div class="mg-section-head">
-            <h3>🗂️ Seus grupos cadastrados <span class="mg-count" id="mgCountCadastrados">0</span></h3>
-            <p class="mg-section-sub">Comunidades que você cadastrou no catálogo com o WhatsApp da sua conta Fabi.</p>
+        <!-- Lote "Lista única" (2026-12-11): UMA lista só — cadastrados +
+             ADM juntos, com dedupe. Sem títulos de seção dividindo: um
+             contador único (#mgCount), um grid único (#myGroupsGrid) e um
+             só empty state. Os dois syncs continuam (um por fonte). -->
+        <div class="mg-panel" id="mgPanelUnico">
+          <div class="mg-list-head">
+            <h3>🗂️ Suas comunidades <span class="mg-count" id="mgCount">0</span></h3>
+            <p class="mg-section-sub">Cadastrados e administrados juntos — um grupo que está nos dois aparece uma vez só, com os selos “Cadastrado” e “👑 ADM”.</p>
           </div>
-          <div id="mgPanelCadastrados">
-            <div class="mg-sync" id="mgSync" hidden><span class="spin" aria-hidden="true"></span> Sincronizando seus grupos com a conta Fabi…</div>
-            <div class="mygroups-grid" id="myGroupsGrid" aria-live="polite"></div>
-          </div>
-        </div>
-        <div class="mg-section" id="mgSectionAdmin">
-          <div class="mg-section-head">
-            <h3>👑 Grupos que você administra <span class="mg-count" id="mgCountAdmin">–</span></h3>
-            <p class="mg-section-sub">Todos os grupos do WhatsApp onde você é ADM e a Fabi está — mesmo os que ainda não foram publicados no catálogo.</p>
-          </div>
-          <div id="mgPanelAdmin">
-            <div class="mg-sync" id="mgSyncAdmin" hidden><span class="spin" aria-hidden="true"></span> Procurando os grupos onde você é ADM…</div>
-            <div class="mygroups-grid" id="myGroupsAdminGrid" aria-live="polite"></div>
-          </div>
+          <div class="mg-sync" id="mgSync" hidden><span class="spin" aria-hidden="true"></span> Sincronizando seus grupos com a conta Fabi…</div>
+          <div class="mg-sync" id="mgSyncAdmin" hidden><span class="spin" aria-hidden="true"></span> Procurando os grupos onde você é ADM…</div>
+          <div class="mygroups-grid" id="myGroupsGrid" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -1066,22 +1056,29 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
 <button aria-label="Fechar" class="modal-close" id="closeDetailsModal" type="button">×</button>
 <div class="detail-hero" id="detailsHero"></div>
 <div class="detail-content">
+<!-- Lote "Lista única + modal novo" (2026-12-11): Entrar e Turbinar fixos
+     logo no começo — barra grudada no topo do modal, visível sem rolar.
+     Nada foi removido: só a ordem mudou (estatísticas sobem para junto dos
+     selos; descrição, regras, Fabi, compartilhar e página completa ficam
+     abaixo das ações). -->
+<div class="detail-cta" role="group" aria-label="Ações principais">
+<a class="btn btn-primary detail-cta-join" href="#" id="detailsJoin" rel="noopener noreferrer" target="_blank">Entrar no grupo</a>
+<button class="btn btn-secondary detail-cta-boost" id="detailsBoost" type="button">✦ Turbinar</button>
+</div>
 <div class="detail-topline">
 <span class="status-pill" id="detailsBadge">Comunidade</span>
 <span class="subtle-text" id="detailsUpdated"></span>
 </div>
 <h2 id="detailsTitle">Detalhes do grupo</h2>
 <div class="detail-badges" id="detailsBadges" aria-label="Selos da comunidade"></div>
+<div class="detail-list detail-stats" id="detailsFacts"></div>
 <p id="detailsDescription"></p>
 <div class="detail-rules hidden" id="detailsRules"><h4>📋 Regras do grupo</h4><p id="detailsRulesText"></p></div>
-<div class="detail-list" id="detailsFacts"></div>
 <div class="detail-benefits" id="detailsBenefits"><span class="detail-benefits-icon">✦</span><div><strong>Fabi conectada ou disponível?</strong><p id="detailsBotText">Confira a situação desta comunidade. Proteções e participação nos rankings dependem da robô estar conectada e da contagem de atividade.</p></div></div>
 <div class="detail-share-link"><label for="detailsLink">Link desta página</label><div class="share-row"><input aria-label="Link do grupo" id="detailsLink" readonly="" type="text"/><button class="btn btn-secondary" id="detailsCopy" type="button">Copiar</button></div></div>
 <a id="detailsShareWhats" class="btn btn-whats" target="_blank" rel="noopener" href="#">Compartilhar no WhatsApp</a>
 <a class="btn btn-secondary detail-full-page" id="detailsFullPage" href="/grupos#explorar" target="_self">Abrir página completa do grupo ↗</a>
 <div class="detail-actions"><button class="btn btn-secondary" id="detailsFavorite" type="button">♡ Salvar</button><button class="btn btn-secondary" id="detailsShare" type="button">Compartilhar</button>
-<a class="btn btn-primary" href="#" id="detailsJoin" rel="noopener noreferrer" target="_blank">Entrar no grupo</a>
-<button class="btn btn-secondary" id="detailsBoost" type="button">Turbinar grupo</button>
 </div>
 </div>
 </div>

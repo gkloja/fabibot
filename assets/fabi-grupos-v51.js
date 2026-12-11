@@ -1,4 +1,4 @@
-/* Fabi Grupos V52 | Mobile polish, Meus Grupos robusto, sync melhorado. */
+/* Fabi Grupos V53 | Lista única (cadastrados + ADM), modal novo, deep-link por ID ou JID. */
 'use strict';
 (()=>{
 const API='/api/fabi-grupos';
@@ -15,6 +15,28 @@ function updateDetailFavorite(){if($('detailsFavorite'))$('detailsFavorite').tex
 // SEO V49: canonical URL for a publicly listed group; old ?grupo=id links continue working.
 function slugify(name){return String(name||'grupo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,65).replace(/-+$/,'')||'grupo'}
 function detailUrl(id){const g=groups.find(x=>String(x.id)===String(id));if(g&&/^[a-f0-9]{24}$/.test(String(g.id)))return new URL('/grupos/g/'+slugify(g.name)+'--'+g.id,location.origin).href;const u=new URL('/grupos',location.origin);u.searchParams.set('grupo',String(id));return u.href}
+// Lote v53: resolver um grupo por ID de catálogo (24-hex), por JID do
+// WhatsApp (dígitos, com ou sem @g.us) ou pelo groupJid, quando o /public
+// trouxer. O /public hoje só devolve o id 24-hex — o ramo JID fica pronto
+// para quando o backend expor o groupJid, e já resolve ids que sejam os
+// próprios dígitos do JID.
+function v51NormGroupRef(raw){
+  const s=String(raw||'').trim();if(!s)return null;
+  if(/^[a-f0-9]{24}$/i.test(s))return {kind:'id',value:s.toLowerCase()};
+  const d=s.replace(/\D/g,'');
+  if(/^\d{15,24}$/.test(d))return {kind:'jid',value:d};
+  return null;
+}
+function v51FindGroup(raw){
+  const ref=v51NormGroupRef(raw);if(!ref)return null;
+  if(ref.kind==='id')return groups.find(g=>String(g.id||'').toLowerCase()===ref.value)||null;
+  return groups.find(g=>{
+    const jid=String(g.groupJid||'').replace(/\D/g,'');
+    if(jid&&jid===ref.value)return true;
+    const idd=String(g.id||'').replace(/\D/g,'');
+    return /^\d{15,24}$/.test(idd)&&idd===ref.value;
+  })||null;
+}
 
 function showSiteToast(message){const t=$('siteToast');t.textContent=message;t.classList.add('visible');clearTimeout(showSiteToast.timer);showSiteToast.timer=setTimeout(()=>t.classList.remove('visible'),3500)}
 async function copyGroupLink(id){const link=detailUrl(id);try{await navigator.clipboard.writeText(link);showSiteToast('Link copiado!')}catch{const input=$('detailsLink');input.focus();input.select();showSiteToast('Selecione e copie o link exibido')}}
@@ -391,8 +413,8 @@ async function loadGroups(){
     render();
     initSponsoredAds();
     const requested=new URLSearchParams(location.search).get('grupo');
-    const sponsor=new URLSearchParams(location.search).get('patrocinar');if(sponsor){const found=groups.find(g=>String(g.id)===sponsor);if(found)openModal('boost',found.id);else showSiteToast('Comunidade indisponível ou não publicada.')}
-    else if(requested){const found=groups.find(g=>String(g.id)===requested);if(found)openDetails(found.id,true);else showSiteToast('Comunidade indisponível ou não publicada.')}
+    const sponsor=new URLSearchParams(location.search).get('patrocinar');if(sponsor){const found=v51FindGroup(sponsor);if(found)openModal('boost',found.id);else showSiteToast('Comunidade indisponível ou não publicada.')}
+    else if(requested){const found=v51FindGroup(requested);if(found)openDetails(found.id,true);else showSiteToast('Comunidade indisponível ou não publicada.')}
   }catch(err){
     drawEmpty($('groups'),'Não foi possível carregar o catálogo',err.message+' · Verifique se a API e o proxy da Vercel estão ativos.');
     $('totalGroups').textContent='—';
@@ -1251,7 +1273,8 @@ function v51IrParaMeusGrupos(){
     v51NavAtivo('navMeusGrupos');
     document.getElementById('meus-grupos')?.scrollIntoView({block:'start'});
     v51CarregarMeusGrupos();
-    // As duas listas carregam juntas (cache de 5 min na ADM).
+    // Lote v53: as duas fontes carregam juntas (cache de 5 min na ADM)
+    // e o render é único (lista única com dedupe).
     v51CarregarMeusGruposAdmin();
   }else{
     // Anônimos não veem a seção #meus-grupos (fica hidden): o convite
@@ -1315,14 +1338,125 @@ function v51InitPushCard(){
   document.addEventListener('fabi-bot-push-ready',()=>{v51PushCardAtualizar();const os=window.fabiBotPushReady;try{os&&os.User&&os.User.PushSubscription&&os.User.PushSubscription.addEventListener&&os.User.PushSubscription.addEventListener('change',v51PushCardAtualizar)}catch{}});
 }
 
-/* ---------- Meus grupos ---------- */
+/* ---------- Meus grupos — LISTA ÚNICA (lote v53) ---------- */
+// Uma só lista: cadastrados + ADM juntos, com dedupe. As duas fontes
+// continuam sendo buscadas em paralelo (como antes), mas o render é único:
+// um contador (#mgCount), um grid (#myGroupsGrid) e um só empty state.
+// Um grupo cadastrado E administrado aparece UMA vez, com os dois selos
+// ("Cadastrado" + "👑 ADM") e as ações combinadas.
+// Chave de dedupe: ID de catálogo (24-hex) quando houver; senão o convite
+// normalizado (código chat.whatsapp.com / canal); senão o JID normalizado
+// (dígitos). A resposta de /meus-grupos-admin não traz o JID (o backend o
+// remove por privacidade), então o convite é o fallback prático — e os
+// itens ADM cadastrados sempre trazem id + convite do catálogo, então o
+// merge por id cobre o caso que importa.
+// Ordenação: impulsionados primeiro, depois cadastrados publicados, depois
+// cadastrados não publicados (em análise / rejeitados / pausados), depois
+// ADM ainda não cadastrados; dentro de cada faixa, por membros desc.
+// Justificativa: o impulso pago é o que mais precisa de visibilidade e de
+// acompanhamento; o publicado já rende (Ver / Impulsionar / Subir); o
+// não-publicado precisa de atenção da pessoa; o ADM-não-cadastrado é
+// potencial ainda não convertido. Membros desc desempatam porque grupo
+// maior tende a ser o que a pessoa mais quer gerir.
 let v51MeusGrupos=[];
+let v51MeusGruposAdmin=[];
+let v51AdminCarregado=false;
+let v51AdminCarregando=false;
+let v51AdminTotal=0;
+let v51AdminHasMore=false;
+let v51AdminLimite=50;
+let v51MeusGruposCarregado=false;
+let v51MeusGruposErro=null;
+let v51AdminErro=null;
+const V51_MG_EXIBIR_MAX=50;
 const V51_STATUS={pending:'Aguardando análise',published:'Publicado',paused:'Pausado',rejected:'Rejeitado'};
 function v51StatusClass(status){return ['published','pending','paused','rejected'].includes(status)?status:'pending'}
+function v51NormInviteKey(invite){
+  const raw=String(invite||'').trim();if(!raw)return '';
+  try{
+    const u=new URL(raw);
+    if(u.hostname==='chat.whatsapp.com'){const code=u.pathname.replace(/\//g,'');if(code)return 'g:'+code.toLowerCase()}
+    if(['whatsapp.com','www.whatsapp.com'].includes(u.hostname)){const m=u.pathname.match(/^\/channel\/([A-Za-z0-9]{12,80})\/?$/);if(m)return 'c:'+m[1].toLowerCase()}
+  }catch{}
+  return 'raw:'+raw.toLowerCase();
+}
+function v51MeusGruposKeys(g){
+  // Todas as chaves que identificam o item — o merge casa se QUALQUER
+  // uma coincidir. Isso importa porque as fontes não trazem os mesmos
+  // campos: o ADM cadastrado traz id + convite, mas o ADM sem id só traz
+  // o convite (o JID é removido da resposta por privacidade). Uma chave
+  // única "prefere id" nunca casaria esses dois.
+  const keys=[];
+  const id=String(g?.id||'').trim();
+  if(/^[a-f0-9]{24}$/i.test(id))keys.push('id:'+id.toLowerCase());
+  const inv=v51NormInviteKey(g?.invite);
+  if(inv)keys.push('inv:'+inv);
+  const jid=String(g?.groupJid||g?.jid||g?.id||'').replace(/\D/g,'');
+  if(/^\d{15,24}$/.test(jid))keys.push('jid:'+jid);
+  if(!keys.length){
+    const nome=String(g?.name||'').trim().toLowerCase();
+    if(nome)keys.push('nome:'+nome);
+  }
+  return keys;
+}
+function v51MeusGruposKey(g){const k=v51MeusGruposKeys(g);return k.length?k[0]:''}
+function v51MergeMeusGrupos(){
+  const porChave=new Map();
+  const registrar=(item)=>{for(const k of v51MeusGruposKeys(item))porChave.set(k,item)};
+  const base=c=>({...(c||{}),cadastrado:!!(c&&(c.cadastrado||c.id)),isAdmin:false,_origem:'cadastro'});
+  for(const g of v51MeusGrupos){
+    if(!g)continue;
+    const keys=v51MeusGruposKeys(g);if(!keys.length)continue;
+    if(keys.some(k=>porChave.has(k)))continue; // duplicata dentro da fonte
+    const item=base(g);
+    registrar(item);
+  }
+  for(const a of v51MeusGruposAdmin){
+    if(!a)continue;
+    const keys=v51MeusGruposKeys(a);if(!keys.length)continue;
+    const atual=keys.map(k=>porChave.get(k)).find(Boolean);
+    if(atual){
+      // Mesmo grupo nas duas fontes: uma só entrada, dados combinados.
+      // O cadastro manda no status/foto/descrição/categoria; o ADM soma
+      // membros (o maior vence), o selo e as ações de administrador.
+      atual.isAdmin=true;atual._origem='ambos';
+      atual.members=Math.max(Number(atual.members||0),Number(a.members||0));
+      if(!atual.photo&&a.photo)atual.photo=a.photo;
+      if(!atual.invite&&a.invite)atual.invite=a.invite;
+      if(!atual.description&&a.description)atual.description=a.description;
+      if(!atual.category&&a.category)atual.category=a.category;
+      if(a.boostUntil&&(!atual.boostUntil||Date.parse(a.boostUntil)>Date.parse(atual.boostUntil)))atual.boostUntil=a.boostUntil;
+      if(a.managed)atual.managed=true;
+      if(a.requestFree)atual.requestFree=true;
+      atual.views=Math.max(Number(atual.views||atual.clicks||0),Number(a.views||a.clicks||0));
+      if(!atual.id&&a.id)atual.id=a.id;
+      registrar(atual);
+    }else{
+      const item={...(a||{}),cadastrado:!!a.cadastrado,isAdmin:true,_origem:'admin'};
+      registrar(item);
+    }
+  }
+  return [...new Set(porChave.values())];
+}
+function v51MeusGruposRank(g){
+  const boosted=Boolean(g.boostUntil&&Date.parse(g.boostUntil)>Date.now());
+  if(boosted)return 0;
+  if(g.cadastrado)return String(g.status||'')==='published'?1:2;
+  return 3;
+}
+function v51OrdenarMeusGrupos(lista){
+  return [...lista].sort((a,b)=>{
+    const ra=v51MeusGruposRank(a),rb=v51MeusGruposRank(b);
+    if(ra!==rb)return ra-rb;
+    const mb=Number(b.members||0)-Number(a.members||0);
+    if(mb!==0)return mb;
+    return String(a.name||'').localeCompare(String(b.name||''),'pt-BR');
+  });
+}
 async function v51CarregarMeusGrupos(){
   const grid=$('myGroupsGrid'),sync=$('mgSync');
   if(!grid)return;
-  if(!v51Session()){v51MeusGrupos=[];grid.replaceChildren();return}
+  if(!v51Session()){v51MeusGrupos=[];v51MeusGruposCarregado=false;v51MeusGruposErro=null;grid.replaceChildren();return}
   // Skeleton enquanto sincroniza
   if(sync){
     sync.hidden=false;
@@ -1337,7 +1471,7 @@ async function v51CarregarMeusGrupos(){
   }
   try{
     const okToken=await v51AssegurarToken();
-    let token=sessionStorage.getItem('fabi_group_token')||'';
+    let token=localStorage.getItem('fabi_group_token')||'';
     if(!okToken&&!token)throw Error('sessao-expirada');
 
     async function fetchMeus(t){
@@ -1356,7 +1490,7 @@ async function v51CarregarMeusGrupos(){
     if(response.status===401){
       const retry=await v51AssegurarToken(true);
       if(!retry)throw Error('sessao-expirada');
-      token=sessionStorage.getItem('fabi_group_token')||'';
+      token=localStorage.getItem('fabi_group_token')||'';
       ({response,data}=await fetchMeus(token));
       if(response.status===401||!response.ok)throw Error('sessao-expirada');
     }
@@ -1372,15 +1506,17 @@ async function v51CarregarMeusGrupos(){
       :Array.isArray(data.data)?data.data
       :Array.isArray(data)?data:[];
     v51MeusGrupos=lista.filter(Boolean);
+    v51MeusGruposCarregado=true;v51MeusGruposErro=null;
 
     if(sync){sync.hidden=true;sync.innerHTML='';}
     $('mgSkeleton')?.remove();
-    v51RenderMeusGrupos();
+    v51RenderMeusGruposUnica();
     v51RenderBoostPick();
     v51AtualizarBadgeMenu();
   }catch(err){
     console.warn('[Fabi Grupos V51] meus grupos:',err.message);
     $('mgSkeleton')?.remove();
+    v51MeusGruposErro=err.message;
     if(sync){
       sync.hidden=false;
       const msg=err.message==='sessao-expirada'
@@ -1396,20 +1532,126 @@ async function v51CarregarMeusGrupos(){
       });
     }
     // Mantém lista anterior se já tinha algo; senão mostra empty
-    if(!v51MeusGrupos.length)v51RenderMeusGrupos();
+    if(!v51MeusGrupos.length&&!v51MeusGruposAdmin.length)v51RenderMeusGruposUnica();
+    else v51RenderMeusGruposUnica();
     v51RenderBoostPick();
     v51AtualizarBadgeMenu();
   }
 }
-function v51RenderMeusGrupos(){
+function v51MeusGrupoCard(g){
+  const cadastrado=!!g.cadastrado;
+  const isAdmin=!!g.isAdmin;
+  const status=cadastrado?String(g.status||'pending'):'nao-cadastrado';
+  const boosted=Boolean(g.boostUntil&&Date.parse(g.boostUntil)>Date.now());
+  const cardEl=el('article','mygroup-card'+(isAdmin?' mg-admin-card':'')+(cadastrado&&isAdmin?' mg-merged-card':''));
+  cardEl.dataset.status=cadastrado?v51StatusClass(status):'nao-cadastrado';
+  if(cadastrado&&isAdmin)cardEl.dataset.merged='1';
+  // Cabeçalho com foto ao vivo (quando a robô sincronizou)
+  const head=el('div','mygroup-head');
+  const photoUrl=String(g.photo||'').trim();
+  const av=el('div','mygroup-avatar');
+  if(/^https?:\/\//i.test(photoUrl)||photoUrl.startsWith('/api/')){
+    const img=document.createElement('img');
+    img.src=photoUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+    img.onerror=()=>{av.textContent=firstLetterFor(g.name)||'G'};
+    av.append(img);
+  }else{
+    av.textContent=firstLetterFor(g.name)||'G';
+  }
+  const headMain=el('div','mygroup-head-main');
+  const top=el('div','mygroup-top');
+  top.append(el('h3','',g.name||'Comunidade sem nome'));
+  if(isAdmin)top.append(el('span','mg-admin-seal','👑 ADM'));
+  headMain.append(top);
+  // Selos: status sempre; "Cadastrado" extra quando o card é a fusão
+  // das duas fontes (o status sozinho não diria que ele também é ADM).
+  const selos=el('div','mygroup-seals');
+  if(cadastrado&&isAdmin)selos.append(el('span','mg-seal-cadastrado','✓ Cadastrado'));
+  selos.append(el('span','mg-status '+(cadastrado?v51StatusClass(status):'nao-cadastrado'),cadastrado?(V51_STATUS[status]||status):'Não publicado'));
+  headMain.append(selos);
+  if(g.updatedAt||g.verifiedAt){
+    const when=dateFmt(g.verifiedAt||g.updatedAt);
+    if(when)headMain.append(el('small','mygroup-updated','Atualizado '+when+(g.managed?' · via Fabi':'')));
+  }
+  head.append(av,headMain);
+  cardEl.append(head);
+  const meta=el('div','mygroup-meta');
+  meta.append(el('span','mg-tag',(g.type==='channel'?'📢 Canal':'👥 Grupo')+' · '+(g.category||'Outros')));
+  if(g.requestFree)meta.append(el('span','mg-tag free','🛡 Solicitou Fabi Free'));
+  if(boosted)meta.append(el('span','mg-tag boost','✦ Em destaque'));
+  if(g.managed||g.freeEnabled)meta.append(el('span','mg-tag free','✓ Fabi conectada'));
+  if(Number(g.members)>0)meta.append(el('span','mg-tag',Number(g.members).toLocaleString('pt-BR')+' membros'));
+  if(Number(g.views||g.clicks||0)>0)meta.append(eyeViewsSpan(g.views||g.clicks||0,'mg-tag'));
+  cardEl.append(meta);
+  if(g.description)cardEl.append(el('p','mygroup-desc',String(g.description).slice(0,170)));
+  const acts=el('div','mygroup-actions');
+  const verNoCatalogo=()=>{ // abre o detalhe no catálogo (conta 1 view)
+    const found=g.id?v51FindGroup(g.id):null;
+    const noCatalogo=found||groups.find(x=>String(x.id)===String(g.id));
+    if(noCatalogo){document.getElementById('explorar')?.scrollIntoView({block:'start'});setTimeout(()=>openDetails(noCatalogo.id),350)}
+    else location.hash='#explorar';
+  };
+  if(cadastrado&&status==='published'){
+    acts.append(createButton('Ver no catálogo',verNoCatalogo,'mg-btn'));
+    acts.append(createButton('↟ Subir grátis',()=>freeBumpGroup(g.id),'mg-btn free-bump-btn'));
+    acts.append(createButton('✦ Impulsionar',()=>openModal('boost',g.id),'mg-btn primary'));
+    if(isAdmin)acts.append(createButton('⚙️ Configurar',()=>v51ConfigurarGrupoAdmin(g),'mg-btn'));
+  }else if(cadastrado&&status==='pending'){
+    acts.append(el('span','mg-btn','⏳ Em análise pela equipe'));
+    if(isAdmin)acts.append(createButton('⚙️ Configurar',()=>v51ConfigurarGrupoAdmin(g),'mg-btn'));
+  }else if(cadastrado&&status==='rejected'){
+    acts.append(createButton('Revisar cadastro',()=>openModal('submit'),'mg-btn primary'));
+  }else if(cadastrado){
+    acts.append(createButton('Ver no catálogo',()=>{location.hash='#explorar'},'mg-btn'));
+    if(isAdmin)acts.append(createButton('⚙️ Configurar',()=>v51ConfigurarGrupoAdmin(g),'mg-btn'));
+  }else{
+    acts.append(createButton('🚀 Publicar no catálogo',()=>v51PublicarGrupoAdmin(g),'mg-btn primary'));
+  }
+  if(isAdmin&&g.invite){
+    acts.append(createButton('Entrar no grupo',()=>window.open(String(g.invite),'_blank','noopener'),'mg-btn'));
+  }
+  if(g.invite){
+    acts.append(createButton('Copiar convite',async()=>{
+      try{await navigator.clipboard.writeText(String(g.invite));showSiteToast('Convite copiado!')}
+      catch{showSiteToast('Não foi possível copiar agora.')}
+    },'mg-btn'));
+  }
+  cardEl.append(acts);
+  return cardEl;
+}
+function v51RenderMeusGruposUnica(){
   const grid=$('myGroupsGrid');
   if(!grid||!v51Session())return;
+  const fundido=v51OrdenarMeusGrupos(v51MergeMeusGrupos());
+  const carregando=!v51MeusGruposCarregado||!v51AdminCarregado;
   grid.replaceChildren();
-  if(!v51MeusGrupos.length){
+  if(!fundido.length){
+    if(carregando&&!v51MeusGruposErro&&!v51AdminErro){
+      // Ainda buscando uma das fontes e nada para mostrar: skeleton.
+      if(!grid.querySelector('.mg-skeleton')){
+        const sk=document.createElement('div');
+        sk.className='mg-skeleton';sk.id='mgSkeleton';
+        sk.innerHTML='<div class="mg-skel-card"></div><div class="mg-skel-card"></div><div class="mg-skel-card"></div>';
+        grid.append(sk);
+      }
+      return;
+    }
+    if(v51MeusGruposErro&&v51AdminErro){
+      const empty=el('div','mg-empty');
+      empty.append(el('span','mg-empty-icon','📶'));
+      empty.append(el('strong','','Não foi possível carregar suas comunidades'));
+      empty.append(el('p','','As duas listas falharam agora — nem os cadastrados nem os grupos onde você é ADM. Verifique a conexão e tente de novo.'));
+      const row=el('div','mygroups-actions');row.style.justifyContent='center';
+      const retry=el('button','btn btn-primary','↻ Tentar novamente');
+      retry.type='button';retry.addEventListener('click',()=>v51AtualizarListaUnica(true));
+      row.append(retry);empty.append(row);
+      grid.append(empty);
+      return;
+    }
     const empty=el('div','mg-empty');
     empty.append(el('span','mg-empty-icon','🗂️'));
     empty.append(el('strong','','Nenhuma comunidade vinculada ainda'));
-    empty.append(el('p','','Quando você cadastrar um grupo ou canal com o WhatsApp da sua conta Fabi, ele aparece aqui automaticamente — com status de análise, destaque e atalhos rápidos.'));
+    empty.append(el('p','','Quando você cadastrar um grupo ou canal com o WhatsApp da sua conta Fabi, ele aparece aqui — e também aparecem os grupos onde você é ADM e a Fabi está. Um grupo que está nos dois aparece uma única vez.'));
     const row=el('div','mygroups-actions');
     row.style.justifyContent='center';
     const cta=el('button','btn btn-primary','＋ Cadastrar meu primeiro grupo');
@@ -1417,11 +1659,6 @@ function v51RenderMeusGrupos(){
     const free=el('a','btn btn-secondary','Quero a Fabi Free ↗');
     free.href='#escolher-fabi-free';
     free.setAttribute('data-free-choice','true');
-    // Lote /grupos notificações: o controlador inline de grupos.html liga o
-    // clique só aos [data-free-choice] que existem no parse do HTML — este
-    // link nasce depois (defer + fetch), então o clique nunca era
-    // interceptado e a âncora #escolher-fabi-free não existe. Liga aqui, na
-    // criação: abre o mesmo #freeChoiceModal dos 4 links estáticos.
     free.addEventListener('click',e=>{
       e.preventDefault();
       if(typeof window.abrirEscolhaFree==='function'){window.abrirEscolhaFree();return}
@@ -1434,114 +1671,52 @@ function v51RenderMeusGrupos(){
     grid.append(empty);
     return;
   }
-  const publicados=v51MeusGrupos.filter(g=>g&&g.status==='published');
-  for(const g of v51MeusGrupos.slice(0,24)){
-    const status=String(g.status||'pending');
-    const cardEl=el('article','mygroup-card');
-    cardEl.dataset.status=v51StatusClass(status);
-    // Cabeçalho com foto ao vivo (quando a robô sincronizou)
-    const head=el('div','mygroup-head');
-    const photoUrl=String(g.photo||'').trim();
-    const av=el('div','mygroup-avatar');
-    if(/^https?:\/\//i.test(photoUrl)||photoUrl.startsWith('/api/')){
-      const img=document.createElement('img');
-      img.src=photoUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
-      img.onerror=()=>{av.textContent=firstLetterFor(g.name)||'G'};
-      av.append(img);
-    }else{
-      av.textContent=firstLetterFor(g.name)||'G';
-    }
-    const headMain=el('div','mygroup-head-main');
-    const top=el('div','mygroup-top');
-    top.append(el('h3','',g.name||'Comunidade sem nome'));
-    top.append(el('span','mg-status '+v51StatusClass(status),V51_STATUS[status]||status));
-    headMain.append(top);
-    if(g.updatedAt||g.verifiedAt){
-      const when=dateFmt(g.verifiedAt||g.updatedAt);
-      if(when)headMain.append(el('small','mygroup-updated','Atualizado '+when+(g.managed?' · via Fabi':'')));
-    }
-    head.append(av,headMain);
-    cardEl.append(head);
-    const meta=el('div','mygroup-meta');
-    meta.append(el('span','mg-tag',(g.type==='channel'?'📢 Canal':'👥 Grupo')+' · '+(g.category||'Outros')));
-    if(g.requestFree)meta.append(el('span','mg-tag free','🛡 Solicitou Fabi Free'));
-    if(g.boostUntil&&Date.parse(g.boostUntil)>Date.now())meta.append(el('span','mg-tag boost','✦ Em destaque'));
-    if(g.managed||g.freeEnabled)meta.append(el('span','mg-tag free','✓ Fabi conectada'));
-    if(Number(g.members)>0)meta.append(el('span','mg-tag',Number(g.members).toLocaleString('pt-BR')+' membros'));
-    meta.append(eyeViewsSpan(g.views||g.clicks||0,'mg-tag'));
-    cardEl.append(meta);
-    if(g.description)cardEl.append(el('p','mygroup-desc',String(g.description).slice(0,170)));
-    const acts=el('div','mygroup-actions');
-    if(status==='published'){
-      const ver=createButton('Ver no catálogo',()=>{
-        const found=groups.find(x=>String(x.id)===String(g.id));
-        if(found){document.getElementById('explorar')?.scrollIntoView({block:'start'});setTimeout(()=>openDetails(found.id),350)}
-        else location.hash='#explorar';
-      },'mg-btn');
-      const free=createButton('↟ Subir grátis',()=>freeBumpGroup(g.id),'mg-btn free-bump-btn');
-      const imp=createButton('✦ Impulsionar',()=>openModal('boost',g.id),'mg-btn primary');
-      acts.append(ver,free,imp);
-    }else if(status==='pending'){
-      acts.append(el('span','mg-btn','⏳ Em análise pela equipe'));
-    }else if(status==='rejected'){
-      const reenviar=createButton('Revisar cadastro',()=>openModal('submit'),'mg-btn primary');
-      acts.append(reenviar);
-    }else{
-      const imp=createButton('Ver no catálogo',()=>{location.hash='#explorar'},'mg-btn');
-      acts.append(imp);
-    }
-    if(g.invite){
-      const copiar=createButton('Copiar convite',async()=>{
-        try{await navigator.clipboard.writeText(String(g.invite));showSiteToast('Convite copiado!')}
-        catch{showSiteToast('Não foi possível copiar agora.')}
-      },'mg-btn');
-      acts.append(copiar);
-    }
-    cardEl.append(acts);
-    grid.append(cardEl);
+  for(const g of fundido.slice(0,V51_MG_EXIBIR_MAX))grid.append(v51MeusGrupoCard(g));
+  const rodape=el('div','mg-admin-foot');
+  const total=fundido.length;
+  const mostrando=Math.min(total,V51_MG_EXIBIR_MAX);
+  rodape.append(el('span','mygroups-sub',total===1?'1 comunidade.':('Mostrando '+mostrando+' de '+total+' comunidades.')+(v51AdminHasMore?' Há mais grupos onde você é ADM — toque em “Ver mais”.':'')));
+  if(total>V51_MG_EXIBIR_MAX||v51AdminHasMore){
+    rodape.append(createButton('Ver mais grupos',()=>{v51AdminLimite=200;v51CarregarMeusGruposAdmin();},'mg-btn'));
   }
-  if(v51MeusGrupos.length>24)grid.append(el('p','mygroups-sub','Mostrando 24 de '+v51MeusGrupos.length+' comunidades.'));
-  void publicados;
+  rodape.append(createButton('↻ Atualizar lista',()=>v51AtualizarListaUnica(true),'mg-btn'));
+  grid.append(rodape);
+}
+// Compat: os renders antigos agora desenham a lista única.
+function v51RenderMeusGrupos(){v51RenderMeusGruposUnica()}
+function v51RenderMeusGruposAdmin(){v51RenderMeusGruposUnica()}
+function v51AtualizarListaUnica(forcar){
+  v51CarregarMeusGrupos();
+  v51CarregarMeusGruposAdmin(forcar);
 }
 function v51AtualizarBadgeMenu(){
+  const total=v51MergeMeusGrupos().length;
   const badge=$('umCount');
-  if(badge)badge.textContent=String(v51MeusGrupos.length);
-  const cc=$('mgCountCadastrados');
-  if(cc)cc.textContent=String(v51MeusGrupos.length);
+  if(badge)badge.textContent=String(total);
+  const cc=$('mgCount');
+  if(cc)cc.textContent=String(total);
+  // Ids da versão de duas seções (removidos no HTML v53); guarda por segurança.
+  const ccad=$('mgCountCadastrados');if(ccad)ccad.textContent=String(v51MeusGrupos.length);
+  const cadm=$('mgCountAdmin');if(cadm)cadm.textContent=v51AdminCarregado?String(v51AdminTotal):'–';
 }
+function v51AtualizarContadorAdmin(){v51AtualizarBadgeMenu()}
 
-/* ---------- Meus grupos — aba "Sou ADM" ---------- */
+/* ---------- Meus grupos — fonte "Sou ADM" ---------- */
 // Grupos do WhatsApp em que a pessoa é administradora (e a Fabi está),
-// vindos de POST /api/grupos/meus-grupos-admin. A aba "Cadastrados" acima
-// não muda: esta é uma lista separada, com selo ADM e ações próprias.
-let v51MeusGruposAdmin=[];
-let v51AdminCarregado=false;
-let v51AdminCarregando=false;
-let v51AdminTotal=0;
-let v51AdminHasMore=false;
-let v51AdminLimite=50;
-// Lote "Meus grupos juntos + boost de canal" (2026-12-11): as duas listas
-// aparecem JUNTAS na mesma rolagem — sem aba para clicar. O bloco de abas
-// (v51AbaMeusGrupos, v51InitAbasMeusGrupos, v51TrocarAbaMeusGrupos) foi
-// removido: a reclamação do Gabriel era justamente o clique extra, e aba
-// como filtro opcional manteria a complexidade e o conteúdo escondido. As
-// duas listas carregam em paralelo quando a seção carrega (a ADM já era
-// pré-buscada no clique do menu; agora carrega junto com a de cadastrados).
-function v51AtualizarContadorAdmin(){
-  const c=$('mgCountAdmin');
-  if(c)c.textContent=v51AdminCarregado?String(v51AdminTotal):'–';
-}
+// vindos de POST /api/grupos/meus-grupos-admin. Na lista única, esta fonte
+// é fundida com a de cadastrados (v51MergeMeusGrupos); não há mais grade
+// nem empty state próprios.
 async function v51CarregarMeusGruposAdmin(forcar){
-  const grid=$('myGroupsAdminGrid'),sync=$('mgSyncAdmin');
+  const grid=$('myGroupsGrid'),sync=$('mgSyncAdmin');
   if(!grid)return;
-  if(!v51Session()){v51MeusGruposAdmin=[];v51AdminCarregado=false;grid.replaceChildren();return}
+  if(!v51Session()){v51MeusGruposAdmin=[];v51AdminCarregado=false;v51AdminErro=null;grid.replaceChildren();return}
   if(v51AdminCarregando)return;
   v51AdminCarregando=true;
   if(sync){
     sync.hidden=false;
     sync.innerHTML='<span class="spin" aria-hidden="true"></span> Procurando os grupos onde você é ADM…';
   }
-  if(!grid.querySelector('.mygroup-card')&&!grid.querySelector('.mg-empty')){
+  if(!grid.querySelector('.mygroup-card')&&!grid.querySelector('.mg-empty')&&!grid.querySelector('.mg-skeleton')){
     const sk=document.createElement('div');
     sk.className='mg-skeleton';sk.id='mgAdminSkeleton';
     sk.innerHTML='<div class="mg-skel-card"></div><div class="mg-skel-card"></div><div class="mg-skel-card"></div>';
@@ -1549,7 +1724,7 @@ async function v51CarregarMeusGruposAdmin(forcar){
   }
   try{
     const okToken=await v51AssegurarToken();
-    let token=sessionStorage.getItem('fabi_group_token')||'';
+    let token=localStorage.getItem('fabi_group_token')||'';
     if(!okToken&&!token)throw Error('sessao-expirada');
     async function fetchAdmin(t){
       const response=await fetch(v51Proxy('/api/grupos/meus-grupos-admin'),{
@@ -1565,7 +1740,7 @@ async function v51CarregarMeusGruposAdmin(forcar){
     if(response.status===401){
       const retry=await v51AssegurarToken(true);
       if(!retry)throw Error('sessao-expirada');
-      let token=sessionStorage.getItem('fabi_group_token')||'';
+      let token=localStorage.getItem('fabi_group_token')||'';
       ({response,data}=await fetchAdmin(token));
       if(response.status===401||!response.ok)throw Error('sessao-expirada');
     }
@@ -1577,14 +1752,15 @@ async function v51CarregarMeusGruposAdmin(forcar){
     v51MeusGruposAdmin=lista.filter(Boolean);
     v51AdminTotal=Number(data.total||v51MeusGruposAdmin.length)||0;
     v51AdminHasMore=!!data.hasMore;
-    v51AdminCarregado=true;
+    v51AdminCarregado=true;v51AdminErro=null;
     if(sync){sync.hidden=true;sync.innerHTML='';}
     $('mgAdminSkeleton')?.remove();
-    v51RenderMeusGruposAdmin();
-    v51AtualizarContadorAdmin();
+    v51RenderMeusGruposUnica();
+    v51AtualizarBadgeMenu();
   }catch(err){
     console.warn('[Fabi Grupos V51] meus grupos (admin):',err.message);
     $('mgAdminSkeleton')?.remove();
+    v51AdminErro=err.message;
     if(sync){
       sync.hidden=false;
       const msg=err.message==='sessao-expirada'
@@ -1599,8 +1775,8 @@ async function v51CarregarMeusGruposAdmin(forcar){
         v51CarregarMeusGruposAdmin(true);
       });
     }
-    if(!v51MeusGruposAdmin.length)v51RenderMeusGruposAdmin();
-    v51AtualizarContadorAdmin();
+    v51RenderMeusGruposUnica();
+    v51AtualizarBadgeMenu();
   }finally{
     v51AdminCarregando=false;
   }
@@ -1613,107 +1789,14 @@ function v51PublicarGrupoAdmin(g){
   openModal('submit');
   showSiteToast('Pré-preenchido com "'+String(g.name||'grupo')+'" — confira e envie.');
 }
-function v51RenderMeusGruposAdmin(){
-  const grid=$('myGroupsAdminGrid');
-  if(!grid||!v51Session())return;
-  grid.replaceChildren();
-  if(!v51MeusGruposAdmin.length){
-    const empty=el('div','mg-empty');
-    empty.append(el('span','mg-empty-icon','👑'));
-    empty.append(el('strong','','Você ainda não é ADM de nenhum grupo com a Fabi'));
-    empty.append(el('p','','Aqui aparecem todos os grupos do WhatsApp onde você é administradora e a Fabi está conectada — mesmo os que ainda não foram publicados no catálogo. Publique um deles e ganhe visibilidade.'));
-    const row=el('div','mygroups-actions');
-    row.style.justifyContent='center';
-    const cta=el('button','btn btn-primary','＋ Cadastrar meu primeiro grupo');
-    cta.type='button';cta.addEventListener('click',()=>openModal('submit'));
-    const free=el('a','btn btn-secondary','Quero a Fabi Free ↗');
-    free.href='#escolher-fabi-free';
-    free.setAttribute('data-free-choice','true');
-    free.addEventListener('click',e=>{
-      e.preventDefault();
-      if(typeof window.abrirEscolhaFree==='function'){window.abrirEscolhaFree();return}
-      const estatico=document.querySelector('[data-free-choice]');
-      if(estatico){estatico.click();return}
-      location.href='/conectar#escolher-fabi';
-    });
-    row.append(cta,free);
-    empty.append(row);
-    grid.append(empty);
-    return;
-  }
-  for(const g of v51MeusGruposAdmin){
-    const status=String(g.status||'nao-cadastrado');
-    const cadastrado=!!g.cadastrado;
-    const cardEl=el('article','mygroup-card mg-admin-card');
-    cardEl.dataset.status=cadastrado?v51StatusClass(status):'nao-cadastrado';
-    const head=el('div','mygroup-head');
-    const photoUrl=String(g.photo||'').trim();
-    const av=el('div','mygroup-avatar');
-    if(/^https?:\/\//i.test(photoUrl)||photoUrl.startsWith('/api/')){
-      const img=document.createElement('img');
-      img.src=photoUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
-      img.onerror=()=>{av.textContent=firstLetterFor(g.name)||'G'};
-      av.append(img);
-    }else{
-      av.textContent=firstLetterFor(g.name)||'G';
-    }
-    const headMain=el('div','mygroup-head-main');
-    const top=el('div','mygroup-top');
-    top.append(el('h3','',g.name||'Grupo sem nome'));
-    top.append(el('span','mg-admin-seal','👑 ADM'));
-    headMain.append(top);
-    const statusLabel=cadastrado?(V51_STATUS[status]||status):'Não publicado';
-    headMain.append(el('span','mg-status '+(cadastrado?v51StatusClass(status):'nao-cadastrado'),statusLabel));
-    head.append(av,headMain);
-    cardEl.append(head);
-    const meta=el('div','mygroup-meta');
-    meta.append(el('span','mg-tag','👥 Grupo · '+(g.category||'Outros')));
-    if(g.boostUntil&&Date.parse(g.boostUntil)>Date.now())meta.append(el('span','mg-tag boost','✦ Em destaque'));
-    if(g.managed)meta.append(el('span','mg-tag free','✓ Fabi conectada'));
-    if(Number(g.members)>0)meta.append(el('span','mg-tag',Number(g.members).toLocaleString('pt-BR')+' membros'));
-    cardEl.append(meta);
-    if(g.description)cardEl.append(el('p','mygroup-desc',String(g.description).slice(0,170)));
-    const acts=el('div','mygroup-actions');
-    if(cadastrado&&status==='published'){
-      const ver=createButton('Ver no catálogo',()=>{
-        const found=groups.find(x=>String(x.id)===String(g.id));
-        if(found){document.getElementById('explorar')?.scrollIntoView({block:'start'});setTimeout(()=>openDetails(found.id),350)}
-        else location.hash='#explorar';
-      },'mg-btn');
-      const imp=createButton('✦ Impulsionar',()=>openModal('boost',g.id),'mg-btn primary');
-      acts.append(ver,imp);
-    }else if(cadastrado&&status==='pending'){
-      acts.append(el('span','mg-btn','⏳ Em análise pela equipe'));
-    }else if(cadastrado&&status==='rejected'){
-      const reenviar=createButton('Revisar cadastro',()=>openModal('submit'),'mg-btn primary');
-      acts.append(reenviar);
-    }else if(cadastrado){
-      acts.append(createButton('Ver no catálogo',()=>{location.hash='#explorar'},'mg-btn'));
-    }else{
-      const pub=createButton('🚀 Publicar no catálogo',()=>v51PublicarGrupoAdmin(g),'mg-btn primary');
-      acts.append(pub);
-    }
-    if(g.invite){
-      const entrar=createButton('Entrar no grupo',()=>window.open(String(g.invite),'_blank','noopener'),'mg-btn');
-      acts.append(entrar);
-      const copiar=createButton('Copiar convite',async()=>{
-        try{await navigator.clipboard.writeText(String(g.invite));showSiteToast('Convite copiado!')}
-        catch{showSiteToast('Não foi possível copiar agora.')}
-      },'mg-btn');
-      acts.append(copiar);
-    }
-    cardEl.append(acts);
-    grid.append(cardEl);
-  }
-  const rodape=el('div','mg-admin-foot');
-  if(v51AdminHasMore){
-    rodape.append(el('span','mygroups-sub','Mostrando '+v51MeusGruposAdmin.length+' de '+v51AdminTotal+' grupos.'));
-    rodape.append(createButton('Ver mais grupos',()=>{v51AdminLimite=200;v51CarregarMeusGruposAdmin();},'mg-btn'));
-  }else{
-    rodape.append(el('span','mygroups-sub',v51AdminTotal===1?'1 grupo onde você é ADM.':'Total: '+v51AdminTotal+' grupos onde você é ADM.'));
-  }
-  rodape.append(createButton('↻ Atualizar lista',()=>v51CarregarMeusGruposAdmin(true),'mg-btn'));
-  grid.append(rodape);
+function v51ConfigurarGrupoAdmin(g){
+  // Card fundido (cadastrado + ADM): abre o cadastro pré-preenchido para
+  // a pessoa revisar/editar os dados da divulgação — mesmo formulário do
+  // "Publicar no catálogo", agora para um grupo que já está no catálogo.
+  const inv=$('inviteWhatsApp');if(inv)inv.value=String(g.invite||'');
+  const nome=$('fg53Name');if(nome)nome.value=String(g.name||'');
+  openModal('submit');
+  showSiteToast('Editando o cadastro de "'+String(g.name||'grupo')+'" — confira e envie.');
 }
 
 /* ---------- Planos de destaque ---------- */
@@ -1840,7 +1923,7 @@ window.FabiGruposPublic={get groups(){return groups},openDetails,detailUrl,joinU
 // nunca resolvia no modal), atualizarFotoDaConta e trocarFotoPerfil
 // mortos, e a renovação de token pulada. O v53 lê tudo por
 // window.FabiGruposV51 (com guarda, caso o v51 ainda não tenha carregado).
-window.FabiGruposV51={v51Proxy,v51Session,v51ContaNumero,v51AssegurarToken,v51SalvarAvatar,v51RenderAuth,v51CloseUserMenu,v51Nome,v51ResolverFoto};
+window.FabiGruposV51={v51Proxy,v51Session,v51ContaNumero,v51AssegurarToken,v51SalvarAvatar,v51RenderAuth,v51CloseUserMenu,v51Nome,v51ResolverFoto,v51CarregarMeusGrupos,v51CarregarMeusGruposAdmin,v51RenderMeusGruposUnica,v51MergeMeusGrupos,v51OrdenarMeusGrupos,v51MeusGruposKey,v51FindGroup,v51NormGroupRef,v51AtualizarListaUnica};
 loadGroups().then(()=>{
   try{
     v51AtualizarContadores();
@@ -1849,3 +1932,4 @@ loadGroups().then(()=>{
   if(v51Session()){v51CarregarMeusGrupos();v51CarregarMeusGruposAdmin()}
 }).catch(()=>{});
 })();
+

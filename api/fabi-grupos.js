@@ -14,7 +14,7 @@ module.exports=async function handler(req,res){
   const rewriteValue=url.searchParams.get('endpoint');
   const tail=rewriteValue!==null?'/'+rewriteValue.replace(/^\/+/, ''):url.pathname.replace(/^\/api\/fabi-grupos/,'');
   url.searchParams.delete('endpoint');
-  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/golds|\/free|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?|meu-perfil|comprar-golds-site|verificar-pagamento\/[A-Za-z0-9_-]+|grupos-usuario-comprar\/[0-9]+|check-user-golds|golds\/wallet\/[A-Za-z0-9@._%-]+|game\/(?:tigrinho|transfer(?:\/preview)?|me))$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
+  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/golds|\/free|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?|meu-perfil|comprar-golds-site|verificar-pagamento\/[A-Za-z0-9_-]+|grupos-usuario-comprar\/[0-9]+|check-user-golds|view\/[a-f0-9]{24}|golds\/wallet\/[A-Za-z0-9@._%-]+|game\/(?:tigrinho|transfer(?:\/preview)?|me))$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
   if(tail==='/boost/pix'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   // Lote catálogo v4: /boost/free NÃO passava no regex (404 "Rota
   // desconhecida" confirmado ao vivo antes desta mudança) — o botão ↟
@@ -23,6 +23,10 @@ module.exports=async function handler(req,res){
   if(tail==='/boost/free'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   // Lote catálogo v4: Turbinar com Golds (POST /boost/golds -> bot /api/boost-group).
   if(tail==='/boost/golds'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
+  // Lote lista única (v53): POST /view/<id> conta 1 visualização do grupo
+  // (detalhe do catálogo e página /g/). Sem esta linha o POST caía no 404
+  // "Rota desconhecida" do whitelist e nenhuma view era contada.
+  if(tail.startsWith('/view/')&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   if(tail.startsWith('/boost/status/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
   // Pódio/rankings existentes no index.html; nenhuma outra origem ou caminho arbitrário.
   if((tail==='/podium'||tail==='/live-ranking'||tail==='/resumo-semana'||tail==='/top-pessoas')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
