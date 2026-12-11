@@ -1235,6 +1235,9 @@ function v51IrParaMeusGrupos(){
     v51NavAtivo('navMeusGrupos');
     document.getElementById('meus-grupos')?.scrollIntoView({block:'start'});
     v51CarregarMeusGrupos();
+    // Pré-busca em segundo plano: o contador da aba "Sou ADM" já aparece
+    // e a lista está pronta quando a pessoa trocar de aba (cache de 5 min).
+    v51CarregarMeusGruposAdmin();
   }else{
     // Anônimos não veem a seção #meus-grupos (fica hidden): o convite
     // para entrar é o login, com volta para a seção depois de entrar.
@@ -1488,6 +1491,223 @@ function v51RenderMeusGrupos(){
 function v51AtualizarBadgeMenu(){
   const badge=$('umCount');
   if(badge)badge.textContent=String(v51MeusGrupos.length);
+  const cc=$('mgCountCadastrados');
+  if(cc)cc.textContent=String(v51MeusGrupos.length);
+}
+
+/* ---------- Meus grupos — aba "Sou ADM" ---------- */
+// Grupos do WhatsApp em que a pessoa é administradora (e a Fabi está),
+// vindos de POST /api/grupos/meus-grupos-admin. A aba "Cadastrados" acima
+// não muda: esta é uma lista separada, com selo ADM e ações próprias.
+let v51MeusGruposAdmin=[];
+let v51AbaMeusGrupos='cadastrados';
+let v51AdminCarregado=false;
+let v51AdminCarregando=false;
+let v51AdminTotal=0;
+let v51AdminHasMore=false;
+let v51AdminLimite=50;
+function v51InitAbasMeusGrupos(){
+  $('mgTabCadastrados')?.addEventListener('click',()=>v51TrocarAbaMeusGrupos('cadastrados'));
+  $('mgTabAdmin')?.addEventListener('click',()=>v51TrocarAbaMeusGrupos('admin'));
+}
+function v51TrocarAbaMeusGrupos(aba){
+  v51AbaMeusGrupos=aba==='admin'?'admin':'cadastrados';
+  const ehAdmin=v51AbaMeusGrupos==='admin';
+  $('mgTabCadastrados')?.classList.toggle('active',!ehAdmin);
+  $('mgTabAdmin')?.classList.toggle('active',ehAdmin);
+  $('mgTabCadastrados')?.setAttribute('aria-selected',String(!ehAdmin));
+  $('mgTabAdmin')?.setAttribute('aria-selected',String(ehAdmin));
+  $('mgPanelCadastrados')?.classList.toggle('hidden',ehAdmin);
+  $('mgPanelAdmin')?.classList.toggle('hidden',!ehAdmin);
+  if(ehAdmin&&!v51AdminCarregado)v51CarregarMeusGruposAdmin();
+}
+function v51AtualizarContadorAdmin(){
+  const c=$('mgCountAdmin');
+  if(c)c.textContent=v51AdminCarregado?String(v51AdminTotal):'–';
+}
+async function v51CarregarMeusGruposAdmin(forcar){
+  const grid=$('myGroupsAdminGrid'),sync=$('mgSyncAdmin');
+  if(!grid)return;
+  if(!v51Session()){v51MeusGruposAdmin=[];v51AdminCarregado=false;grid.replaceChildren();return}
+  if(v51AdminCarregando)return;
+  v51AdminCarregando=true;
+  if(sync){
+    sync.hidden=false;
+    sync.innerHTML='<span class="spin" aria-hidden="true"></span> Procurando os grupos onde você é ADM…';
+  }
+  if(!grid.querySelector('.mygroup-card')&&!grid.querySelector('.mg-empty')){
+    const sk=document.createElement('div');
+    sk.className='mg-skeleton';sk.id='mgAdminSkeleton';
+    sk.innerHTML='<div class="mg-skel-card"></div><div class="mg-skel-card"></div><div class="mg-skel-card"></div>';
+    grid.replaceChildren(sk);
+  }
+  try{
+    const okToken=await v51AssegurarToken();
+    let token=sessionStorage.getItem('fabi_group_token')||'';
+    if(!okToken&&!token)throw Error('sessao-expirada');
+    async function fetchAdmin(t){
+      const response=await fetch(v51Proxy('/api/grupos/meus-grupos-admin'),{
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-fabi-grupo-token':t,'Accept':'application/json'},
+        cache:'no-store',
+        body:JSON.stringify({fabiGrupoToken:t,limite:v51AdminLimite,atualizar:!!forcar})
+      });
+      const data=await response.json().catch(()=>({}));
+      return {response,data};
+    }
+    let {response,data}=await fetchAdmin(token);
+    if(response.status===401){
+      const retry=await v51AssegurarToken(true);
+      if(!retry)throw Error('sessao-expirada');
+      let token=sessionStorage.getItem('fabi_group_token')||'';
+      ({response,data}=await fetchAdmin(token));
+      if(response.status===401||!response.ok)throw Error('sessao-expirada');
+    }
+    if(!response.ok||data.success===false){
+      if(response.status===404)throw Error('indisponivel');
+      throw Error(data.message||'falha');
+    }
+    const lista=Array.isArray(data.grupos)?data.grupos:[];
+    v51MeusGruposAdmin=lista.filter(Boolean);
+    v51AdminTotal=Number(data.total||v51MeusGruposAdmin.length)||0;
+    v51AdminHasMore=!!data.hasMore;
+    v51AdminCarregado=true;
+    if(sync){sync.hidden=true;sync.innerHTML='';}
+    $('mgAdminSkeleton')?.remove();
+    v51RenderMeusGruposAdmin();
+    v51AtualizarContadorAdmin();
+  }catch(err){
+    console.warn('[Fabi Grupos V51] meus grupos (admin):',err.message);
+    $('mgAdminSkeleton')?.remove();
+    if(sync){
+      sync.hidden=false;
+      const msg=err.message==='sessao-expirada'
+        ? 'Sua sessão expirou. <a href="/login?redirect=/grupos">Entre novamente</a> para ver os grupos onde você é ADM.'
+        : err.message==='indisponivel'
+          ? 'A lista de grupos administrados ainda está sendo ativada no servidor.'
+          : 'Não foi possível buscar os grupos onde você é ADM agora. <button type="button" id="mgAdminRetry">Tentar novamente</button>';
+      sync.innerHTML=msg;
+      $('mgAdminRetry')?.addEventListener('click',()=>{
+        sync.hidden=false;
+        sync.innerHTML='<span class="spin" aria-hidden="true"></span> Procurando os grupos onde você é ADM…';
+        v51CarregarMeusGruposAdmin(true);
+      });
+    }
+    if(!v51MeusGruposAdmin.length)v51RenderMeusGruposAdmin();
+    v51AtualizarContadorAdmin();
+  }finally{
+    v51AdminCarregando=false;
+  }
+}
+function v51PublicarGrupoAdmin(g){
+  // Pré-preenche o cadastro com o nome (e o convite, quando houver); o
+  // openModal('submit') já dispara a verificação do convite sozinho.
+  const inv=$('inviteWhatsApp');if(inv)inv.value=String(g.invite||'');
+  const nome=$('fg53Name');if(nome)nome.value=String(g.name||'');
+  openModal('submit');
+  showSiteToast('Pré-preenchido com "'+String(g.name||'grupo')+'" — confira e envie.');
+}
+function v51RenderMeusGruposAdmin(){
+  const grid=$('myGroupsAdminGrid');
+  if(!grid||!v51Session())return;
+  grid.replaceChildren();
+  if(!v51MeusGruposAdmin.length){
+    const empty=el('div','mg-empty');
+    empty.append(el('span','mg-empty-icon','👑'));
+    empty.append(el('strong','','Você ainda não é ADM de nenhum grupo com a Fabi'));
+    empty.append(el('p','','Aqui aparecem todos os grupos do WhatsApp onde você é administradora e a Fabi está conectada — mesmo os que ainda não foram publicados no catálogo. Publique um deles e ganhe visibilidade.'));
+    const row=el('div','mygroups-actions');
+    row.style.justifyContent='center';
+    const cta=el('button','btn btn-primary','＋ Cadastrar meu primeiro grupo');
+    cta.type='button';cta.addEventListener('click',()=>openModal('submit'));
+    const free=el('a','btn btn-secondary','Quero a Fabi Free ↗');
+    free.href='#escolher-fabi-free';
+    free.setAttribute('data-free-choice','true');
+    free.addEventListener('click',e=>{
+      e.preventDefault();
+      if(typeof window.abrirEscolhaFree==='function'){window.abrirEscolhaFree();return}
+      const estatico=document.querySelector('[data-free-choice]');
+      if(estatico){estatico.click();return}
+      location.href='/conectar#escolher-fabi';
+    });
+    row.append(cta,free);
+    empty.append(row);
+    grid.append(empty);
+    return;
+  }
+  for(const g of v51MeusGruposAdmin){
+    const status=String(g.status||'nao-cadastrado');
+    const cadastrado=!!g.cadastrado;
+    const cardEl=el('article','mygroup-card mg-admin-card');
+    cardEl.dataset.status=cadastrado?v51StatusClass(status):'nao-cadastrado';
+    const head=el('div','mygroup-head');
+    const photoUrl=String(g.photo||'').trim();
+    const av=el('div','mygroup-avatar');
+    if(/^https?:\/\//i.test(photoUrl)||photoUrl.startsWith('/api/')){
+      const img=document.createElement('img');
+      img.src=photoUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+      img.onerror=()=>{av.textContent=firstLetterFor(g.name)||'G'};
+      av.append(img);
+    }else{
+      av.textContent=firstLetterFor(g.name)||'G';
+    }
+    const headMain=el('div','mygroup-head-main');
+    const top=el('div','mygroup-top');
+    top.append(el('h3','',g.name||'Grupo sem nome'));
+    top.append(el('span','mg-admin-seal','👑 ADM'));
+    headMain.append(top);
+    const statusLabel=cadastrado?(V51_STATUS[status]||status):'Não publicado';
+    headMain.append(el('span','mg-status '+(cadastrado?v51StatusClass(status):'nao-cadastrado'),statusLabel));
+    head.append(av,headMain);
+    cardEl.append(head);
+    const meta=el('div','mygroup-meta');
+    meta.append(el('span','mg-tag','👥 Grupo · '+(g.category||'Outros')));
+    if(g.boostUntil&&Date.parse(g.boostUntil)>Date.now())meta.append(el('span','mg-tag boost','✦ Em destaque'));
+    if(g.managed)meta.append(el('span','mg-tag free','✓ Fabi conectada'));
+    if(Number(g.members)>0)meta.append(el('span','mg-tag',Number(g.members).toLocaleString('pt-BR')+' membros'));
+    cardEl.append(meta);
+    if(g.description)cardEl.append(el('p','mygroup-desc',String(g.description).slice(0,170)));
+    const acts=el('div','mygroup-actions');
+    if(cadastrado&&status==='published'){
+      const ver=createButton('Ver no catálogo',()=>{
+        const found=groups.find(x=>String(x.id)===String(g.id));
+        if(found){document.getElementById('explorar')?.scrollIntoView({block:'start'});setTimeout(()=>openDetails(found.id),350)}
+        else location.hash='#explorar';
+      },'mg-btn');
+      const imp=createButton('✦ Impulsionar',()=>openModal('boost',g.id),'mg-btn primary');
+      acts.append(ver,imp);
+    }else if(cadastrado&&status==='pending'){
+      acts.append(el('span','mg-btn','⏳ Em análise pela equipe'));
+    }else if(cadastrado&&status==='rejected'){
+      const reenviar=createButton('Revisar cadastro',()=>openModal('submit'),'mg-btn primary');
+      acts.append(reenviar);
+    }else if(cadastrado){
+      acts.append(createButton('Ver no catálogo',()=>{location.hash='#explorar'},'mg-btn'));
+    }else{
+      const pub=createButton('🚀 Publicar no catálogo',()=>v51PublicarGrupoAdmin(g),'mg-btn primary');
+      acts.append(pub);
+    }
+    if(g.invite){
+      const entrar=createButton('Entrar no grupo',()=>window.open(String(g.invite),'_blank','noopener'),'mg-btn');
+      acts.append(entrar);
+      const copiar=createButton('Copiar convite',async()=>{
+        try{await navigator.clipboard.writeText(String(g.invite));showSiteToast('Convite copiado!')}
+        catch{showSiteToast('Não foi possível copiar agora.')}
+      },'mg-btn');
+      acts.append(copiar);
+    }
+    cardEl.append(acts);
+    grid.append(cardEl);
+  }
+  const rodape=el('div','mg-admin-foot');
+  if(v51AdminHasMore){
+    rodape.append(el('span','mygroups-sub','Mostrando '+v51MeusGruposAdmin.length+' de '+v51AdminTotal+' grupos.'));
+    rodape.append(createButton('Ver mais grupos',()=>{v51AdminLimite=200;v51CarregarMeusGruposAdmin();},'mg-btn'));
+  }else{
+    rodape.append(el('span','mygroups-sub',v51AdminTotal===1?'1 grupo onde você é ADM.':'Total: '+v51AdminTotal+' grupos onde você é ADM.'));
+  }
+  rodape.append(createButton('↻ Atualizar lista',()=>v51CarregarMeusGruposAdmin(true),'mg-btn'));
+  grid.append(rodape);
 }
 
 /* ---------- Planos de destaque ---------- */
@@ -1596,6 +1816,7 @@ v51InitAuthChrome();
 v51RenderAuth();
 v51InitBoostPlans();
 v51InitBottomNav();
+v51InitAbasMeusGrupos();
 v51InitPushCard();
 v51InitReveal();
 // Lote v5: voltar do login com #meus-grupos rola para a seção (que o

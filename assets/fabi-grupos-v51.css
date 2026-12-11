@@ -928,6 +928,21 @@ body.dark-mode .fabi-ad-progress{ background: rgba(255,255,255,.08); }
 .mg-sync .spin{display:inline-block;width:14px;height:14px;border:2px solid color-mix(in srgb,var(--purple) 30%,transparent);border-top-color:var(--purple);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+/* ---------- 4b. Meus grupos — aba "Sou ADM" ---------- */
+.mg-tabs{position:relative;z-index:1;display:flex;gap:8px;margin:2px 0 18px;flex-wrap:wrap}
+.mg-tab{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:Outfit,sans-serif;font-size:13.5px;font-weight:800;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s,color .18s}
+.mg-tab:hover{transform:translateY(-1px);border-color:color-mix(in srgb,var(--purple) 40%,var(--border))}
+.mg-tab.active{background:linear-gradient(135deg,#7c62ff,#5331c9);color:#fff;border-color:transparent;box-shadow:0 10px 26px rgba(99,75,242,.32)}
+.mg-tab-count{background:rgba(0,0,0,.07);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:900}
+.mg-tab.active .mg-tab-count{background:rgba(255,255,255,.25)}
+.mg-admin-card::before{background:linear-gradient(180deg,#f59e0b,#fbbf24);opacity:1}
+.mg-admin-card[data-status="published"]::before{background:linear-gradient(180deg,#f59e0b,#16a34a)}
+.mg-admin-seal{flex:none;display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#422006;font-size:10px;font-weight:900;letter-spacing:.7px;border-radius:999px;padding:6px 10px;white-space:nowrap;text-transform:uppercase;box-shadow:0 4px 12px rgba(245,158,11,.35)}
+.mg-status.nao-cadastrado{background:var(--surface-alt);color:var(--text-soft);border:1px solid var(--border)}
+.mg-admin-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:6px 0 2px}
+.mg-admin-foot .mygroups-sub{margin:0}
+.mg-admin-foot .mg-btn{flex:0 1 auto;min-width:150px}
+
 /* ---------- 5. Planos de destaque (impulsionar) ---------- */
 .boost-section{padding:80px 0;background:radial-gradient(circle at 15% 0,rgba(124,98,255,.16),transparent 34%),radial-gradient(circle at 92% 90%,rgba(255,211,90,.14),transparent 36%),linear-gradient(160deg,var(--surface-alt),var(--surface));border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative;overflow:hidden}
 .boost-head{text-align:center;max-width:760px;margin:0 auto 38px}
