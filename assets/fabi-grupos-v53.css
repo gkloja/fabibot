@@ -582,3 +582,25 @@ body.has-fabi-bottom-nav .fabi-sponsored-ad{bottom:calc(96px + env(safe-area-ins
 .detail-hero{min-height:285px}
 @media(max-width:620px){.detail-hero{min-height:230px}}
 @media(prefers-reduced-motion:reduce){.fabi-bottom-nav.fg53-nav5{transition:none}}
+/* Lote /grupos notificações: ícone de visualizações próprio (SVG inline,
+   sem emoji) — o span .fg53-views envolve o olho + número nos 5 pontos
+   (card do catálogo, "Meus grupos", herói, destaque e recentes). */
+.fg53-views{display:inline-flex;align-items:center;gap:4px}
+.fg53-views .fg53-eye-icon{width:14px;height:14px;flex:none}
+/* Lote /grupos notificações: cartão de opt-in do push (OneSignal) no
+   catálogo, entre o cabeçalho e a busca. Em fluxo (sem flutuar por cima
+   do menu inferior), dispensável, com os benefícios de ativar. */
+.fg53-push-card{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:0 0 18px;padding:16px 18px;border:1px solid var(--fg53-line);border-radius:18px;background:linear-gradient(120deg,var(--fg53-purple-soft),var(--fg53-paper) 55%);box-shadow:0 10px 28px rgba(49,37,120,.07)}
+.fg53-push-card[hidden]{display:none}
+.fg53-push-copy{flex:1 1 280px;min-width:0}
+.fg53-push-copy strong{display:block;font-size:15px;line-height:1.3;color:var(--fg53-ink)}
+.fg53-push-copy p{margin:5px 0 0;font-size:13px;line-height:1.55;color:var(--fg53-soft)}
+.fg53-push-actions{display:flex;align-items:center;gap:8px;flex:none}
+.fg53-push-enable{border:0;border-radius:999px;padding:11px 18px;background:var(--fg53-purple);color:#fff;font:800 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(91,61,245,.35)}
+.fg53-push-enable:hover{background:#4c2fe0}
+.fg53-push-enable:disabled{opacity:.6;cursor:wait}
+.fg53-push-later{border:1px solid var(--fg53-line);border-radius:999px;padding:11px 16px;background:var(--fg53-paper);color:var(--fg53-soft);font:700 13px system-ui,sans-serif;cursor:pointer}
+.fg53-push-dismiss{position:absolute;top:8px;right:10px;border:0;background:none;color:var(--fg53-soft);font-size:18px;line-height:1;cursor:pointer;padding:4px 6px}
+.fg53-push-note{flex:1 1 100%;margin:0;font-size:12px;color:var(--fg53-soft)}
+.fg53-push-note:empty{display:none}
+@media(max-width:620px){.fg53-push-card{padding:14px}.fg53-push-actions{width:100%}.fg53-push-enable{flex:1}}

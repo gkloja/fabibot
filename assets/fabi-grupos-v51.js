@@ -135,7 +135,7 @@ function card(group){
  body.append(el('p','',(group.description||'Conheça esta comunidade e venha conversar com a gente.').slice(0,190)));
  const meta=el('div','fg53-card-meta');
  meta.append(el('span','',group.members>0?'👥 '+niceInt(group.members)+' membros':'👥 Comunidade ativa'));
- meta.append(el('span','','👁 '+niceInt(group.views||group.clicks||0)));
+ meta.append(eyeViewsSpan(group.views||group.clicks||0));
  meta.append(el('span','',verified?'✓ Verificado':'✓ Divulgado'));
  body.append(meta);
  const foot=el('div','fg53-card-foot');
@@ -181,6 +181,34 @@ function configureCategories(){
   }
 }
 
+// Lote /grupos notificações: ícone de visualizações próprio (SVG inline,
+// sem emoji) — usado nos 5 pontos que exibiam o olho: card do catálogo,
+// card "Meus grupos", herói, destaque e recentes (v53.js tem a cópia
+// dele). O contador de membros (👥) continua antes, na mesma ordem.
+const EYE_SVG_PATH='M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z';
+function eyeSvgMarkup(){return '<svg class="fg53-eye-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+EYE_SVG_PATH+'"/><circle cx="12" cy="12" r="2.8"/></svg>'}
+function eyeViewsSpan(views,extraCls){const s=el('span','fg53-views'+(extraCls?' '+extraCls:''));s.innerHTML=eyeSvgMarkup();s.append(document.createTextNode(' '+niceInt(views)));return s}
+// Lote /grupos notificações: ordem "Em destaque" (padrão) —
+// 1) turbinados pagos (boostUntil no futuro);
+// 2) mais rico e mais ativo: a MELHOR posição do grupo entre os dois Top 10
+//    do dia (Golds e atividade); fora dos dois Top 10 empata e cai no próximo
+//    critério. Um #1 em Golds fica acima de um #2 em atividade; no empate da
+//    melhor posição, decide o próximo critério;
+// 3) impulsionados grátis ativos (freeBumpUntil no futuro, pelo freeBumpAt);
+// 4) destaque fixo do dia (freeHighlight);
+// 5) mais recentes: createdAt quando o payload traz — hoje o /public não
+//    traz createdAt (0 de 331 grupos em 2026-12-11), então cai para
+//    updatedAt até o bot passar a emitir a criação.
+function melhorPosicaoRanking(g){return Math.min(liveRankPosition(g,'golds'),liveRankPosition(g,'ativos'))}
+function compararDestaque(a,b){
+  const boost=x=>Date.parse(x.boostUntil||0)>Date.now()?1:0;
+  const freeBump=x=>Date.parse(x.freeBumpUntil||0)>Date.now()?Date.parse(x.freeBumpAt||0):0;
+  const highlight=x=>String(x.freeHighlight||'').includes('ativo')?3:x.freeHighlight?2:0;
+  const pos=x=>{const p=melhorPosicaoRanking(x);return Number.isFinite(p)?p:99};
+  const recente=x=>Date.parse(x.createdAt||x.updatedAt||0);
+  return boost(b)-boost(a)||pos(a)-pos(b)||Number(freeBump(b)>0)-Number(freeBump(a)>0)||freeBump(b)-freeBump(a)||highlight(b)-highlight(a)||recente(b)-recente(a);
+}
+
 function filteredGroups(){
   const q=$('search').value.toLocaleLowerCase('pt-BR').trim();
   const cat=$('category').value;
@@ -196,10 +224,7 @@ function filteredGroups(){
       const pa=liveRankPosition(a,sort),pb=liveRankPosition(b,sort);
       if(pa!==pb)return pa-pb; // Top 10 primeiro, por posição; fora do Top 10 cai no critério featured abaixo.
     }
-    const boost=x=>Date.parse(x.boostUntil||0)>Date.now()?1:0;
-    const freeBump=x=>Date.parse(x.freeBumpUntil||0)>Date.now()?Date.parse(x.freeBumpAt||0):0;
-    const highlight=x=>String(x.freeHighlight||'').includes('ativo')?3:x.freeHighlight?2:0;
-    return boost(b)-boost(a)||Number(freeBump(b)>0)-Number(freeBump(a)>0)||freeBump(b)-freeBump(a)||highlight(b)-highlight(a)||Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0);
+    return compararDestaque(a,b);
   });
   return {list,q,cat};
 }
@@ -1205,6 +1230,55 @@ function v51InitBottomNav(){
   $('navAdicionar')?.addEventListener('click',()=>{v51NavAtivo('navAdicionar');openModal('submit')});
   $('navMeusGrupos')?.addEventListener('click',v51IrParaMeusGrupos);
 }
+// Lote /grupos notificações: cartão de opt-in do push (OneSignal) no
+// catálogo. Opt-in explícito: o pedido nativo só aparece quando a pessoa
+// toca em "Ativar avisos". Dispensado uma vez (× ou "Agora não"), o cartão
+// some e não reaparece (localStorage); com permissão negada ou já ativado,
+// também não aparece. O SDK + init vivem no <head> de grupos.html; aqui só
+// a interface do cartão.
+const PUSH_GRUPOS_DISMISSED_KEY='fabi_grupos_push_dismissed';
+const PUSH_GRUPOS_ATIVO_KEY='fabi_grupos_push_ativo';
+function v51PushCardNota(msg){const n=$('fg53PushNote');if(n)n.textContent=msg||''}
+function v51PushCardAtualizar(){
+  const card=$('fg53PushCard');if(!card)return;
+  try{if(localStorage.getItem(PUSH_GRUPOS_DISMISSED_KEY)==='1'){card.hidden=true;return}}catch{}
+  try{if(localStorage.getItem(PUSH_GRUPOS_ATIVO_KEY)==='1'){card.hidden=true;return}}catch{}
+  if(typeof Notification!=='undefined'&&Notification.permission==='denied'){card.hidden=true;return}
+  const os=window.fabiBotPushReady;
+  if(os&&os.User&&os.User.PushSubscription&&os.User.PushSubscription.optedIn){card.hidden=true;return}
+  card.hidden=false;
+}
+function v51InitPushCard(){
+  const card=$('fg53PushCard');if(!card)return;
+  $('fg53PushDismiss')?.addEventListener('click',()=>{try{localStorage.setItem(PUSH_GRUPOS_DISMISSED_KEY,'1')}catch{}card.hidden=true});
+  $('fg53PushLater')?.addEventListener('click',()=>{try{localStorage.setItem(PUSH_GRUPOS_DISMISSED_KEY,'1')}catch{}card.hidden=true});
+  const btn=$('fg53PushEnable');if(!btn)return;
+  btn.addEventListener('click',()=>{
+    btn.disabled=true;btn.textContent='Ativando…';v51PushCardNota('');
+    const semSdk=setTimeout(()=>{if(!window.fabiBotPushReady){btn.disabled=false;btn.textContent='Ativar avisos';v51PushCardNota('Não foi possível carregar o serviço de avisos. Tente de novo mais tarde.');}},8000);
+    window.OneSignalDeferred=window.OneSignalDeferred||[];
+    window.OneSignalDeferred.push(async function(OneSignal){
+      clearTimeout(semSdk);
+      try{
+        await OneSignal.Notifications.requestPermission();
+        if(typeof window.vincularOneSignalGrupos==='function')await window.vincularOneSignalGrupos();
+        if(OneSignal.User&&OneSignal.User.PushSubscription&&OneSignal.User.PushSubscription.optedIn){
+          try{localStorage.setItem(PUSH_GRUPOS_ATIVO_KEY,'1')}catch{}
+          card.hidden=true;showSiteToast('Avisos ativados! Você será avisado sobre o seu grupo.');
+        }else{
+          btn.disabled=false;btn.textContent='Ativar avisos';
+          v51PushCardNota('A notificação não foi ativada. Confira a permissão do navegador.');
+        }
+      }catch(e){
+        console.warn('[Fabi Push grupos] Ativação:',e);
+        btn.disabled=false;btn.textContent='Ativar avisos';
+        v51PushCardNota('Não foi possível ativar as notificações neste navegador.');
+      }
+    });
+  });
+  v51PushCardAtualizar();
+  document.addEventListener('fabi-bot-push-ready',()=>{v51PushCardAtualizar();const os=window.fabiBotPushReady;try{os&&os.User&&os.User.PushSubscription&&os.User.PushSubscription.addEventListener&&os.User.PushSubscription.addEventListener('change',v51PushCardAtualizar)}catch{}});
+}
 
 /* ---------- Meus grupos ---------- */
 let v51MeusGrupos=[];
@@ -1308,6 +1382,18 @@ function v51RenderMeusGrupos(){
     const free=el('a','btn btn-secondary','Quero a Fabi Free ↗');
     free.href='#escolher-fabi-free';
     free.setAttribute('data-free-choice','true');
+    // Lote /grupos notificações: o controlador inline de grupos.html liga o
+    // clique só aos [data-free-choice] que existem no parse do HTML — este
+    // link nasce depois (defer + fetch), então o clique nunca era
+    // interceptado e a âncora #escolher-fabi-free não existe. Liga aqui, na
+    // criação: abre o mesmo #freeChoiceModal dos 4 links estáticos.
+    free.addEventListener('click',e=>{
+      e.preventDefault();
+      if(typeof window.abrirEscolhaFree==='function'){window.abrirEscolhaFree();return}
+      const estatico=document.querySelector('[data-free-choice]');
+      if(estatico){estatico.click();return}
+      location.href='/conectar#escolher-fabi';
+    });
     row.append(cta,free);
     empty.append(row);
     grid.append(empty);
@@ -1347,7 +1433,7 @@ function v51RenderMeusGrupos(){
     if(g.boostUntil&&Date.parse(g.boostUntil)>Date.now())meta.append(el('span','mg-tag boost','✦ Em destaque'));
     if(g.managed||g.freeEnabled)meta.append(el('span','mg-tag free','✓ Fabi conectada'));
     if(Number(g.members)>0)meta.append(el('span','mg-tag',Number(g.members).toLocaleString('pt-BR')+' membros'));
-    meta.append(el('span','mg-tag','👁 '+Number(g.views||g.clicks||0).toLocaleString('pt-BR')));
+    meta.append(eyeViewsSpan(g.views||g.clicks||0,'mg-tag'));
     cardEl.append(meta);
     if(g.description)cardEl.append(el('p','mygroup-desc',String(g.description).slice(0,170)));
     const acts=el('div','mygroup-actions');
@@ -1493,6 +1579,7 @@ v51InitAuthChrome();
 v51RenderAuth();
 v51InitBoostPlans();
 v51InitBottomNav();
+v51InitPushCard();
 v51InitReveal();
 // Lote v5: voltar do login com #meus-grupos rola para a seção (que o
 // v51RenderAuth acabou de exibir para quem está logado).

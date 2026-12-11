@@ -6,6 +6,13 @@
   const el = (tag, cls, text) => { const node = document.createElement(tag); if (cls) node.className = cls; if (text !== undefined) node.textContent = String(text); return node; };
   const safeUrl = (url) => { try { const u = new URL(String(url || '').trim()); return u.protocol === 'https:' ? u.href : null; } catch { return null; } };
   const niceInt = (n) => Number(n || 0).toLocaleString('pt-BR');
+  // Lote /grupos notificações: ícone de visualizações próprio (SVG inline,
+  // sem emoji) — cópia do helper do v51.js (mesmo caminho do olho; os dois
+  // arquivos mantêm helpers próprios, como já fazem com el/niceInt).
+  // Usado nos 3 pontos do v53 que exibiam o olho: herói, destaque e recentes.
+  const EYE_SVG_PATH = 'M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z';
+  const eyeSvgMarkup = () => '<svg class="fg53-eye-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + EYE_SVG_PATH + '"/><circle cx="12" cy="12" r="2.8"/></svg>';
+  const eyeViewsSpan = (views) => { const s = el('span', 'fg53-views'); s.innerHTML = eyeSvgMarkup(); s.append(document.createTextNode(' ' + niceInt(views))); return s; };
   const CAT_ICONS = [
     [/figurinha|sticker/i, '✨'], [/jogo|game|gamer|pok[eé]mon/i, '🎮'], [/estud|escola|curso|concurso/i, '📚'],
     [/amiz|social|comunidade/i, '💬'], [/futebol|esporte/i, '⚽'], [/m[uú]sica|playlist|funk|rap/i, '🎵'],
@@ -115,7 +122,7 @@
       const isRich = g.freeHighlight === 'Mais rico';
       media.append(el('span','fg53-hero-featured-symbol',isRich?'★':'⚡'));
       const copy=el('div','fg53-hero-featured-copy');copy.append(el('span','fg53-hero-featured-kind',isRich?'MAIS RICO':'MAIS ATIVO HOJE'),el('strong','',g.name||'Comunidade'));
-      const line=el('div','fg53-hero-featured-line');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));copy.append(line);
+      const line=el('div','fg53-hero-featured-line');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),eyeViewsSpan(g.views||g.clicks||0));copy.append(line);
       card.append(media,copy);card.addEventListener('click',()=>openFeatured(g,'ranking'));root.append(card);
     });
   }
@@ -131,7 +138,7 @@
       const isRich = g.freeHighlight === 'Mais rico';
       photo.append(el('span','fg53-featured-star',isRich?'★':'⚡'));
       const copy=el('div','fg53-featured-copy');copy.append(el('span','fg53-featured-label',isRich?'★ MAIS RICO':'⚡ MAIS ATIVO HOJE'),el('h3','',g.name||'Comunidade'));
-      const meta=el('div','fg53-featured-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));
+      const meta=el('div','fg53-featured-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),eyeViewsSpan(g.views||g.clicks||0));
       copy.append(meta,el('p','',String(g.description||'Conheça esta comunidade.').slice(0,120)));
       const link=el('button','fg53-featured-link','Conhecer grupo ↗');link.type='button';link.onclick=()=>openFeatured(g,'ranking');copy.append(link);card.append(photo,copy);root.append(card);
     });
@@ -145,7 +152,7 @@
       const card=el('article','fg53-recent-card');const media=el('div','fg53-recent-photo');const url=safeUrl(g.photo);
       if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();media.append(img)}
       const copy=el('div','fg53-recent-copy');copy.append(el('span','fg53-recent-tag','NOVO NO CATÁLOGO'),el('h3','',g.name||'Comunidade'));
-      const meta=el('div','fg53-recent-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),el('span','','👁 '+niceInt(g.views||g.clicks||0)));copy.append(meta);
+      const meta=el('div','fg53-recent-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),eyeViewsSpan(g.views||g.clicks||0));copy.append(meta);
       card.append(media,copy);card.addEventListener('click',()=>openFeatured(g));root.append(card);
     });
   }
@@ -153,7 +160,10 @@
     const root = $('fg53Trending'); if (!root) return;
     const pair=featuredPair();
     const freeBump=g=>Date.parse(g.freeBumpUntil||0)>Date.now()?Date.parse(g.freeBumpAt||0):0;
-    const sorted = [...publicGroups].filter(g=>!pair.some(x=>String(x.id)===String(g.id))).sort((a,b) => Number(Boolean(b.boostUntil))-Number(Boolean(a.boostUntil)) || Number(freeBump(b)>0)-Number(freeBump(a)>0) || freeBump(b)-freeBump(a) || Number(b.members||0)-Number(a.members||0) || Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0)).slice(0, 8);
+    // Lote /grupos notificações: turbinado aqui é só o boost ATIVO (antes,
+    // Number(Boolean(boostUntil)) contava até boost vencido como turbinado).
+    const boostAtivo=g=>Date.parse(g.boostUntil||0)>Date.now()?1:0;
+    const sorted = [...publicGroups].filter(g=>!pair.some(x=>String(x.id)===String(g.id))).sort((a,b) => boostAtivo(b)-boostAtivo(a) || Number(freeBump(b)>0)-Number(freeBump(a)>0) || freeBump(b)-freeBump(a) || Number(b.members||0)-Number(a.members||0) || Date.parse(b.updatedAt||0)-Date.parse(a.updatedAt||0)).slice(0, 8);
     root.replaceChildren();
     if (!sorted.length) { root.append(el('div','fg53-trend-card','Mais comunidades chegando em breve.')); return; }
     sorted.forEach((g,index) => {

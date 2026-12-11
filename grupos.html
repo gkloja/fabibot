@@ -24,12 +24,93 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=75">
-  <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=8">
+  <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=9">
   <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=87"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=88"></script>
   <script defer src="/assets/fabi-perfil-puro.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v53.js?v=24"></script>
+  <script defer src="/assets/fabi-grupos-v53.js?v=25"></script>
+
+  <!-- ========== OneSignal — Push Fabi Grupos (mesmo app da Fabi Bot) ==========
+       Lote /grupos notificações: o /grupos não tinha OneSignal. Mesmo padrão
+       do index.html e do conectar.html (SDK v16, sw.js da raiz com scope "/",
+       autoPrompt: false, opt-in explícito pelo cartão #fg53PushCard, login
+       com o external_id da fabi_session). Nenhum service worker novo: o
+       sw.js da raiz já importa o SDK v16 e serve todo o site. -->
+  <style>
+    #onesignal-slidedown-container{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif!important}
+    #onesignal-slidedown-dialog,#onesignal-popover-dialog{background:linear-gradient(165deg,#171230 0%,#0e0b1e 100%)!important;color:#e8eaed!important;border:1px solid rgba(91,61,245,.45)!important;border-radius:18px!important;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.04),0 0 40px rgba(91,61,245,.18)!important;padding:1.4em 1.5em 1.25em!important;max-width:420px!important}
+    #onesignal-slidedown-dialog .slidedown-body-message,#onesignal-popover-dialog .popover-body-message{color:#e2e8f0!important;font-size:14.5px!important;font-weight:500!important;line-height:1.5!important}
+    #onesignal-slidedown-dialog .slidedown-body-icon img,#onesignal-popover-dialog .popover-body-icon img{border-radius:14px!important;box-shadow:0 0 0 2px rgba(91,61,245,.5),0 8px 20px rgba(0,0,0,.35)!important}
+    #onesignal-slidedown-dialog .slidedown-button,#onesignal-popover-dialog .popover-button{border-radius:999px!important;font-weight:700!important;font-size:13.5px!important;padding:.7em 1.4em!important;letter-spacing:.01em!important;transition:transform .15s ease,box-shadow .15s ease,background .15s ease!important}
+    #onesignal-slidedown-dialog .slidedown-button.primary,#onesignal-popover-dialog .popover-button.primary{background:linear-gradient(135deg,#5b3df5,#4729d8)!important;color:#fff!important;border:none!important;box-shadow:0 8px 20px rgba(91,61,245,.4)!important}
+    #onesignal-slidedown-dialog .slidedown-button.primary:hover,#onesignal-popover-dialog .popover-button.primary:hover{background:linear-gradient(135deg,#6f52ff,#5b3df5)!important;transform:translateY(-1px)!important;box-shadow:0 12px 28px rgba(91,61,245,.5)!important}
+    #onesignal-slidedown-dialog .slidedown-button.secondary,#onesignal-popover-dialog .popover-button.secondary{background:rgba(255,255,255,.06)!important;color:#94a3b8!important;border:1px solid rgba(255,255,255,.12)!important}
+    #onesignal-slidedown-dialog .slidedown-button.secondary:hover,#onesignal-popover-dialog .popover-button.secondary:hover{background:rgba(255,255,255,.1)!important;color:#e2e8f0!important}
+    #onesignal-slidedown-dialog .slidedown-footer,#onesignal-popover-dialog .popover-footer{border-top:1px solid rgba(255,255,255,.08)!important;margin-top:1em!important;padding-top:1em!important}
+    .onesignal-bell-launcher-button{box-shadow:0 8px 24px rgba(91,61,245,.35)!important}
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    // external_id = ID estável da conta (mesmo registro no site e backend),
+    // lido da fabi_session — a mesma fonte que o chip do perfil usa.
+    window.vincularOneSignalGrupos = async function vincularOneSignalGrupos() {
+      try {
+        let s = null;
+        try { s = JSON.parse(localStorage.getItem('fabi_session') || localStorage.getItem('neconecta_user_session') || 'null'); } catch (_) {}
+        const ext = String((s && (s.oneSignalExternalId || s.registroId)) || '').trim();
+        if (!ext) return false;
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(async function (OneSignal) {
+          try { if (OneSignal.login) { await OneSignal.login(ext); console.log('✅ OneSignal.login (grupos) →', ext); } }
+          catch (e) { console.warn('OneSignal.login (grupos) falhou:', e); }
+        });
+        return true;
+      } catch (e) { console.warn('vincularOneSignalGrupos:', e); return false; }
+    };
+    OneSignalDeferred.push(async function (OneSignal) {
+      try {
+        const botInit = OneSignal.init({
+          appId: "6ba779b7-14c6-4a31-b955-0c8567a9039b",
+          safari_web_id: "web.onesignal.auto.5136aa20-d33c-4de6-8d7f-c3f8c4b264dc",
+          serviceWorkerPath: "sw.js",
+          serviceWorkerParam: { scope: "/" },
+          allowLocalhostAsSecureOrigin: true,
+          requiresUserPrivacyConsent: false,
+          autoResubscribe: false,
+          notifyButton: { enable: false },
+          promptOptions: {
+            slidedown: {
+              prompts: [{
+                type: "push",
+                autoPrompt: false,
+                text: {
+                  actionMessage: "Quer saber quando seu grupo for impulsionado, quando o impulso grátis voltar e quando grupos novos entrarem no topo?",
+                  acceptButton: "Sim, quero",
+                  cancelButton: "Agora não"
+                },
+                delay: { pageViews: 1, timeDelay: 8 }
+              }]
+            }
+          },
+          welcomeNotification: {
+            title: "Fabi Grupos",
+            message: "Avisos ativados! Você será avisado sobre o seu grupo e o topo do catálogo."
+          }
+        });
+        window.fabiBotPushInit = botInit;
+        window.fabiBotPushReady = OneSignal;
+        document.dispatchEvent(new Event("fabi-bot-push-ready"));
+        await botInit;
+        console.log("✅ OneSignal Fabi Grupos inicializado");
+        try { await window.vincularOneSignalGrupos(); }
+        catch (e2) { console.warn('OneSignal.login (grupos):', e2); }
+      } catch (e) {
+        console.warn("OneSignal init (grupos):", e);
+      }
+    });
+  </script>
 
   <style id="fabi-free-conversion-v60">
   .free-conversion{padding:clamp(26px,4vw,60px) 0;background:linear-gradient(180deg,transparent,rgba(109,83,251,.045))}
@@ -550,9 +631,25 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
           <button type="button" class="fg53-catalog-submit" data-modal="submit"><span>＋</span> Publicar meu grupo</button>
           <div class="fg53-catalog-counter"><div><strong id="totalGroups">—</strong><span>comunidades</span></div><div><strong id="totalCategories">—</strong><span>categorias</span></div></div>
         </div>
+        <!-- Lote /grupos notificações: opt-in explícito do push (OneSignal).
+             Começa oculto; o v51.js (v51InitPushCard) mostra só para quem
+             ainda não dispensou, não negou a permissão e não ativou. O
+             pedido nativo só aparece ao tocar em "Ativar avisos". -->
+        <aside class="fg53-push-card" id="fg53PushCard" hidden aria-label="Ativar avisos do Fabi Grupos">
+          <button type="button" class="fg53-push-dismiss" id="fg53PushDismiss" aria-label="Dispensar avisos">×</button>
+          <div class="fg53-push-copy">
+            <strong>🔔 Não perca o impulso do seu grupo</strong>
+            <p>Ative os avisos e saiba na hora quando o seu grupo for impulsionado, quando o impulso grátis voltar a ficar disponível e quando grupos novos entrarem no topo do catálogo.</p>
+          </div>
+          <div class="fg53-push-actions">
+            <button type="button" class="fg53-push-enable" id="fg53PushEnable">Ativar avisos</button>
+            <button type="button" class="fg53-push-later" id="fg53PushLater">Agora não</button>
+          </div>
+          <p class="fg53-push-note" id="fg53PushNote" role="status"></p>
+        </aside>
         <div class="fg53-search-row">
           <div class="fg53-main-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Busque por nome, assunto ou palavra-chave…" autocomplete="off" aria-label="Pesquisar grupos"></div>
-          <label class="fg53-sort"><span>Ordenar por</span><select id="sort" aria-label="Ordenar grupos"><option value="featured">Em destaque</option><option value="recent">Mais recentes</option><option value="members">Mais membros</option><option value="name">Nome A–Z</option><option value="ativos">Mais ativos</option><option value="golds">Mais ricos</option></select></label>
+          <label class="fg53-sort"><span>Ordenar por</span><select id="sort" aria-label="Ordenar grupos" title="Em destaque: turbinados · mais ricos e ativos · impulso grátis · mais recentes"><option value="featured">Em destaque</option><option value="recent">Mais recentes</option><option value="members">Mais membros</option><option value="name">Nome A–Z</option><option value="ativos">Mais ativos</option><option value="golds">Mais ricos</option></select></label>
           <button type="button" class="fg53-filter-trigger" id="mobileFilterBtn">☷ Filtros</button>
         </div>
         <div class="fg53-quick-filters" role="group" aria-label="Filtros rápidos do catálogo">
@@ -1106,6 +1203,10 @@ html[data-theme="dark"] .pix-state{color:#5eead4}
  let previousFocus=null;
  function show(evt){if(evt)evt.preventDefault();previousFocus=document.activeElement;overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';close.focus();}
  function hide(){overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';if(previousFocus?.focus)previousFocus.focus();}
+ // Lote /grupos notificações: o link "Quero a Fabi Free ↗" do estado vazio
+ // de "Meus grupos" nasce dinamicamente no v51.js (defer + fetch), depois
+ // deste querySelectorAll — por isso ele chama esta função global na criação.
+ window.abrirEscolhaFree=show;
  document.querySelectorAll('[data-free-choice]').forEach(a=>a.addEventListener('click',show));
  close.addEventListener('click',hide);
  overlay.addEventListener('click',e=>{if(e.target===overlay)hide()});
