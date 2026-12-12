@@ -2321,14 +2321,41 @@ nav#geDock button[data-dock].on small{color:var(--mint)!important}
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   window.__geOsReady = false;
+  // OneSignal: external_id canonico = oneSignalExternalId (= nome da
+  // conta) ou o nome da sessao. NUNCA pass/id numerico/numero/email:
+  // pass e a senha e o id do registro tambem e a senha. Sem nome, nao
+  // vincula.
+  window.__geOneSignalExtId = function () {
+    try {
+      for (const chave of ['fabi_session', 'neconecta_user_session']) {
+        const raw = localStorage.getItem(chave);
+        if (!raw) continue;
+        const s = JSON.parse(raw);
+        const ext = String((s && (s.oneSignalExternalId || s.nome)) || '').trim();
+        if (ext) return ext;
+      }
+      const rawGe = localStorage.getItem('ge_session_v1');
+      if (rawGe) {
+        const g = JSON.parse(rawGe);
+        const extGe = String((g && ((g.user && g.user.nome) || g.nome)) || '').trim();
+        if (extGe) return extGe;
+      }
+      if (typeof S !== 'undefined' && S && S.user && S.user.nome) return String(S.user.nome).trim();
+    } catch (_) {}
+    return '';
+  };
+  window.__geOsVinculadoId = '';
   window.__geOsLogin = async function (extId) {
     try {
-      if (!window.OneSignal || !extId) return;
+      if (!window.OneSignal || !extId) return false;
       const id = String(extId).trim();
-      if (!id) return;
+      if (!id) return false;
+      if (window.__geOsVinculadoId === id) return true;
       if (OneSignal.login) await OneSignal.login(id);
+      window.__geOsVinculadoId = id;
       console.log('✅ OneSignal.login (golds) →', id);
-    } catch (e) { console.warn('OneSignal.login golds:', e); }
+      return true;
+    } catch (e) { console.warn('OneSignal.login golds:', e); return false; }
   };
   OneSignalDeferred.push(async function (OneSignal) {
     try {
@@ -2343,7 +2370,7 @@ nav#geDock button[data-dock].on small{color:var(--mint)!important}
           slidedown: {
             prompts: [{
               type: "push",
-              autoPrompt: true,
+              autoPrompt: false,
               text: {
                 actionMessage: "Ative avisos do Gold Empire: colheita pronta, raids e bônus.",
                 acceptButton: "Sim, quero",
@@ -2360,14 +2387,10 @@ nav#geDock button[data-dock].on small{color:var(--mint)!important}
       });
       window.__geOsReady = true;
       console.log("✅ OneSignal Fabi Bot (golds) inicializado");
-      // liga ao usuário já logado
+      // liga ao usuário já logado (so pelo nome da conta; sem prompt)
       try {
-        const raw = localStorage.getItem('ge_session_v1') || localStorage.getItem('fabi_session') || localStorage.getItem('neconecta_user_session');
-        if (raw) {
-          const s = JSON.parse(raw);
-          const ext = String((s && (s.pass || s.id || s.numero || s.email || (s.user && (s.user.id || s.user.numero)))) || '').trim();
-          if (ext) await window.__geOsLogin(ext);
-        }
+        const ext = window.__geOneSignalExtId();
+        if (ext) await window.__geOsLogin(ext);
       } catch (_) {}
       if (window.__geUpdateNotifyBtn) window.__geUpdateNotifyBtn();
     } catch (e) {
@@ -3139,11 +3162,10 @@ function showApp(){
   document.getElementById('userName').textContent=S.user.nome;
   setAvatar(S.user.foto||S.foto||AV);
   loadGroups().then(function(){ui();fillTransferSelects();loadConquistasHome()});
-  // liga OneSignal ao id da conta e pede permissão se ainda não tiver
+  // liga OneSignal ao nome da conta; permissao so pelo botao (clique)
   try {
-    const ext = String(S.pass || (S.user && (S.user.id || S.user.numero)) || '').trim();
+    const ext = window.__geOneSignalExtId ? window.__geOneSignalExtId() : '';
     if (ext && window.__geOsLogin) window.__geOsLogin(ext);
-    setTimeout(function(){ geEnsurePushPermission(false); }, 2500);
     if (window.__geUpdateNotifyBtn) window.__geUpdateNotifyBtn();
   } catch (_) {}
 }
@@ -3849,8 +3871,17 @@ async function geEnsurePushPermission(forcePrompt) {
       OneSignal = window.OneSignal || OneSignal;
     }
     let perm = geNativePerm();
+    if (!forcePrompt) {
+      // Sem clique nao ha prompt: so vincula se ja houver permissao.
+      if (perm === 'granted') {
+        const extAuto = window.__geOneSignalExtId ? window.__geOneSignalExtId() : '';
+        if (extAuto && window.__geOsLogin) await window.__geOsLogin(extAuto);
+      }
+      window.__geUpdateNotifyBtn();
+      return perm === 'granted';
+    }
     if (perm === 'granted') {
-      const ext = (S && (S.pass || (S.user && (S.user.id || S.user.numero)))) || '';
+      const ext = window.__geOneSignalExtId ? window.__geOneSignalExtId() : '';
       if (ext && window.__geOsLogin) await window.__geOsLogin(ext);
       window.__geUpdateNotifyBtn();
       if (forcePrompt) toast('Notificações já estão ativas ✓', 'ok');
@@ -3861,9 +3892,6 @@ async function geEnsurePushPermission(forcePrompt) {
       window.__geUpdateNotifyBtn();
       if (forcePrompt) toast('Permissão bloqueada no navegador', 'bad');
       return false;
-    }
-    if (!forcePrompt && perm === 'default') {
-      // auto: tenta slidedown OneSignal
     }
     if (forcePrompt) toast('Abrindo pedido de notificação…', 'ok');
     var ok = false;
@@ -3885,7 +3913,7 @@ async function geEnsurePushPermission(forcePrompt) {
         ok = ok || r === 'granted';
       } catch (e3) { console.warn('native requestPermission', e3); }
     }
-    const ext2 = (S && (S.pass || (S.user && (S.user.id || S.user.numero)))) || '';
+    const ext2 = window.__geOneSignalExtId ? window.__geOneSignalExtId() : '';
     if (ext2 && window.__geOsLogin) await window.__geOsLogin(ext2);
     window.__geUpdateNotifyBtn();
     perm = geNativePerm();

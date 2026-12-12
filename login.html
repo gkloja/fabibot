@@ -52,9 +52,12 @@
      if(res.ok&&data&&data.success){
        const u=data.user||{};
        try{localStorage.removeItem('fabi_session');localStorage.removeItem('neconecta_user_session');localStorage.removeItem('fabi_group_refresh_v33');sessionStorage.removeItem('fabi_group_token');}catch(_){}
-       const sess={logado:true,id:u.id||u.nome||username,nome:u.nome||username,email:u.email||'',numero:u.numero||'',golds:u.golds||u.dinheiro||0,rank:0,avatar:resolverAvatarLogin(u.avatar||u.foto||u.fotoPerfil),provider:'servidor',at:Date.now()};
+       // OneSignal: external_id canonico = oneSignalExternalId (= nome da
+       // conta; fallback u.id, que tambem e o nome). registroId NUNCA
+       // entra na sessao: no bot ele e a senha da conta.
+       const sess={logado:true,id:u.id||u.nome||username,nome:u.nome||username,oneSignalExternalId:String(u.oneSignalExternalId||u.id||u.nome||username||'').trim(),email:u.email||'',numero:u.numero||'',golds:u.golds||u.dinheiro||0,rank:0,avatar:resolverAvatarLogin(u.avatar||u.foto||u.fotoPerfil),provider:'servidor',at:Date.now()};
        localStorage.setItem('fabi_session',JSON.stringify(sess));
-       localStorage.setItem('neconecta_user_session',JSON.stringify({id:sess.id,nome:sess.nome,email:sess.email,numero:sess.numero,avatar:sess.avatar,provider:'servidor',seguidores:[],seguindo:[]}));
+       localStorage.setItem('neconecta_user_session',JSON.stringify({id:sess.id,nome:sess.nome,oneSignalExternalId:sess.oneSignalExternalId,email:sess.email,numero:sess.numero,avatar:sess.avatar,provider:'servidor',seguidores:[],seguindo:[]}));
        // V33: acesso curto + renovação limitada ao navegador desta conta.
        if(data.fabiGrupoToken)sessionStorage.setItem('fabi_group_token',data.fabiGrupoToken);
        if(data.fabiGrupoRefreshToken) {

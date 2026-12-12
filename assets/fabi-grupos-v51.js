@@ -1216,7 +1216,7 @@ function v51Session(){
   }
   const valido=(u)=>{const s=String(u||'').trim();return Boolean(s)&&s!=='/flogo.jpg'&&s!=='flogo.jpg';};
   const out={logado:true};
-  for(const c of ['id','nome','email','numero','avatar','foto','fotoPerfil','golds','rank','provider']){
+  for(const c of ['id','nome','oneSignalExternalId','email','numero','avatar','foto','fotoPerfil','golds','rank','provider']){
     const va=a?a[c]:undefined,vb=b?b[c]:undefined;
     if(c==='avatar'||c==='foto'||c==='fotoPerfil')out[c]=valido(va)?va:(valido(vb)?vb:null);
     else out[c]=(va!==undefined&&va!==null&&va!=='')?va:vb;
@@ -1237,8 +1237,13 @@ function v51SalvarAvatar(url){
 }
 function v51EspelharSessao(sessao){
   if(!sessao||typeof sessao!=='object')return;
-  try{localStorage.setItem('fabi_session',JSON.stringify(sessao));}catch(_){}
-  try{localStorage.setItem('neconecta_user_session',JSON.stringify(sessao));}catch(_){}
+  // OneSignal: preserva o external_id canonico (deriva do nome/id em
+  // sessao antiga) e nunca grava registroId (e a senha da conta).
+  const copia=Object.assign({},sessao);
+  delete copia.registroId;
+  if(!copia.oneSignalExternalId&&(copia.nome||copia.id))copia.oneSignalExternalId=String(copia.nome||copia.id).trim();
+  try{localStorage.setItem('fabi_session',JSON.stringify(copia));}catch(_){}
+  try{localStorage.setItem('neconecta_user_session',JSON.stringify(copia));}catch(_){}
 }
 // v3 — resolvedor único de foto (mesma regra do resolverUrlFoto do index
 // e do resolverFotoAbsoluta do módulo puro): https como está; relativo
@@ -1429,7 +1434,8 @@ function v51InitAuthChrome(){
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape')v51CloseUserMenu()});
   $('umMyGroups')?.addEventListener('click',()=>{v51CloseUserMenu()});
-  $('umLogout')?.addEventListener('click',()=>{
+  $('umLogout')?.addEventListener('click',async()=>{
+    try{ if(typeof window.fabiOneSignalLogout==='function') await window.fabiOneSignalLogout(); }catch{}
     try{
       localStorage.removeItem('fabi_session');
       localStorage.removeItem('neconecta_user_session');

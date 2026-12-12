@@ -124,7 +124,7 @@
     var b = (secundaria && typeof secundaria === 'object') ? secundaria : {};
     if (a.logado === false) return null;
     if (a.logado !== true && b.logado === false) return null;
-    var campos = ['id', 'nome', 'email', 'numero', 'avatar', 'foto', 'fotoPerfil', 'golds', 'rank', 'provider'];
+    var campos = ['id', 'nome', 'oneSignalExternalId', 'email', 'numero', 'avatar', 'foto', 'fotoPerfil', 'golds', 'rank', 'provider'];
     var out = {};
     for (var i = 0; i < campos.length; i++) {
       var c = campos[i];

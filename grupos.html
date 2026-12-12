@@ -29,8 +29,8 @@
   <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=9">
   <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=4"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=95"></script>
-  <script defer src="/assets/fabi-perfil-puro.js?v=4"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=96"></script>
+  <script defer src="/assets/fabi-perfil-puro.js?v=5"></script>
   <script defer src="/assets/fabi-grupos-v53.js?v=28"></script>
 
   <!-- ========== OneSignal — Push Fabi Grupos (mesmo app da Fabi Bot) ==========
@@ -57,18 +57,116 @@
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     // external_id = ID estável da conta (mesmo registro no site e backend),
     // lido da fabi_session — a mesma fonte que o chip do perfil usa.
+  // OneSignal (lote login): external_id canonico = oneSignalExternalId
+  // (= nome da conta). NUNCA usar registroId: no bot ele e a senha da
+  // conta. Sessao antiga sem o campo cai para nome/id (id tambem e o
+  // nome na resposta do bot) e o valor e persistido de volta.
+  window.__fabiOneSignalVinculadoId = window.__fabiOneSignalVinculadoId || '';
+  window.__fabiOneSignalVinculando = window.__fabiOneSignalVinculando || null;
+  window.__fabiOneSignalGeracao = window.__fabiOneSignalGeracao || 0;
+  window.fabiOneSignalExtIdDe = function () {
+    for (var i = 0; i < arguments.length; i++) {
+      var o = arguments[i];
+      if (o && o.oneSignalExternalId) return String(o.oneSignalExternalId).trim();
+    }
+    for (var j = 0; j < arguments.length; j++) {
+      var p = arguments[j];
+      var v = p && (p.nome || p.id);
+      if (v) return String(v).trim();
+    }
+    return '';
+  };
+  window.fabiPersistirOneSignalExternalId = function (ext) {
+    ext = String(ext || '').trim();
+    if (!ext) return;
+    ['fabi_session', 'neconecta_user_session'].forEach(function (chave) {
+      try {
+        var raw = localStorage.getItem(chave);
+        if (!raw) return;
+        var s = JSON.parse(raw);
+        if (!s || typeof s !== 'object') return;
+        var mudou = false;
+        if (s.oneSignalExternalId !== ext) { s.oneSignalExternalId = ext; mudou = true; }
+        if ('registroId' in s) { delete s.registroId; mudou = true; }
+        if (mudou) localStorage.setItem(chave, JSON.stringify(s));
+      } catch (_) {}
+    });
+  };
+  // Login idempotente por pagina: mesmo id nao reloga; logout invalida
+  // vinculos ainda na fila (geracao) para nao religar conta antiga.
+  window.fabiOneSignalLoginIdempotente = function (ext, OneSignal) {
+    ext = String(ext || '').trim();
+    if (!ext) return Promise.resolve(false);
+    if (window.__fabiOneSignalVinculadoId === ext) return Promise.resolve(true);
+    var emCurso = window.__fabiOneSignalVinculando;
+    if (emCurso && emCurso.id === ext) return emCurso.promise;
+    var geracao = ++window.__fabiOneSignalGeracao;
+    var executar = async function (OS) {
+      try {
+        if (geracao !== window.__fabiOneSignalGeracao) return false;
+        if (!OS || typeof OS.login !== 'function') return false;
+        await OS.login(ext);
+        if (geracao !== window.__fabiOneSignalGeracao) return false;
+        window.__fabiOneSignalVinculadoId = ext;
+        console.log('\u2705 OneSignal.login \u2192', ext);
+        return true;
+      } catch (e) {
+        console.warn('OneSignal.login falhou:', e);
+        return false;
+      }
+    };
+    var promise;
+    if (OneSignal) {
+      promise = executar(OneSignal);
+    } else {
+      promise = new Promise(function (resolve) {
+        try {
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          window.OneSignalDeferred.push(function (OS) { executar(OS).then(resolve, function () { resolve(false); }); });
+        } catch (_) { resolve(false); }
+      });
+    }
+    window.__fabiOneSignalVinculando = { id: ext, promise: promise };
+    var limpar = function () {
+      if (window.__fabiOneSignalVinculando && window.__fabiOneSignalVinculando.promise === promise) {
+        window.__fabiOneSignalVinculando = null;
+      }
+    };
+    promise.then(limpar, limpar);
+    return promise;
+  };
+  // Logout do OneSignal: tolerante a SDK ausente/adblock e com teto de
+  // espera para nunca travar a saida da conta.
+  window.fabiOneSignalLogout = function () {
+    window.__fabiOneSignalGeracao++;
+    window.__fabiOneSignalVinculadoId = '';
+    window.__fabiOneSignalVinculando = null;
+    return new Promise(function (resolve) {
+      var pronto = false;
+      var fim = function () { if (!pronto) { pronto = true; resolve(); } };
+      setTimeout(fim, 800);
+      try {
+        var OS = window.fabiBotPushReady || window.OneSignal;
+        if (OS && typeof OS.logout === 'function') {
+          Promise.resolve().then(function () { return OS.logout(); }).then(fim, fim);
+          return;
+        }
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(async function (sdk) {
+          try { if (sdk && typeof sdk.logout === 'function') await sdk.logout(); } catch (_) {}
+          fim();
+        });
+      } catch (_) { fim(); }
+    });
+  };
     window.vincularOneSignalGrupos = async function vincularOneSignalGrupos() {
       try {
         let s = null;
         try { s = JSON.parse(localStorage.getItem('fabi_session') || localStorage.getItem('neconecta_user_session') || 'null'); } catch (_) {}
-        const ext = String((s && (s.oneSignalExternalId || s.registroId)) || '').trim();
+        const ext = window.fabiOneSignalExtIdDe(s);
         if (!ext) return false;
-        window.OneSignalDeferred = window.OneSignalDeferred || [];
-        window.OneSignalDeferred.push(async function (OneSignal) {
-          try { if (OneSignal.login) { await OneSignal.login(ext); console.log('✅ OneSignal.login (grupos) →', ext); } }
-          catch (e) { console.warn('OneSignal.login (grupos) falhou:', e); }
-        });
-        return true;
+        window.fabiPersistirOneSignalExternalId(ext);
+        return await window.fabiOneSignalLoginIdempotente(ext);
       } catch (e) { console.warn('vincularOneSignalGrupos:', e); return false; }
     };
     OneSignalDeferred.push(async function (OneSignal) {

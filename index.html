@@ -291,8 +291,8 @@
           let raw = localStorage.getItem('fabi_session') || localStorage.getItem('neconecta_user_session');
           if (raw) {
             const s = JSON.parse(raw);
-            const ext = String((s && (s.oneSignalExternalId || s.registroId)) || '').trim();
-            if (ext && OneSignal.login) await OneSignal.login(ext);
+            const ext = String((s && (s.oneSignalExternalId || s.nome || s.id)) || '').trim();
+            if (ext && OneSignal.login && window.__fabiOneSignalVinculadoId !== ext) { await OneSignal.login(ext); window.__fabiOneSignalVinculadoId = ext; }
           }
         }
       } catch (e2) {
@@ -305,7 +305,108 @@
 </script>
 
 <script>
-  // external_id = ID estável da conta (mesmo registro no site e backend)
+  // OneSignal (lote login): external_id canonico = oneSignalExternalId
+  // (= nome da conta). NUNCA usar registroId: no bot ele e a senha da
+  // conta. Sessao antiga sem o campo cai para nome/id (id tambem e o
+  // nome na resposta do bot) e o valor e persistido de volta.
+  window.__fabiOneSignalVinculadoId = window.__fabiOneSignalVinculadoId || '';
+  window.__fabiOneSignalVinculando = window.__fabiOneSignalVinculando || null;
+  window.__fabiOneSignalGeracao = window.__fabiOneSignalGeracao || 0;
+  window.fabiOneSignalExtIdDe = function () {
+    for (var i = 0; i < arguments.length; i++) {
+      var o = arguments[i];
+      if (o && o.oneSignalExternalId) return String(o.oneSignalExternalId).trim();
+    }
+    for (var j = 0; j < arguments.length; j++) {
+      var p = arguments[j];
+      var v = p && (p.nome || p.id);
+      if (v) return String(v).trim();
+    }
+    return '';
+  };
+  window.fabiPersistirOneSignalExternalId = function (ext) {
+    ext = String(ext || '').trim();
+    if (!ext) return;
+    ['fabi_session', 'neconecta_user_session'].forEach(function (chave) {
+      try {
+        var raw = localStorage.getItem(chave);
+        if (!raw) return;
+        var s = JSON.parse(raw);
+        if (!s || typeof s !== 'object') return;
+        var mudou = false;
+        if (s.oneSignalExternalId !== ext) { s.oneSignalExternalId = ext; mudou = true; }
+        if ('registroId' in s) { delete s.registroId; mudou = true; }
+        if (mudou) localStorage.setItem(chave, JSON.stringify(s));
+      } catch (_) {}
+    });
+  };
+  // Login idempotente por pagina: mesmo id nao reloga; logout invalida
+  // vinculos ainda na fila (geracao) para nao religar conta antiga.
+  window.fabiOneSignalLoginIdempotente = function (ext, OneSignal) {
+    ext = String(ext || '').trim();
+    if (!ext) return Promise.resolve(false);
+    if (window.__fabiOneSignalVinculadoId === ext) return Promise.resolve(true);
+    var emCurso = window.__fabiOneSignalVinculando;
+    if (emCurso && emCurso.id === ext) return emCurso.promise;
+    var geracao = ++window.__fabiOneSignalGeracao;
+    var executar = async function (OS) {
+      try {
+        if (geracao !== window.__fabiOneSignalGeracao) return false;
+        if (!OS || typeof OS.login !== 'function') return false;
+        await OS.login(ext);
+        if (geracao !== window.__fabiOneSignalGeracao) return false;
+        window.__fabiOneSignalVinculadoId = ext;
+        console.log('\u2705 OneSignal.login \u2192', ext);
+        return true;
+      } catch (e) {
+        console.warn('OneSignal.login falhou:', e);
+        return false;
+      }
+    };
+    var promise;
+    if (OneSignal) {
+      promise = executar(OneSignal);
+    } else {
+      promise = new Promise(function (resolve) {
+        try {
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          window.OneSignalDeferred.push(function (OS) { executar(OS).then(resolve, function () { resolve(false); }); });
+        } catch (_) { resolve(false); }
+      });
+    }
+    window.__fabiOneSignalVinculando = { id: ext, promise: promise };
+    var limpar = function () {
+      if (window.__fabiOneSignalVinculando && window.__fabiOneSignalVinculando.promise === promise) {
+        window.__fabiOneSignalVinculando = null;
+      }
+    };
+    promise.then(limpar, limpar);
+    return promise;
+  };
+  // Logout do OneSignal: tolerante a SDK ausente/adblock e com teto de
+  // espera para nunca travar a saida da conta.
+  window.fabiOneSignalLogout = function () {
+    window.__fabiOneSignalGeracao++;
+    window.__fabiOneSignalVinculadoId = '';
+    window.__fabiOneSignalVinculando = null;
+    return new Promise(function (resolve) {
+      var pronto = false;
+      var fim = function () { if (!pronto) { pronto = true; resolve(); } };
+      setTimeout(fim, 800);
+      try {
+        var OS = window.fabiBotPushReady || window.OneSignal;
+        if (OS && typeof OS.logout === 'function') {
+          Promise.resolve().then(function () { return OS.logout(); }).then(fim, fim);
+          return;
+        }
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(async function (sdk) {
+          try { if (sdk && typeof sdk.logout === 'function') await sdk.logout(); } catch (_) {}
+          fim();
+        });
+      } catch (_) { fim(); }
+    });
+  };
   window.vincularOneSignalUsuario = async function vincularOneSignalUsuario(user) {
     try {
       const u = user || (typeof currentUser !== 'undefined' ? currentUser : null);
@@ -313,35 +414,24 @@
       try {
         s = JSON.parse(localStorage.getItem('fabi_session') || localStorage.getItem('neconecta_user_session') || 'null');
       } catch (_) {}
-      let ext = String(
-        (u && (u.oneSignalExternalId || u.registroId)) ||
-        (s && (s.oneSignalExternalId || s.registroId)) ||
-        ''
-      ).trim();
+      let ext = window.fabiOneSignalExtIdDe(u, s);
       if (!ext) {
         try {
           const backend=(typeof API_URL!=='undefined' && API_URL)?String(API_URL).replace(/\/$/,''):'';
           const reply=await fetch(backend+'/api/me',{credentials:'include',cache:'no-store'});
           if (reply.ok) {
             const response=await reply.json();
-            ext=String(response?.user?.oneSignalExternalId||response?.user?.registroId||'').trim();
+            ext=window.fabiOneSignalExtIdDe(response && response.user);
           }
         }catch(_){}
       }
-      if (!ext) return;
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-      window.OneSignalDeferred.push(async function (OneSignal) {
-        try {
-          if (OneSignal.login) {
-            await OneSignal.login(ext);
-            console.log('✅ OneSignal.login →', ext);
-          }
-        } catch (e) {
-          console.warn('OneSignal.login falhou:', e);
-        }
-      });
+      if (!ext) return false;
+      window.fabiPersistirOneSignalExternalId(ext);
+      if (u && typeof u === 'object') { try { u.oneSignalExternalId = ext; } catch (_) {} }
+      return await window.fabiOneSignalLoginIdempotente(ext);
     } catch (e) {
       console.warn('vincularOneSignalUsuario:', e);
+      return false;
     }
   };
 </script>
@@ -12150,9 +12240,22 @@ function salvarSessao() {
     // fz33AssegurarGrupoToken() retorna false antes de qualquer rede e o
     // painel mostra "Conexão indisponível". Omitir a chave preserva o
     // valor já gravado nas duas chaves.
+    // OneSignal: external_id canonico preservado entre salvamentos;
+    // sessao antiga sem o campo deriva do nome/id (ambos = nome da
+    // conta) e passa a gravar o campo. registroId nunca e gravado.
+    let oneSignalExternalId = String(currentUser.oneSignalExternalId || '').trim();
+    if (!oneSignalExternalId) {
+        try {
+            const antiga = JSON.parse(localStorage.getItem("fabi_session") || localStorage.getItem(USER_SESSION_KEY) || 'null');
+            if (antiga && antiga.oneSignalExternalId) oneSignalExternalId = String(antiga.oneSignalExternalId).trim();
+        } catch (_) {}
+    }
+    if (!oneSignalExternalId) oneSignalExternalId = String(currentUser.nome || currentUser.id || '').trim();
+    if (oneSignalExternalId) currentUser.oneSignalExternalId = oneSignalExternalId;
     const sessao = {
         id: currentUser.id,
         nome: currentUser.nome,
+        ...(oneSignalExternalId ? { oneSignalExternalId } : {}),
         email: currentUser.email,
         ...(currentUser.numero ? { numero: currentUser.numero } : {}),
         logado: true,
@@ -12171,6 +12274,7 @@ function salvarSessao() {
         // nunca apaga o fs.numero existente — é ele que o
         // fz33ContaAtualNumero() lê para validar o token do painel.
         if (!sessao.numero) delete sessao.numero;
+        delete fs.registroId;
         localStorage.setItem("fabi_session", JSON.stringify(Object.assign({}, fs, sessao)));
     } catch (_) {}
     console.log('💾 Sessão completa salva:', sessao.nome, '| Seguidores:', sessao.seguidores.length, '| Seguindo:', sessao.seguindo.length);
@@ -12190,6 +12294,7 @@ function restaurarSessao() {
             currentUser = {
                 id: dados.id,
                 nome: dados.nome,
+                oneSignalExternalId: dados.oneSignalExternalId || '',
                 email: dados.email || "",
                 numero: dados.numero || '',
                 avatar: av,
@@ -15923,6 +16028,7 @@ async function mostrarUsuariosOnline() {
         currentUser = {
             id: sessao.id,
             nome: sessao.nome || sessao.id,
+            oneSignalExternalId: sessao.oneSignalExternalId || '',
             email: sessao.email || '',
             // Painel V33 (2026-12-11): window.SERVER_SESSION já carrega o
             // numero do localStorage — ele só se perdia nesta remontagem.
@@ -15944,6 +16050,7 @@ async function mostrarUsuariosOnline() {
                     const u = meData.user;
                     currentUser.id = u.id || currentUser.id;
                     currentUser.nome = u.nome || currentUser.nome;
+                    currentUser.oneSignalExternalId = String(u.oneSignalExternalId || currentUser.oneSignalExternalId || u.nome || u.id || '').trim();
                     currentUser.avatar = resolverUrlFoto(u.avatar || u.foto || u.fotoPerfil || currentUser.avatar);
                     currentUser.golds = u.golds != null ? u.golds : currentUser.golds;
                     currentUser.numero = u.numero || currentUser.numero;
@@ -15953,13 +16060,15 @@ async function mostrarUsuariosOnline() {
                         fs.avatar = currentUser.avatar;
                         fs.nome = currentUser.nome;
                         fs.id = currentUser.id;
+                        if (currentUser.oneSignalExternalId) fs.oneSignalExternalId = currentUser.oneSignalExternalId;
+                        delete fs.registroId;
                         fs.golds = currentUser.golds;
                         fs.numero = currentUser.numero;
                         localStorage.setItem('fabi_session', JSON.stringify(fs));
                         // v3: espelha o avatar também em neconecta_user_session.
                         try {
                             const raw2 = localStorage.getItem('neconecta_user_session');
-                            if (raw2) { const ns = JSON.parse(raw2); ns.avatar = currentUser.avatar; localStorage.setItem('neconecta_user_session', JSON.stringify(ns)); }
+                            if (raw2) { const ns = JSON.parse(raw2); ns.avatar = currentUser.avatar; if (currentUser.oneSignalExternalId) ns.oneSignalExternalId = currentUser.oneSignalExternalId; delete ns.registroId; localStorage.setItem('neconecta_user_session', JSON.stringify(ns)); }
                         } catch (_) {}
                     } catch (_) {}
                     if (typeof atualizarPerfilUI === 'function') atualizarPerfilUI();
@@ -15982,6 +16091,7 @@ async function mostrarUsuariosOnline() {
 
         salvarSessao();
         atualizarPerfilUI();
+        try { if (typeof window.vincularOneSignalUsuario === 'function') window.vincularOneSignalUsuario(currentUser); } catch (e) {}
         // Home V4: feed social antigo não é mais carregado automaticamente.
         atualizarOnlineCount();
 
@@ -16387,8 +16497,9 @@ function mostrarSeguindoDeOutroUsuario(usuarioId, usuarioNome) {
         cancelButtonColor: '#4b5563',
         confirmButtonText: 'Sim, sair',
         cancelButtonText: 'Cancelar'
-    }).then((result) => {
+    }).then(async (result) => {
         if (result.isConfirmed) {
+            try { if (typeof window.fabiOneSignalLogout === 'function') await window.fabiOneSignalLogout(); } catch(e) {}
             try { if (typeof pararOnlinePing === 'function') pararOnlinePing(); } catch(e) {}
             try {
                 localStorage.removeItem(USER_SESSION_KEY);
