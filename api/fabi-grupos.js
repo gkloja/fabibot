@@ -14,7 +14,7 @@ module.exports=async function handler(req,res){
   const rewriteValue=url.searchParams.get('endpoint');
   const tail=rewriteValue!==null?'/'+rewriteValue.replace(/^\/+/, ''):url.pathname.replace(/^\/api\/fabi-grupos/,'');
   url.searchParams.delete('endpoint');
-  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/golds|\/free|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?|meu-perfil|comprar-golds-site|verificar-pagamento\/[A-Za-z0-9_-]+|grupos-usuario-comprar\/[0-9]+|check-user-golds|view\/[a-f0-9]{24}|views|golds\/wallet\/[A-Za-z0-9@._%-]+|game\/(?:tigrinho|transfer(?:\/preview)?|me))$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
+  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/golds|\/free|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?|meu-perfil|comprar-golds-site|verificar-pagamento\/[A-Za-z0-9_-]+|grupos-usuario-comprar\/[0-9]+|check-user-golds|view\/[a-f0-9]{24}|views|stats\/[a-f0-9]{24}|golds\/wallet\/[A-Za-z0-9@._%-]+|game\/(?:tigrinho|transfer(?:\/preview)?|me))$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
   if(tail==='/boost/pix'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   // Lote catálogo v4: /boost/free NÃO passava no regex (404 "Rota
   // desconhecida" confirmado ao vivo antes desta mudança) — o botão ↟
@@ -30,6 +30,10 @@ module.exports=async function handler(req,res){
   // Lote views (2026-12-12): POST /views conta impressões do catálogo em
   // lote ({ids:[...]}, máx. 60 no backend). Só POST, mesmo padrão do /view.
   if(tail==='/views'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
+  // Lote estatísticas do grupo (2026-12-12): GET /stats/<id> alimenta a
+  // seção #estatisticas da página /grupos/g/. Só leitura, só GET; o
+  // upstream segue o padrão /api/fabi-grupos/stats/<id> no bot.
+  if(tail.startsWith('/stats/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
   if(tail.startsWith('/boost/status/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
   // Pódio/rankings existentes no index.html; nenhuma outra origem ou caminho arbitrário.
   if((tail==='/podium'||tail==='/live-ranking'||tail==='/resumo-semana'||tail==='/top-pessoas')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});

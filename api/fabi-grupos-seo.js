@@ -207,7 +207,120 @@ a.gp-badge:hover{border-color:#6549ed}
 .gp-cta{padding:25px 18px}
 .gp-cta .gp-actions{flex-direction:column}
 }
+/* Lote estatísticas do grupo (2026-12-12): seção #estatisticas. */
+#estatisticas{scroll-margin-top:96px}
+.gp-est-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:4px}
+.gp-est-head h2{margin:0}
+.gp-est-updated{color:#565d78;font-size:12.5px;font-weight:700}
+.gp-est-intro{color:#4d5470;font-size:14.5px;margin:0 0 16px;max-width:680px}
+.gp-est-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin:0 0 18px}
+.gp-est-chart{border:1px solid var(--stroke);border-radius:19px;padding:18px 16px 12px;background:#fbfaff}
+.gp-est-chart h3,.gp-est-bans h3{font-size:15px;margin:0 0 4px;color:#3d2d7d}
+.gp-est-chart p,.gp-est-bans p{margin:0 0 14px;font-size:13px;color:#565d78}
+.gp-est-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.gp-est-col{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.gp-est-val{font-size:12px;font-weight:850;color:#4c2fd6;white-space:nowrap}
+.gp-est-track{width:100%;max-width:52px;height:118px;display:flex;align-items:flex-end;background:linear-gradient(180deg,rgba(101,73,237,.05),rgba(101,73,237,.02));border-radius:10px}
+.gp-est-bar{width:100%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#a78bfa,#6549ed);min-height:3px}
+.gp-est-col.hoje .gp-est-bar{background:linear-gradient(180deg,#34c759,#0f7a3e)}
+.gp-est-col.hoje .gp-est-val{color:#0f6b3c}
+.gp-est-day{font-size:11.5px;font-weight:800;color:#565d78;text-transform:capitalize;white-space:nowrap}
+.gp-est-col.hoje .gp-est-day{color:#0f6b3c}
+.gp-est-bans{margin-top:18px}
+.gp-est-ban-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--stroke)}
+.gp-est-ban-row:last-child{border-bottom:0}
+.gp-est-ban-label{font-size:14px;font-weight:750;overflow-wrap:anywhere}
+.gp-est-ban-count{font-size:14px;font-weight:900;color:#b3261e;white-space:nowrap}
+.gp-est-ban-track{grid-column:1/-1;height:9px;border-radius:999px;background:rgba(179,38,30,.10);overflow:hidden}
+.gp-est-ban-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f2b8b5,#d93025)}
+.gp-est-empty{text-align:center;padding:10px 6px 4px}
+.gp-est-empty .gp-est-emoji{font-size:38px;line-height:1;display:block;margin-bottom:10px}
+.gp-est-empty p{color:#4d5470;font-size:15px;margin:0 auto;max-width:520px}
+.gp-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(prefers-color-scheme:dark){
+.gp-est-updated,.gp-est-day,.gp-est-chart p,.gp-est-bans p{color:#b1b4cc}
+.gp-est-intro,.gp-est-empty p{color:#c9cbe0}
+.gp-est-chart{background:#29233d}
+.gp-est-chart h3,.gp-est-bans h3{color:#d8ccff}
+.gp-est-val{color:#c4b5fd}
+.gp-est-col.hoje .gp-est-val,.gp-est-col.hoje .gp-est-day{color:#9debc6}
+.gp-est-ban-count{color:#f2b8b5}
+.gp-est-ban-track{background:rgba(242,184,181,.14)}
+}
+@media(max-width:590px){
+#estatisticas{scroll-margin-top:84px}
+.gp-est-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.gp-est-bars{gap:5px}
+.gp-est-track{height:96px}
+.gp-est-val{font-size:11px}
+.gp-est-day{font-size:10.5px}
+}
 `;
+// Lote estatísticas do grupo (2026-12-12): seção #estatisticas da página
+// /grupos/g/. Contrato do bot: GET /api/fabi-grupos/stats/<id> ->
+// {ok,updatedAt,messages:{today,yesterday,last7,series:[{day,count}]},
+//  activePeople7d,bans:{periodDays,total,byReason:[{reason,label,count}]},
+//  joins7d,leaves7d,members,views,clicks}. Consumo DEFENSIVO: todo campo
+// pode faltar/null; 404/erro/timeout/endpoint ainda inativo (antes do
+// restart do bot) viram estado honesto — a página nunca quebra e nenhum
+// número é inventado. Zero vindo do bot é dado real e aparece como 0.
+const numStat=v=>{if(v===null||v===undefined||v==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?Math.floor(n):null};
+const DIAS_PT=['dom','seg','ter','qua','qui','sex','sáb'];
+function diaSemanaPt(day){const m=String(day||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return null;const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],12));return Number.isFinite(d.getTime())?DIAS_PT[d.getUTCDay()]:null}
+function serieValida(series){if(!Array.isArray(series))return[];return series.map(p=>({day:String(p&&p.day||''),count:numStat(p&&p.count)})).filter(p=>p.count!==null&&diaSemanaPt(p.day)!==null).slice(-7)}
+function motivosValidos(bans){const list=bans&&Array.isArray(bans.byReason)?bans.byReason:[];return list.map(r=>({label:short(r&&(r.label||r.reason),60)||'Outro motivo',count:numStat(r&&r.count)})).filter(r=>r.count!==null&&r.count>0).sort((a,b)=>b.count-a.count).slice(0,8)}
+function estatisticasHtml(stats,isChannel){
+ const tipo=isChannel?'do canal':'do grupo';
+ const head=`<div class="gp-est-head"><h2 id="estatisticas-titulo">📊 Estatísticas ${tipo}</h2>`;
+ const vazio=`<section class="gp-panel" id="estatisticas" aria-labelledby="estatisticas-titulo">${head}</div><div class="gp-est-empty"><span class="gp-est-emoji" aria-hidden="true">📊</span><p>As estatísticas ${tipo} começam a aparecer conforme ele movimenta. Volte em breve para ver mensagens, pessoas ativas e a moderação em ação.</p></div></section>`;
+ if(!stats||typeof stats!=='object'||stats.ok!==true)return vazio;
+ const msg=stats.messages&&typeof stats.messages==='object'?stats.messages:{};
+ const hoje=numStat(msg.today),ontem=numStat(msg.yesterday),semana=numStat(msg.last7);
+ const ativas=numStat(stats.activePeople7d),entradas=numStat(stats.joins7d),saidas=numStat(stats.leaves7d);
+ const bans=stats.bans&&typeof stats.bans==='object'?stats.bans:null;
+ const banTotal=bans?numStat(bans.total):null,banDias=bans?numStat(bans.periodDays):null;
+ const serie=serieValida(msg.series),motivos=motivosValidos(bans);
+ const temDado=[hoje,semana,ativas,entradas,saidas,banTotal].some(v=>v!==null)||serie.length>0||motivos.length>0;
+ if(!temDado)return vazio;
+ const atualizado=dataPtBr(stats.updatedAt);
+ const cards=[
+  hoje!==null?`<div class="gp-stat"><small>💬 Mensagens hoje</small><strong>${compactNum(hoje)}</strong>${ontem!==null?`<em>${compactNum(ontem)} ontem</em>`:''}</div>`:'',
+  semana!==null?`<div class="gp-stat"><small>🗓️ Mensagens em 7 dias</small><strong>${compactNum(semana)}</strong></div>`:'',
+  ativas!==null?`<div class="gp-stat"><small>🙋 Pessoas ativas na semana</small><strong>${compactNum(ativas)}</strong></div>`:'',
+  banTotal!==null?`<div class="gp-stat"><small>🛡️ Banimentos${banDias?` em ${banDias} dias`:''}</small><strong>${compactNum(banTotal)}</strong>${banTotal===0?'<em>nenhum no período 🎉</em>':''}</div>`:'',
+  entradas!==null?`<div class="gp-stat"><small>🚪 Entradas na semana</small><strong>${compactNum(entradas)}</strong></div>`:'',
+  saidas!==null?`<div class="gp-stat"><small>👋 Saídas na semana</small><strong>${compactNum(saidas)}</strong></div>`:''
+ ].filter(Boolean).join('');
+ let grafico='';
+ if(serie.length>=2){
+  const max=Math.max(...serie.map(p=>p.count),1);
+  const cols=serie.map((p,i)=>{const ehHoje=i===serie.length-1;const pct=p.count===0?2:Math.max(6,Math.round(p.count/max*100));const dia=diaSemanaPt(p.day);const rotulo=`${dia}${ehHoje?' (hoje)':''}: ${p.count.toLocaleString('pt-BR')} ${p.count===1?'mensagem':'mensagens'}`;return `<div class="gp-est-col${ehHoje?' hoje':''}" title="${esc(rotulo)}"><span class="gp-est-val" aria-hidden="true">${compactNum(p.count)}</span><div class="gp-est-track"><div class="gp-est-bar" style="height:${pct}%"></div></div><span class="gp-est-day" aria-hidden="true">${ehHoje?'hoje':dia}</span><span class="gp-sr-only">${esc(rotulo)}</span></div>`}).join('');
+  grafico=`<div class="gp-est-chart"><h3>💬 Mensagens por dia</h3><p>Últimos ${serie.length} dias — hoje em verde.</p><div class="gp-est-bars" role="img" aria-label="Gráfico de barras: mensagens por dia nos últimos ${serie.length} dias">${cols}</div></div>`;
+ }
+ let motivosHtml='';
+ if(motivos.length){
+  const max=motivos[0].count;
+  const rows=motivos.map(r=>`<div class="gp-est-ban-row"><span class="gp-est-ban-label">${esc(r.label)}</span><span class="gp-est-ban-count">${r.count.toLocaleString('pt-BR')}</span><div class="gp-est-ban-track" aria-hidden="true"><div class="gp-est-ban-fill" style="width:${Math.max(4,Math.round(r.count/max*100))}%"></div></div></div>`).join('');
+  motivosHtml=`<div class="gp-est-bans"><h3>🛡️ Motivos de banimento${banDias?` (últimos ${banDias} dias)`:''}</h3><p>São apenas contagens por motivo, para mostrar a moderação em ação — ninguém é identificado aqui.</p>${rows}</div>`;
+ }
+ return `<section class="gp-panel" id="estatisticas" aria-labelledby="estatisticas-titulo">${head}${atualizado?`<span class="gp-est-updated">Atualizado em ${esc(atualizado)}</span>`:''}</div><p class="gp-est-intro">O movimento real ${tipo} nos últimos dias: conversa, gente ativa e moderação trabalhando.</p>${cards?`<div class="gp-est-cards">${cards}</div>`:''}${grafico}${motivosHtml}</section>`;
+}
+// Busca server-side das estatísticas no mesmo backend do /public, com
+// timeout curto e tolerância total: qualquer falha vira null (estado
+// honesto na página), nunca erro.
+async function getGroupStats(id,timeout=2500){
+ if(!validId(id))return null;
+ const raw=String(process.env.FABI_GRUPOS_BACKEND_ORIGIN||'http://br2.bronxyshost.com:4009').trim();
+ let origin;try{origin=new URL(raw);if(!['https:','http:'].includes(origin.protocol)||origin.username||origin.password||origin.pathname!=='/'&&origin.pathname!==''||(origin.protocol==='http:'&&origin.host!=='br2.bronxyshost.com:4009'))return null}catch{return null}
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const target=new URL('/api/fabi-grupos/stats/'+encodeURIComponent(id),origin);
+  const response=await fetch(target,{headers:{accept:'application/json'},signal:controller.signal});
+  if(!response.ok)return null;
+  const body=await response.json();
+  return body&&typeof body==='object'&&body.ok===true?body:null;
+ }catch{return null}finally{clearTimeout(timer)}
+}
 function head({title,description,canonical,image,ld,robots='index,follow',extraCss=''}){
  const pic=validImg(image)||BASE+'/og-image.jpg';
  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#6549ed"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${robots}"><link rel="canonical" href="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Fabi Grupos"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(pic)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/favicon-32x32.png"><script type="application/ld+json">${jsonLd(ld)}</script><style>${css}${extraCss}</style></head>`;
@@ -218,7 +331,7 @@ function crumb(items){return `<nav class="crumbs" aria-label="Navegação estrut
 function breadcrumbs(items){return {'@type':'BreadcrumbList',itemListElement:items.map((item,i)=>({'@type':'ListItem',position:i+1,name:item.name,item:BASE+item.href}))}}
 function tiles(groups){return `<div class="grid">${groups.map(g=>{const img=validImg(g.photo);return `<a class="group-tile" href="${groupPath(g)}"><div class="tile-art">${img?`<img src="${esc(img)}" alt="Foto do grupo ${esc(g.name)}" loading="lazy" referrerpolicy="no-referrer">`:'<span aria-hidden="true">✳</span>'}</div><div class="tile-body"><small>${esc(short(g.category||'Comunidade',45))}</small><h3>${esc(short(g.name,90))}</h3><p>${esc(short(g.description,125)||'Conheça este grupo no Fabi Grupos.')}</p></div></a>`}).join('')}</div>`}
 function freeBanner(){return `<section class="free-banner"><div><h2>Quer divulgar seu grupo ou canal?</h2><p>Cadastre gratuitamente seu grupo ou canal. A Fabi Free está disponível apenas para grupos elegíveis.</p></div><a href="${CATALOG}#como-ganhar">Quero divulgar grátis ↗</a></section>`}
-function groupHtml(g,groups){const isChannel=g.type==='channel',typeName=isChannel?'Canal':'Grupo';const path=groupPath(g),canonical=BASE+path,name=short(g.name,90),cat=short(g.category||'Comunidades',50),hasCat=Boolean(short(g.category,50)),isManaged=g.managed===true;
+function groupHtml(g,groups,groupStats){const isChannel=g.type==='channel',typeName=isChannel?'Canal':'Grupo';const path=groupPath(g),canonical=BASE+path,name=short(g.name,90),cat=short(g.category||'Comunidades',50),hasCat=Boolean(short(g.category,50)),isManaged=g.managed===true;
 // Descrição/regras: texto do usuário com quebras preservadas (escape total
 // na renderização; URLs nunca viram link). Meta/hero usam versão curta.
 const description=textoMultilinha(g.description,2000),descriptionShort=short(g.description,500);
@@ -259,13 +372,14 @@ const stats=[
 ].filter(Boolean).join('');
 const about=description?`<p class="gp-text">${esc(description)}</p>`:`<p class="gp-text">Conheça ${isChannel?'este canal':'este grupo'} divulgado no Fabi Grupos e participe pelo WhatsApp.</p>`;
 return head({title,description:meta,canonical,image,ld,extraCss:groupCss})+layoutStart()+crumb(items)
-+`<section class="gp-hero"><div class="gp-hero-top">${heroPic}<div>${badges}<h1>${esc(name)}</h1></div></div>${descriptionShort?`<p class="gp-hero-desc">${esc(descriptionShort.slice(0,230))}</p>`:''}<div class="gp-actions">${btnEntrar()}${btnTurbinar()}</div><p class="gp-actions-note">${isChannel?'Seguir é grátis pelo WhatsApp.':'Entrar é grátis pelo WhatsApp.'} Turbinar destaca ${isChannel?'o canal':'o grupo'} no <a href="${CATALOG}">catálogo /grupos</a> · <a href="${CATALOG}?grupo=${encodeURIComponent(g.id)}#explorar">Ver no catálogo ↗</a></p></section>`
++`<section class="gp-hero"><div class="gp-hero-top">${heroPic}<div>${badges}<h1>${esc(name)}</h1></div></div>${descriptionShort?`<p class="gp-hero-desc">${esc(descriptionShort.slice(0,230))}</p>`:''}<div class="gp-actions">${btnEntrar()}${btnTurbinar()}</div><p class="gp-actions-note">${isChannel?'Seguir é grátis pelo WhatsApp.':'Entrar é grátis pelo WhatsApp.'} Turbinar destaca ${isChannel?'o canal':'o grupo'} no <a href="${CATALOG}">catálogo /grupos</a> · <a href="${CATALOG}?grupo=${encodeURIComponent(g.id)}#explorar">Ver no catálogo ↗</a> · <a href="#estatisticas">📊 Ver estatísticas</a></p></section>`
 // Barra grudada: entra logo após o hero e fixa no topo ao rolar, com
 // Entrar/Turbinar sempre visíveis (sem duplicar os botões no 1º viewport).
 +`<div class="gp-sticky">${miniPic}<span class="gp-sticky-name" title="${esc(name)}">${esc(name)}</span>${btnEntrarCurto}${btnTurbinar()}</div>`
 +(stats?`<section class="gp-stats" aria-label="Estatísticas ${isChannel?'do canal':'do grupo'}">${stats}</section>`:'')
 +`<article class="gp-panel"><h2>Sobre ${isChannel?'o canal':'o grupo'}</h2>${about}${rules?`<div class="gp-rules"><h3>📋 Regras ${isChannel?'do canal':'do grupo'}</h3><p class="gp-text">${esc(rules)}</p></div>`:''}<div class="gp-notice"><b>Antes de participar:</b> ${isChannel?'acompanhe as atualizações e respeite as diretrizes do canal.':'leia as regras compartilhadas pelos administradores, respeite os demais participantes e evite mensagens indesejadas.'} O Fabi Grupos divulga comunidades; a entrada ocorre pelo WhatsApp.</div><div class="gp-share"><button class="secondary-btn" id="copyPage" type="button" data-url="${canonical}">🔗 Copiar link desta página</button><p class="help" id="copyStatus" role="status" aria-live="polite" style="margin:0">Compartilhe a página pública sem expor contatos de administradores.</p></div></article>`
 +`<section class="gp-panel" aria-label="Como funciona"><h2>Como funciona</h2><div class="gp-steps"><div class="gp-step"><span aria-hidden="true">1</span><h3>${isChannel?'Siga grátis':'Entre grátis'}</h3><p>Toque em “${joinLabel}” e confirme no WhatsApp. Não precisa pagar nada para participar.</p></div><div class="gp-step"><span aria-hidden="true">2</span><h3>Respeite a comunidade</h3><p>Leia a descrição${rules?' e as regras':''} acima e siga as orientações dos administradores.</p></div><div class="gp-step"><span aria-hidden="true">3</span><h3>Quer destacar?</h3><p>Com o Turbinar, ${isChannel?'o canal':'o grupo'} ganha destaque no catálogo <a href="${CATALOG}" style="color:#4c2fd6;font-weight:800">/grupos</a> e recebe mais visitas.</p></div></div></section>`
++estatisticasHtml(groupStats,isChannel)
 +(related.length?`<div class="section-title"><h2>${esc(relatedTitle)}</h2><a href="${hasCat?catPath(cat):CATALOG+'#explorar'}">${hasCat?'Ver categoria ↗':'Ver catálogo ↗'}</a></div>${tiles(related)}`:'')
 +`<section class="gp-cta"><h2>${isChannel?'Pronto para acompanhar':'Pronto para entrar'} em ${esc(name)}?</h2><p>${isChannel?'Siga o canal grátis pelo WhatsApp ou turbine para ele aparecer em destaque no catálogo.':'Entre grátis pelo WhatsApp ou turbine o grupo para ele aparecer em destaque no catálogo.'}</p><div class="gp-actions">${btnEntrar()}${btnTurbinar()}</div></section>`
 +freeBanner()
@@ -282,11 +396,16 @@ const xml=s=>esc(s);
 // existindo (200 com noindex,follow quando tem menos de 3 grupos).
 function sitemap(groups){const cats=[...new Map(groups.map(g=>[slug(g.category||'Outros'),g.category||'Outros'])).values()].filter(cat=>groups.filter(g=>slug(g.category||'Outros')===slug(cat)).length>=3);const entries=[{url:BASE+CATALOG},...cats.map(c=>({url:BASE+catPath(c)})),...groups.map(g=>({url:BASE+groupPath(g),lastmod:validDate(g.updatedAt)}))];return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.map(e=>`<url><loc>${xml(e.url)}</loc>${e.lastmod?`<lastmod>${e.lastmod}</lastmod>`:''}</url>`).join('\n')+'\n</urlset>'}
 function write(res,status,body,type='text/html; charset=utf-8',cache='public, max-age=0, s-maxage=180, stale-while-revalidate=300'){res.statusCode=status;res.setHeader('Content-Type',type);res.setHeader('Cache-Control',cache);res.setHeader('X-Content-Type-Options','nosniff');return res.end(body)}
-module.exports=async function handler(req,res){if(req.method!=='GET'&&req.method!=='HEAD')return write(res,405,'Método não permitido','text/plain; charset=utf-8','no-store');const mode=String(req.query.mode||'');const raw=String(req.query.slug||'');if(mode!=='sitemap'&&mode!=='group'&&mode!=='category')return write(res,404,'Página não encontrada','text/plain; charset=utf-8','no-store');if(raw.length>170)return write(res,404,'Página não encontrada','text/plain; charset=utf-8','no-store');let groups;try{groups=await getPublicGroups()}catch(e){res.setHeader('X-Robots-Tag','noindex');return write(res,503,'Serviço temporariamente indisponível','text/plain; charset=utf-8','no-store')}
+module.exports=async function handler(req,res){if(req.method!=='GET'&&req.method!=='HEAD')return write(res,405,'Método não permitido','text/plain; charset=utf-8','no-store');const mode=String(req.query.mode||'');const raw=String(req.query.slug||'');if(mode!=='sitemap'&&mode!=='group'&&mode!=='category')return write(res,404,'Página não encontrada','text/plain; charset=utf-8','no-store');if(raw.length>170)return write(res,404,'Página não encontrada','text/plain; charset=utf-8','no-store');// Lote estatísticas: com o id já na URL, a busca das estatísticas roda
+// em paralelo com a do catálogo (timeout curto, falha vira null).
+const parsedEarly=mode==='group'?parseGroupRef(raw):null;
+const statsPromise=parsedEarly&&parsedEarly.kind==='id'&&req.method==='GET'?getGroupStats(parsedEarly.ref):null;
+let groups;try{groups=await getPublicGroups()}catch(e){res.setHeader('X-Robots-Tag','noindex');return write(res,503,'Serviço temporariamente indisponível','text/plain; charset=utf-8','no-store')}
 if(mode==='sitemap'){return write(res,200,req.method==='HEAD'?'':sitemap(groups),'application/xml; charset=utf-8','public, max-age=0, s-maxage=300, stale-while-revalidate=600')}
 if(mode==='category'){const cat=[...new Set(groups.map(g=>g.category||'Outros'))].find(c=>slug(c)===raw);const subset=cat?groups.filter(g=>slug(g.category||'Outros')===raw):[];if(!cat||!subset.length){res.setHeader('X-Robots-Tag','noindex');return write(res,404,'Categoria não encontrada','text/plain; charset=utf-8','no-store')}if(subset.length<3)res.setHeader('X-Robots-Tag','noindex, follow');return write(res,200,req.method==='HEAD'?'':categoryHtml(cat,subset.slice(0,100),groups,subset.length<3?'noindex,follow':'index,follow'))}
 const parsed=parseGroupRef(raw);let g=null;if(parsed){g=parsed.kind==='id'?groups.find(x=>x.id===parsed.ref):groups.find(x=>groupJidDigits(x)===parsed.ref||String(x.id||'').replace(/\D/g,'')===parsed.ref)}
 if(!g){if(parsed&&parsed.kind==='jid'){res.statusCode=302;res.setHeader('Location',CATALOG+'#explorar');res.setHeader('Cache-Control','no-store');return res.end()}res.setHeader('X-Robots-Tag','noindex');return write(res,404,'Grupo não encontrado ou não publicado','text/plain; charset=utf-8','no-store')}
 const canonical=groupPath(g);if('/grupos/g/'+raw!==canonical){res.statusCode=308;res.setHeader('Location',canonical);res.setHeader('Cache-Control','public, max-age=0, s-maxage=300');return res.end()}
-return write(res,200,req.method==='HEAD'?'':groupHtml(g,groups));};
-module.exports._test={slug,groupPath,sitemap,groupHtml,categoryHtml,validImg,catPath,validId,validJidDigits,parseGroupRef,categoryGuide,categoryMeta,relatedCategories,CATEGORY_GUIDES,compactNum,dataPtBr,inicialNome,textoMultilinha};
+const groupStats=req.method==='HEAD'?null:(statsPromise?await statsPromise:await getGroupStats(g.id));
+return write(res,200,req.method==='HEAD'?'':groupHtml(g,groups,groupStats));};
+module.exports._test={slug,groupPath,sitemap,groupHtml,categoryHtml,validImg,catPath,validId,validJidDigits,parseGroupRef,categoryGuide,categoryMeta,relatedCategories,CATEGORY_GUIDES,compactNum,dataPtBr,inicialNome,textoMultilinha,estatisticasHtml,getGroupStats,numStat,serieValida,motivosValidos};
