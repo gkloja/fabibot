@@ -12,7 +12,23 @@
   // Usado nos 3 pontos do v53 que exibiam o olho: herói, destaque e recentes.
   const EYE_SVG_PATH = 'M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z';
   const eyeSvgMarkup = () => '<svg class="fg53-eye-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + EYE_SVG_PATH + '"/><circle cx="12" cy="12" r="2.8"/></svg>';
-  const eyeViewsSpan = (views) => { const s = el('span', 'fg53-views'); s.innerHTML = eyeSvgMarkup(); s.append(document.createTextNode(' ' + niceInt(views))); return s; };
+  // Lote views (2026-12-12): mesma contagem compacta do v51.js (cópia do
+  // helper, como já acontece com el/niceInt/olho): <1.000 inteiro; mil/mi/bi
+  // truncando, 1 casa decimal abaixo de 10 na unidade, inteiro de 10 em diante.
+  const fgViewsCompacto = (n) => {
+    const v = Math.floor(Number(n) || 0);
+    if (!(v > 0)) return '0';
+    if (v < 1000) return String(v);
+    for (const [div, sufixo] of [[1e9, 'bi'], [1e6, 'mi'], [1e3, 'mil']]) {
+      if (v >= div) {
+        const q = v / div;
+        if (q < 10) { const t = Math.floor(q * 10) / 10; return (Number.isInteger(t) ? String(t) : t.toFixed(1).replace('.', ',')) + ' ' + sufixo; }
+        return Math.floor(q) + ' ' + sufixo;
+      }
+    }
+    return String(v);
+  };
+  const eyeViewsSpan = (views) => { const s = el('span', 'fg53-views'); s.title = niceInt(views) + ' visualizações'; s.innerHTML = eyeSvgMarkup(); s.append(document.createTextNode(' ' + fgViewsCompacto(views))); return s; };
   const CAT_ICONS = [
     [/figurinha|sticker/i, '✨'], [/jogo|game|gamer|pok[eé]mon/i, '🎮'], [/estud|escola|curso|concurso/i, '📚'],
     [/amiz|social|comunidade/i, '💬'], [/futebol|esporte/i, '⚽'], [/m[uú]sica|playlist|funk|rap/i, '🎵'],

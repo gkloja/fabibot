@@ -141,7 +141,7 @@ function makePhotoBackdrop(group){
 function card(group){
  const theme=themeFor(group.category),boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
  const verified=isVerifiedGroup(group);
- const article=el('article','fg53-card');article.dataset.theme=theme.label;article.classList.toggle('is-boosted',boosted);article.classList.toggle('is-fixed-featured',Boolean(group.freeHighlight));
+ const article=el('article','fg53-card');article.dataset.theme=theme.label;if(fgViewsIdValido(group.id))article.dataset.groupId=String(group.id).toLowerCase();article.classList.toggle('is-boosted',boosted);article.classList.toggle('is-fixed-featured',Boolean(group.freeHighlight));
  const media=el('div','fg53-card-media');
  const photo=safeUrl(group.photo);
  if(photo){const img=document.createElement('img');img.src=photo;img.alt='Foto de '+(group.name||'comunidade');img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();media.prepend(el('div','fg53-card-fallback',initialsFor(group.name)))};media.append(img)}
@@ -212,7 +212,133 @@ function configureCategories(){
 // dele). O contador de membros (👥) continua antes, na mesma ordem.
 const EYE_SVG_PATH='M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z';
 function eyeSvgMarkup(){return '<svg class="fg53-eye-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+EYE_SVG_PATH+'"/><circle cx="12" cy="12" r="2.8"/></svg>'}
-function eyeViewsSpan(views,extraCls){const s=el('span','fg53-views'+(extraCls?' '+extraCls:''));s.innerHTML=eyeSvgMarkup();s.append(document.createTextNode(' '+niceInt(views)));return s}
+// Lote views (2026-12-12): contagem compacta pt-BR + dedupe/lote das
+// impressões do catálogo. Helpers puros (sem DOM) entre os marcadores
+// abaixo — os testes extraem este trecho do arquivo final e testam o
+// código real, sem duplicar a lógica.
+// [fg-views-helpers:inicio]
+// Regra: < 1.000 mostra o inteiro; a partir daí usa mil/mi/bi truncando
+// (nunca arredonda para cima: prova social não infla). Abaixo de 10 na
+// unidade, 1 casa decimal (vírgula), sem ",0"; de 10 em diante, inteiro.
+// Ex.: 999→"999", 1.234→"1,2 mil", 12.345→"12 mil", 1.234.567→"1,2 mi".
+function fgViewsCompacto(n){
+  const v=Math.floor(Number(n)||0);
+  if(!(v>0))return '0';
+  if(v<1000)return String(v);
+  const unidades=[[1e9,'bi'],[1e6,'mi'],[1e3,'mil']];
+  for(const [div,sufixo] of unidades){
+    if(v>=div){
+      const q=v/div;
+      if(q<10){
+        const truncado=Math.floor(q*10)/10;
+        return (Number.isInteger(truncado)?String(truncado):truncado.toFixed(1).replace('.',','))+' '+sufixo;
+      }
+      return Math.floor(q)+' '+sufixo;
+    }
+  }
+  return String(v);
+}
+function fgViewsIdValido(id){const s=String(id||'').trim().toLowerCase();return /^[a-f0-9]{24}$/.test(s)?s:null}
+// Ids novos: válidos, sem repetir dentro da lista e fora dos já conhecidos
+// (persistidos na sessão + tentados nesta página + já na fila).
+function fgViewsNovos(ids,jaConhecidos){
+  const conhecidos=new Set();
+  for(const x of (jaConhecidos||[])){const id=fgViewsIdValido(x);if(id)conhecidos.add(id)}
+  const novos=[];
+  for(const x of (ids||[])){
+    const id=fgViewsIdValido(x);
+    if(id&&!conhecidos.has(id)){conhecidos.add(id);novos.push(id)}
+  }
+  return novos;
+}
+// Lotes de no máximo `tamanho` (contrato do POST /views: máx. 60).
+function fgViewsLotes(ids,tamanho){
+  const max=Math.max(1,Math.floor(Number(tamanho)||60));
+  const lotes=[];
+  for(let i=0;i<(ids||[]).length;i+=max)lotes.push(ids.slice(i,i+max));
+  return lotes;
+}
+// [fg-views-helpers:fim]
+function eyeViewsSpan(views,extraCls){const s=el('span','fg53-views'+(extraCls?' '+extraCls:''));s.title=niceInt(views)+' visualizações';s.innerHTML=eyeSvgMarkup();s.append(document.createTextNode(' '+fgViewsCompacto(views)));return s}
+// Lote views (2026-12-12): impressão no catálogo conta como visualização.
+// IntersectionObserver nos cards renderizados; cada grupo conta no máximo
+// 1 impressão por sessão do navegador (sessionStorage). Ids são agrupados
+// e enviados em lote para POST /views (máx. 60 por chamada). Falha do
+// endpoint é silenciosa (ex.: lib ainda não ativada no restart) e nunca
+// quebra o catálogo: o id fica marcado como "tentado" nesta página para
+// não reenviar a cada re-render, mas só é persistido na sessão após o
+// envio confirmado — numa próxima página da mesma sessão, se o endpoint
+// já estiver ativo, a impressão ainda conta.
+const FG_VIEWS_SESSAO_KEY='fabi-grupos-views-impressao-v1';
+const FG_VIEWS_LOTE_MAX=60;
+let fgViewsPersistidos=null;
+const fgViewsTentados=new Set();
+let fgViewsFila=[];
+let fgViewsTimer=null;
+let fgViewsEnviando=false;
+let fgViewsObserver=null;
+function fgViewsCarregarPersistidos(){
+  if(fgViewsPersistidos)return fgViewsPersistidos;
+  fgViewsPersistidos=new Set();
+  try{
+    const salvos=JSON.parse(sessionStorage.getItem(FG_VIEWS_SESSAO_KEY)||'[]');
+    if(Array.isArray(salvos))for(const id of fgViewsNovos(salvos,[]))fgViewsPersistidos.add(id);
+  }catch(_){}
+  return fgViewsPersistidos;
+}
+function fgViewsSalvarPersistidos(){
+  try{sessionStorage.setItem(FG_VIEWS_SESSAO_KEY,JSON.stringify([...fgViewsCarregarPersistidos()].slice(-600)))}catch(_){}
+}
+function fgViewsConhecidos(){return [...fgViewsCarregarPersistidos(),...fgViewsTentados,...fgViewsFila]}
+function fgViewsEnfileirar(id){
+  const novos=fgViewsNovos([id],fgViewsConhecidos());
+  if(!novos.length)return;
+  fgViewsFila.push(novos[0]);
+  if(fgViewsFila.length>=FG_VIEWS_LOTE_MAX){fgViewsFlush();return}
+  clearTimeout(fgViewsTimer);
+  fgViewsTimer=setTimeout(fgViewsFlush,2500);
+}
+function fgViewsFlush(){
+  clearTimeout(fgViewsTimer);fgViewsTimer=null;
+  if(fgViewsEnviando||!fgViewsFila.length)return;
+  const lote=fgViewsLotes(fgViewsFila,FG_VIEWS_LOTE_MAX)[0];
+  fgViewsFila=fgViewsFila.slice(lote.length);
+  for(const id of lote)fgViewsTentados.add(id);
+  fgViewsEnviando=true;
+  api('/views',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:lote}),keepalive:true})
+    .then(()=>{const persistidos=fgViewsCarregarPersistidos();for(const id of lote)persistidos.add(id);fgViewsSalvarPersistidos()})
+    .catch(()=>{})
+    .finally(()=>{fgViewsEnviando=false;if(fgViewsFila.length)fgViewsFlush()});
+}
+function fgViewsObservarCards(root){
+  if(!root)return;
+  const cards=[...root.querySelectorAll('.fg53-card[data-group-id]')];
+  if(!cards.length)return;
+  if(!('IntersectionObserver' in window)){
+    // Navegador antigo sem IntersectionObserver: conta os cards da página
+    // renderizada (a paginação limita a 12) em vez de não contar nada.
+    for(const cardEl of cards)fgViewsEnfileirar(cardEl.dataset.groupId);
+    return;
+  }
+  if(!fgViewsObserver){
+    fgViewsObserver=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(entry.isIntersecting&&entry.intersectionRatio>=0.35){
+          fgViewsObserver.unobserve(entry.target);
+          fgViewsEnfileirar(entry.target.dataset.groupId);
+        }
+      }
+    },{threshold:[0.35]});
+  }
+  const conhecidos=new Set(fgViewsConhecidos());
+  for(const cardEl of cards){
+    const id=fgViewsIdValido(cardEl.dataset.groupId);
+    if(id&&!conhecidos.has(id))fgViewsObserver.observe(cardEl);
+  }
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fgViewsFlush()});
+window.addEventListener('pagehide',fgViewsFlush);
+
 // Lote /grupos ordem Top 1: ordem "Em destaque" (padrão) —
 // 1) Top 1 mais rico do dia (liveRankPosition(g,'golds')===1);
 // 2) Top 1 mais ativo do dia (liveRankPosition(g,'ativos')===1); se o
@@ -284,6 +410,7 @@ function render(){
   if(!list.length){drawEmpty(root,onlyFavorites?'Nenhum favorito encontrado':q?'Nenhuma comunidade encontrada':'Nenhuma comunidade publicada ainda',onlyFavorites?'Salve grupos ou canais tocando no coração de cada card.':q?'Tente outras palavras ou categorias.':'Cadastre gratuitamente seu grupo ou canal para aparecer aqui.');$('pagination').replaceChildren();return}
   const per=12,pages=Math.max(1,Math.ceil(list.length/per));page=Math.min(page,pages);
   for(const g of list.slice((page-1)*per,page*per))root.append(card(g));
+  fgViewsObservarCards(root);
   const pager=$('pagination');pager.replaceChildren();
   if(pages>1){
     const prev=createButton('← Anterior',()=>{page--;render();document.querySelector('#explorar').scrollIntoView({block:'start'})});
@@ -454,7 +581,7 @@ function openDetails(id,fromUrl=false,origem='detalhe'){
  const titleWrap=el('div','detail-cover-name');titleWrap.append(el('span','detail-cover-eyebrow','CONHEÇA A COMUNIDADE'),el('h3','',group.name||'Grupo'),el('small','',group.category||'Comunidade'));
  hero.append(avatar,titleWrap);$('detailsHero').append(hero);
  const facts=$('detailsFacts');facts.replaceChildren();
- const items=[['Tipo',communityLabel(group)],['Categoria',group.category||'Comunidade'],...(groupKind(group)==='channel'?[]:[['Membros',group.members>0?niceInt(group.members):'Não informado'],['Fabi Bot',group.managed?(group.plan==='free'?'Free · proteção gratuita':group.plan==='pro'?'Pro · versão completa':'Conectada'):'Não confirmada']]),['Visualizações',niceInt(group.views||group.clicks||0)],['Atualização',dateFmt(group.updatedAt)]];
+ const items=[['Tipo',communityLabel(group)],['Categoria',group.category||'Comunidade'],...(groupKind(group)==='channel'?[]:[['Membros',group.members>0?niceInt(group.members):'Não informado'],['Fabi Bot',group.managed?(group.plan==='free'?'Free · proteção gratuita':group.plan==='pro'?'Pro · versão completa':'Conectada'):'Não confirmada']]),['Visualizações',niceInt(group.views||group.clicks||0)+(Number(group.viewsToday)>0?' · 🔥 '+niceInt(group.viewsToday)+' hoje':'')],['Atualização',dateFmt(group.updatedAt)]];
  for(const [label,value] of items){const item=el('div','detail-item');item.append(el('small','',label),el('strong','',value));facts.append(item)}
  $('detailsBotText').textContent=groupKind(group)==='channel'?'Este canal pode receber destaque no catálogo, mas a Fabi Free só pode ser instalada em grupos do WhatsApp.':group.managed?'A Fabi aparece como conectada nesta comunidade. A participação nos rankings depende da contagem de atividade habilitada.':'Este grupo está no catálogo. A instalação da Fabi Free e a participação nos rankings dependem de aprovação, conexão da robô e contagem de atividade.';
  $('detailsJoin').href=joinUrl(group,origem);$('detailsJoin').textContent=groupKind(group)==='channel'?'Seguir canal ↗':'Entrar no grupo ↗';
