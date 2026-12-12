@@ -1588,3 +1588,7 @@ html[data-theme=dark] .mg-seal-cadastrado{background:#123f2c;color:#8ef4b1;borde
 .fg53-cat-nav a{color:var(--purple-ink);font-weight:700;white-space:nowrap}
 .fg53-cat-nav a:hover{color:var(--purple);text-decoration:underline}
 .fg53-cat-nav span[aria-hidden="true"]{color:var(--text-faint);margin:0 2px}
+/* Lote fotos/links: nunca foto quebrada/alt visível; fallback no mesmo espaço. */
+img.group-avatar,.champion-avatar img,.live-rank-avatar img,.mygroup-avatar img{color:transparent;font-size:0}
+.mygroup-avatar{position:relative}
+.mygroup-avatar img{position:absolute;inset:0}

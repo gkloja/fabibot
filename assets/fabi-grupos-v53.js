@@ -29,6 +29,12 @@
     return String(v);
   };
   const eyeViewsSpan = (views) => { const s = el('span', 'fg53-views'); s.title = niceInt(views) + ' visualizações'; s.innerHTML = eyeSvgMarkup(); s.append(document.createTextNode(' ' + fgViewsCompacto(views))); return s; };
+  // Lote fotos/links (cópia do helper do v51.js): onerror antes do src,
+  // alt vazio, fallback degradê+inicial atrás/no lugar, sem foto quebrada.
+  const fgAplicarFallbackFoto = (img, fallback) => { if (!img || (img.dataset && img.dataset.fgFotoErro)) return false; if (img.dataset) img.dataset.fgFotoErro = '1'; if (fallback && img.parentNode && img.replaceWith) img.replaceWith(fallback); else if (img.remove) img.remove(); return true; };
+  const fgPrepararImgFoto = (img, url, fallback) => { img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer'; img.onerror = () => fgAplicarFallbackFoto(img, fallback); img.src = url; return img; };
+  const fgIniciais = (nome) => { const letras = String(nome || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => { for (const ch of w) { if (/\p{L}/u.test(ch)) return ch.toUpperCase(); } return ''; }).filter(Boolean); return letras.join('') || '✳'; };
+  const fgFallbackFoto = (nome) => el('div', 'fg-foto-fallback', fgIniciais(nome));
   const CAT_ICONS = [
     [/figurinha|sticker/i, '✨'], [/jogo|game|gamer|pok[eé]mon/i, '🎮'], [/estud|escola|curso|concurso/i, '📚'],
     [/amiz|social|comunidade/i, '💬'], [/futebol|esporte/i, '⚽'], [/m[uú]sica|playlist|funk|rap/i, '🎵'],
@@ -133,8 +139,8 @@
     if(!pair.length){root.append(el('div','fg53-hero-featured-empty','Os destaques de hoje estão sendo preparados.'));return;}
     pair.forEach((g,index)=>{
       const card=el('article','fg53-hero-featured-card');
-      const media=el('div','fg53-hero-featured-media');const url=safeUrl(g.photo);
-      if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();media.append(img)}
+      const media=el('div','fg53-hero-featured-media');const url=safeUrl(g.photo);media.append(fgFallbackFoto(g.name));
+      if(url){const img=document.createElement('img');media.append(fgPrepararImgFoto(img,url,null))}
       const isRich = g.freeHighlight === 'Mais rico';
       media.append(el('span','fg53-hero-featured-symbol',isRich?'★':'⚡'));
       const copy=el('div','fg53-hero-featured-copy');copy.append(el('span','fg53-hero-featured-kind',isRich?'MAIS RICO':'MAIS ATIVO HOJE'),el('strong','',g.name||'Comunidade'));
@@ -149,8 +155,8 @@
     if(!pair.length){root.append(el('div','fg53-featured-empty','Os destaques gratuitos aparecem assim que houver grupos publicados.'));return;}
     pair.forEach((g,index)=>{
       const card=el('article','fg53-featured-card');
-      const photo=el('div','fg53-featured-photo');const url=safeUrl(g.photo);
-      if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();photo.append(img)}
+      const photo=el('div','fg53-featured-photo');const url=safeUrl(g.photo);photo.append(fgFallbackFoto(g.name));
+      if(url){const img=document.createElement('img');photo.append(fgPrepararImgFoto(img,url,null))}
       const isRich = g.freeHighlight === 'Mais rico';
       photo.append(el('span','fg53-featured-star',isRich?'★':'⚡'));
       const copy=el('div','fg53-featured-copy');copy.append(el('span','fg53-featured-label',isRich?'★ MAIS RICO':'⚡ MAIS ATIVO HOJE'),el('h3','',g.name||'Comunidade'));
@@ -165,8 +171,8 @@
     root.replaceChildren();
     if(!recent.length){root.append(el('div','fg53-recent-empty','Novos grupos publicados aparecerão aqui.'));return;}
     recent.forEach(g=>{
-      const card=el('article','fg53-recent-card');const media=el('div','fg53-recent-photo');const url=safeUrl(g.photo);
-      if(url){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();media.append(img)}
+      const card=el('article','fg53-recent-card');const media=el('div','fg53-recent-photo');const url=safeUrl(g.photo);media.append(fgFallbackFoto(g.name));
+      if(url){const img=document.createElement('img');media.append(fgPrepararImgFoto(img,url,null))}
       const copy=el('div','fg53-recent-copy');copy.append(el('span','fg53-recent-tag','NOVO NO CATÁLOGO'),el('h3','',g.name||'Comunidade'));
       const meta=el('div','fg53-recent-meta');meta.append(el('span','',g.members>0?'👥 '+niceInt(g.members):'👥 Comunidade'),eyeViewsSpan(g.views||g.clicks||0));copy.append(meta);
       card.append(media,copy);card.addEventListener('click',()=>openFeatured(g));root.append(card);
@@ -183,8 +189,8 @@
     root.replaceChildren();
     if (!sorted.length) { root.append(el('div','fg53-trend-card','Mais comunidades chegando em breve.')); return; }
     sorted.forEach((g,index) => {
-      const card = el('article', 'fg53-trend-card'); const cover = el('div', 'fg53-trend-cover'); const photo = safeUrl(g.photo);
-      if (photo) { const img = document.createElement('img'); img.src = photo; img.alt = ''; img.loading = 'lazy'; img.onerror = () => img.remove(); cover.append(img); }
+      const card = el('article', 'fg53-trend-card'); const cover = el('div', 'fg53-trend-cover'); const photo = safeUrl(g.photo); cover.append(fgFallbackFoto(g.name));
+      if (photo) { const img = document.createElement('img'); cover.append(fgPrepararImgFoto(img, photo, null)); }
       cover.append(el('span','fg53-trend-badge',themeIcon(g.category)+' '+(g.category||'Comunidade').toUpperCase()),el('span','fg53-trend-rank','#'+String(index+1).padStart(2,'0')));
       const info=el('div','fg53-trend-info');info.append(el('strong','',g.name||'Comunidade'));const line=el('span','');line.append(el('span','',g.members>0?'👥 '+niceInt(g.members)+' membros':'👥 Comunidade ativa'),el('b','','Ver grupo ↗'));info.append(line);card.append(cover,info);card.addEventListener('click',()=>openFeatured(g,'em-alta'));root.append(card);
     });
@@ -265,7 +271,7 @@
     if (cover) {
       cover.replaceChildren();
       const photo = String(data.photoData || '');
-      if (/^data:image\//i.test(photo)) { const img = document.createElement('img'); img.src = photo; img.alt = 'Foto do grupo'; cover.append(img); }
+      if (/^data:image\//i.test(photo)) { const img = document.createElement('img'); img.alt = ''; img.onerror = () => { img.remove(); cover.prepend(el('div', 'fg53-preview-placeholder', data.type === 'channel' ? '📢' : '🖼️')); }; img.src = photo; cover.append(img); }
       else { const ph = el('div', 'fg53-preview-placeholder', data.type === 'channel' ? '📢' : '🖼️'); cover.append(ph); }
       const status = el('span', 'fg53-preview-status' + (data.canAutoPublish ? ' is-auto' : ''), data.canAutoPublish ? '✓ Foto detectada' : 'Sem foto confirmada');
       cover.append(status);
@@ -460,8 +466,7 @@
     const url = safeUrl(g.photo);
     if (url) {
       const img = document.createElement('img');
-      img.src = url; img.alt = 'Foto de ' + (g.name || 'comunidade'); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-      img.onerror = () => { img.remove(); foto.textContent = iniciaisCampeao(g.name); };
+      img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onerror = () => { img.remove(); foto.textContent = iniciaisCampeao(g.name); }; img.src = url;
       foto.append(img);
     } else foto.textContent = iniciaisCampeao(g.name);
     foto.addEventListener('click', () => abrirTop10Grupo(row));
@@ -498,8 +503,7 @@
     const url = safeUrl(p.foto);
     if (url) {
       const img = document.createElement('img');
-      img.src = url; img.alt = 'Foto de ' + (p.nome || 'pessoa'); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-      img.onerror = () => { img.remove(); foto.textContent = (p.inicial || iniciaisCampeao(p.nome)); };
+      img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onerror = () => { img.remove(); foto.textContent = (p.inicial || iniciaisCampeao(p.nome)); }; img.src = url;
       foto.append(img);
     } else foto.textContent = (p.inicial || iniciaisCampeao(p.nome));
     li.append(foto);
@@ -519,8 +523,7 @@
     const url = safeUrl(p.foto);
     if (url) {
       const img = document.createElement('img');
-      img.src = url; img.alt = 'Foto de ' + (p.nome || 'pessoa'); img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-      img.onerror = () => { img.remove(); foto.textContent = (p.inicial || iniciaisCampeao(p.nome)); };
+      img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer'; img.onerror = () => { img.remove(); foto.textContent = (p.inicial || iniciaisCampeao(p.nome)); }; img.src = url;
       foto.append(img);
     } else foto.textContent = (p.inicial || iniciaisCampeao(p.nome));
     card.append(foto);
@@ -691,8 +694,7 @@
       const url = safeUrl(p.foto);
       if (url) {
         const img = document.createElement('img');
-        img.src = url; img.alt = 'Foto de ' + (p.nome || 'pessoa'); img.referrerPolicy = 'no-referrer';
-        img.onerror = () => { img.remove(); foto.textContent = (p.inicial || iniciaisCampeao(p.nome)); };
+        img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onerror = () => { img.remove(); foto.textContent = (p.inicial || iniciaisCampeao(p.nome)); }; img.src = url;
         foto.append(img);
       } else foto.textContent = (p.inicial || iniciaisCampeao(p.nome));
     }
@@ -932,8 +934,7 @@
       if (url) {
         av.textContent = '';
         const img = document.createElement('img');
-        img.src = url; img.alt = ''; img.referrerPolicy = 'no-referrer';
-        img.onerror = () => { img.remove(); const nomeFn = v51Fn('v51Nome'); av.textContent = ((perfilDados && perfilDados.nome) || (nomeFn ? nomeFn() : '') || 'V')[0].toUpperCase(); };
+        img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onerror = () => { img.remove(); const nomeFn = v51Fn('v51Nome'); av.textContent = ((perfilDados && perfilDados.nome) || (nomeFn ? nomeFn() : '') || 'V')[0].toUpperCase(); }; img.src = url;
         av.append(img);
       }
     }
@@ -962,8 +963,7 @@
       const url = avatarPerfilAtual();
       if (url) {
         const img = document.createElement('img');
-        img.src = url; img.alt = 'Foto de ' + (p.nome || 'você'); img.referrerPolicy = 'no-referrer';
-        img.onerror = () => { img.remove(); avatar.textContent = (p.nome || 'V')[0].toUpperCase(); };
+        img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onerror = () => { img.remove(); avatar.textContent = (p.nome || 'V')[0].toUpperCase(); }; img.src = url;
         avatar.append(img);
       } else avatar.textContent = (p.nome || 'V')[0].toUpperCase();
     }
@@ -1045,8 +1045,7 @@
       const url = avatarPerfilAtual();
       if (url) {
         const img = document.createElement('img');
-        img.src = url; img.alt = 'Foto de ' + ((s && (s.nome || s.id)) || 'você'); img.referrerPolicy = 'no-referrer';
-        img.onerror = () => { img.remove(); avatar.textContent = ((s && (s.nome || s.id)) || 'V')[0].toUpperCase(); };
+        img.alt = ''; img.referrerPolicy = 'no-referrer'; img.onerror = () => { img.remove(); avatar.textContent = ((s && (s.nome || s.id)) || 'V')[0].toUpperCase(); }; img.src = url;
         avatar.append(img);
       } else avatar.textContent = ((s && (s.nome || s.id)) || 'V')[0].toUpperCase();
     }

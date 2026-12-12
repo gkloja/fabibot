@@ -604,3 +604,9 @@ body.has-fabi-bottom-nav .fabi-sponsored-ad{bottom:calc(96px + env(safe-area-ins
 .fg53-push-note{flex:1 1 100%;margin:0;font-size:12px;color:var(--fg53-soft)}
 .fg53-push-note:empty{display:none}
 @media(max-width:620px){.fg53-push-card{padding:14px}.fg53-push-actions{width:100%}.fg53-push-enable{flex:1}}
+
+/* Lote fotos/links: fallback degradê+iniciais atrás da foto (herói/destaques/
+   recentes/em alta); erro remove a img e revela o fallback, sem alt visível. */
+.fg-foto-fallback{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#5c48d8,#2e8b78);color:#fff;font-size:40px;font-weight:900;letter-spacing:.02em}
+.fg53-recent-photo{position:relative;overflow:hidden}
+.fg53-card-media img,.fg53-hero-featured-media img,.fg53-featured-photo img,.fg53-recent-photo img,.fg53-trend-cover img,.fg53-top10-foto img,.fg53-pessoa-foto img{color:transparent;font-size:0;position:relative}

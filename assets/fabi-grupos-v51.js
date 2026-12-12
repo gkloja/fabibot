@@ -4,7 +4,7 @@
 const API='/api/fabi-grupos';
 const $=id=>document.getElementById(id);
 const el=(tag,cl,content)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(content!==undefined)e.textContent=String(content);return e};
-let groups=[],boostId=null,detailId=null,page=1,adminKey='',requests=[],sessions=[],inventory=[],lastFocus=null,onlyFavorites=false,typeFilter='';
+let groups=[],boostId=null,detailId=null,detailReturnUrl=null,page=1,adminKey='',requests=[],sessions=[],inventory=[],lastFocus=null,onlyFavorites=false,typeFilter='';
 const viewedDetails=new Set();
 const favoriteKey='fabi-grupos-favorites-v1';
 let favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey)||'[]').filter(x=>typeof x==='string').slice(0,500))}catch{}
@@ -12,9 +12,24 @@ function saveFavorites(){try{localStorage.setItem(favoriteKey,JSON.stringify([..
 function isFavorite(id){return favorites.has(String(id))}
 function toggleFavorite(id){const key=String(id);if(isFavorite(key))favorites.delete(key);else favorites.add(key);saveFavorites();if(detailId===id)updateDetailFavorite();render()}
 function updateDetailFavorite(){if($('detailsFavorite'))$('detailsFavorite').textContent=isFavorite(detailId)?'♥ Salvo nos favoritos':'♡ Salvar nos favoritos'}
-// SEO V49: canonical URL for a publicly listed group; old ?grupo=id links continue working.
+// Lote fotos/links: link de grupo específico é SEMPRE a página completa
+// /grupos/g/<slug>--<id> (mesmo slug do SEO/bot: NFD sem acento, minúsculas,
+// não-alfanumérico vira '-', máx. 65). Sem o grupo na lista, o slug cai
+// para o nome informado ou 'grupo' e a página /g/ redireciona (308) para o
+// slug canônico — nunca mais /grupos?grupo=<id> gerado. Id inválido (nem
+// 24-hex nem dígitos de JID) não inventa link: volta ao catálogo.
+// [fg-link-helpers:inicio]
 function slugify(name){return String(name||'grupo').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,65).replace(/-+$/,'')||'grupo'}
-function detailUrl(id){const g=groups.find(x=>String(x.id)===String(id));if(g&&/^[a-f0-9]{24}$/.test(String(g.id)))return new URL('/grupos/g/'+slugify(g.name)+'--'+g.id,location.origin).href;const u=new URL('/grupos',location.origin);u.searchParams.set('grupo',String(id));return u.href}
+function fgGrupoPath(name,id){const ref=String(id||'').trim().toLowerCase();if(!/^[a-f0-9]{24}$/.test(ref)&&!/^\d{15,24}$/.test(ref))return null;return '/grupos/g/'+slugify(name)+'--'+ref}
+function fgRefDaUrlGrupo(pathname){const m=String(pathname||'').match(/^\/grupos\/g\/.{1,75}--([a-f0-9]{24}|\d{15,24})\/?$/);return m?m[1]:null}
+// Compatibilidade ?grupo=<id> (link antigo): redireciona (replace, sem
+// prender o voltar) para a página completa — URL canônica única p/ SEO,
+// compartilhar, estatísticas, Entrar/Turbinar. Exceções: ?patrocinar=
+// mantém o fluxo de turbinar intacto (precedência) e ?admin=1 mantém o
+// modal no painel. Grupo não encontrado: aviso, sem redirect p/ 404.
+function fgDestinoLinkAntigo(params,found){if(params&&params.patrocinar)return {acao:'turbinar'};if(!params||!params.grupo)return {acao:'nenhum'};if(!found)return {acao:'indisponivel'};if(params.admin)return {acao:'modal'};return {acao:'redirect'}}
+// [fg-link-helpers:fim]
+function detailUrl(id,name){const g=groups.find(x=>String(x.id)===String(id));const path=fgGrupoPath(g?g.name:name,g?g.id:id);return new URL(path||'/grupos#explorar',location.origin).href}
 // Lote v53: resolver um grupo por ID de catálogo (24-hex), por JID do
 // WhatsApp (dígitos, com ou sem @g.us) ou pelo groupJid, quando o /public
 // trouxer. O /public hoje só devolve o id 24-hex — o ramo JID fica pronto
@@ -121,7 +136,14 @@ function themeFor(cat){const n=String(cat||'').toLowerCase();if(/jog|game|pok|ar
 // Evita avatar mostrando "(" para "(Adms)..." ou "✳" genérico sem foto.
 function firstLetterFor(name){for(const ch of String(name||'')){if(/\p{L}/u.test(ch))return ch.toUpperCase()}return ''}
 function initialsFor(name){const letters=String(name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>firstLetterFor(w)).filter(Boolean);return letters.join('')||'✳'}
-function imageOrIcon(group){const tone=themeFor(group.category);const fallback=el('div','group-avatar',tone.icon);const url=safeUrl(group.photo);if(!url)return fallback;const img=document.createElement('img');img.className='group-avatar';img.alt='Foto do grupo';img.loading='lazy';img.referrerPolicy='no-referrer';img.src=url;img.onerror=()=>img.replaceWith(fallback);return img}
+// Lote fotos/links: onerror SEMPRE antes do src (erro rápido/cacheado não
+// escapa), alt vazio (nome vai ao lado; nunca texto quebrado visível) e
+// fallback degradê+inicial no mesmo espaço reservado. src vazio/inválido
+// nem cria <img>. [fg-foto-helpers:inicio]
+function fgAplicarFallbackFoto(img,fallback){if(!img||(img.dataset&&img.dataset.fgFotoErro))return false;if(img.dataset)img.dataset.fgFotoErro='1';if(fallback&&img.parentNode&&img.replaceWith)img.replaceWith(fallback);else if(img.remove)img.remove();return true}
+function fgPrepararImgFoto(img,url,fallback){img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>fgAplicarFallbackFoto(img,fallback);img.src=url;return img}
+// [fg-foto-helpers:fim]
+function imageOrIcon(group){const fallback=el('div','group-avatar',initialsFor(group.name));fallback.setAttribute('aria-hidden','true');const url=safeUrl(group.photo);if(!url)return fallback;const img=document.createElement('img');img.className='group-avatar';return fgPrepararImgFoto(img,url,fallback)}
 /* Origem do clique (UTM interno): card=catalogo, detalhe=detalhe, ranking=ranking, em-alta=em-alta, semana=semana, anuncio=anuncio. */
 function joinUrl(group,origem='catalogo'){return API+'/r/'+encodeURIComponent(group.id)+'?src='+encodeURIComponent(origem||'catalogo')}
 // Lote /grupos: mesmo critério que o card usa para os selos "✓ Verificado" e "🛡 FREE / 💎 PRO".
@@ -135,8 +157,7 @@ function makePhotoBackdrop(group){
  const url=safeUrl(group.photo);
  if(!url)return null;
  const img=document.createElement('img');
- img.className='cover-backdrop'; img.alt=''; img.loading='lazy'; img.decoding='async';img.referrerPolicy='no-referrer';img.src=url;
- img.onerror=()=>img.remove(); return img;
+ img.className='cover-backdrop'; return fgPrepararImgFoto(img,url,null);
 }
 function card(group){
  const theme=themeFor(group.category),boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
@@ -144,8 +165,10 @@ function card(group){
  const article=el('article','fg53-card');article.dataset.theme=theme.label;if(fgViewsIdValido(group.id))article.dataset.groupId=String(group.id).toLowerCase();article.classList.toggle('is-boosted',boosted);article.classList.toggle('is-fixed-featured',Boolean(group.freeHighlight));
  const media=el('div','fg53-card-media');
  const photo=safeUrl(group.photo);
- if(photo){const img=document.createElement('img');img.src=photo;img.alt='Foto de '+(group.name||'comunidade');img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.onerror=()=>{img.remove();media.prepend(el('div','fg53-card-fallback',initialsFor(group.name)))};media.append(img)}
- else media.append(el('div','fg53-card-fallback',initialsFor(group.name)));
+ // Fallback atrás da foto desde o início: carregando ou com erro, o que
+ // aparece é degradê+iniciais, sem alt visível e sem piscar o layout.
+ media.append(el('div','fg53-card-fallback',initialsFor(group.name)));
+ if(photo){const img=document.createElement('img');media.append(fgPrepararImgFoto(img,photo,null))}
  media.append(el('span','fg53-card-cat',theme.icon+' '+(group.category||'Comunidade')));
  const flags=el('div','fg53-card-flags');
  if(boosted)flags.append(el('span','fg53-vip','✦ VIP'));
@@ -539,9 +562,10 @@ async function loadGroups(){
     configureCategories();
     render();
     initSponsoredAds();
-    const requested=new URLSearchParams(location.search).get('grupo');
-    const sponsor=new URLSearchParams(location.search).get('patrocinar');if(sponsor){const found=v51FindGroup(sponsor);if(found)openModal('boost',found.id);else showSiteToast('Comunidade indisponível ou não publicada.')}
-    else if(requested){const found=v51FindGroup(requested);if(found)openDetails(found.id,true);else showSiteToast('Comunidade indisponível ou não publicada.')}
+    const params=new URLSearchParams(location.search);
+    const requested=params.get('grupo'),sponsor=params.get('patrocinar');
+    if(sponsor){const found=v51FindGroup(sponsor);if(found)openModal('boost',found.id);else showSiteToast('Comunidade indisponível ou não publicada.')}
+    else if(requested){const found=v51FindGroup(requested);const destino=fgDestinoLinkAntigo({grupo:requested,patrocinar:sponsor,admin:params.has('admin')},found);if(destino.acao==='redirect')location.replace(detailUrl(found.id));else if(destino.acao==='modal')openDetails(found.id,true);else showSiteToast('Comunidade indisponível ou não publicada.')}
   }catch(err){
     drawEmpty($('groups'),'Não foi possível carregar o catálogo',err.message+' · Verifique se a API e o proxy da Vercel estão ativos.');
     $('totalGroups').textContent='—';
@@ -551,7 +575,7 @@ async function loadGroups(){
 function openDetails(id,fromUrl=false,origem='detalhe'){
  detailId=id;const group=groups.find(g=>String(g.id)===String(id));if(!group)return;
  if(!viewedDetails.has(String(id))){viewedDetails.add(String(id));api('/view/'+encodeURIComponent(String(id)),{method:'POST'}).catch(()=>{});}
- if(!fromUrl){const u=new URL(location.href);u.searchParams.set('grupo',String(id));history.pushState({group:id},'',u)}
+ if(!fromUrl){if(!detailReturnUrl)detailReturnUrl=location.pathname+location.search+location.hash;history.pushState({group:id},'',detailUrl(id))}
  const boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
  $('detailsTitle').textContent=group.name||'Grupo';
  $('detailsDescription').textContent=group.description||'Sem descrição disponível.';
@@ -594,14 +618,14 @@ function openDetails(id,fromUrl=false,origem='detalhe'){
  $('detailsBoost').onclick=()=>{closeDetails();openModal('boost',group.id)};
  openBackdrop('detailsModal');$('closeDetailsModal').focus();
 }
-function closeDetails(){if(!$('detailsModal').classList.contains('show'))return;closeBackdrop('detailsModal');const u=new URL(location.href);if(u.searchParams.has('grupo')){u.searchParams.delete('grupo');history.replaceState({},'',u)}}
+function closeDetails(){if(!$('detailsModal').classList.contains('show'))return;closeBackdrop('detailsModal');if(fgRefDaUrlGrupo(location.pathname)||new URLSearchParams(location.search).has('grupo')){let volta=detailReturnUrl;if(!volta){const u=new URL(location.href);u.searchParams.delete('grupo');volta=u.pathname+u.search+u.hash;if(volta.startsWith('/grupos/g/'))volta='/grupos#explorar'}history.replaceState({},'',volta)}detailReturnUrl=null}
 $('closeDetailsModal').onclick=closeDetails;
 $('detailsFavorite').onclick=()=>toggleFavorite(detailId);
 $('detailsShare').onclick=()=>shareGroup(detailId);
 $('detailsCopy').onclick=()=>copyGroupLink(detailId);
 $('favoritesFilter').onclick=()=>{onlyFavorites=!onlyFavorites;page=1;render()};
 saveFavorites();
-window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('grupo');if(!id){if($('detailsModal').classList.contains('show'))closeBackdrop('detailsModal')}else if(groups.some(g=>String(g.id)===id))openDetails(id,true)});
+window.addEventListener('popstate',()=>{const ref=fgRefDaUrlGrupo(location.pathname)||new URLSearchParams(location.search).get('grupo');const found=ref?v51FindGroup(ref):null;if(!found){if($('detailsModal').classList.contains('show'))closeBackdrop('detailsModal');detailReturnUrl=null}else openDetails(found.id,true)});
 $('detailsModal').addEventListener('click',e=>{if(e.target===$('detailsModal'))closeDetails()});
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeDetails();closeMobileFilters()}});
@@ -637,7 +661,7 @@ function renderDuplicate(result){
   const info=el('div');info.append(el('span','duplicate-kind',communityLabel(g).toUpperCase()+' • '+(g.category||'Comunidade')));
   info.append(el('strong','duplicate-name',g.name||'Comunidade'));info.append(el('small','',g.description||''));entity.append(avatar,info);panel.append(entity);
   const actions=el('div','duplicate-actions');
-  actions.append(createButton('✦ Patrocinar agora',()=>openModal('boost',g.id),'btn btn-primary'),createButton('Ver comunidade',()=>{closeModal();const found=groups.find(x=>String(x.id)===String(g.id));if(found)openDetails(found.id);else location.href='/grupos/g/'+slugify(g.name)+'--'+g.id},'btn btn-secondary'));
+  actions.append(createButton('✦ Patrocinar agora',()=>openModal('boost',g.id),'btn btn-primary'),createButton('Ver comunidade',()=>{closeModal();const found=groups.find(x=>String(x.id)===String(g.id));if(found)openDetails(found.id);else location.href=detailUrl(g.id,g.name)},'btn btn-secondary'));
   panel.append(actions);
  }else{panel.append(el('p','duplicate-help','Aguardando análise ou indisponível para publicação. Patrocínio somente depois da aprovação.'))}
  duplicateLookup.append(panel);$('submitBtn').disabled=true;
@@ -1093,7 +1117,7 @@ function rankAvatar(group){
  const fallback=el('span','rank-avatar-fallback',firstLetterFor(group.nome)||'G');
  const src=safeUrl(group.imagem);
  if(!src)return fallback;
- const im=document.createElement('img');im.src=src;im.alt='Foto do grupo';im.loading='lazy';im.referrerPolicy='no-referrer';im.onerror=()=>im.replaceWith(fallback);return im;
+ const im=document.createElement('img');return fgPrepararImgFoto(im,src,fallback);
 }
 function rankJoinButton(group,cls='rank-join',origem='ranking'){
  // Lote /grupos: quando o grupo está no catálogo, o convite passa pelo redirect com ?src=ranking;
@@ -1388,7 +1412,7 @@ function v51AvatarHTML(s,size){
     if(url)break;
   }
   const letra=(v51Nome()[0]||'F').toUpperCase();
-  if(url)return '<img src="'+url.replace(/"/g,'')+'" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode(\''+letra+'\'))">';
+  if(url)return '<img src="'+url.replace(/"/g,'')+'" alt="" referrerpolicy="no-referrer" data-letra="'+letra.replace(/"/g,'')+'" onerror="this.replaceWith(document.createTextNode(this.dataset.letra||\'F\'))">';
   return letra;
 }
 function v51RenderAuth(){
@@ -1745,10 +1769,9 @@ function v51MeusGrupoCard(g){
   const photoUrl=String(g.photo||'').trim();
   const av=el('div','mygroup-avatar');
   if(/^https?:\/\//i.test(photoUrl)||photoUrl.startsWith('/api/')){
+    av.textContent=firstLetterFor(g.name)||'G';
     const img=document.createElement('img');
-    img.src=photoUrl;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
-    img.onerror=()=>{av.textContent=firstLetterFor(g.name)||'G'};
-    av.append(img);
+    av.append(fgPrepararImgFoto(img,photoUrl,null));
   }else{
     av.textContent=firstLetterFor(g.name)||'G';
   }
@@ -1779,14 +1802,9 @@ function v51MeusGrupoCard(g){
   cardEl.append(meta);
   if(g.description)cardEl.append(el('p','mygroup-desc',String(g.description).slice(0,170)));
   const acts=el('div','mygroup-actions');
-  const verNoCatalogo=()=>{ // abre o detalhe no catálogo (conta 1 view)
-    const found=g.id?v51FindGroup(g.id):null;
-    const noCatalogo=found||groups.find(x=>String(x.id)===String(g.id));
-    if(noCatalogo){document.getElementById('explorar')?.scrollIntoView({block:'start'});setTimeout(()=>openDetails(noCatalogo.id),350)}
-    else location.hash='#explorar';
-  };
+  const verPaginaGrupo=()=>{location.href=detailUrl(g.id,g.name)};
   if(cadastrado&&status==='published'){
-    acts.append(createButton('Ver no catálogo',verNoCatalogo,'mg-btn'));
+    acts.append(createButton('Ver página do grupo',verPaginaGrupo,'mg-btn'));
     acts.append(createButton('↟ Subir grátis',()=>freeBumpGroup(g.id),'mg-btn free-bump-btn'));
     acts.append(createButton('✦ Impulsionar',()=>openModal('boost',g.id),'mg-btn primary'));
     if(isAdmin)acts.append(createButton('⚙️ Configurar',()=>v51ConfigurarGrupoAdmin(g),'mg-btn'));
