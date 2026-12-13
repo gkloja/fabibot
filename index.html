@@ -7255,7 +7255,7 @@ body.light-mode .fabi-v56-upgrade-copy strong{color:#251c43}body.light-mode .fab
       "name": "Onde vejo os comandos?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Use a Central de Comandos do próprio site em /comandos: catálogo completo com a Fabi de guia, busca, relatos de bugs e reportar comando."
+        "text": "Use a Central de Comandos do próprio site. Ela abre a área interna de comandos sem sair da plataforma."
       }
     },
     {
@@ -7338,7 +7338,7 @@ body.light-mode .fabi-v56-upgrade-copy strong{color:#251c43}body.light-mode .fab
     <a href="?configurar" data-section="configurar">Configurar</a>
     
     <a href="?radio" data-section="radio">Música</a>
-    <a href="/comandos" data-section="comandos" class="menu-relatos-badge">
+    <a href="?comandos" data-section="comandos" class="menu-relatos-badge">
         Comandos
         <span class="badge-count badge-relatos" id="menuRelatosBadge" style="display:none;">0</span>
     </a>
@@ -8057,7 +8057,7 @@ body.light-mode .fbs-demo-visual-top{color:#157756}
       </details>
       <details class="editorial-faq">
         <summary>Onde vejo os comandos?</summary>
-        <p>Use a <a href="/comandos">Central de Comandos</a> do próprio site: catálogo completo com a Fabi de guia, busca, relatos de bugs e reportar comando em um lugar só.</p>
+        <p>Use a <a href="?comandos" onclick="event.preventDefault(); mudarSecao(\'comandos\');">Central de Comandos</a> do próprio site. Ela abre a área interna de comandos sem sair da plataforma.</p>
       </details>
 
 
@@ -8089,7 +8089,7 @@ body.light-mode .fbs-demo-visual-top{color:#157756}
       <div class="editorial-links" aria-label="Conteúdo útil">
         <a href="/como-conectar-bot-whatsapp">Como conectar um bot ao WhatsApp</a>
         <a href="/como-proteger-grupo-whatsapp">Como proteger um grupo</a>
-        <a href="/comandos">Central de Comandos</a>
+        <a href="?comandos" onclick="event.preventDefault(); mudarSecao('comandos');">Central de Comandos</a>
         <a href="/figurinhas">Figurinhas</a>
         <a href="/downloads">Ferramentas de mídia</a>
         <a href="/sobre">Conheça a Fabi</a>
@@ -12277,33 +12277,21 @@ function resolverUrlFoto(url) {
         });
     }
 
-    // Central unificada (2026-12-13): /?comandos virou a mesma experiencia
-    // de /comandos (catalogo completo + Fabi guia + reportar + relatos).
-    // /?comandos, /?comandos#<ancora> e /?secao=comandos redirecionam para
-    // /comandos preservando a ancora e parametros extras (utm/ref).
-    // ?grupo=... (configurar) e as demais rotas ?... nao sao tocadas.
+    // Links diretos por categoria do /menu do bot:
+    // /?comandos#brincadeiras -> /comandos#brincadeiras (catálogo público).
+    // Sem hash de categoria, /?comandos continua abrindo a Central interna.
     /*FABI-CMD-PURO-INICIO*/
     const FABI_CATEGORIAS_COMANDOS = Object.freeze([
         'destaque','figurinhas','downloads','brincadeiras','golds-rpg',
-        'pokemon','relacionamento','administracao','menus','configuracao','dono','relatos'
-    ]);
+        'pokemon','relacionamento','administracao','menus','configuracao','dono'
+]);
     function fabiDestinoComandos(search, hash) {
         try {
             const params = new URLSearchParams(search || '');
-            const valor = String(params.get('comandos') || '').toLowerCase();
-            const ehComandos = params.has('comandos') ||
-                String(params.get('secao') || '').toLowerCase() === 'comandos';
-            if (!ehComandos || params.has('grupo')) return null;
-            let ancora = String(hash || '').replace(/^#/, '').trim();
-            if (!ancora && FABI_CATEGORIAS_COMANDOS.includes(valor)) ancora = valor;
-            const extras = [];
-            params.forEach((v, k) => {
-                if (k === 'comandos' || k === 'secao') return;
-                extras.push(encodeURIComponent(k) + (v ? '=' + encodeURIComponent(v) : ''));
-            });
-            return '/comandos' +
-                (extras.length ? '?' + extras.join('&') : '') +
-                (ancora ? '#' + ancora.replace(/\s+/g, '-') : '');
+            const categoria = String(hash || '').replace(/^#/, '').toLowerCase();
+            if (params.has('comandos') && FABI_CATEGORIAS_COMANDOS.includes(categoria)) {
+                return '/comandos#' + categoria;
+            }
         } catch (_) {}
         return null;
     }
@@ -20849,12 +20837,6 @@ function mudarSecao(section, options = {}) {
     // Fabi Grupos V50: redirecionamento central (menu desktop, rodapé e atalhos).
     if (section === 'comunidades') {
         window.location.assign('/grupos#explorar');
-        return;
-    }
-
-    // Central unificada: Comandos mora em /comandos (catalogo + relatos).
-    if (section === 'comandos') {
-        window.location.assign('/comandos');
         return;
     }
 
