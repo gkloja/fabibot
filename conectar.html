@@ -2395,6 +2395,103 @@ body[data-fabi-plan="free"] #fb61FreeWalletActions{margin:16px 0}
   background: linear-gradient(135deg, #10b981, #059669) !important;
   color: #fff !important;
 }
+/* Lote Sessão offline em destaque (2026-12-12): aviso no topo das
+   sessões + card desconectado impossível de não ver, sem terrorismo.
+   Âmbar = atenção (não é erro quebrado); verde = ação de reconectar.
+   Contrastes conferidos AA nos dois temas (ver testes). */
+.fb-offline-aviso{
+  background: linear-gradient(135deg,#2a1e07,#1f1805);
+  border: 2px solid #f59e0b;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 18px;
+  color: #fff7e0;
+  box-shadow: 0 14px 34px rgba(245,158,11,.22);
+  animation: fbOfflineEntra .35s ease both;
+}
+@keyframes fbOfflineEntra{ from{ opacity:0; transform:translateY(-6px);} to{ opacity:1; transform:none;} }
+.fb-offline-aviso-topo{ display:flex; gap:14px; align-items:flex-start; }
+.fb-offline-icone{
+  flex:0 0 auto; width:52px; height:52px; border-radius:16px;
+  display:flex; align-items:center; justify-content:center;
+  background:#f59e0b; color:#1c1408; font-size:24px;
+  animation: fbOfflinePulso 2.2s ease-in-out infinite;
+}
+@keyframes fbOfflinePulso{ 0%,100%{ box-shadow:0 0 0 0 rgba(245,158,11,.45);} 50%{ box-shadow:0 0 0 10px rgba(245,158,11,0);} }
+.fb-offline-aviso h5{ font-weight:900; font-size:20px; line-height:1.25; margin:2px 0 6px; color:#fff7e0; }
+.fb-offline-aviso p{ margin:0; font-size:15px; line-height:1.5; color:#fff7e0; }
+.fb-offline-aviso .fb-offline-beneficio{ color:#fde68a; font-weight:600; }
+.fb-offline-dispensar{
+  flex:0 0 auto; margin-left:auto; width:44px; height:44px; min-width:44px;
+  border:1px solid rgba(253,230,138,.55); border-radius:12px; background:transparent;
+  color:#fde68a; font-size:18px; line-height:1; cursor:pointer;
+}
+.fb-offline-dispensar:hover{ background:rgba(245,158,11,.16); }
+.fb-offline-dispensar:focus-visible,.fb-offline-cta:focus-visible{ outline:3px solid #fbbf24; outline-offset:2px; }
+.fb-offline-lista{ list-style:none; margin:16px 0 0; padding:0; display:grid; gap:10px; }
+.fb-offline-item{
+  display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; justify-content:space-between;
+  background:rgba(255,247,224,.07); border:1px solid rgba(245,158,11,.45);
+  border-radius:14px; padding:12px 14px;
+}
+.fb-offline-quem{ min-width:0; }
+.fb-offline-quem strong{ display:block; font-size:16px; word-break:break-all; color:#fff7e0; }
+.fb-offline-quem small{ display:block; font-size:13px; color:#fde68a; margin-top:2px; }
+.fb-offline-cta{
+  min-height:52px; padding:12px 22px; border:0; border-radius:14px; cursor:pointer;
+  background:#047857; color:#fff; font-size:16px; font-weight:900;
+  display:inline-flex; align-items:center; gap:9px; text-decoration:none;
+  box-shadow:0 10px 24px rgba(4,120,87,.35); transition:transform .15s ease, background .15s ease;
+}
+.fb-offline-cta:hover{ background:#065f46; color:#fff; transform:translateY(-1px); }
+.fb-offline-tranquilo{ margin-top:14px !important; font-size:13.5px !important; color:#fde68a !important; }
+.fb-badge-desconectada{ background:#f59e0b !important; color:#1c1408 !important; font-weight:800; }
+.fb-badge-pendente{ background:#374151 !important; color:#fde68a !important; font-weight:700; }
+.session-item-offline{
+  border:2px solid #f59e0b !important;
+  border-left:6px solid #f59e0b !important;
+  background:linear-gradient(135deg,rgba(245,158,11,.14),rgba(245,158,11,.04)) !important;
+  box-shadow:0 12px 30px rgba(245,158,11,.18) !important;
+}
+.fb-offline-card-linha{ margin:8px 0 0; font-size:13.5px; line-height:1.5; color:#fde68a; font-weight:600; }
+.fb-btn-reconectar-destaque{
+  min-height:48px; padding:10px 20px !important; font-size:15px !important; font-weight:900 !important;
+  background:#047857 !important; border-radius:12px !important;
+  box-shadow:0 10px 24px rgba(4,120,87,.35);
+}
+.fb-btn-reconectar-destaque:hover{ background:#065f46 !important; }
+html[data-theme="light"] .fb-offline-aviso, body.light-mode .fb-offline-aviso{
+  background:linear-gradient(135deg,#fff7e6,#ffedd5); color:#431407;
+  box-shadow:0 14px 34px rgba(180,83,9,.20);
+}
+html[data-theme="light"] .fb-offline-aviso h5, body.light-mode .fb-offline-aviso h5,
+html[data-theme="light"] .fb-offline-aviso p, body.light-mode .fb-offline-aviso p,
+html[data-theme="light"] .fb-offline-quem strong, body.light-mode .fb-offline-quem strong{ color:#431407; }
+html[data-theme="light"] .fb-offline-aviso .fb-offline-beneficio, body.light-mode .fb-offline-aviso .fb-offline-beneficio,
+html[data-theme="light"] .fb-offline-quem small, body.light-mode .fb-offline-quem small,
+html[data-theme="light"] .fb-offline-tranquilo, body.light-mode .fb-offline-tranquilo{ color:#7c2d12 !important; }
+html[data-theme="light"] .fb-offline-item, body.light-mode .fb-offline-item{
+  background:rgba(255,255,255,.72); border-color:rgba(180,83,9,.45);
+}
+html[data-theme="light"] .fb-offline-dispensar, body.light-mode .fb-offline-dispensar{
+  color:#7c2d12; border-color:rgba(124,45,18,.55);
+}
+html[data-theme="light"] .session-item-offline, body.light-mode .session-item-offline{
+  background:linear-gradient(135deg,#fff7e6,#ffffff) !important;
+}
+html[data-theme="light"] .fb-offline-card-linha, body.light-mode .fb-offline-card-linha{ color:#7c2d12; }
+@media (max-width:576px){
+  .fb-offline-aviso{ padding:16px; }
+  .fb-offline-icone{ width:46px; height:46px; font-size:21px; }
+  .fb-offline-aviso h5{ font-size:18px; }
+  .fb-offline-item{ align-items:stretch; }
+  .fb-offline-cta{ width:100%; justify-content:center; }
+}
+@media (prefers-reduced-motion: reduce){
+  .fb-offline-aviso,.fb-offline-icone{ animation:none !important; }
+  .fb-offline-cta{ transition:none !important; }
+  .fb-offline-cta:hover{ transform:none; }
+}
 /* Lote Reconectar + vídeo (2026-12-11): cartão de sucesso pós-conexão */
 .fb61-sucesso-conexao{
   background: linear-gradient(135deg,#ecfdf5,#d1fae5);
@@ -2928,6 +3025,13 @@ try{if(window.fabiNotifyDispensadoRecente()){var nc=document.getElementById('fbN
             </div>
         </div>
         
+        <!-- Lote Sessão offline em destaque (2026-12-12): aviso preenchido
+             por fabiRenderizarAvisoOffline() a cada listagem (inclusive no
+             refresh automático de 45s). Começa oculto; sem sessão
+             desconectada, continua oculto. aria-live anuncia a queda para
+             leitor de tela sem bloquear a página. -->
+        <div id="fabiOfflineAviso" role="status" aria-live="polite" hidden></div>
+
         <!-- Lista de Sessões -->
         <h5 class="mb-3">
             <i class="fas fa-list"></i> Sessões Ativas
@@ -4089,6 +4193,142 @@ async function fabiAtualizarSessoesPrivadas(){
     return window.__fabiPrivadas;
 }
 
+// ========== SESSÃO OFFLINE EM DESTAQUE (lote 2026-12-12) ==========
+// Pedido: ao abrir o /conectar com sessão desconectada, a pessoa tem
+// que perceber na hora e ser incentivada a reconectar — sem modal
+// bloqueante e sem fluxo paralelo: o CTA chama o mesmo
+// fabiAbrirReconectar() do botão do card.
+// A listagem (/api/sessoes/status) devolve session/status/message/
+// isActive/pairingCode/config/plan/retryCount — NÃO devolve há quanto
+// tempo caiu. Por isso o tempo só aparece se um campo offlineSince/
+// desconectadoEm vier de verdade na resposta; sem ele, omite (nunca
+// inventa). Sessão aguardando pareamento/conectando (pending, pairing,
+// code_ready, starting...) NÃO é "desconectou": não entra no aviso.
+// === FABI OFFLINE PURO INICIO (sem DOM/rede — testado extraindo daqui) ===
+function fabiOfflineNome(s) {
+    return String((s && (s.session || s.sessionName || s.numero || s.name)) || '');
+}
+function fabiOfflineEstado(s) {
+    if (!s) return 'desconectada';
+    if (s.isActive === true) return 'online';
+    var st = String((s.status && (s.status.status || s.status)) || s.state || '').toLowerCase();
+    var pairing = s.pairingCode || (s.pairing && s.pairing.code) || s.code || '';
+    if (pairing) return 'pendente';
+    if (/(pending|pairing|code_ready|qr|aguardando|connecting|starting|queue|processing)/.test(st)) return 'pendente';
+    return 'desconectada';
+}
+function fabiOfflineTempoTexto(s, agoraMs) {
+    var bruto = s && (s.offlineSince != null ? s.offlineSince : (s.desconectadoEm != null ? s.desconectadoEm : s.offline_since));
+    if (bruto == null || bruto === '') return '';
+    var desde = (typeof bruto === 'number') ? bruto : Date.parse(String(bruto));
+    if (!isFinite(desde) || desde <= 0) return '';
+    var agora = (typeof agoraMs === 'number' && isFinite(agoraMs)) ? agoraMs : Date.now();
+    var diff = agora - desde;
+    if (diff < 0) return '';
+    var min = Math.floor(diff / 60000);
+    if (min < 1) return 'desconectou agora há pouco';
+    if (min < 60) return 'desconectada há ' + min + (min === 1 ? ' minuto' : ' minutos');
+    var horas = Math.floor(min / 60);
+    if (horas < 24) return 'desconectada há ' + horas + (horas === 1 ? ' hora' : ' horas');
+    var dias = Math.floor(horas / 24);
+    return 'desconectada há ' + dias + (dias === 1 ? ' dia' : ' dias');
+}
+function fabiOfflineModoTexto(s) {
+    var modo = String((s && (s.plan || s.mode)) || '').toLowerCase();
+    if (modo === 'free') return 'Fabi Free';
+    if (modo === 'private' || modo === 'privado') return 'Fabi Privado';
+    if (modo === 'pro') return 'Fabi Pro';
+    return '';
+}
+function fabiOfflineListar(sessoes, agoraMs) {
+    if (!Array.isArray(sessoes)) return [];
+    return sessoes
+        .filter(function (s) { return fabiOfflineEstado(s) === 'desconectada' && fabiOfflineNome(s); })
+        .map(function (s) {
+            return { nome: fabiOfflineNome(s), tempo: fabiOfflineTempoTexto(s, agoraMs), modo: fabiOfflineModoTexto(s) };
+        });
+}
+function fabiOfflineAssinatura(lista) {
+    return (Array.isArray(lista) ? lista : []).map(function (i) { return i.nome; }).sort().join('|');
+}
+function fabiOfflineDeveMostrar(lista, assinaturaDispensada) {
+    if (!Array.isArray(lista) || !lista.length) return false;
+    return fabiOfflineAssinatura(lista) !== String(assinaturaDispensada || '');
+}
+function fabiOfflineEscaparHtml(v) {
+    return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function fabiOfflineEscaparJs(v) {
+    // Vai dentro de onclick="fabiAbrirReconectar('...')": escapa a
+    // string JS e também o atributo HTML (o navegador decodifica as
+    // entidades antes de executar, então o nome chega intacto).
+    return String(v == null ? '' : v)
+        .replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+function fabiOfflineBannerHtml(lista) {
+    if (!Array.isArray(lista) || !lista.length) return '';
+    var varias = lista.length > 1;
+    var titulo = varias
+        ? lista.length + ' sessões da sua Fabi desconectaram'
+        : 'Sua Fabi desconectou';
+    var itens = lista.map(function (i) {
+        var detalhe = [i.modo, i.tempo].filter(Boolean).join(' · ');
+        return '<li class="fb-offline-item">'
+            + '<span class="fb-offline-quem"><strong>' + fabiOfflineEscaparHtml(i.nome) + '</strong>'
+            + (detalhe ? '<small>' + fabiOfflineEscaparHtml(detalhe) + '</small>' : '')
+            + '</span>'
+            + '<button type="button" class="fb-offline-cta" onclick="fabiAbrirReconectar(\''
+            + fabiOfflineEscaparJs(i.nome) + '\')"><i class="fas fa-plug" aria-hidden="true"></i> Reconectar agora</button>'
+            + '</li>';
+    }).join('');
+    return '<div class="fb-offline-aviso">'
+        + '<div class="fb-offline-aviso-topo">'
+        + '<span class="fb-offline-icone" aria-hidden="true"><i class="fas fa-plug"></i></span>'
+        + '<div><h5>' + fabiOfflineEscaparHtml(titulo) + '</h5>'
+        + '<p>Enquanto ' + (varias ? 'elas estiverem desconectadas' : 'ela estiver desconectada')
+        + ', seus grupos ficam <strong>sem proteção e sem respostas</strong> da Fabi. '
+        + '<span class="fb-offline-beneficio">Reconecte para voltar a ter proteção ativa, respostas e ranking funcionando.</span></p></div>'
+        + '<button type="button" class="fb-offline-dispensar" onclick="fabiDispensarAvisoOffline()" aria-label="Dispensar aviso de sessão desconectada" title="Dispensar aviso (o card da sessão continua em destaque)">✕</button>'
+        + '</div>'
+        + '<ul class="fb-offline-lista">' + itens + '</ul>'
+        + '<p class="fb-offline-tranquilo"><i class="fas fa-check-circle" aria-hidden="true"></i> '
+        + 'Leva menos de 1 minuto: você digita um código novo no WhatsApp e pronto. '
+        + 'Mesmo número, mesmo modo e configurações preservadas — nada é apagado da sua conta.</p>'
+        + '</div>';
+}
+// === FABI OFFLINE PURO FIM ===
+
+// Estado do aviso: assinatura do conjunto offline já pintado (evita
+// re-pintar/re-anunciar a cada refresh de 45s e roubar foco) e do
+// conjunto dispensado (dispensar esconde só o aviso; o card continua
+// em destaque, e se OUTRA sessão cair o aviso volta).
+var fabiOfflineAssinaturaPintada = null;
+var fabiOfflineAssinaturaDispensada = '';
+function fabiRenderizarAvisoOffline(sessoes) {
+    var el = document.getElementById('fabiOfflineAviso');
+    if (!el) return;
+    var lista = fabiOfflineListar(sessoes);
+    var assinatura = fabiOfflineAssinatura(lista);
+    if (assinatura === fabiOfflineAssinaturaPintada) return;
+    fabiOfflineAssinaturaPintada = assinatura;
+    if (!fabiOfflineDeveMostrar(lista, fabiOfflineAssinaturaDispensada)) {
+        el.hidden = true;
+        el.innerHTML = '';
+        return;
+    }
+    el.innerHTML = fabiOfflineBannerHtml(lista);
+    el.hidden = false;
+}
+function fabiDispensarAvisoOffline() {
+    fabiOfflineAssinaturaDispensada = fabiOfflineAssinaturaPintada || '';
+    var el = document.getElementById('fabiOfflineAviso');
+    if (el) { el.hidden = true; el.innerHTML = ''; }
+}
+
 function renderizarListaSessoes(sessoes) {
     const $lista = $('#listaSessoes');
     if (!$lista.length) return;
@@ -4104,6 +4344,7 @@ function renderizarListaSessoes(sessoes) {
                 </button>
             </div>`);
         $('#contadorSessoes').text(0);
+        if (typeof fabiRenderizarAvisoOffline === 'function') fabiRenderizarAvisoOffline([]);
         if (typeof fabiAtualizarProximoPasso === 'function') fabiAtualizarProximoPasso();
         return;
     }
@@ -4129,13 +4370,20 @@ function renderizarListaSessoes(sessoes) {
                 ? ' <span class="badge bg-success ms-2">FABI FREE</span>'
                 : ' <span class="badge ms-2" style="background:#5740a7;color:#fff">FABI PRO</span>');
         const stShow = isActive ? 'connected' : stStr;
-        const onlineBadge = isActive ? ' <span class="badge bg-success ms-2">ONLINE</span>' : ' <span class="badge bg-secondary ms-2">OFFLINE</span>';
+        const estadoOffline = (typeof fabiOfflineEstado === 'function') ? fabiOfflineEstado(s) : (isActive ? 'online' : 'desconectada');
+        const desconectada = estadoOffline === 'desconectada';
+        const tempoOffline = desconectada && typeof fabiOfflineTempoTexto === 'function' ? fabiOfflineTempoTexto(s) : '';
+        const onlineBadge = isActive
+            ? ' <span class="badge bg-success ms-2">ONLINE</span>'
+            : (desconectada
+                ? ' <span class="badge fb-badge-desconectada ms-2">⚠ Desconectada</span>'
+                : ' <span class="badge bg-secondary fb-badge-pendente ms-2">Aguardando conexão</span>');
         const pairing = s.pairingCode || (s.pairing && s.pairing.code) || s.code || '';
         const btnCodigo = pairing
             ? `<button class="btn btn-sm fb-btn-codigo mb-1" onclick="mostrarCodigo('${pairing}', '${name}')"><i class="fas fa-qrcode"></i> Código</button>`
             : `<button class="btn btn-sm fb-btn-codigo mb-1" onclick="verificarSessao('${name}')"><i class="fas fa-qrcode"></i> Código</button>`;
         html += `
-        <div class="card session-item${privado ? ' session-item-privado' : ''} mb-3" data-fabi-session-free="${free && !privado ? 'true' : 'false'}" id="sessao-${name}">
+        <div class="card session-item${privado ? ' session-item-privado' : ''}${desconectada ? ' session-item-offline' : ''} mb-3" data-fabi-session-free="${free && !privado ? 'true' : 'false'}"${desconectada ? ' data-fabi-offline="true"' : ''} id="sessao-${name}">
             <div class="card-body">
                 <div class="row align-items-center">
                     <div class="col-md-6">
@@ -4150,6 +4398,7 @@ function renderizarListaSessoes(sessoes) {
                         <p class="mb-0 text-muted small">
                             <i class="fas fa-clock"></i> Atualizado: <span class="update-time">agora</span>
                         </p>
+                        ${desconectada ? `<p class="fb-offline-card-linha"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> ${tempoOffline ? tempoOffline.charAt(0).toUpperCase() + tempoOffline.slice(1) + ' — ' : ''}enquanto estiver desconectada, ela não protege nem responde nos grupos. Reconectar leva menos de 1 minuto e mantém número, modo e configurações.</p>` : ''}
                     </div>
                     <div class="col-md-6 text-end">
                         <div class="fb-session-actions">
@@ -4162,7 +4411,7 @@ function renderizarListaSessoes(sessoes) {
                           <button class="btn btn-sm fb-btn-verificar mb-1" onclick="verificarSessao('${name}')">
                               <i class="fas fa-sync-alt"></i> Verificar
                           </button>
-                          ${!isActive ? `<button class="btn btn-sm fb-btn-reconectar mb-1" onclick="fabiAbrirReconectar('${name}')" title="Gerar um código novo para esta sessão, sem apagar nada"><i class="fas fa-plug"></i> Reconectar</button>` : ''}
+                          ${!isActive ? `<button class="btn btn-sm fb-btn-reconectar${desconectada ? ' fb-btn-reconectar-destaque' : ''} mb-1" onclick="fabiAbrirReconectar('${name}')" title="Gerar um código novo para esta sessão, sem apagar nada"><i class="fas fa-plug"></i> ${desconectada ? 'Reconectar agora' : 'Reconectar'}</button>` : ''}
                           <a href="index.html?configurar" class="btn btn-sm fb-btn-configurar mb-1" title="Configurar grupos desta sessão">
                               <i class="fas fa-sliders-h"></i> Configurar
                           </a>
@@ -4177,6 +4426,7 @@ function renderizarListaSessoes(sessoes) {
     });
     $lista.html(html);
     $('#contadorSessoes').text(sessoes.length);
+    if (typeof fabiRenderizarAvisoOffline === 'function') fabiRenderizarAvisoOffline(sessoes);
     if (typeof fabiAtualizarProximoPasso === 'function') fabiAtualizarProximoPasso();
 }
 
@@ -4233,6 +4483,7 @@ function fabiMostrarErroSessoes() {
             </div>`);
     }
     $('#contadorSessoes').text('0');
+    if (typeof fabiRenderizarAvisoOffline === 'function') fabiRenderizarAvisoOffline([]);
 }
 
 async function carregarSessoes() {
