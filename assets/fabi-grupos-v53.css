@@ -610,3 +610,91 @@ body.has-fabi-bottom-nav .fabi-sponsored-ad{bottom:calc(96px + env(safe-area-ins
 .fg-foto-fallback{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#5c48d8,#2e8b78);color:#fff;font-size:40px;font-weight:900;letter-spacing:.02em}
 .fg53-recent-photo{position:relative;overflow:hidden}
 .fg53-card-media img,.fg53-hero-featured-media img,.fg53-featured-photo img,.fg53-recent-photo img,.fg53-trend-cover img,.fg53-top10-foto img,.fg53-pessoa-foto img{color:transparent;font-size:0;position:relative}
+
+/* ==========================================================================
+   LOTE VAGA FABI FREE (2026-12-13)
+   Gancho "Divulgue seu grupo e ganhe um Bot de graça!", anúncio de avisos
+   dispensável e passo a passo da vaga. Mobile primeiro, temas claro/escuro
+   pelas variáveis --fg53-*, alvos de toque >= 44px, foco visível e
+   reduced-motion. O anúncio fica EM FLUXO no catálogo: não cobre
+   Entrar/Turbinar nem o menu inferior fixo.
+   ========================================================================== */
+.fg53-free-hook{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:0 0 18px;padding:20px;border:1px solid var(--fg53-line);border-radius:22px;background:linear-gradient(125deg,var(--fg53-green-soft),var(--fg53-purple-soft) 70%,var(--fg53-paper));box-shadow:0 14px 34px rgba(49,37,120,.10)}
+.fg53-free-hook-copy{flex:1 1 300px;min-width:0}
+.fg53-free-hook-eyebrow{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--fg53-green-dark);background:var(--fg53-paper);border:1px solid var(--fg53-line);border-radius:999px;padding:6px 10px}
+.fg53-free-hook h2{margin:10px 0 6px;font-size:clamp(22px,4.6vw,32px);line-height:1.12;letter-spacing:-.02em;color:var(--fg53-ink)}
+.fg53-free-hook p{margin:0;font-size:14px;line-height:1.6;color:var(--fg53-soft)}
+.fg53-free-hook p strong{color:var(--fg53-ink)}
+.fg53-free-hook-vaga{margin-top:10px!important;font-weight:850;color:var(--fg53-green-dark)!important}
+.fg53-free-hook-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:none}
+.fg53-free-hook-cta{min-height:48px;border:0;border-radius:999px;padding:13px 20px;background:var(--fg53-green);color:#fff;font:850 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(22,163,74,.35);transition:transform .15s ease,filter .15s ease}
+html[data-theme="dark"] .fg53-free-hook-cta{color:#0c2416}
+.fg53-free-hook-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.fg53-free-hook-link{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid var(--fg53-line);background:var(--fg53-paper);color:var(--fg53-ink);font:750 13px system-ui,sans-serif;text-decoration:none}
+.fg53-free-hook-cta:focus-visible,.fg53-free-hook-link:focus-visible{outline:3px solid var(--fg53-purple);outline-offset:3px}
+@media(max-width:620px){.fg53-free-hook{padding:16px}.fg53-free-hook-actions{width:100%}.fg53-free-hook-cta{flex:1 1 100%}.fg53-free-hook-link{flex:1 1 auto;justify-content:center}}
+
+/* Anúncio de avisos: distinto do conteúdo, fechável, sem flutuar. */
+.fg53-push-ad{padding-top:30px;animation:fg53-push-ad-in .35s ease}
+@keyframes fg53-push-ad-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.fg53-push-ad-tag{position:absolute;top:10px;left:18px;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--fg53-soft);border:1px solid var(--fg53-line);border-radius:999px;padding:3px 8px;background:var(--fg53-paper)}
+.fg53-push-ad .fg53-push-dismiss{top:4px;right:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;font-size:22px}
+.fg53-push-ad .fg53-push-enable,.fg53-push-ad .fg53-push-later{min-height:44px}
+.fg53-push-ad .fg53-push-dismiss:focus-visible,.fg53-push-ad .fg53-push-enable:focus-visible,.fg53-push-ad .fg53-push-later:focus-visible{outline:3px solid var(--fg53-purple);outline-offset:2px}
+
+/* Passo a passo dentro do modal "Divulgue e ganhe". */
+.free-choice-steps{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.free-choice-steps li{display:flex;gap:12px;align-items:flex-start}
+.free-choice-steps li>span{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--fg53-purple-soft,#eeebff);color:var(--fg53-purple,#5b3df5);font-size:13px;font-weight:900}
+.free-choice-steps strong{display:block;font-size:14px;line-height:1.3}
+.free-choice-steps small{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:#627084}
+html[data-theme="dark"] .free-choice-steps small{color:#c8c4de}
+.free-choice-close{width:44px;height:44px}
+.free-choice-close:focus-visible{outline:3px solid #8065ff;outline-offset:2px}
+.free-choice-foot a{color:inherit;font-weight:800}
+
+/* Painel de vaga na confirmação pós-publicação. */
+.fabi-vaga-steps{display:grid;gap:10px;margin:12px 0 4px;padding:0;list-style:none}
+.fabi-vaga-steps li{display:flex;gap:11px;align-items:flex-start}
+.fabi-vaga-steps li>span{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#168653;color:#fff;font-size:12.5px;font-weight:900}
+.fabi-vaga-steps strong{display:block;font-size:13.5px;line-height:1.3;color:#183a2a}
+.fabi-vaga-steps small{display:block;margin-top:1px;font-size:12px;line-height:1.5;color:#527064}
+.fabi-vaga-actions{display:grid;gap:8px;margin-top:12px}
+.fabi-vaga-actions a{min-height:44px}
+.fabi-vaga-actions .fabi-vaga-video{background:transparent;color:#168653;box-shadow:none;border:1px solid #bfe6cf}
+.fabi-vaga-actions a:focus-visible{outline:3px solid #8065ff;outline-offset:2px}
+.fabi-free-connect-cta.is-waitlist{border-color:#f3ddae;background:linear-gradient(135deg,#fffaf0,#fff8ec);color:#4a3a12}
+.fabi-free-connect-cta.is-waitlist p{color:#7a6428!important}
+.fabi-free-connect-cta.is-waitlist a{background:#b45309;box-shadow:0 7px 16px rgba(180,83,9,.18)}
+.fabi-free-connect-cta.is-waitlist .fabi-vaga-video{background:transparent;color:#b45309;border-color:#ecd9ac;box-shadow:none}
+.fabi-free-connect-cta.is-unknown{border-color:#ddd8f5;background:linear-gradient(135deg,#faf9ff,#f5f7ff);color:#2c2752}
+.fabi-free-connect-cta.is-unknown p{color:#5e6080!important}
+.fabi-free-connect-cta.is-unknown .fabi-vaga-steps li>span{background:#6146ec}
+.fabi-free-connect-cta.is-unknown .fabi-vaga-steps strong{color:#2c2752}
+.fabi-free-connect-cta.is-unknown .fabi-vaga-steps small{color:#5e6080}
+.fabi-free-connect-cta.is-unknown a{background:#6146ec;box-shadow:0 7px 16px rgba(97,70,236,.18)}
+.fabi-free-connect-cta.is-unknown .fabi-vaga-video{background:transparent;color:#6146ec;border-color:#ddd8f5;box-shadow:none}
+html[data-theme="dark"] .fabi-confirm-card{background:linear-gradient(155deg,#1d1f38 0%,#171827 100%);color:#f9f8ff;border-color:#3a3760}
+html[data-theme="dark"] .fabi-confirm-card h2{color:#f9f8ff}
+html[data-theme="dark"] .fabi-confirm-card p{color:#c9c5e0}
+html[data-theme="dark"] .fabi-confirm-steps{background:#222437;border-color:#3a3760}
+html[data-theme="dark"] .fabi-confirm-steps li{color:#d8d4ee}
+html[data-theme="dark"] .fabi-confirm-close{background:#222437;border-color:#3a3760;color:#e6e2ff}
+html[data-theme="dark"] .fabi-confirm-community{background:#2c254c;border-color:#4a4180;color:#e6e2ff}
+html[data-theme="dark"] #fabiConfirmAgain{background:#222437;border-color:#4a4180;color:#c9bfff}
+html[data-theme="dark"] .fabi-free-connect-cta{background:linear-gradient(135deg,#17301f,#152a33);border-color:#2c5a3c;color:#e2f5e8}
+html[data-theme="dark"] .fabi-free-connect-cta p{color:#a9cbb4!important}
+html[data-theme="dark"] .fabi-vaga-steps strong{color:#e2f5e8}
+html[data-theme="dark"] .fabi-vaga-steps small{color:#a9cbb4}
+html[data-theme="dark"] .fabi-free-connect-cta.is-waitlist{background:linear-gradient(135deg,#33270e,#2b2110);border-color:#6b5518;color:#f7e8c3}
+html[data-theme="dark"] .fabi-free-connect-cta.is-waitlist p{color:#d9c48a!important}
+html[data-theme="dark"] .fabi-free-connect-cta.is-unknown{background:linear-gradient(135deg,#232041,#1d2038);border-color:#4a4180;color:#e6e2ff}
+html[data-theme="dark"] .fabi-free-connect-cta.is-unknown p{color:#b9b3d9!important}
+html[data-theme="dark"] .fabi-free-connect-cta.is-unknown .fabi-vaga-steps strong{color:#e6e2ff}
+html[data-theme="dark"] .fabi-free-connect-cta.is-unknown .fabi-vaga-steps small{color:#b9b3d9}
+
+@media(prefers-reduced-motion:reduce){
+  .fg53-push-ad{animation:none}
+  .fg53-free-hook-cta{transition:none}
+  .fg53-free-hook-cta:hover{transform:none}
+}

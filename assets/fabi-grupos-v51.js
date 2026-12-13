@@ -607,7 +607,7 @@ function openDetails(id,fromUrl=false,origem='detalhe'){
  const facts=$('detailsFacts');facts.replaceChildren();
  const items=[['Tipo',communityLabel(group)],['Categoria',group.category||'Comunidade'],...(groupKind(group)==='channel'?[]:[['Membros',group.members>0?niceInt(group.members):'Não informado'],['Fabi Bot',group.managed?(group.plan==='free'?'Free · proteção gratuita':group.plan==='pro'?'Pro · versão completa':'Conectada'):'Não confirmada']]),['Visualizações',niceInt(group.views||group.clicks||0)+(Number(group.viewsToday)>0?' · 🔥 '+niceInt(group.viewsToday)+' hoje':'')],['Atualização',dateFmt(group.updatedAt)]];
  for(const [label,value] of items){const item=el('div','detail-item');item.append(el('small','',label),el('strong','',value));facts.append(item)}
- $('detailsBotText').textContent=groupKind(group)==='channel'?'Este canal pode receber destaque no catálogo, mas a Fabi Free só pode ser instalada em grupos do WhatsApp.':group.managed?'A Fabi aparece como conectada nesta comunidade. A participação nos rankings depende da contagem de atividade habilitada.':'Este grupo está no catálogo. A instalação da Fabi Free e a participação nos rankings dependem de aprovação, conexão da robô e contagem de atividade.';
+ $('detailsBotText').textContent=groupKind(group)==='channel'?'Este canal pode receber destaque no catálogo, mas a vaga da Fabi Free é para quem administra grupos do WhatsApp.':group.managed?'A Fabi aparece como conectada nesta comunidade. A participação nos rankings depende da contagem de atividade habilitada.':'Este grupo está no catálogo. A instalação da Fabi Free e a participação nos rankings dependem de aprovação, conexão da robô e contagem de atividade.';
  $('detailsJoin').href=joinUrl(group,origem);$('detailsJoin').textContent=groupKind(group)==='channel'?'Seguir canal ↗':'Entrar no grupo ↗';
  // Lote v5: sem QR no modal — a entrada é o botão "Entrar no grupo"
  // (#detailsJoin) + compartilhar no WhatsApp (#detailsShareWhats).
@@ -1506,28 +1506,53 @@ function v51InitBottomNav(){
   $('navAdicionar')?.addEventListener('click',()=>{v51NavAtivo('navAdicionar');openModal('submit')});
   $('navMeusGrupos')?.addEventListener('click',v51IrParaMeusGrupos);
 }
-// Lote /grupos notificações: cartão de opt-in do push (OneSignal) no
-// catálogo. Opt-in explícito: o pedido nativo só aparece quando a pessoa
-// toca em "Ativar avisos". Dispensado uma vez (× ou "Agora não"), o cartão
-// some e não reaparece (localStorage); com permissão negada ou já ativado,
-// também não aparece. O SDK + init vivem no <head> de grupos.html; aqui só
-// a interface do cartão.
+// Lote vaga Fabi Free (2026-12-13): o cartão de avisos vira ANÚNCIO
+// dispensável em fluxo (não cobre Entrar/Turbinar nem o menu inferior).
+// Opt-in explícito: o pedido nativo só aparece ao tocar em "Ativar
+// avisos". Fechar (× ou "Agora não") grava timestamp e o anúncio só
+// volta depois de 7 dias; quem já ativou notificações (local, permissão
+// concedida ou optedIn do OneSignal) ou negou a permissão não vê.
+// A decisão pura vive em fabi-vaga-free-puro.js (testável em Node); sem
+// ele, o anúncio simplesmente não aparece (nunca quebra a página).
 const PUSH_GRUPOS_DISMISSED_KEY='fabi_grupos_push_dismissed';
+const PUSH_GRUPOS_DISMISSED_AT_KEY='fabi_grupos_push_dismissed_at';
 const PUSH_GRUPOS_ATIVO_KEY='fabi_grupos_push_ativo';
 function v51PushCardNota(msg){const n=$('fg53PushNote');if(n)n.textContent=msg||''}
+function v51PushDispensar(card){
+  try{localStorage.setItem(PUSH_GRUPOS_DISMISSED_AT_KEY,String(Date.now()));localStorage.removeItem(PUSH_GRUPOS_DISMISSED_KEY)}catch{}
+  card.hidden=true;
+  // Devolve o foco a um ponto estável do catálogo, sem abrir teclado.
+  const alvo=document.querySelector('.fg53-catalog-submit');
+  if(alvo&&alvo.focus)alvo.focus({preventScroll:true});
+}
 function v51PushCardAtualizar(){
   const card=$('fg53PushCard');if(!card)return;
-  try{if(localStorage.getItem(PUSH_GRUPOS_DISMISSED_KEY)==='1'){card.hidden=true;return}}catch{}
-  try{if(localStorage.getItem(PUSH_GRUPOS_ATIVO_KEY)==='1'){card.hidden=true;return}}catch{}
-  if(typeof Notification!=='undefined'&&Notification.permission==='denied'){card.hidden=true;return}
+  const puro=window.FabiVagaFree;
+  if(!puro||!puro.decidirAnuncioPush){card.hidden=true;return}
+  let dispensadoEm=0,dispensadoLegado=false,ativado=false;
+  try{dispensadoEm=Number(localStorage.getItem(PUSH_GRUPOS_DISMISSED_AT_KEY)||0)}catch{}
+  try{dispensadoLegado=localStorage.getItem(PUSH_GRUPOS_DISMISSED_KEY)==='1'}catch{}
+  try{ativado=localStorage.getItem(PUSH_GRUPOS_ATIVO_KEY)==='1'}catch{}
   const os=window.fabiBotPushReady;
-  if(os&&os.User&&os.User.PushSubscription&&os.User.PushSubscription.optedIn){card.hidden=true;return}
-  card.hidden=false;
+  const decisao=puro.decidirAnuncioPush({
+    agora:Date.now(),
+    dispensadoEm:dispensadoEm,
+    dispensadoLegado:dispensadoLegado,
+    ativado:ativado,
+    permissao:(typeof Notification!=='undefined'?Notification.permission:''),
+    optedIn:!!(os&&os.User&&os.User.PushSubscription&&os.User.PushSubscription.optedIn)
+  });
+  if(decisao.registrarDispensaLegada){
+    // Dispensa antiga sem timestamp: começa a contar os 7 dias agora,
+    // sem reaparecer de surpresa para quem já tinha fechado.
+    try{localStorage.setItem(PUSH_GRUPOS_DISMISSED_AT_KEY,String(Date.now()));localStorage.removeItem(PUSH_GRUPOS_DISMISSED_KEY)}catch{}
+  }
+  card.hidden=!decisao.mostrar;
 }
 function v51InitPushCard(){
   const card=$('fg53PushCard');if(!card)return;
-  $('fg53PushDismiss')?.addEventListener('click',()=>{try{localStorage.setItem(PUSH_GRUPOS_DISMISSED_KEY,'1')}catch{}card.hidden=true});
-  $('fg53PushLater')?.addEventListener('click',()=>{try{localStorage.setItem(PUSH_GRUPOS_DISMISSED_KEY,'1')}catch{}card.hidden=true});
+  $('fg53PushDismiss')?.addEventListener('click',()=>v51PushDispensar(card));
+  $('fg53PushLater')?.addEventListener('click',()=>v51PushDispensar(card));
   const btn=$('fg53PushEnable');if(!btn)return;
   btn.addEventListener('click',()=>{
     btn.disabled=true;btn.textContent='Ativando…';v51PushCardNota('');

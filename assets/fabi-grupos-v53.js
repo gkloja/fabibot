@@ -375,7 +375,11 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.ok === false) throw new Error(data.error || 'Não foi possível publicar o grupo agora.');
       const name = String($('fg53Name')?.value || body.name || '').trim();
-      window.fabiLastSubmission = { kind: invite.type, name, free: body.requestFree, autoPublished: Boolean(data.autoPublished), status: data.status || '', existing: Boolean(data.existing) };
+      window.fabiLastSubmission = { kind: invite.type, name, free: body.requestFree, autoPublished: Boolean(data.autoPublished), status: data.status || '', existing: Boolean(data.existing),
+        // Integração vaga Fabi Free: o id do grupo publicado vai no
+        // solicitar-vaga da confirmação (é essa chamada, logada, que
+        // reserva a vaga ou entra na fila — o submit sozinho não reserva).
+        grupoId: String(data.grupoId || data.groupId || data.id || (data.grupo && data.grupo.id) || (data.group && data.group.id) || '').slice(0, 80) };
       if (data.existing) { toast(data.message || 'Esta comunidade já está cadastrada.', false, 'modalToast'); setBusy(false); return; }
       toast(data.message || (data.autoPublished ? 'Grupo publicado automaticamente!' : 'Cadastro enviado para análise.'), false, 'modalToast');
       form.reset();

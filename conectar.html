@@ -2823,7 +2823,7 @@ try{if(window.fabiNotifyDispensadoRecente()){var nc=document.getElementById('fbN
  <div class="fb57-title"><div><span class="fb57-eyebrow">ESCOLHA A SUA FABI</span><h2 id="fb57Title">Escolha seu plano</h2><p>Free grátis para começar, Pro completo para grupos, ou Privado só para você. Toque em “Ver o que inclui” para ver todos os recursos de cada um.</p></div></div>
  <div class="fb57-grid">
   <article class="fb57-plan free" id="fb58FreeCard"><span class="fb57-pill">🛡️ INICIAL · VAGAS LIMITADAS</span><h3>Fabi Free</h3><div class="fb57-price">R$ 0 <small>sem comprar plano</small></div>
-   <p>Proteção básica para começar sem pagar, com comandos de moderação e controle de grupo.</p><div class="fb58-capacity" id="fb58Capacity" role="status" aria-live="polite">🔄 Consultando vagas gratuitas…</div>
+   <p>Proteção básica para começar sem pagar, com comandos de moderação e controle de grupo. <strong>Divulgue seu grupo e ganhe um Bot de graça:</strong> publique no <a href="/grupos#robo-gratis">Fabi Grupos</a>, solicite a vaga e conecte seu próprio número aqui. Vagas limitadas.</p><div class="fb58-capacity" id="fb58Capacity" role="status" aria-live="polite">🔄 Consultando vagas gratuitas…</div>
    <button type="button" class="fb57-ver-mais" onclick="fb57ToggleDetalhes(this)" aria-expanded="false"><span class="fb57-ver-mais-texto">Ver o que inclui</span><span class="fb57-ver-mais-seta" aria-hidden="true">▾</span></button>
    <ul><li>Até 1 sessão Free por conta registrada</li><li>Bloquear anúncios, spam, números suspeitos e links de grupos/canais</li><li>Bloquear imagens, vídeos, áudios, figurinhas, documentos, contatos e localizações</li><li>Modo RPG e programação para abrir/fechar o grupo</li><li>Controle no painel com apenas os recursos Free</li><li>Sem downloads automáticos, boas-vindas por áudio ou aluguel por grupo</li></ul>
    <div class="fb57-foot"><button type="button" class="fb57-cta" id="fb58FreeCTA" onclick="fabi57SelecionarModo('free')">Escolher Fabi Free</button><small>Uma sessão por conta e vagas globais limitadas. Sem compra de plano.</small><button class="fb58-notify" id="fb58Notify" type="button" onclick="fabi58InscreverAviso()">🔔 Ativar notificações de vagas</button></div>
@@ -7602,7 +7602,7 @@ body.light-mode .fb25-yt-card-alt .fb26-yt-watch { color:#1557ac; }
    const d=await req('/api/fabi-free/capacity');window.fabi58Capacity=d;
    target.classList.toggle('full',!d.available);
    target.textContent=d.paused?'⏸️ Conexões Free temporariamente pausadas':d.available?'🟢 '+d.remaining+' vaga(s) de '+d.limit+' disponíveis':'🟠 Vagas esgotadas ('+d.used+'/'+d.limit+')';
-   btn.disabled=!d.available;btn.textContent=d.available?'Escolher Fabi Free':'Vagas Free indisponíveis';
+   btn.disabled=!d.available;btn.textContent=d.available?'Escolher Fabi Free':'Vagas Free esgotadas';var notify=document.getElementById('fb58Notify');if(notify)notify.textContent=d.available?'🔔 Ativar notificações de vagas':'⏳ Entrar na fila — avisar quando abrir vaga';
    if(!d.available && document.body.getAttribute('data-fabi-plan')==='free'){
     const go=document.getElementById('fb58JourneyCTA');if(go)go.disabled=true;
    }else{const go=document.getElementById('fb58JourneyCTA');if(go)go.disabled=false}

@@ -14,7 +14,7 @@ module.exports=async function handler(req,res){
   const rewriteValue=url.searchParams.get('endpoint');
   const tail=rewriteValue!==null?'/'+rewriteValue.replace(/^\/+/, ''):url.pathname.replace(/^\/api\/fabi-grupos/,'');
   url.searchParams.delete('endpoint');
-  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/golds|\/free|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?|meu-perfil|comprar-golds-site|verificar-pagamento\/[A-Za-z0-9_-]+|grupos-usuario-comprar\/[0-9]+|check-user-golds|view\/[a-f0-9]{24}|views|stats\/[a-f0-9]{24}|golds\/wallet\/[A-Za-z0-9@._%-]+|game\/(?:tigrinho|transfer(?:\/preview)?|me))$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
+  if(!/^\/(?:public|preview|submit|lookup|boost(?:\/pix|\/golds|\/free|\/status\/[a-f0-9]{24})?|r\/[A-Za-z0-9_-]+|mp\/webhook|podium|live-ranking|resumo-semana|top-pessoas|admin(?:\/[A-Za-z0-9_\/-]+)?|meu-perfil|comprar-golds-site|verificar-pagamento\/[A-Za-z0-9_-]+|grupos-usuario-comprar\/[0-9]+|check-user-golds|view\/[a-f0-9]{24}|views|stats\/[a-f0-9]{24}|golds\/wallet\/[A-Za-z0-9@._%-]+|game\/(?:tigrinho|transfer(?:\/preview)?|me)|free-capacity|solicitar-vaga|minha-vaga)$/.test(tail))return res.status(404).json({error:'Rota desconhecida'});
   if(tail==='/boost/pix'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   // Lote catálogo v4: /boost/free NÃO passava no regex (404 "Rota
   // desconhecida" confirmado ao vivo antes desta mudança) — o botão ↟
@@ -45,6 +45,18 @@ module.exports=async function handler(req,res){
   if(tail==='/check-user-golds'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
   if(tail.startsWith('/golds/wallet/')&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
   if(tail.startsWith('/game/')&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
+  // Lote vaga Fabi Free (2026-12-13): capacidade das vagas Free para o
+  // /grupos (gancho + celebração/fila). Só leitura, só GET; o upstream é
+  // o mesmo /api/fabi-free/capacity que o /conectar já consulta no bot.
+  // (Antes o /grupos chamava /api/fabi-free/capacity relativo, sem rota
+  // na Vercel — a consulta caía e a vaga nunca era confirmada.)
+  if(tail==='/free-capacity'&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
+  // Integração vaga Fabi Free: solicitar RESERVA a vaga (48h) ou entra na
+  // fila no bot — só POST e só logado (token repassado abaixo). Minha-vaga
+  // é a consulta da mesma reserva/fila, só GET. Sem estas rotas o site só
+  // lia a capacidade e nenhuma reserva/fila era criada ao publicar.
+  if(tail==='/solicitar-vaga'&&method!=='POST')return res.status(405).json({error:'Método não permitido'});
+  if(tail==='/minha-vaga'&&method!=='GET')return res.status(405).json({error:'Método não permitido'});
   // Caminhos fixos no bot. Os endpoints do jogo vivem em /cliente06/game/*
   // no bot (mesmo caminho que o golds.html antigo usava via worker); o
   // front chama o atalho /game/* pelo proxy.
@@ -57,6 +69,9 @@ module.exports=async function handler(req,res){
     '/boost/golds':'/api/boost-group',
     '/comprar-golds-site':'/comprar-golds-site',
     '/check-user-golds':'/api/check-user-golds',
+    '/free-capacity':'/api/fabi-free/capacity',
+    '/solicitar-vaga':'/api/fabi-free/solicitar-vaga',
+    '/minha-vaga':'/api/fabi-free/minha-vaga',
     '/game/tigrinho':'/cliente06/game/tigrinho',
     '/game/transfer/preview':'/cliente06/game/transfer/preview',
     '/game/transfer':'/cliente06/game/transfer',
@@ -69,10 +84,27 @@ module.exports=async function handler(req,res){
   const upstream=new URL((fixedRankPath||'/api/fabi-grupos'+tail)+(fixedRankPath?'':url.search),origin);
   const headers={'accept':'application/json'};
   // O token de grupo só é repassado aos endpoints autenticados do Meu
-  // Perfil e do Turbinar com Golds; nenhum outro endpoint do lote o recebe.
-  if(tail==='/meu-perfil'||tail==='/boost/golds'){const t=String(req.headers['x-fabi-grupo-token']||'');if(t)headers['x-fabi-grupo-token']=t;}
+  // Perfil, do Turbinar com Golds e da vaga Fabi Free; nenhum outro
+  // endpoint do lote o recebe. Na vaga, um Authorization: Bearer <token>
+  // também é aceito e traduzido para o header que o bot valida
+  // (x-fabi-grupo-token); o Authorization só segue nestas duas rotas.
+  if(tail==='/meu-perfil'||tail==='/boost/golds'||tail==='/solicitar-vaga'||tail==='/minha-vaga'){
+    let t=String(req.headers['x-fabi-grupo-token']||'').slice(0,2048);
+    const auth=String(req.headers['authorization']||'').slice(0,2055);
+    if(!t&&/^Bearer\s+/i.test(auth))t=auth.replace(/^Bearer\s+/i,'').trim().slice(0,2048);
+    if(t)headers['x-fabi-grupo-token']=t;
+    if((tail==='/solicitar-vaga'||tail==='/minha-vaga')&&auth)headers['authorization']=auth;
+  }
   let body;
-  if(method==='POST'){
+  if(method==='POST'&&tail==='/solicitar-vaga'){
+    // Whitelist do corpo: só o grupoId opcional (máx. 80, como no bot).
+    // Qualquer outro campo do navegador é descartado aqui, não repassado.
+    let entrada=req.body;
+    if(typeof entrada==='string'){try{entrada=JSON.parse(entrada||'{}')}catch{return res.status(400).json({error:'Corpo inválido'})}}
+    const grupoId=entrada&&typeof entrada==='object'?String(entrada.grupoId||'').slice(0,80):'';
+    body=JSON.stringify(grupoId?{grupoId}:{});
+    headers['content-type']='application/json';
+  }else if(method==='POST'){
     body=typeof req.body==='string'?req.body:JSON.stringify(req.body||{});
     if(Buffer.byteLength(body,'utf8')>120000)return res.status(413).json({error:'Conteúdo muito grande'});
     headers['content-type']='application/json';
