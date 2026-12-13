@@ -33,11 +33,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="/assets/fabi-grupos-v51.css?v=80">
-  <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=11">
+  <link rel="stylesheet" href="/assets/fabi-grupos-v53.css?v=12">
   <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
   <script defer src="/assets/fabi-grupos-fotos-v2.js?v=5"></script>
   <script defer src="/assets/fabi-vaga-free-puro.js?v=2"></script>
-  <script defer src="/assets/fabi-grupos-v51.js?v=98"></script>
+  <script defer src="/assets/fabi-grupos-v51.js?v=99"></script>
   <script defer src="/assets/fabi-perfil-puro.js?v=5"></script>
   <script defer src="/assets/fabi-grupos-v53.js?v=31"></script>
 
@@ -530,7 +530,6 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
 </head>
 <body class="has-fabi-bottom-nav">
   <a class="skip-link" href="#explorar">Pular para os grupos</a>
-  <div class="announcement fg53-announcement"><div class="container announcement-inner"><span class="announce-spark">✦</span><strong>🎁 Divulgue seu grupo e ganhe um Bot de graça!</strong><span>Publique no catálogo e solicite uma vaga da Fabi Free no seu próprio número. Vagas limitadas.</span><a href="#robo-gratis">Quero o meu Bot grátis <span aria-hidden="true">↗</span></a></div></div>
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="/" class="brand" aria-label="Fabi Bot, página inicial"><span class="brand-mark"><svg width="29" height="29" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="11" fill="white"/><path d="M13 28V12H27V17H19V20H25V25H19V28H13Z" fill="#634BF2"/><circle cx="29.4" cy="28" r="2.7" fill="#FFBC38"/></svg></span><span class="brand-name">fabi<span>grupos</span><small>BY FABI BOT</small></span></a>
@@ -743,39 +742,26 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
           <button type="button" class="fg53-catalog-submit" data-modal="submit"><span>＋</span> Publicar meu grupo</button>
           <div class="fg53-catalog-counter"><div><strong id="totalGroups">—</strong><span>comunidades</span></div><div><strong id="totalCategories">—</strong><span>categorias</span></div></div>
         </div>
-        <!-- Lote vaga Fabi Free (2026-12-13): gancho principal do catálogo.
-             Honesto sobre vagas limitadas; o selo de vagas só aparece com
-             resposta confiável do bot (fabi-vaga-free-puro.js). -->
-        <section class="fg53-free-hook" aria-labelledby="fg53FreeHookTitle">
-          <div class="fg53-free-hook-copy">
-            <span class="fg53-free-hook-eyebrow">🎁 FABI FREE · VAGAS LIMITADAS</span>
-            <h2 id="fg53FreeHookTitle">Divulgue seu grupo e ganhe um Bot de graça!</h2>
-            <p>Publique seu grupo no catálogo e solicite uma vaga da Fabi Free. Se houver vaga, você conecta a robô <strong>no seu próprio número</strong> e usa nos grupos que administra — sem mensalidade. Sem vaga, você entra na fila.</p>
-            <p class="fg53-free-hook-vaga" id="fg53FreeHookVaga" role="status" hidden></p>
-          </div>
-          <div class="fg53-free-hook-actions">
-            <button type="button" class="fg53-free-hook-cta" data-modal="submit">Divulgar e solicitar minha vaga ↗</button>
-            <a class="fg53-free-hook-link" href="#robo-gratis">Como funciona</a>
-          </div>
-        </section>
-        <!-- Lote vaga Fabi Free: o cartão de avisos vira ANÚNCIO dispensável
-             (em fluxo, sem cobrir Entrar/Turbinar nem o menu inferior).
-             Fechar (× ou "Agora não") grava timestamp e ele só volta após
-             7 dias; quem já ativou notificações não vê. Opt-in explícito:
-             o pedido nativo só aparece ao tocar em "Ativar avisos". -->
-        <aside class="fg53-push-card fg53-push-ad" id="fg53PushCard" hidden role="region" aria-label="Anúncio: ativar avisos do Fabi Grupos" aria-describedby="fg53PushDesc">
-          <span class="fg53-push-ad-tag" aria-hidden="true">Anúncio</span>
-          <button type="button" class="fg53-push-dismiss" id="fg53PushDismiss" aria-label="Fechar anúncio de avisos">×</button>
-          <div class="fg53-push-copy">
-            <strong>🔔 Não perca o impulso do seu grupo</strong>
-            <p id="fg53PushDesc">Ative os avisos e saiba na hora quando o seu grupo for impulsionado, quando o impulso grátis voltar a ficar disponível e quando grupos novos entrarem no topo do catálogo.</p>
-          </div>
-          <div class="fg53-push-actions">
-            <button type="button" class="fg53-push-enable" id="fg53PushEnable">Ativar avisos</button>
-            <button type="button" class="fg53-push-later" id="fg53PushLater">Agora não</button>
-          </div>
-          <p class="fg53-push-note" id="fg53PushNote" role="status"></p>
-        </aside>
+        <!-- Lote topo compacto (2026-12-13): o gancho da vaga vira uma
+             FAIXA FINA de uma linha — os grupos aparecem logo de cara.
+             Toque na faixa abre a divulgação com solicitação de vaga;
+             "Como funciona" leva ao passo a passo (#robo-gratis). O selo
+             de vagas (#fg53FreeHookVaga) só aparece com resposta
+             confiável do bot. O anúncio de avisos saiu daqui: ele é
+             inserido no fluxo da grade, depois dos primeiros grupos
+             (ver v51InserirAnuncioPush na v51.js). -->
+        <div class="fg53-free-strip">
+          <button type="button" class="fg53-free-strip-main" data-modal="submit" aria-describedby="fg53FreeHookVaga">
+            <span class="fg53-free-strip-icon" aria-hidden="true">🎁</span>
+            <span class="fg53-free-strip-copy">
+              <strong id="fg53FreeHookTitle">Divulgue seu grupo e ganhe um Bot de graça!</strong>
+              <small class="fg53-free-strip-sub">Vaga Fabi Free no seu próprio número · vagas limitadas, sem mensalidade</small>
+              <small class="fg53-free-hook-vaga" id="fg53FreeHookVaga" role="status" hidden></small>
+            </span>
+            <span class="fg53-free-strip-cta">Solicitar vaga <span aria-hidden="true">↗</span></span>
+          </button>
+          <a class="fg53-free-strip-how" href="#robo-gratis">Como funciona</a>
+        </div>
         <div class="fg53-search-row">
           <div class="fg53-main-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Busque por nome, assunto ou palavra-chave…" autocomplete="off" aria-label="Pesquisar grupos"></div>
           <label class="fg53-sort"><span>Ordenar por</span><select id="sort" aria-label="Ordenar grupos" title="Em destaque: Top 1 rico · Top 1 ativo · turbinados recentes · publicados recentemente"><option value="featured">Em destaque</option><option value="recent">Mais recentes</option><option value="members">Mais membros</option><option value="name">Nome A–Z</option><option value="ativos">Mais ativos</option><option value="golds">Mais ricos</option></select></label>
@@ -865,6 +851,26 @@ html[data-theme="dark"] .free-choice-option .free-choice-sub,html[data-theme="da
 <article class="fg53-card"><div class="fg53-card-media"><img src="https://pps.whatsapp.net/v/t61.24694-24/908771413_1193791562998903_7734568391434375460_n.jpg?ccb=11-4&amp;oh=01_Q5Aa6QG3wojZVbf6gL1mOcl04oMy1tDNa9AKFHft04Bab7OZ-w&amp;oe=6B23483B&amp;_nc_sid=5e03e0&amp;_nc_cat=101" alt="Foto do grupo ❤️😀" loading="lazy" referrerpolicy="no-referrer"><span class="fg53-card-cat">Relacionamentos</span></div><div class="fg53-card-body"><h3>❤️😀</h3><p>Hgfchj</p><div class="fg53-card-meta"><span>👥 2 membros</span><span class="fg53-views"><svg class="fg53-eye-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg> 2</span></div></div><div class="fg53-card-foot"><a class="fg53-join" href="/grupos/g/grupo--40551ea0c455a861b7015981">Entrar no grupo ↗</a></div></article>
 <!-- SEO-SNAPSHOT-END --></div>
             <div id="pagination" class="pagination fg53-pagination"></div>
+            <!-- Lote topo compacto: anúncio de avisos dispensável. Nasce
+                 oculto aqui (fora da primeira tela); a v51.js o insere no
+                 fluxo da grade depois dos primeiros grupos a cada render.
+                 Fechar (× ou "Agora não") esconde por 7 dias; quem já
+                 ativou/negou não vê; OneSignal só após tocar em
+                 "Ativar avisos". Em fluxo: nunca cobre Entrar/Turbinar
+                 nem o menu inferior. -->
+            <aside class="fg53-push-card fg53-push-ad" id="fg53PushCard" hidden role="region" aria-label="Anúncio: ativar avisos do Fabi Grupos" aria-describedby="fg53PushDesc">
+              <span class="fg53-push-ad-tag" aria-hidden="true">Anúncio</span>
+              <button type="button" class="fg53-push-dismiss" id="fg53PushDismiss" aria-label="Fechar anúncio de avisos">×</button>
+              <div class="fg53-push-copy">
+                <strong>🔔 Não perca o impulso do seu grupo</strong>
+                <p id="fg53PushDesc">Ative os avisos e saiba na hora quando o seu grupo for impulsionado, quando o impulso grátis voltar a ficar disponível e quando grupos novos entrarem no topo do catálogo.</p>
+              </div>
+              <div class="fg53-push-actions">
+                <button type="button" class="fg53-push-enable" id="fg53PushEnable">Ativar avisos</button>
+                <button type="button" class="fg53-push-later" id="fg53PushLater">Agora não</button>
+              </div>
+              <p class="fg53-push-note" id="fg53PushNote" role="status"></p>
+            </aside>
           </div>
         </div>
       </div>

@@ -429,10 +429,11 @@ function render(){
   // da toolbar — os dois leem/escrevem o mesmo onlyFavorites.
   const favChip=$('filtroFavoritos');if(favChip)favChip.checked=onlyFavorites;
   $('resultsCount').textContent=niceInt(list.length)+' '+(typeFilter==='channel'?'canal'+(list.length===1?'':'is'):typeFilter==='group'?'grupo'+(list.length===1?'':'s'):'comunidade'+(list.length===1?'':'s'))+' encontrado'+(list.length===1?'':'s');
-  const root=$('groups');root.replaceChildren();
+  const root=$('groups');v51EstacionarAnuncioPush();root.replaceChildren();
   if(!list.length){drawEmpty(root,onlyFavorites?'Nenhum favorito encontrado':q?'Nenhuma comunidade encontrada':'Nenhuma comunidade publicada ainda',onlyFavorites?'Salve grupos ou canais tocando no coração de cada card.':q?'Tente outras palavras ou categorias.':'Cadastre gratuitamente seu grupo ou canal para aparecer aqui.');$('pagination').replaceChildren();return}
   const per=12,pages=Math.max(1,Math.ceil(list.length/per));page=Math.min(page,pages);
   for(const g of list.slice((page-1)*per,page*per))root.append(card(g));
+  v51InserirAnuncioPush(root);
   fgViewsObservarCards(root);
   const pager=$('pagination');pager.replaceChildren();
   if(pages>1){
@@ -1506,6 +1507,24 @@ function v51InitBottomNav(){
   $('navAdicionar')?.addEventListener('click',()=>{v51NavAtivo('navAdicionar');openModal('submit')});
   $('navMeusGrupos')?.addEventListener('click',v51IrParaMeusGrupos);
 }
+// Lote topo compacto (2026-12-13): o anúncio de avisos NÃO fica mais
+// no topo empurrando os grupos para baixo da dobra. Ele vive no fluxo
+// da grade, inserido depois dos primeiros grupos a cada render (o
+// mesmo nó é movido, listeners intactos); entre renders fica
+// "estacionado" depois da paginação, fora da primeira tela. Em fluxo:
+// nunca cobre Entrar/Turbinar nem o menu inferior.
+const PUSH_AD_APOS_CARDS=6;
+function v51EstacionarAnuncioPush(){
+  const card=$('fg53PushCard'),pager=$('pagination');
+  if(card&&pager&&card.previousElementSibling!==pager)pager.after(card);
+}
+function v51InserirAnuncioPush(root){
+  const card=$('fg53PushCard');
+  if(!card||!root)return;
+  const cards=root.querySelectorAll(':scope > .fg53-card');
+  if(!cards.length){v51EstacionarAnuncioPush();return}
+  cards[Math.min(PUSH_AD_APOS_CARDS,cards.length)-1].after(card);
+}
 // Lote vaga Fabi Free (2026-12-13): o cartão de avisos vira ANÚNCIO
 // dispensável em fluxo (não cobre Entrar/Turbinar nem o menu inferior).
 // Opt-in explícito: o pedido nativo só aparece ao tocar em "Ativar
@@ -1578,6 +1597,7 @@ function v51InitPushCard(){
     });
   });
   v51PushCardAtualizar();
+  v51InserirAnuncioPush($('groups'));
   document.addEventListener('fabi-bot-push-ready',()=>{v51PushCardAtualizar();const os=window.fabiBotPushReady;try{os&&os.User&&os.User.PushSubscription&&os.User.PushSubscription.addEventListener&&os.User.PushSubscription.addEventListener('change',v51PushCardAtualizar)}catch{}});
 }
 

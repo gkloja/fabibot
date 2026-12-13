@@ -33,8 +33,6 @@ html[data-theme="dark"]{
   --fg53-surface:#232842; /* v3: superfície elevada sobre o navy #1b2037 */
 }
 body{background:var(--fg53-wash);color:var(--fg53-ink)}
-.fg53-announcement{background:#17152e}
-.fg53-announcement strong{color:#d6ff9e}
 .fg53-nav-submit{border:0;font-size:12px;padding:12px 15px;white-space:nowrap}
 
 /* ------------------------------ HERO ------------------------------------ */
@@ -619,21 +617,6 @@ body.has-fabi-bottom-nav .fabi-sponsored-ad{bottom:calc(96px + env(safe-area-ins
    reduced-motion. O anúncio fica EM FLUXO no catálogo: não cobre
    Entrar/Turbinar nem o menu inferior fixo.
    ========================================================================== */
-.fg53-free-hook{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:0 0 18px;padding:20px;border:1px solid var(--fg53-line);border-radius:22px;background:linear-gradient(125deg,var(--fg53-green-soft),var(--fg53-purple-soft) 70%,var(--fg53-paper));box-shadow:0 14px 34px rgba(49,37,120,.10)}
-.fg53-free-hook-copy{flex:1 1 300px;min-width:0}
-.fg53-free-hook-eyebrow{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--fg53-green-dark);background:var(--fg53-paper);border:1px solid var(--fg53-line);border-radius:999px;padding:6px 10px}
-.fg53-free-hook h2{margin:10px 0 6px;font-size:clamp(22px,4.6vw,32px);line-height:1.12;letter-spacing:-.02em;color:var(--fg53-ink)}
-.fg53-free-hook p{margin:0;font-size:14px;line-height:1.6;color:var(--fg53-soft)}
-.fg53-free-hook p strong{color:var(--fg53-ink)}
-.fg53-free-hook-vaga{margin-top:10px!important;font-weight:850;color:var(--fg53-green-dark)!important}
-.fg53-free-hook-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:none}
-.fg53-free-hook-cta{min-height:48px;border:0;border-radius:999px;padding:13px 20px;background:var(--fg53-green);color:#fff;font:850 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(22,163,74,.35);transition:transform .15s ease,filter .15s ease}
-html[data-theme="dark"] .fg53-free-hook-cta{color:#0c2416}
-.fg53-free-hook-cta:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.fg53-free-hook-link{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid var(--fg53-line);background:var(--fg53-paper);color:var(--fg53-ink);font:750 13px system-ui,sans-serif;text-decoration:none}
-.fg53-free-hook-cta:focus-visible,.fg53-free-hook-link:focus-visible{outline:3px solid var(--fg53-purple);outline-offset:3px}
-@media(max-width:620px){.fg53-free-hook{padding:16px}.fg53-free-hook-actions{width:100%}.fg53-free-hook-cta{flex:1 1 100%}.fg53-free-hook-link{flex:1 1 auto;justify-content:center}}
-
 /* Anúncio de avisos: distinto do conteúdo, fechável, sem flutuar. */
 .fg53-push-ad{padding-top:30px;animation:fg53-push-ad-in .35s ease}
 @keyframes fg53-push-ad-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -695,6 +678,90 @@ html[data-theme="dark"] .fabi-free-connect-cta.is-unknown .fabi-vaga-steps small
 
 @media(prefers-reduced-motion:reduce){
   .fg53-push-ad{animation:none}
-  .fg53-free-hook-cta{transition:none}
-  .fg53-free-hook-cta:hover{transform:none}
+}
+
+/* ==========================================================================
+   LOTE TOPO COMPACTO (2026-12-13) — grupos logo de cara
+   Feedback do Gabriel: card grande da vaga + anúncio no topo empurravam
+   os grupos para baixo da dobra. Agora: (1) gancho = faixa fina de uma
+   linha; (2) anúncio de avisos no fluxo da grade, depois dos primeiros
+   grupos; (3) topo do catálogo enxuto (padding, cabeçalho, busca,
+   filtros rápidos e toolbar compactos no mobile). Temas pelas
+   variáveis --fg53-*, alvos >= 44px, foco visível, reduced-motion.
+   ========================================================================== */
+.catalog-section.fg53-catalog-section{padding-top:clamp(16px,3vw,28px)}
+.fg53-catalog-head{align-items:center;margin-bottom:12px}
+.fg53-catalog-counter{padding:8px 14px}
+.fg53-catalog-counter strong{font-size:20px}
+.fg53-search-row{margin-bottom:10px}
+.catalog-section .fg53-quick-filters{margin:0 0 12px}
+
+/* Faixa fina da vaga: uma linha, toque abre a divulgação+solicitação. */
+.fg53-free-strip{display:flex;align-items:stretch;gap:8px;margin:0 0 12px}
+.fg53-free-strip-main{flex:1;min-width:0;display:flex;align-items:center;gap:11px;min-height:56px;padding:8px 8px 8px 12px;border:1px solid var(--fg53-line);border-radius:16px;background:linear-gradient(100deg,var(--fg53-green-soft),var(--fg53-purple-soft) 75%,var(--fg53-paper));color:var(--fg53-ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 18px rgba(49,37,120,.07);transition:transform .15s ease,filter .15s ease}
+.fg53-free-strip-main:hover{filter:brightness(1.03);transform:translateY(-1px)}
+.fg53-free-strip-icon{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--fg53-paper);border:1px solid var(--fg53-line);font-size:19px}
+.fg53-free-strip-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.fg53-free-strip-copy strong{font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fg53-free-strip-sub{font-size:11px;line-height:1.35;color:var(--fg53-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fg53-free-strip .fg53-free-hook-vaga{font-size:11px;line-height:1.35;font-weight:850;color:var(--fg53-green-dark);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+/* Com selo de vagas ao vivo, o subtítulo sai para a faixa não crescer. */
+.fg53-free-strip:has(.fg53-free-hook-vaga:not([hidden])) .fg53-free-strip-sub{display:none}
+.fg53-free-strip-cta{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:999px;background:var(--fg53-green-dark);color:#fff;font-size:13px;font-weight:850;box-shadow:0 6px 16px rgba(22,163,74,.30)}
+html[data-theme="dark"] .fg53-free-strip-cta{color:#0c2416}
+.fg53-free-strip-how{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:1px solid var(--fg53-line);border-radius:16px;background:var(--fg53-paper);color:var(--fg53-ink);font-size:12.5px;font-weight:750;text-decoration:none}
+.fg53-free-strip-how:hover{border-color:var(--fg53-purple);color:var(--fg53-purple)}
+.fg53-free-strip-main:focus-visible,.fg53-free-strip-how:focus-visible{outline:3px solid var(--fg53-purple);outline-offset:2px}
+
+/* Anúncio de avisos dentro da grade: largura total, compacto, em fluxo. */
+.fg53-grid>.fg53-push-ad{grid-column:1/-1;margin:0;padding:14px 16px}
+.fg53-grid>.fg53-push-ad .fg53-push-ad-tag{position:static;flex:none;align-self:flex-start;margin-top:2px}
+.fg53-grid>.fg53-push-ad .fg53-push-copy{flex:1 1 240px;padding-right:36px}
+.fg53-grid>.fg53-push-ad .fg53-push-copy p{font-size:12.5px;line-height:1.5}
+
+@media(max-width:680px){
+  .catalog-section.fg53-catalog-section{padding-top:14px}
+  /* Cabeçalho em uma linha: publicar + contador compacto lado a lado. */
+  .fg53-catalog-head{flex-direction:row;align-items:stretch;gap:8px;margin-bottom:10px}
+  .fg53-catalog-head .fg53-catalog-submit{flex:1;width:auto;min-height:48px}
+  .fg53-catalog-counter{width:auto;flex:none;gap:10px;padding:6px 11px;border-radius:14px}
+  .fg53-catalog-counter>div{min-width:0}
+  .fg53-catalog-counter>div+div{padding-left:10px}
+  .fg53-catalog-counter strong{font-size:16px}
+  .fg53-catalog-counter span{font-size:8px}
+  .fg53-free-strip{margin-bottom:10px}
+  .fg53-free-strip-main{gap:9px;padding-left:10px}
+  .fg53-free-strip-icon{width:34px;height:34px;font-size:17px}
+  .fg53-free-strip-copy strong{font-size:13px}
+  .fg53-free-strip-cta{padding:9px 12px;font-size:12px}
+  .fg53-free-strip-how{padding:9px 11px;font-size:11.5px}
+  /* Busca e ordenação enxutas, sem perder nenhuma função. */
+  .fg53-search-row{gap:8px;margin-bottom:9px}
+  .fg53-main-search{min-height:48px}
+  .fg53-sort,.fg53-filter-trigger{min-height:44px}
+  /* Filtros rápidos: uma linha rolável, sem quebrar em duas. */
+  .catalog-section .fg53-quick-filters{flex-wrap:nowrap;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;scrollbar-width:none}
+  .catalog-section .fg53-quick-filters::-webkit-scrollbar{display:none}
+  .catalog-section .fg53-quick-filters .check-label{flex:none;min-height:44px}
+  /* Toolbar compacta: contador e abas sem respiro de seção. */
+  .fg53-results-toolbar{gap:6px;margin-bottom:10px}
+  .fg53-results-toolbar .fg53-kicker{display:none}
+  .fg53-results-toolbar h3{font-size:16px;margin:0}
+  .fg53-type-tabs .type-tab{min-height:44px}
+  .fg53-fav-filter{min-height:44px}
+  .fg53-grid>.fg53-push-ad{padding:13px 14px}
+  .fg53-grid>.fg53-push-ad .fg53-push-actions{width:100%}
+  .fg53-grid>.fg53-push-ad .fg53-push-enable{flex:1}
+}
+@media(max-width:400px){
+  /* Em telas bem estreitas o "Como funciona" vira só o essencial:
+     a faixa inteira continua tocável e o passo a passo segue no
+     rodapé da página (#robo-gratis) e no menu. */
+  .fg53-free-strip-how{display:none}
+  .fg53-free-strip-sub{display:none}
+  .fg53-free-strip:has(.fg53-free-hook-vaga:not([hidden])) .fg53-free-strip-copy strong{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  .fg53-free-strip-main{transition:none}
+  .fg53-free-strip-main:hover{transform:none}
 }
