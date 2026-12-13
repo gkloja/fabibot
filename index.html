@@ -9354,8 +9354,6 @@ function fz31TokenTemporarioExpirou() {
 // ===== Configurações do grupo (espelha o EJS) =====
 const CFG_NOMES = {
   listaNegraGlobal: "🛡️ Lista Negra Global",
-  antiDiscussao: "🧠 Anti-Discussão Inteligente",
-  uberCorridas: "🚖 Central de Corridas / Uber · Exclusivo",
   visuUnica: "👁️ Revelar Visualizações Únicas",
   x9: "🎯 Somente o Dono Promove",
   soinsta: "📸 Somente link de Instagram permitido",
@@ -9377,7 +9375,7 @@ const CFG_NOMES = {
   level: "🔝 Remover Links de Canal",
   antilinkhard: "🛑 Remover Todos os Links",
   antifake: "🕵️ Bloquear Números Fakes",
-  antibot: "🤖 Anti-Bot (aparelho companheiro :5+)",
+  antibot: "🤖 Anti-Bot — aparelhos extras em excesso",
   antispam: "🚫 Bloquear Spam",
   antinotas: "💸 Bloquear Anúncios / Divulgações",
   antiporno: "🔞 Bloquear Conteúdo Pornográfico",
@@ -9400,8 +9398,6 @@ const CFG_NOMES = {
   futebol: "⚽ Notícias de Futebol (ge.globo)"
 };
 const CFG_DESCRICOES = {
-  antiDiscussao: "🔒 Exclusivo da Fabi Pro. Analisa conflitos com IA, ignora conversas normais e aplica até três advertências antes da remoção.",
-  uberCorridas: "🔒 Recurso exclusivo para grupos de Uber/corridas. Lê a descrição, pede detalhes faltantes e marca os participantes. Para uma função personalizada para o seu grupo: 5521989047220.",
   listaNegraGlobal: "Proteção compartilhada entre grupos: avisa os administradores quando alguém com registro de banimento ou sinalização de outro grupo tenta entrar. Os administradores decidem manter ou remover. Pode ser desligada por grupo; grupos novos começam desativados.",
   visuUnica: "Permite que a Fabi revele mídias de visualização única para a moderação do grupo.",
   x9: "Deixa a promoção de novos administradores disponível somente para o dono da sessão.",
@@ -9424,7 +9420,7 @@ const CFG_DESCRICOES = {
   level: "Remove links de Canais do WhatsApp enviados no grupo.",
   antilinkhard: "Remove links em geral, inclusive os que não pertencem ao WhatsApp.",
   antifake: "Ajuda a bloquear números identificados pelo sistema como suspeitos ou falsos.",
-  antibot: "Observa o sufixo :N do número, que indica um aparelho companheiro pareado (WhatsApp Web, desktop, tablet, segundo celular ou sessão de bot). Ele NÃO prova que é bot: pessoa comum no WhatsApp Web também tem sufixo e bot no celular principal pode não ter nenhum. Por isso só age com :5 ou mais (acima dos 4 aparelhos que uma conta comum pareia ao mesmo tempo): apaga a mensagem e avisa os admins nas duas primeiras ocorrências e só remove na terceira, sem registrar na lista negra global. Admins, dono e lista branca são isentos. Também dá para ligar/desligar no grupo com /antibot 1 e /antibot 0.",
+  antibot: "Identifica números conectados em aparelhos extras em excesso — algo típico de bot, mas não é prova de que seja um. Nas duas primeiras vezes, apaga a mensagem e avisa os admins; só remove a pessoa na terceira, e admins, dono do grupo e lista branca nunca são afetados. Também dá para ligar e desligar no grupo com /antibot 1 e /antibot 0.",
   antispam: "Detecta comportamento de spam e aplica a ação de moderação configurada.",
   antinotas: "Bloqueia anúncios, vendas e divulgações conforme as regras do grupo.",
   antiporno: "Reforça a proteção contra links e conteúdos pornográficos.",
@@ -9447,7 +9443,7 @@ const CFG_DESCRICOES = {
   futebol: "Recebe notícias e atualizações de futebol do ge.globo no grupo."
 };
 // Ordem base igual ao EJS
-const CFG_ORDEM_BASE = ["antiDiscussao","uberCorridas","listaNegraGlobal","sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antibot","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
+const CFG_ORDEM_BASE = ["listaNegraGlobal","sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antibot","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
 // Selos: hot primeiro, depois novo (igual EJS)
 const CFG_BADGES = {
   antipolitica: "hot",
@@ -9466,8 +9462,6 @@ const CFG_BADGES = {
   oliberal: "novo",
   futebol: "novo",
   pokemonAuto: "novo",
-  antiDiscussao: "novo",
-  uberCorridas: "novo"
 };
 const CFG_ORDEM = (function () {
   const peso = { hot: 0, novo: 1 };
@@ -9650,15 +9644,6 @@ function cfgRenderizarOpcoes(cfg0) {
       <input type="text" name="legendasaiu2" id="legendasaiu2" placeholder='Ex: "Até logo!"'
         value="${(wellcome[1] && wellcome[1].legendasaiu) ? String(wellcome[1].legendasaiu).replace(/"/g, "&quot;") : ""}" />
     </div>
-  </div>
-  <div class="fz-cfg-item ${cfgPlanoAtualV55==='free'?'fabi-v55-pro-only':''}" id="group-antiDiscussaoNivel">
-    <label for="antiDiscussaoNivel">🎚️ Sensibilidade do Anti-Discussão</label>
-    <small class="fabi-pokeauto-hint">Leve reduz falsos positivos; Equilibrado é recomendado; Rigoroso reage a conflitos mais cedo.</small>
-    <select id="antiDiscussaoNivel" name="antiDiscussaoNivel" ${cfgPlanoAtualV55==='free'?'disabled':''} style="width:100%;padding:10px;border-radius:10px;background:var(--card,#111827);color:inherit;border:1px solid var(--border,#334155)">
-      <option value="leve" ${(cfg0.antiDiscussaoNivel||'equilibrado')==='leve'?'selected':''}>Leve — máxima cautela</option>
-      <option value="equilibrado" ${(cfg0.antiDiscussaoNivel||'equilibrado')==='equilibrado'?'selected':''}>Equilibrado — recomendado</option>
-      <option value="rigoroso" ${(cfg0.antiDiscussaoNivel||'equilibrado')==='rigoroso'?'selected':''}>Rigoroso — intervenção rápida</option>
-    </select>
   </div>
   <button type="button" id="saveButton" onclick="cfgSalvarTodas()"><i class="fas fa-floppy-disk"></i> Salvar Alterações</button>
   <input type="hidden" id="grupoIDInput" name="grupoID" value="">`;
@@ -9865,7 +9850,6 @@ async function cfgSalvarTodas() {
   document.querySelectorAll("#checkboxGrid .config-checkbox:not(:disabled)").forEach(cb => {
     body[cb.dataset.configName] = cb.checked ? "on" : "off";
   });
-  if (cfgPlanoAtualV55!=='free') { const nivel = document.getElementById("antiDiscussaoNivel"); if (nivel) body.antiDiscussaoNivel = nivel.value; }
   if (cfgPlanoAtualV55!=='free') ["legendabv","legendasaiu","legendabv2","legendasaiu2"].forEach(id => {
     const el = document.getElementById(id);
     if (el) body[id] = el.value;
@@ -10421,11 +10405,6 @@ function cfgToastRapido(icon, title) {
 }
 function cfgPainelIniciarListeners() {
     cfgNormalizarExclusivosUi();
-    const nivelGI = document.getElementById('antiDiscussaoNivel');
-    if (nivelGI && nivelGI.dataset.cfgBound !== '1') {
-      nivelGI.dataset.cfgBound = '1';
-      nivelGI.addEventListener('change', () => cfgSalvarTodas());
-    }
     document.querySelectorAll('#configForm .config-checkbox').forEach(checkbox => {
         if (checkbox.dataset.cfgBound === '1') return;
         checkbox.dataset.cfgBound = '1';
