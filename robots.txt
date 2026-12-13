@@ -4,6 +4,9 @@ Allow: /
 Disallow: /api/
 Disallow: /login
 Disallow: /login.html
+# /noticias NAO e bloqueado aqui de proposito: o Google precisa rastrear
+# as URLs antigas para ver o redirect + noindex e tira-las do indice.
+# Bloquear no robots.txt congelaria as paginas indexadas.
 
 Sitemap: https://www.fabibot.com.br/sitemap.xml
 Sitemap: https://www.fabibot.com.br/sitemap-grupos.xml
