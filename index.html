@@ -12277,7 +12277,33 @@ function resolverUrlFoto(url) {
         });
     }
 
+    // Links diretos por categoria do /menu do bot:
+    // /?comandos#brincadeiras -> /comandos#brincadeiras (catálogo público).
+    // Sem hash de categoria, /?comandos continua abrindo a Central interna.
+    /*FABI-CMD-PURO-INICIO*/
+    const FABI_CATEGORIAS_COMANDOS = Object.freeze([
+        'destaque','figurinhas','downloads','brincadeiras','golds-rpg',
+        'pokemon','relacionamento','administracao','menus','configuracao','dono'
+]);
+    function fabiDestinoComandos(search, hash) {
+        try {
+            const params = new URLSearchParams(search || '');
+            const categoria = String(hash || '').replace(/^#/, '').toLowerCase();
+            if (params.has('comandos') && FABI_CATEGORIAS_COMANDOS.includes(categoria)) {
+                return '/comandos#' + categoria;
+            }
+        } catch (_) {}
+        return null;
+    }
+    /*FABI-CMD-PURO-FIM*/
+    (function fabiRedirecionarComandos() {
+        const destino = fabiDestinoComandos(window.location.search, window.location.hash);
+        if (destino) window.location.replace(destino);
+    })();
+
     window.addEventListener('popstate', () => {
+        const destinoComandos = fabiDestinoComandos(window.location.search, window.location.hash);
+        if (destinoComandos) { window.location.replace(destinoComandos); return; }
         const secao = fabiSecaoDaUrl() || 'feed';
         if (typeof mudarSecao === 'function') {
             mudarSecao(secao, { skipUrl: true, fromHistory: true });
