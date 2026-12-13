@@ -127,7 +127,19 @@ module.exports=async function handler(req,res){
     const result=await fetch(upstream,{method,headers,body,redirect:'manual',signal:abort.signal});
     res.status(result.status);
     res.setHeader('Cache-Control','no-store');
-    if(result.status>=300&&result.status<400){const location=result.headers.get('location');if(location){let dest;try{dest=new URL(location,origin);if(dest.protocol!=='https:'||dest.hostname!=='chat.whatsapp.com')throw Error('invalid redirect')}catch{return res.status(502).json({error:'Redirecionamento inválido'})}res.setHeader('Location',dest.href)}return res.end()}
+    if(result.status>=300&&result.status<400){const location=result.headers.get('location');if(location){let dest;try{dest=new URL(location,origin);
+      // Lote canal-seguir-502 (2026-12-13): o redirect de seguir canal vai
+      // para whatsapp.com/channel/<codigo>, mas a validacao antiga so
+      // aceitava chat.whatsapp.com (grupo) e devolvia 502
+      // "Redirecionamento invalido" para todo canal do catalogo.
+      // Aceita os dois destinos oficiais, com caminho estrito e sem
+      // credenciais/porta/query; qualquer outro destino segue recusado.
+      const host=dest.hostname.toLowerCase();
+      const grupoOk=host==='chat.whatsapp.com'&&/^\/[A-Za-z0-9_-]{12,64}\/?$/.test(dest.pathname);
+      const canalOk=(host==='whatsapp.com'||host==='www.whatsapp.com')&&/^\/channel\/[A-Za-z0-9]{12,80}\/?$/.test(dest.pathname);
+      if(dest.protocol!=='https:'||dest.username||dest.password||dest.port||dest.search||dest.hash||(!grupoOk&&!canalOk))throw Error('invalid redirect');
+      if(canalOk)dest=new URL('https://whatsapp.com'+dest.pathname.replace(/\/$/,''));
+     }catch{return res.status(502).json({error:'Redirecionamento inválido'})}res.setHeader('Location',dest.href)}return res.end()}
     const type=result.headers.get('content-type')||'';
     if(!type.includes('application/json'))return res.status(502).json({error:'Backend retornou formato inesperado'});
     const json=await result.json();return res.json(json);
