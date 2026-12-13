@@ -151,7 +151,8 @@ function inicialNome(name){const m=String(name||'').match(/[\p{L}\p{N}]/u);retur
 function grupoVerificado(g){return Boolean(g&&(g.autoPublished||g.verifiedBy==='fabi'||g.verifiedAt))}
 function pontuacaoRelacionado(g){return (validImg(g&&g.photo)?2:0)+((g&&g.managed===true)||grupoVerificado(g)?1:0)}
 function ordenarRelacionados(lista,limite=6){return (Array.isArray(lista)?lista:[]).map((g,i)=>({g,i,s:pontuacaoRelacionado(g)})).sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,limite).map(x=>x.g)}
-function fotoImgHtml(img,altClass,name,extra=''){const inicial=esc(inicialNome(name));return `<img class="${altClass}" src="${esc(img)}" alt="" data-inicial="${inicial}" data-fallback-class="${altClass==='gp-hero-pic'?'gp-hero-fallback':altClass==='gp-sticky-pic'?'gp-sticky-fallback':'tile-fallback'}" onerror="window.__fabiFotoErro&&window.__fabiFotoErro(this)" ${extra} referrerpolicy="no-referrer">`}
+function iniciaisNome(name){const partes=String(name||'').trim().split(/\s+/).filter(x=>/[\p{L}]/u.test(x));if(!partes.length)return inicialNome(name);const a=inicialNome(partes[0]);const b=partes.length>1?inicialNome(partes[partes.length-1]):'';return a+(b&&b!==a?b:'')}
+function fotoImgHtml(img,altClass,name,extra=''){const inicial=esc(altClass.startsWith('gp-top-pic')?iniciaisNome(name):inicialNome(name));return `<img class="${altClass}" src="${esc(img)}" alt="" data-inicial="${inicial}" data-fallback-class="${altClass==='gp-hero-pic'?'gp-hero-fallback':altClass==='gp-sticky-pic'?'gp-sticky-fallback':altClass.startsWith('gp-top-pic')?'gp-top-fallback '+altClass.replace('gp-top-pic','gp-top-fb'):'tile-fallback'}" onerror="window.__fabiFotoErro&&window.__fabiFotoErro(this)" ${extra} referrerpolicy="no-referrer">`}
 function textoMultilinha(s,max){return String(s||'').replace(/\r\n?/g,'\n').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,max).trim()}
 const groupCss=`
 .gp-sticky{position:sticky;top:10px;z-index:60;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border:1px solid var(--stroke);border-radius:18px;box-shadow:0 14px 34px rgba(37,32,75,.16);padding:9px 10px;margin:14px 0 4px}
@@ -282,6 +283,46 @@ html[data-theme="dark"] .gp-est-ban-track{background:rgba(242,184,181,.14)}
 .gp-est-val{font-size:11px}
 .gp-est-day{font-size:10.5px}
 }
+/* Lote top3-grupo-canal Frente 1 (2026-12-13): pódio Top 3 mais ativos. */
+#top-ativos{scroll-margin-top:96px}
+.gp-top-intro{color:#4d5470;font-size:14.5px;margin:0 0 18px;max-width:680px}
+.gp-top-podio{display:flex;align-items:flex-end;justify-content:center;gap:14px;max-width:560px;margin:6px auto 0}
+.gp-top-item{flex:1 1 0;min-width:0;max-width:170px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.gp-top-item.pos1{order:2}.gp-top-item.pos2{order:1}.gp-top-item.pos3{order:3}
+.gp-top-medal{font-size:26px;line-height:1;margin-bottom:8px}
+.gp-top-item.pos1 .gp-top-medal{font-size:34px}
+.gp-top-pic,.gp-top-fallback{width:72px;height:72px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:linear-gradient(135deg,#6549ed,#9333ea 62%,#0f7a3e 135%);color:#fff;font-weight:900;font-size:26px;border:4px solid #c0c6d4;box-shadow:0 12px 26px rgba(37,32,75,.16);color:transparent;font-size:0}
+.gp-top-fallback{color:#fff;font-size:26px}
+.gp-top-item.pos1 .gp-top-pic,.gp-top-item.pos1 .gp-top-fallback{width:96px;height:96px;font-size:34px;border-color:#f5b301;box-shadow:0 16px 34px rgba(245,179,1,.35)}
+.gp-top-item.pos1 .gp-top-pic{font-size:0}
+.gp-top-item.pos3 .gp-top-pic,.gp-top-item.pos3 .gp-top-fallback{border-color:#cd7f32}
+.gp-top-name{font-weight:850;font-size:15px;line-height:1.3;margin-top:10px;max-width:100%;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gp-top-item.pos1 .gp-top-name{font-size:17px}
+.gp-top-msgs{color:#565d78;font-size:12.5px;font-weight:750;margin-top:2px}
+.gp-top-base{width:100%;margin-top:12px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,#efe9ff,#e2d9ff);color:#4c2fd6;font-weight:900;display:grid;place-items:center}
+.gp-top-item.pos1 .gp-top-base{height:52px;font-size:20px;background:linear-gradient(180deg,#fff3d6,#ffe1a1);color:#7a5200}
+.gp-top-item.pos2 .gp-top-base{height:36px;font-size:16px}
+.gp-top-item.pos3 .gp-top-base{height:26px;font-size:14px;background:linear-gradient(180deg,#fbe9dc,#f3d3b8);color:#8a4b16}
+.gp-top-note{color:#565d78;font-size:12.5px;text-align:center;margin:14px 0 0}
+html[data-theme="dark"] .gp-top-intro{color:#c9cbe0}
+html[data-theme="dark"] .gp-top-msgs,html[data-theme="dark"] .gp-top-note{color:#b1b4cc}
+html[data-theme="dark"] .gp-top-pic,html[data-theme="dark"] .gp-top-fallback{border-color:#4a4568}
+html[data-theme="dark"] .gp-top-item.pos1 .gp-top-pic,html[data-theme="dark"] .gp-top-item.pos1 .gp-top-fallback{border-color:#f5b301}
+html[data-theme="dark"] .gp-top-item.pos3 .gp-top-pic,html[data-theme="dark"] .gp-top-item.pos3 .gp-top-fallback{border-color:#cd7f32}
+html[data-theme="dark"] .gp-top-base{background:linear-gradient(180deg,#372b64,#2c2452);color:#d4c3ff}
+html[data-theme="dark"] .gp-top-item.pos1 .gp-top-base{background:linear-gradient(180deg,#4a3a12,#3d2f0e);color:#ffd97a}
+html[data-theme="dark"] .gp-top-item.pos3 .gp-top-base{background:linear-gradient(180deg,#45301c,#38271a);color:#f0c297}
+@media(max-width:590px){
+#top-ativos{scroll-margin-top:84px}
+.gp-top-podio{gap:8px}
+.gp-top-pic,.gp-top-fallback{width:60px;height:60px;font-size:22px;border-width:3px}
+.gp-top-item.pos1 .gp-top-pic,.gp-top-item.pos1 .gp-top-fallback{width:80px;height:80px;font-size:28px}
+.gp-top-item.pos1 .gp-top-pic{font-size:0}
+.gp-top-name{font-size:13.5px}
+.gp-top-item.pos1 .gp-top-name{font-size:15px}
+.gp-top-medal{font-size:22px}
+.gp-top-item.pos1 .gp-top-medal{font-size:28px}
+}
 `;
 // Lote estatísticas do grupo (2026-12-12): seção #estatisticas da página
 // /grupos/g/. Contrato do bot: GET /api/fabi-grupos/stats/<id> ->
@@ -331,6 +372,46 @@ function estatisticasHtml(stats,isChannel){
   motivosHtml=`<div class="gp-est-bans"><h3>🛡️ Motivos de banimento${banDias?` (últimos ${banDias} dias)`:''}</h3><p>São apenas contagens por motivo, para mostrar a moderação em ação — ninguém é identificado aqui.</p>${rows}</div>`;
  }
  return `<section class="gp-panel" id="estatisticas" aria-labelledby="estatisticas-titulo">${head}${atualizado?`<span class="gp-est-updated">Atualizado em ${esc(atualizado)}</span>`:''}</div><p class="gp-est-intro">O movimento real ${tipo} nos últimos dias: conversa, gente ativa e moderação trabalhando.</p>${cards?`<div class="gp-est-cards">${cards}</div>`:''}${grafico}${motivosHtml}</section>`;
+}
+// Lote top3-grupo-canal Frente 1 (2026-12-13): Top 3 pessoas mais ativas
+// do grupo, vindo de stats.topAtivos {periodDays,people:[{position,name,
+// photo,messages}]}. Consumo DEFENSIVO + privacidade em profundidade: nome
+// que pareça telefone/@lid é descartado aqui também (vira "Participante"),
+// foto só via validImg (whatsapp.net), sem foto -> iniciais, foto que
+// falha -> onerror troca pelas iniciais (nunca imagem quebrada/alt visível).
+// Campo ausente (bot ainda sem o lote) -> seção omitida, sem estado falso;
+// presente e vazio -> estado honesto. Canal não tem pódio de atividade.
+function pessoasTopValidas(stats){
+ if(!stats||typeof stats!=='object'||stats.ok!==true)return null;
+ const top=stats.topAtivos;
+ if(!top||typeof top!=='object'||!Array.isArray(top.people))return null;
+ const dias=numStat(top.periodDays);
+ const vistos=new Set();
+ const people=top.people.map(p=>{
+  const position=numStat(p&&p.position),messages=numStat(p&&p.messages);
+  if(!position||position<1||position>3||!messages||messages<=0||vistos.has(position))return null;
+  vistos.add(position);
+  let name=short(p&&p.name,60);
+  if(!name||name.includes('@')||/^[\d\s()+.-]+$/.test(name)||!/\p{L}/u.test(name))name=null;
+  return {position,name,photo:validImg(p&&p.photo),messages};
+ }).filter(Boolean).sort((a,b)=>a.position-b.position).slice(0,3);
+ return {periodDays:dias&&dias>0?dias:7,people};
+}
+function topAtivosHtml(stats,isChannel){
+ if(isChannel)return '';
+ const top=pessoasTopValidas(stats);
+ if(!top)return '';
+ const periodo=top.periodDays===1?'no último dia':`nos últimos ${top.periodDays} dias`;
+ const head=`<div class="gp-est-head"><h2 id="top-ativos-titulo">🏆 Top 3 mais ativos do grupo</h2></div>`;
+ if(!top.people.length)return `<section class="gp-panel" id="top-ativos" aria-labelledby="top-ativos-titulo">${head}<div class="gp-est-empty"><span class="gp-est-emoji" aria-hidden="true">🏆</span><p>Ainda sem atividade registrada ${periodo}. Assim que a conversa movimentar, as pessoas mais ativas do grupo aparecem aqui.</p></div></section>`;
+ const medalhas={1:'🥇',2:'🥈',3:'🥉'};
+ const itens=top.people.map(p=>{
+  const nome=p.name||'Participante';
+  const avatar=p.photo?fotoImgHtml(p.photo,'gp-top-pic pos'+p.position,nome,'width="192" height="192" loading="lazy" decoding="async"'):`<div class="gp-top-fallback" aria-hidden="true">${esc(iniciaisNome(nome))}</div>`;
+  const rotulo=`${p.position}º lugar: ${nome}, ${p.messages.toLocaleString('pt-BR')} ${p.messages===1?'mensagem':'mensagens'} ${periodo}`;
+  return `<div class="gp-top-item pos${p.position}" role="listitem" aria-label="${esc(rotulo)}"><span class="gp-top-medal" aria-hidden="true">${medalhas[p.position]}</span>${avatar}<span class="gp-top-name" title="${esc(nome)}">${esc(nome)}</span><span class="gp-top-msgs">${p.messages.toLocaleString('pt-BR')} ${p.messages===1?'mensagem':'mensagens'}</span><span class="gp-top-base" aria-hidden="true">${p.position}º</span></div>`;
+ }).join('');
+ return `<section class="gp-panel" id="top-ativos" aria-labelledby="top-ativos-titulo">${head}<p class="gp-top-intro">Quem mais movimentou a conversa ${periodo} — mensagens, figurinhas e comandos contam como atividade.</p><div class="gp-top-podio" role="list" aria-label="Pódio das 3 pessoas mais ativas do grupo ${periodo}">${itens}</div><p class="gp-top-note">O pódio é atualizado conforme o grupo conversa. Participe para aparecer aqui! 💬</p></section>`;
 }
 // Busca server-side das estatísticas no mesmo backend do /public, com
 // timeout curto e tolerância total: qualquer falha vira null (estado
@@ -399,7 +480,7 @@ const stats=[
 ].filter(Boolean).join('');
 const about=description?`<p class="gp-text">${esc(description)}</p>`:`<p class="gp-text">Conheça ${isChannel?'este canal':'este grupo'} divulgado no Fabi Grupos e participe pelo WhatsApp.</p>`;
 return head({title,description:meta,canonical,image,ld,extraCss:groupCss})+layoutStart()+crumb(items)
-+`<section class="gp-hero"><div class="gp-hero-top">${heroPic}<div>${badges}<h1>${esc(name)}</h1></div></div>${descriptionShort?`<p class="gp-hero-desc">${esc(descriptionShort.slice(0,230))}</p>`:''}<div class="gp-actions">${btnEntrar()}${btnTurbinar()}</div><p class="gp-actions-note">${isChannel?'Seguir é grátis pelo WhatsApp.':'Entrar é grátis pelo WhatsApp.'} Turbinar destaca ${isChannel?'o canal':'o grupo'} no <a href="${CATALOG}">catálogo /grupos</a> · <a href="${CATALOG}#explorar">Ver no catálogo ↗</a> · <a href="#estatisticas">📊 Ver estatísticas</a></p></section>`
++`<section class="gp-hero"><div class="gp-hero-top">${heroPic}<div>${badges}<h1>${esc(name)}</h1></div></div>${descriptionShort?`<p class="gp-hero-desc">${esc(descriptionShort.slice(0,230))}</p>`:''}<div class="gp-actions">${btnEntrar()}${btnTurbinar()}</div><p class="gp-actions-note">${isChannel?'Seguir é grátis pelo WhatsApp.':'Entrar é grátis pelo WhatsApp.'} Turbinar destaca ${isChannel?'o canal':'o grupo'} no <a href="${CATALOG}">catálogo /grupos</a> · <a href="${CATALOG}#explorar">Ver no catálogo ↗</a> · <a href="#estatisticas">📊 Ver estatísticas</a>${!isChannel&&pessoasTopValidas(groupStats)?' · <a href="#top-ativos">🏆 Top 3 ativos</a>':''}</p></section>`
 // Barra grudada: entra logo após o hero e fixa no topo ao rolar, com
 // Entrar/Turbinar sempre visíveis (sem duplicar os botões no 1º viewport).
 +`<div class="gp-sticky">${miniPic}<span class="gp-sticky-name" title="${esc(name)}">${esc(name)}</span>${btnEntrarCurto}${btnTurbinar()}</div>`
@@ -407,6 +488,7 @@ return head({title,description:meta,canonical,image,ld,extraCss:groupCss})+layou
 +`<article class="gp-panel"><h2>Sobre ${isChannel?'o canal':'o grupo'}</h2>${about}${rules?`<div class="gp-rules"><h3>📋 Regras ${isChannel?'do canal':'do grupo'}</h3><p class="gp-text">${esc(rules)}</p></div>`:''}<div class="gp-notice"><b>Antes de participar:</b> ${isChannel?'acompanhe as atualizações e respeite as diretrizes do canal.':'leia as regras compartilhadas pelos administradores, respeite os demais participantes e evite mensagens indesejadas.'} O Fabi Grupos divulga comunidades; a entrada ocorre pelo WhatsApp.</div><div class="gp-share"><button class="secondary-btn" id="copyPage" type="button" data-url="${canonical}">🔗 Copiar link desta página</button><p class="help" id="copyStatus" role="status" aria-live="polite" style="margin:0">Compartilhe a página pública sem expor contatos de administradores.</p></div></article>`
 +`<section class="gp-panel" aria-label="Como funciona"><h2>Como funciona</h2><div class="gp-steps"><div class="gp-step"><span aria-hidden="true">1</span><h3>${isChannel?'Siga grátis':'Entre grátis'}</h3><p>Toque em “${joinLabel}” e confirme no WhatsApp. Não precisa pagar nada para participar.</p></div><div class="gp-step"><span aria-hidden="true">2</span><h3>Respeite a comunidade</h3><p>Leia a descrição${rules?' e as regras':''} acima e siga as orientações dos administradores.</p></div><div class="gp-step"><span aria-hidden="true">3</span><h3>Quer destacar?</h3><p>Com o Turbinar, ${isChannel?'o canal':'o grupo'} ganha destaque no catálogo <a href="${CATALOG}" style="color:#4c2fd6;font-weight:800">/grupos</a> e recebe mais visitas.</p></div></div></section>`
 +estatisticasHtml(groupStats,isChannel)
++topAtivosHtml(groupStats,isChannel)
 +(related.length?`<div class="section-title"><h2>${esc(relatedTitle)}</h2><a href="${hasCat?catPath(cat):CATALOG+'#explorar'}">${hasCat?'Ver categoria ↗':'Ver catálogo ↗'}</a></div>${tiles(related)}`:'')
 +`<section class="gp-cta"><h2>${isChannel?'Pronto para acompanhar':'Pronto para entrar'} em ${esc(name)}?</h2><p>${isChannel?'Siga o canal grátis pelo WhatsApp ou turbine para ele aparecer em destaque no catálogo.':'Entre grátis pelo WhatsApp ou turbine o grupo para ele aparecer em destaque no catálogo.'}</p><div class="gp-actions">${btnEntrar()}${btnTurbinar()}</div></section>`
 +freeBanner()
@@ -435,4 +517,4 @@ if(!g){if(parsed&&parsed.kind==='jid'){res.statusCode=302;res.setHeader('Locatio
 const canonical=groupPath(g);if('/grupos/g/'+raw!==canonical){res.statusCode=308;res.setHeader('Location',canonical);res.setHeader('Cache-Control','public, max-age=0, s-maxage=300');return res.end()}
 const groupStats=req.method==='HEAD'?null:(statsPromise?await statsPromise:await getGroupStats(g.id));
 return write(res,200,req.method==='HEAD'?'':groupHtml(g,groups,groupStats));};
-module.exports._test={slug,groupPath,tiles,ordenarRelacionados,pontuacaoRelacionado,fotoImgHtml,sitemap,groupHtml,categoryHtml,validImg,catPath,validId,validJidDigits,parseGroupRef,categoryGuide,categoryMeta,relatedCategories,CATEGORY_GUIDES,compactNum,dataPtBr,inicialNome,textoMultilinha,estatisticasHtml,getGroupStats,numStat,serieValida,motivosValidos};
+module.exports._test={slug,groupPath,tiles,ordenarRelacionados,pontuacaoRelacionado,fotoImgHtml,sitemap,groupHtml,categoryHtml,validImg,catPath,validId,validJidDigits,parseGroupRef,categoryGuide,categoryMeta,relatedCategories,CATEGORY_GUIDES,compactNum,dataPtBr,inicialNome,textoMultilinha,estatisticasHtml,topAtivosHtml,pessoasTopValidas,iniciaisNome,getGroupStats,numStat,serieValida,motivosValidos};
