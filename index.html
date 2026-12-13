@@ -9377,6 +9377,7 @@ const CFG_NOMES = {
   level: "🔝 Remover Links de Canal",
   antilinkhard: "🛑 Remover Todos os Links",
   antifake: "🕵️ Bloquear Números Fakes",
+  antibot: "🤖 Anti-Bot (aparelho companheiro :5+)",
   antispam: "🚫 Bloquear Spam",
   antinotas: "💸 Bloquear Anúncios / Divulgações",
   antiporno: "🔞 Bloquear Conteúdo Pornográfico",
@@ -9423,6 +9424,7 @@ const CFG_DESCRICOES = {
   level: "Remove links de Canais do WhatsApp enviados no grupo.",
   antilinkhard: "Remove links em geral, inclusive os que não pertencem ao WhatsApp.",
   antifake: "Ajuda a bloquear números identificados pelo sistema como suspeitos ou falsos.",
+  antibot: "Observa o sufixo :N do número, que indica um aparelho companheiro pareado (WhatsApp Web, desktop, tablet, segundo celular ou sessão de bot). Ele NÃO prova que é bot: pessoa comum no WhatsApp Web também tem sufixo e bot no celular principal pode não ter nenhum. Por isso só age com :5 ou mais (acima dos 4 aparelhos que uma conta comum pareia ao mesmo tempo): apaga a mensagem e avisa os admins nas duas primeiras ocorrências e só remove na terceira, sem registrar na lista negra global. Admins, dono e lista branca são isentos. Também dá para ligar/desligar no grupo com /antibot 1 e /antibot 0.",
   antispam: "Detecta comportamento de spam e aplica a ação de moderação configurada.",
   antinotas: "Bloqueia anúncios, vendas e divulgações conforme as regras do grupo.",
   antiporno: "Reforça a proteção contra links e conteúdos pornográficos.",
@@ -9445,7 +9447,7 @@ const CFG_DESCRICOES = {
   futebol: "Recebe notícias e atualizações de futebol do ge.globo no grupo."
 };
 // Ordem base igual ao EJS
-const CFG_ORDEM_BASE = ["antiDiscussao","uberCorridas","listaNegraGlobal","sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
+const CFG_ORDEM_BASE = ["antiDiscussao","uberCorridas","listaNegraGlobal","sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antibot","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
 // Selos: hot primeiro, depois novo (igual EJS)
 const CFG_BADGES = {
   antipolitica: "hot",
@@ -9454,6 +9456,7 @@ const CFG_BADGES = {
   autosticker: "hot",
   autoSoundSticker: "hot",
   antigemido: "novo",
+  antibot: "novo",
   antirepeticoes: "hot",
   sogrupo: "novo",
   modovoz: "novo",
