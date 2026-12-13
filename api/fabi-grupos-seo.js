@@ -36,7 +36,13 @@ const validImg=u=>{
    if(!name||!/^([a-zA-Z0-9_-]{1,120})\.(?:webp|png|jpg)$/.test(name))return null;
    return BASE+'/api/fabi-grupos-photo?name='+encodeURIComponent(name);
   }
-  if(/(^|\.)whatsapp\.net$/i.test(x.hostname))return x.href;
+  if(/(^|\.)whatsapp\.net$/i.test(x.hostname)){
+   // URL assinada do pps vencida (oe= epoch hex no passado) nao entra:
+   // a pagina mostra as iniciais em vez de imagem morta/quebrada.
+   const oe=String(x.searchParams.get('oe')||'').trim();
+   if(/^[0-9a-fA-F]+$/.test(oe)&&parseInt(oe,16)*1000<=Date.now())return null;
+   return x.href;
+  }
   return null;
  }catch{return null}
 };
