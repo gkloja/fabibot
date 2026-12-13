@@ -4310,6 +4310,12 @@ async function fabiAtualizarSessoesPrivadas(){
 // desconectadoEm vier de verdade na resposta; sem ele, omite (nunca
 // inventa). Sessão aguardando pareamento/conectando (pending, pairing,
 // code_ready, starting...) NÃO é "desconectou": não entra no aviso.
+// CORREÇÃO 2026-12-13: o pairingCode da listagem vem do pairing-code.json
+// em disco e NÃO tem validade exposta — código de um pareamento antigo
+// continuava presente numa sessão já "disconnected" e o front a tratava
+// como "Aguardando conexão" para sempre (sem toast/aviso/título/pulso).
+// Agora status desconectado/erro VENCE qualquer código residual; código
+// só indica pareamento ativo junto de status pairing/code_ready.
 // === FABI OFFLINE PURO INICIO (sem DOM/rede — testado extraindo daqui) ===
 function fabiOfflineNome(s) {
     return String((s && (s.session || s.sessionName || s.numero || s.name)) || '');
@@ -4317,10 +4323,26 @@ function fabiOfflineNome(s) {
 function fabiOfflineEstado(s) {
     if (!s) return 'desconectada';
     if (s.isActive === true) return 'online';
-    var st = String((s.status && (s.status.status || s.status)) || s.state || '').toLowerCase();
+    var st = String((s.status && (s.status.status || s.status)) || s.state || '').trim().toLowerCase();
     var pairing = s.pairingCode || (s.pairing && s.pairing.code) || s.code || '';
-    if (pairing) return 'pendente';
-    if (/(pending|pairing|code_ready|qr|aguardando|connecting|starting|queue|processing)/.test(st)) return 'pendente';
+    // 1) Desconectada/erro VENCE código residual: o pairingCode da
+    // listagem pode ser de um pareamento antigo (pairing-code.json em
+    // disco, sem validade exposta). DISCONNECTED + código velho é
+    // OFFLINE e tem que avisar — era o bug de 2026-12-13. Inclui
+    // pairing_error (contém "pairing", mas é erro, não pareamento).
+    // Mesma família offline do backend (fabiStatusSessaoEhOffline),
+    // ancorada no início para "disconnected" não virar "connected".
+    if (/^(offline|disconnect(ed|ing)?|desconectad[oa]|logout|logged[ _-]?out|close(d)?|error|erro|pairing_error|timeout|expired|cancelled|canceled|abandoned|deleted|bad_mac_fixed|cleaned|auto_cleaning)([\s_:(.-]|$)/.test(st)) return 'desconectada';
+    // 2) Pareamento ATIVO de verdade: status de pareamento COM código
+    // presente (code_ready = código gerado; pairing = gerando/usando).
+    // Código sozinho, sem status de pareamento, não prova nada.
+    if (pairing && /^(pairing|code_ready)([\s_:(.-]|$)/.test(st)) return 'pendente';
+    // 3) Transitório curto sem código ainda (criada/iniciando/conectando/
+    // gerando código): aguardando, sem falso alarme. code_ready SEM
+    // código não entra aqui: sem código não há o que parear, avisa.
+    if (/^(pending|pairing|connecting|starting|aguardando|queue|processing|qr)([\s_:(.-]|$)/.test(st)) return 'pendente';
+    // 4) Todo o resto sem socket vivo (unknown, vazio, connected/open/
+    // online fantasma sem isActive, status desconhecido): desconectada.
     return 'desconectada';
 }
 function fabiOfflineTempoTexto(s, agoraMs) {
@@ -4744,7 +4766,9 @@ function renderizarListaSessoes(sessoes) {
                 ? ' <span class="badge fb-badge-desconectada ms-2">⚠ Desconectada</span>'
                 : ' <span class="badge bg-secondary fb-badge-pendente ms-2">Aguardando conexão</span>');
         const pairing = s.pairingCode || (s.pairing && s.pairing.code) || s.code || '';
-        const btnCodigo = pairing
+        // Código residual de sessão desconectada não é código válido:
+        // só oferece "Código" no pareamento ativo (estado pendente).
+        const btnCodigo = (pairing && estadoOffline === 'pendente')
             ? `<button class="btn btn-sm fb-btn-codigo mb-1" onclick="mostrarCodigo('${pairing}', '${name}')"><i class="fas fa-qrcode"></i> Código</button>`
             : `<button class="btn btn-sm fb-btn-codigo mb-1" onclick="verificarSessao('${name}')"><i class="fas fa-qrcode"></i> Código</button>`;
         html += `
