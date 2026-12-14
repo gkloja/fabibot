@@ -9878,7 +9878,13 @@ async function cfgSalvarTodas() {
       },
       body: body
     });
-    if (typeof Swal !== "undefined") {
+    // Anti-falso-sucesso: backend antigo (sem restart) ignora antilinksuave
+    // e responde success sem gravar. O backend novo ecoa configSalva.
+    const suavePedido = body.antilinksuave === "on";
+    const suaveSalvo = data && data.configSalva ? data.configSalva.antilinksuave === true : null;
+    if (resp.ok && data.success && suaveSalvo !== suavePedido) {
+      if (typeof Swal !== "undefined") Swal.fire({ icon: "warning", title: "Anti-Link Suave ainda não gravou", text: "O servidor do bot precisa ser reiniciado para aceitar esta função pelo painel. Por enquanto, use /antilinksuave 1 no grupo.", showConfirmButton: true });
+    } else if (typeof Swal !== "undefined") {
       Swal.fire({ icon: (resp.ok && data.success) ? "success" : "error", title: data.message || ((resp.ok && data.success) ? "Salvo" : "Erro"), timer: (resp.ok && data.success) ? 2000 : 4000, showConfirmButton: !(resp.ok && data.success) });
     }
   } catch (e) {
