@@ -9193,7 +9193,7 @@ body.light-mode .fz34-community-meta{color:#395950}body.light-mode .fz34-check-s
 let cfgGruposOriginais = [];   // lista completa da API
 let cfgGruposAdmin = [];       // só onde o número logado é admin
 let cfgPlanoAtualV55 = 'pro';
-const CFG_FREE_V55 = new Set(['listaNegraGlobal','sistemGold','antinotas','x9','soinsta','soadm','visuUnica','soinstaface','antistatus','antiimg','antivideo','antiaudio','antisticker','antidoc','antictt','antiloc','antilinkgp','level','antilinkhard','antifake','antispam','nsfw','autosticker','autoSoundSticker']);
+const CFG_FREE_V55 = new Set(['listaNegraGlobal','sistemGold','antinotas','x9','soinsta','soadm','visuUnica','soinstaface','antistatus','antiimg','antivideo','antiaudio','antisticker','antidoc','antictt','antiloc','antilinkgp','level','antilinkhard','antilinksuave','antifake','antispam','nsfw','autosticker','autoSoundSticker']);
 let cfgGruposFiltrados = [];
 let cfgPaginaAtual = 1;
 let cfgFiltroAtual = 'todos';  // 'todos' | 'admin'
@@ -9374,7 +9374,8 @@ const CFG_NOMES = {
   antiloc: "📍 Bloquear Localizações",
   antilinkgp: "🔗 Remover Links de Grupo",
   level: "🔝 Remover Links de Canal",
-  antilinkhard: "🛑 Remover Todos os Links",
+  antilinkhard: "🛑 Remover Todos os Links (bane)",
+  antilinksuave: "🔗 Anti-Link Suave (só apaga e avisa)",
   antifake: "🕵️ Bloquear Números Fakes",
   antibot: "🤖 Anti-Bot — aparelhos extras em excesso",
   antispam: "🚫 Bloquear Spam",
@@ -9419,7 +9420,8 @@ const CFG_DESCRICOES = {
   antiloc: "Remove localizações compartilhadas no grupo.",
   antilinkgp: "Remove convites e links de grupos do WhatsApp.",
   level: "Remove links de Canais do WhatsApp enviados no grupo.",
-  antilinkhard: "Remove links em geral, inclusive os que não pertencem ao WhatsApp.",
+  antilinkhard: "Remove links em geral, inclusive os que não pertencem ao WhatsApp, e bane quem enviou. Ao ativar, o Anti-Link Suave é desligado automaticamente.",
+  antilinksuave: "Apaga mensagens com links e avisa no grupo, sem banir ninguém. Também dá para ligar e desligar no grupo com /antilinksuave 1 e /antilinksuave 0. Ao ativar, os anti-links que banem são desligados automaticamente.",
   antifake: "Ajuda a bloquear números identificados pelo sistema como suspeitos ou falsos.",
   antibot: "Identifica números conectados em aparelhos extras em excesso — algo típico de bot, mas não é prova de que seja um. Nas duas primeiras vezes, apaga a mensagem e avisa os admins; só remove a pessoa na terceira, e admins, dono do grupo e lista branca nunca são afetados. Também dá para ligar e desligar no grupo com /antibot 1 e /antibot 0.",
   antispam: "Detecta comportamento de spam e aplica a ação de moderação configurada.",
@@ -9444,7 +9446,7 @@ const CFG_DESCRICOES = {
   futebol: "Recebe notícias e atualizações de futebol do ge.globo no grupo."
 };
 // Ordem base igual ao EJS
-const CFG_ORDEM_BASE = ["listaNegraGlobal","sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antifake","antibot","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
+const CFG_ORDEM_BASE = ["listaNegraGlobal","sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antilinksuave","antifake","antibot","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
 // Selos: hot primeiro, depois novo (igual EJS)
 const CFG_BADGES = {
   antipolitica: "hot",
@@ -9454,6 +9456,7 @@ const CFG_BADGES = {
   autoSoundSticker: "hot",
   antigemido: "novo",
   antibot: "novo",
+  antilinksuave: "novo",
   antirepeticoes: "hot",
   sogrupo: "novo",
   modovoz: "novo",
@@ -9476,6 +9479,13 @@ const CFG_ORDEM = (function () {
 
 const CFG_CHATBOT_EXCLUSIVO = Object.freeze(["simi1", "fabidomal", "fabimeme"]);
 const CFG_BEMVINDO_EXCLUSIVO = Object.freeze(["registrarFIGUS", "bemvindo1", "bemvindo2"]);
+// Anti-Link Suave x anti-links que banem: ligar um lado desliga o outro.
+const CFG_ANTILINK_BANEM = Object.freeze(["antilinkhard", "antilinkgp"]);
+function cfgAntiLinkOpostos(nome) {
+  if (nome === "antilinksuave") return CFG_ANTILINK_BANEM;
+  if (CFG_ANTILINK_BANEM.includes(nome)) return ["antilinksuave"];
+  return null;
+}
 function cfgBuscarCheckboxConfig(nome) {
   for (const checkbox of document.querySelectorAll('#configForm .config-checkbox')) {
     if (checkbox.dataset.configName === nome) return checkbox;
@@ -9515,6 +9525,8 @@ function cfgRestaurarExclusivosUi(snapshot) {
   });
 }
 function cfgNormalizarExclusivosUi() {
+  const suave = cfgBuscarCheckboxConfig('antilinksuave');
+  if (suave && suave.checked) CFG_ANTILINK_BANEM.forEach(nome => { const c = cfgBuscarCheckboxConfig(nome); if (c) { c.checked = false; cfgAtualizarStatusCheckbox(c); } });
   [CFG_CHATBOT_EXCLUSIVO, CFG_BEMVINDO_EXCLUSIVO].forEach(grupo => {
     const selecionado = grupo.find(nome => {
       const checkbox = cfgBuscarCheckboxConfig(nome);
@@ -10428,6 +10440,11 @@ function cfgPainelIniciarListeners() {
             const estadoExclusivoAnterior = grupoExclusivo
                 ? cfgSelecionarExclusivoUi(grupoExclusivo, configName)
                 : [];
+            const opostosAntiLink = isChecked ? cfgAntiLinkOpostos(configName) : null;
+            if (opostosAntiLink) opostosAntiLink.forEach(nome => {
+                const c = cfgBuscarCheckboxConfig(nome);
+                if (c && c.checked) { estadoExclusivoAnterior.push({ checkbox: c, checked: true }); c.checked = false; cfgAtualizarStatusCheckbox(c); }
+            });
 
             const statusSpan = document.getElementById('status-' + configName);
             if (statusSpan) {
