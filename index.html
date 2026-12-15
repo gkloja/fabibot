@@ -9122,6 +9122,15 @@ body.light-mode .fz-cfg-item label { color: #111827; }
 .fz-cfg-status.on { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
 .fz-cfg-status.off { background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; }
 
+.fz-cfg-familia { grid-column: 1 / -1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; margin: 14px 0 -4px; padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(37,99,235,.35); background: linear-gradient(115deg, rgba(37,99,235,.16), rgba(16,185,129,.07)); }
+.fz-cfg-familia:first-child { margin-top: 0; }
+.fz-cfg-familia h4 { margin: 0; font-size: 15px; font-weight: 800; color: #F5F5F5; letter-spacing: .2px; }
+.fz-cfg-familia p { margin: 0; font-size: 12px; color: #A0A0A0; }
+.fz-cfg-familia .fz-cfg-familia-qtd { margin-left: auto; font-size: 11px; font-weight: 800; color: #93c5fd; background: rgba(37,99,235,.18); border: 1px solid rgba(37,99,235,.4); padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+body.light-mode .fz-cfg-familia { background: linear-gradient(115deg, rgba(37,99,235,.10), rgba(16,185,129,.08)); border-color: #bfdbfe; }
+body.light-mode .fz-cfg-familia h4 { color: #111827; }
+body.light-mode .fz-cfg-familia p { color: #6b7280; }
+@media (max-width: 768px) { .fz-cfg-familia { padding: 11px 13px; } .fz-cfg-familia .fz-cfg-familia-qtd { margin-left: 0; } }
 .fz-cfg-badge { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 800; letter-spacing: .3px; vertical-align: middle; }
 .fz-cfg-badge-hot { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; animation: fzBadgePulse 1.8s infinite; }
 .fz-cfg-badge-novo { background: linear-gradient(135deg, #2563eb, #60a5fa); color: #fff; }
@@ -9397,7 +9406,9 @@ const CFG_NOMES = {
   autoaudio: "🎵 Converter Vídeos em Áudio",
   jovempan: "📻 Notícias Jovem Pan",
   oliberal: "🗞️ Notícias O Liberal",
-  futebol: "⚽ Notícias de Futebol (ge.globo)"
+  futebol: "⚽ Notícias de Futebol (ge.globo)",
+  bemvindo1: "🎶 Boas-Vindas com Áudio",
+  bemvindo2: "📝 Boas-Vindas com Texto e Imagem"
 };
 const CFG_DESCRICOES = {
   listaNegraGlobal: "Proteção compartilhada entre grupos: avisa os administradores quando alguém com registro de banimento ou sinalização de outro grupo tenta entrar. Os administradores decidem manter ou remover. Pode ser desligada por grupo; grupos novos começam desativados.",
@@ -9443,11 +9454,29 @@ const CFG_DESCRICOES = {
   autoaudio: "Converte vídeos enviados no grupo em áudio MP3, respeitando o limite do sistema.",
   jovempan: "Recebe atualizações de notícias da Jovem Pan no grupo.",
   oliberal: "Recebe atualizações de notícias do portal O Liberal no grupo.",
-  futebol: "Recebe notícias e atualizações de futebol do ge.globo no grupo."
+  futebol: "Recebe notícias e atualizações de futebol do ge.globo no grupo.",
+  bemvindo1: "Ativar este modo desliga automaticamente as boas-vindas por texto/imagem e por figurinhas.",
+  bemvindo2: "Ativar este modo desliga automaticamente as boas-vindas por áudio e por figurinhas."
 };
-// Ordem base igual ao EJS
-const CFG_ORDEM_BASE = ["listaNegraGlobal","sistemGold","pokemonAuto","visuUnica","x9","soadm","soinsta","sogrupo","soinstaface","modovoz","antipolitica","antirepeticoes","antistatus","antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antilinkgp","level","antilinkhard","antilinksuave","antifake","antibot","antispam","antinotas","antiporno","simi1","fabidomal","fabimeme","autosticker","autoSoundSticker","antigemido","autodl","Odelete","autoaudio","jogos","registrarFIGUS","jovempan","oliberal","futebol","nsfw"];
-// Selos: hot primeiro, depois novo (igual EJS)
+// Ordem por FAMILIA (pedido do Gabriel 2026-12-14): funcoes parecidas
+// juntas, independente de selo Novo/Hot. Os selos continuam nos cards,
+// mas nao mandam mais na ordem. Chaves e payload de save inalterados.
+const CFG_FAMILIAS = [
+  { titulo: "🔗 Anti-Link e divulgações", descricao: "Controle de links, convites e anúncios no grupo.", itens: ["antilinkhard","antilinksuave","antilinkgp","level","soinsta","sogrupo","soinstaface","antinotas","nsfw"] },
+  { titulo: "🛡️ Proteção e moderação", descricao: "Os anti-* que protegem o grupo de abuso e bagunça.", itens: ["listaNegraGlobal","antifake","antibot","antispam","antipolitica","antirepeticoes","antiporno","antigemido"] },
+  { titulo: "🚫 Bloqueio de mídias e conteúdo", descricao: "Impeça tipos específicos de mensagem no grupo.", itens: ["antiimg","antivideo","antiaudio","antisticker","antidoc","antictt","antiloc","antistatus"] },
+  { titulo: "👑 Administração e permissões", descricao: "Quem pode usar a Fabi e ferramentas dos admins.", itens: ["soadm","x9","visuUnica","modovoz"] },
+  { titulo: "👋 Boas-vindas", descricao: "Como a Fabi recebe quem entra no grupo (um modo por vez).", itens: ["registrarFIGUS","bemvindo1","bemvindo2"] },
+  { titulo: "🤖 Chatbots", descricao: "Personalidade que responde no grupo (uma por vez).", itens: ["simi1","fabidomal","fabimeme"] },
+  { titulo: "🎉 Figurinhas automáticas", descricao: "A Fabi cria figurinhas sozinha a partir das mídias.", itens: ["autosticker","autoSoundSticker"] },
+  { titulo: "📥 Downloads e conversão", descricao: "Baixar mídias e converter vídeos em áudio.", itens: ["autodl","Odelete","autoaudio"] },
+  { titulo: "🎮 Jogos e RPG", descricao: "Diversão, Golds e Pokémon para movimentar o grupo.", itens: ["jogos","sistemGold","pokemonAuto"] },
+  { titulo: "🗞️ Notícias", descricao: "Atualizações automáticas direto no grupo.", itens: ["jovempan","oliberal","futebol"] }
+];
+const CFG_ORDEM = CFG_FAMILIAS.flatMap(familia => familia.itens);
+const CFG_FAMILIA_POR_ITEM = {};
+CFG_FAMILIAS.forEach(familia => familia.itens.forEach(item => { CFG_FAMILIA_POR_ITEM[item] = familia; }));
+// Selos: apenas destaque visual no card (nao ordenam mais a lista)
 const CFG_BADGES = {
   antipolitica: "hot",
   antiporno: "hot",
@@ -9467,15 +9496,6 @@ const CFG_BADGES = {
   futebol: "novo",
   pokemonAuto: "novo",
 };
-const CFG_ORDEM = (function () {
-  const peso = { hot: 0, novo: 1 };
-  return [...CFG_ORDEM_BASE].sort((a, b) => {
-    const pa = CFG_BADGES[a] !== undefined ? peso[CFG_BADGES[a]] : 2;
-    const pb = CFG_BADGES[b] !== undefined ? peso[CFG_BADGES[b]] : 2;
-    if (pa !== pb) return pa - pb;
-    return CFG_ORDEM_BASE.indexOf(a) - CFG_ORDEM_BASE.indexOf(b);
-  });
-})();
 
 const CFG_CHATBOT_EXCLUSIVO = Object.freeze(["simi1", "fabidomal", "fabimeme"]);
 const CFG_BEMVINDO_EXCLUSIVO = Object.freeze(["registrarFIGUS", "bemvindo1", "bemvindo2"]);
@@ -9588,11 +9608,15 @@ function cfgRenderizarOpcoes(cfg0) {
     (wellcome[1] && wellcome[1].bemvindo2) ? 'bemvindo2' : null;
   let html = "";
   CFG_ORDEM.forEach(config => {
+    const familia = CFG_FAMILIA_POR_ITEM[config];
+    if (familia && familia.itens[0] === config) {
+      html += `<div class="fz-cfg-familia"><h4>${familia.titulo}</h4><p>${familia.descricao}</p><span class="fz-cfg-familia-qtd">${familia.itens.length} funções</span></div>`;
+    }
     const freeLocked=cfgPlanoAtualV55==='free' && !CFG_FREE_V55.has(config);
     const on = !freeLocked && (CFG_CHATBOT_EXCLUSIVO.includes(config)
       ? chatbotAtivo === config
-      : config === 'registrarFIGUS'
-        ? bemvindoAtivo === 'registrarFIGUS'
+      : CFG_BEMVINDO_EXCLUSIVO.includes(config)
+        ? bemvindoAtivo === config
         : !!cfg0[config]);
     const badge = CFG_BADGES[config] === "hot" ? '<span class="fz-cfg-badge fz-cfg-badge-hot">🔥 Hot</span>' :
                   CFG_BADGES[config] === "novo" ? '<span class="fz-cfg-badge fz-cfg-badge-novo">🆕 Novo</span>' : "";
@@ -9610,32 +9634,7 @@ function cfgRenderizarOpcoes(cfg0) {
       </div>
     </div>`;
   });
-  const bv1 = cfgPlanoAtualV55!=='free' && bemvindoAtivo === 'bemvindo1';
-  const bv2 = cfgPlanoAtualV55!=='free' && bemvindoAtivo === 'bemvindo2';
-  html += `<div class="fz-cfg-item ${cfgPlanoAtualV55==='free'?'fabi-v55-pro-only':''}" id="group-bemvindo1">
-    <label for="bemvindo1">🎶 Boas-Vindas com Áudio</label>
-    <small class="fabi-pokeauto-hint">Ativar este modo desliga automaticamente as boas-vindas por texto/imagem e por figurinhas.</small>
-    <div class="fz-cfg-item-row">
-      <label class="fz-cfg-switch">
-        <input type="checkbox" name="bemvindo1" id="bemvindo1" class="config-checkbox"
-          data-config-name="bemvindo1" data-friendly-name="Boas-Vindas com Áudio" ${bv1 ? "checked" : ""} ${cfgPlanoAtualV55==='free'?'disabled':''} />
-        <span class="fz-cfg-slider"></span>
-      </label>
-      <span id="status-bemvindo1" class="fz-cfg-status ${bv1 ? "on" : "off"}">${bv1 ? "Ativo" : "Inativo"}</span>
-    </div>
-  </div>
-  <div class="fz-cfg-item ${cfgPlanoAtualV55==='free'?'fabi-v55-pro-only':''}" id="group-bemvindo2">
-    <label for="bemvindo2">📝 Boas-Vindas com Texto e Imagem</label>
-    <small class="fabi-pokeauto-hint">Ativar este modo desliga automaticamente as boas-vindas por áudio e por figurinhas.</small>
-    <div class="fz-cfg-item-row">
-      <label class="fz-cfg-switch">
-        <input type="checkbox" name="bemvindo2" id="bemvindo2" class="config-checkbox"
-          data-config-name="bemvindo2" data-friendly-name="Boas-Vindas com Texto e Imagem" ${bv2 ? "checked" : ""} ${cfgPlanoAtualV55==='free'?'disabled':''} />
-        <span class="fz-cfg-slider"></span>
-      </label>
-      <span id="status-bemvindo2" class="fz-cfg-status ${bv2 ? "on" : "off"}">${bv2 ? "Ativo" : "Inativo"}</span>
-    </div>
-  </div>
+  html += `
   <div class="fz-cfg-text-options">
     <div class="fz-cfg-item">
       <label>🚪 Legenda de Entrada (Áudio)</label>
