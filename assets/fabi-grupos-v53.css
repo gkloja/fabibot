@@ -765,3 +765,35 @@ html[data-theme="dark"] .fg53-free-strip-cta{color:#0c2416}
   .fg53-free-strip-main{transition:none}
   .fg53-free-strip-main:hover{transform:none}
 }
+
+
+/* Lote grupos-header (2026-12-17): publicar maior + números no lugar da faixa de vaga */
+.fg53-catalog-head{gap:10px}
+.fg53-catalog-submit-big{flex:1;min-height:62px;padding:16px 22px;border-radius:18px;font-size:17px;gap:10px}
+.fg53-catalog-submit-big span{font-size:26px}
+.fg53-catalog-submit-big small{font-size:11.5px;font-weight:700;opacity:.85}
+.fg53-catalog-how{flex:none;display:inline-flex;align-items:center;min-height:62px;padding:10px 16px;border:1px solid var(--fg53-line);border-radius:18px;background:var(--fg53-paper);color:var(--fg53-ink);font-size:13px;font-weight:750;text-decoration:none}
+.fg53-catalog-how:hover{border-color:var(--fg53-purple);color:var(--fg53-purple)}
+.fg53-catalog-how:focus-visible,.fg53-catalog-submit-big:focus-visible{outline:3px solid var(--fg53-purple);outline-offset:2px}
+.fg53-stats-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.fg53-stats-strip>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border:1px solid var(--fg53-line);border-radius:16px;background:var(--fg53-wash);text-align:center}
+.fg53-stats-strip strong{font:900 clamp(19px,3.4vw,28px)/1.1 Outfit,sans-serif;color:var(--fg53-ink)}
+.fg53-stats-strip span{font-size:10px;color:var(--fg53-soft);white-space:nowrap}
+@media (max-width:680px){
+  .fg53-catalog-submit-big{min-height:58px;font-size:15.5px;padding:14px 12px}
+  .fg53-catalog-submit-big small{display:none}
+  .fg53-catalog-how{min-height:58px;padding:10px 12px;font-size:12px}
+  .fg53-stats-strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .fg53-stats-strip>div{padding:10px 2px;border-radius:14px}
+  .fg53-stats-strip span{font-size:8.5px}
+}
+@media (prefers-reduced-motion:reduce){.fg53-catalog-submit-big{transition:none}.fg53-catalog-submit-big:hover{transform:none}}
+
+/* [grupos-adultos] Proteção +18: capa borrada, selo e descrição oculta */
+.fg-adulto-media img{filter:blur(18px) saturate(.7);transform:scale(1.15)}
+.fg-adulto-blur{filter:blur(22px) saturate(.7);transform:scale(1.2)}
+.fg-adulto-selo{position:absolute;top:.55rem;right:.55rem;z-index:3;background:#b91c1c;color:#fff;font-weight:800;font-size:.78rem;padding:.22rem .55rem;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.fg53-card-media{position:relative}
+.detail-photo-frame{position:relative}
+.detail-badge.is-adulto{background:#b91c1c;color:#fff}
+.fg-adulto-desc-oculta{cursor:pointer;border:1px dashed #b91c1c;border-radius:.75rem;padding:.8rem;background:rgba(185,28,28,.08)}

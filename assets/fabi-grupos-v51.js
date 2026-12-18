@@ -129,6 +129,28 @@ function closeModal(){closeBackdrop('modal')}
 for(const btn of document.querySelectorAll('[data-modal]'))btn.addEventListener('click',()=>openModal(btn.dataset.modal));
 $('closeModal').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
 
+
+// [grupos-adultos:inicio] Proteção +18 (2026-12-18): grupo adulto
+// fica fora do catálogo até o opt-in "Mostrar +18" (localStorage),
+// capa borrada com selo e descrição só atrás do aviso no detalhe.
+const FG_ADULTOS_SEED=['19dac027d5e5483f21cb4bb6'];
+const FG_ADULTO_FORTE=['swing','cuckold','troca de casais','troca de casal','sexo explicito','conteudo adulto','pornografia','porno','xvideos','onlyfans','nudes','nudez','putaria','sex shop','acompanhantes','garotas de programa','+18','18+','somente adultos','proibido para menores','hentai'];
+const FG_ADULTO_FRACO=['corno','safado','safada','tesao','sensual','erotico','sexy','libido','fetiche'];
+function fgNormalizar(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function fgGrupoAdulto(g){
+ if(!g)return false;
+ if(g.adulto===true||g.adult===true||g.nsfw===true||g.maior18===true)return true;
+ if(FG_ADULTOS_SEED.includes(String(g.id||'')))return true;
+ const texto=fgNormalizar([g.name,g.description,g.category].filter(Boolean).join(' '));
+ if(!texto)return false;
+ for(const termo of FG_ADULTO_FORTE){const re=new RegExp('(^|[^a-z0-9])'+termo.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+')+'([^a-z0-9]|$)');if(re.test(texto))return true}
+ let fracos=0;for(const termo of FG_ADULTO_FRACO){if(new RegExp('(^|[^a-z0-9])'+termo+'([^a-z0-9]|$)').test(texto))fracos++}
+ return fracos>=2;
+}
+function fgMostrarAdultos(){try{return localStorage.getItem('fg_mostrar_adultos')==='1'}catch(_){return false}}
+function fgDefinirMostrarAdultos(v){try{localStorage.setItem('fg_mostrar_adultos',v?'1':'0')}catch(_){}}
+// [grupos-adultos:fim]
+
 function groupKind(group){return group.type==='channel'?'channel':'group'}
 function communityLabel(group){return groupKind(group)==='channel'?'Canal':'Grupo'}
 function themeFor(cat){const n=String(cat||'').toLowerCase();if(/jog|game|pok|arena/.test(n))return {icon:'🎮',label:'games'};if(/estud|escola|curso|concurs/.test(n))return {icon:'📚',label:'studies'};if(/fut|esport/.test(n))return {icon:'⚽',label:'sports'};if(/mús|art|filme|série/.test(n))return {icon:'🎵',label:'culture'};if(/amiz|namoro|conhecer|social|comunid/.test(n))return {icon:'💬',label:'social'};return {icon:'✳',label:'tech'}}
@@ -163,13 +185,15 @@ function card(group){
  const theme=themeFor(group.category),boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
  const verified=isVerifiedGroup(group);
  const article=el('article','fg53-card');article.dataset.theme=theme.label;if(fgViewsIdValido(group.id))article.dataset.groupId=String(group.id).toLowerCase();article.classList.toggle('is-boosted',boosted);article.classList.toggle('is-fixed-featured',Boolean(group.freeHighlight));
- const media=el('div','fg53-card-media');
+ const adulto=fgGrupoAdulto(group);
+ const media=el('div','fg53-card-media'+(adulto?' fg-adulto-media':''));
  const photo=safeUrl(group.photo);
  // Fallback atrás da foto desde o início: carregando ou com erro, o que
  // aparece é degradê+iniciais, sem alt visível e sem piscar o layout.
  media.append(el('div','fg53-card-fallback',initialsFor(group.name)));
  if(photo){const img=document.createElement('img');media.append(fgPrepararImgFoto(img,photo,null))}
  media.append(el('span','fg53-card-cat',theme.icon+' '+(group.category||'Comunidade')));
+ if(adulto)media.append(el('span','fg-adulto-selo','🔞 +18'));
  const flags=el('div','fg53-card-flags');
  if(boosted)flags.append(el('span','fg53-vip','✦ VIP'));
  if(group.freeHighlight){const active=String(group.freeHighlight).includes('ativo');flags.append(el('span','fg53-free-highlight',active?'⚡ MAIS ATIVO':'★ MAIS RICO'));media.append(el('span','fg53-fixed-ribbon '+(active?'is-active':'is-rich'),active?'⚡ Mais ativo hoje':'★ Mais rico'));media.append(el('span','fg53-fixed-star',active?'⚡':'★'));}
@@ -180,7 +204,7 @@ function card(group){
  favorite.setAttribute('aria-label',isFavorite(group.id)?'Remover dos favoritos':'Salvar nos favoritos');favorite.title=favorite.getAttribute('aria-label');media.append(favorite);
  const body=el('div','fg53-card-body');
  const cardTitle=el('h3','');const cardLink=document.createElement('a');cardLink.href=detailUrl(group.id);cardLink.textContent=group.name||'Grupo sem nome';cardLink.style.color='inherit';cardLink.style.textDecoration='none';cardTitle.append(cardLink);body.append(cardTitle);
- body.append(el('p','',(group.description||'Conheça esta comunidade e venha conversar com a gente.').slice(0,190)));
+ body.append(el('p','',adulto?'🔞 Comunidade adulta. Descrição disponível apenas na página do grupo, após o aviso +18.':(group.description||'Conheça esta comunidade e venha conversar com a gente.').slice(0,190)));
  const meta=el('div','fg53-card-meta');
  meta.append(el('span','',group.members>0?'👥 '+niceInt(group.members)+' membros':'👥 Comunidade ativa'));
  meta.append(eyeViewsSpan(group.views||group.clicks||0));
@@ -207,6 +231,7 @@ function card(group){
  return article;
 }
 function configureCategories(){
+  const _fa=$('filtroAdultos');if(_fa)_fa.checked=fgMostrarAdultos();
   const available=[...new Set(groups.map(g=>g.category||'Outros'))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const sel=$('category');
   const selected=sel.value;
@@ -406,7 +431,8 @@ function filteredGroups(){
   const sort=$('sort').value;
   const onlyVerified=$('filtroVerificados')?.checked===true;
   const onlyFabi=$('filtroFabi')?.checked===true;
-  const list=groups.filter(g=>(!onlyFavorites||isFavorite(g.id))&&(!typeFilter||groupKind(g)===typeFilter)&&(!cat||g.category===cat)&&(!onlyVerified||isVerifiedGroup(g))&&(!onlyFabi||isFabiConnected(g))&&(!q||(`${g.name||''} ${g.description||''} ${g.category||''}`).toLocaleLowerCase('pt-BR').includes(q)));
+  const mostrarAdultos=fgMostrarAdultos();
+  const list=groups.filter(g=>(mostrarAdultos||!fgGrupoAdulto(g))&&(!onlyFavorites||isFavorite(g.id))&&(!typeFilter||groupKind(g)===typeFilter)&&(!cat||g.category===cat)&&(!onlyVerified||isVerifiedGroup(g))&&(!onlyFabi||isFabiConnected(g))&&(!q||(`${g.name||''} ${g.description||''} ${g.category||''}`).toLocaleLowerCase('pt-BR').includes(q)));
   list.sort((a,b)=>{
     if(sort==='name')return (a.name||'').localeCompare(b.name||'','pt-BR');
     if(sort==='members')return (b.members||0)-(a.members||0);
@@ -460,7 +486,7 @@ let _fabiAdIndex = 0;
 let _fabiAdClosedUntil = 0;
 
 function getBoostedList(){
-  return (groups || []).filter(isBoosted).sort((a,b) => Date.parse(b.boostUntil||0) - Date.parse(a.boostUntil||0));
+  return (groups || []).filter(g=>isBoosted(g)&&!fgGrupoAdulto(g)).sort((a,b) => Date.parse(b.boostUntil||0) - Date.parse(a.boostUntil||0));
 }
 
 function showSponsoredAd(group){
@@ -560,6 +586,10 @@ async function loadGroups(){
     const catCount=new Set(groups.map(g=>g.category||'Outros')).size;
     $('totalGroups').textContent=niceInt(total);
     $('totalCategories').textContent=niceInt(catCount);
+    // Lote grupos-header: membros/visualizações reais somados do catálogo público.
+    const _tm=$('totalMembers'),_tv=$('totalViews');
+    if(_tm)_tm.textContent=niceInt(groups.reduce((s,g)=>s+(Number(g.members)||0),0));
+    if(_tv)_tv.textContent=niceInt(groups.reduce((s,g)=>s+(Number(g.views||g.clicks)||0),0));
     configureCategories();
     render();
     initSponsoredAds();
@@ -579,7 +609,9 @@ function openDetails(id,fromUrl=false,origem='detalhe'){
  if(!fromUrl){if(!detailReturnUrl)detailReturnUrl=location.pathname+location.search+location.hash;history.pushState({group:id},'',detailUrl(id))}
  const boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
  $('detailsTitle').textContent=group.name||'Grupo';
- $('detailsDescription').textContent=group.description||'Sem descrição disponível.';
+ const adultoDetalhe=fgGrupoAdulto(group);
+ $('detailsDescription').textContent=adultoDetalhe?'🔞 Conteúdo adulto (+18). A descrição completa pode conter linguagem explícita — toque para revelar apenas se você for maior de idade.':(group.description||'Sem descrição disponível.');
+ if(adultoDetalhe){$('detailsDescription').classList.add('fg-adulto-desc-oculta');$('detailsDescription').onclick=()=>{$('detailsDescription').textContent=group.description||'Sem descrição disponível.';$('detailsDescription').classList.remove('fg-adulto-desc-oculta');$('detailsDescription').onclick=null}}else{$('detailsDescription').classList.remove('fg-adulto-desc-oculta');$('detailsDescription').onclick=null}
  const verified=Boolean(group.autoPublished||group.verifiedBy==='fabi'||group.verifiedAt);
  $('detailsRules')?.classList.toggle('hidden',!group.rules);
  if($('detailsRulesText'))$('detailsRulesText').textContent=group.rules||'';
@@ -595,14 +627,15 @@ function openDetails(id,fromUrl=false,origem='detalhe'){
    if(verified)selo('✓ Verificado','is-verified');
    if(group.managed)selo(group.plan==='free'?'🛡 Fabi Free':group.plan==='pro'?'💎 Fabi Pro':'✓ Fabi conectada','is-plan');
    if(boosted)selo('✦ Em destaque','is-boost');
+   if(adultoDetalhe)selo('🔞 +18','is-adulto');
    for(const b of liveRankBadges(group))selo(b.kind==='ativos'?'🔥 #'+b.pos+' mais ativo':'💎 #'+b.pos+' mais rico','is-rank');
  }
  $('detailsUpdated').textContent='Atualizado em '+dateFmt(group.updatedAt);
  $('detailsHero').replaceChildren();
- const cover=makePhotoBackdrop(group);if(cover)$('detailsHero').append(cover);
+ const cover=makePhotoBackdrop(group);if(cover){if(adultoDetalhe)cover.classList.add('fg-adulto-blur');$('detailsHero').append(cover)}
  $('detailsHero').append(el('div','detail-cover-shade'));
  const hero=el('div','detail-cover-profile');
- const avatar=el('div','detail-photo-frame');avatar.append(imageOrIcon(group));
+ const avatar=el('div','detail-photo-frame'+(adultoDetalhe?' fg-adulto-media':''));avatar.append(imageOrIcon(group));if(adultoDetalhe)avatar.append(el('span','fg-adulto-selo','🔞 +18'));
  const titleWrap=el('div','detail-cover-name');titleWrap.append(el('span','detail-cover-eyebrow','CONHEÇA A COMUNIDADE'),el('h3','',group.name||'Grupo'),el('small','',group.category||'Comunidade'));
  hero.append(avatar,titleWrap);$('detailsHero').append(hero);
  const facts=$('detailsFacts');facts.replaceChildren();
@@ -879,7 +912,7 @@ $('boostGoldsBtn').onclick=async()=>{
 
 ['search','category','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{page=1;render()}));
 // Lote /grupos: filtros Verificados/Fabi — delegação para não quebrar se os checkboxes ainda não existirem no HTML.
-document.addEventListener('change',e=>{if(e.target&&(e.target.id==='filtroVerificados'||e.target.id==='filtroFabi')){page=1;render()}else if(e.target&&e.target.id==='filtroFavoritos'){onlyFavorites=e.target.checked;page=1;render()}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='filtroAdultos'){fgDefinirMostrarAdultos(e.target.checked);page=1;render()}else if(e.target&&(e.target.id==='filtroVerificados'||e.target.id==='filtroFabi')){page=1;render()}else if(e.target&&e.target.id==='filtroFavoritos'){onlyFavorites=e.target.checked;page=1;render()}});
 
 function openMobileFilters(){if(window.innerWidth>760)return;document.body.classList.add('filters-open');$('mobileFilterOverlay').classList.add('show');$('mobileFilterOverlay').setAttribute('aria-hidden','false')}
 function closeMobileFilters(){document.body.classList.remove('filters-open');$('mobileFilterOverlay').classList.remove('show');$('mobileFilterOverlay').setAttribute('aria-hidden','true')}
