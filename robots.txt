@@ -4,6 +4,10 @@ Allow: /
 Disallow: /api/
 Disallow: /login
 Disallow: /login.html
+Disallow: /admin
+Disallow: /painel
+Disallow: /*?admin=
+Disallow: /*?patrocinar=
 # /noticias NAO e bloqueado aqui de proposito: o Google precisa rastrear
 # as URLs antigas para ver o redirect + noindex e tira-las do indice.
 # Bloquear no robots.txt congelaria as paginas indexadas.
