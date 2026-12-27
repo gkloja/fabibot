@@ -297,12 +297,24 @@
       "destination": "/api/figurinhas-seo?mode=category&slug=:slug"
     },
     {
-      "source": "/api/figurinhas/carta",
-      "destination": "http://br2.bronxyshost.com:4009/api/figurinhas/carta"
-    },
-    {
       "source": "/figurinhas/criar-carta",
       "destination": "/criar-carta.html"
+    },
+    {
+      "source": "/api/figurinhas/carta/gerar-pix",
+      "destination": "http://br2.bronxyshost.com:4009/api/figurinhas/carta/gerar-pix"
+    },
+    {
+      "source": "/api/figurinhas/carta/verificar-pagamento/:orderId",
+      "destination": "http://br2.bronxyshost.com:4009/api/figurinhas/carta/verificar-pagamento/:orderId"
+    },
+    {
+      "source": "/api/figurinhas/carta/webhook",
+      "destination": "http://br2.bronxyshost.com:4009/api/figurinhas/carta/webhook"
+    },
+    {
+      "source": "/api/figurinhas/carta",
+      "destination": "http://br2.bronxyshost.com:4009/api/figurinhas/carta"
     },
     {
       "source": "/figurinhas/:id",
