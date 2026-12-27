@@ -2,31 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
-      "source": "/noticias",
-      "destination": "/noticias-em-pausa.html",
-      "permanent": false
-    },
-    {
-      "source": "/noticias/",
-      "destination": "/noticias-em-pausa.html",
-      "permanent": false
-    },
-    {
-      "source": "/noticias/:path*",
-      "destination": "/noticias-em-pausa.html",
-      "permanent": false
-    },
-    {
-      "source": "/noticia/:path*",
-      "destination": "/noticias-em-pausa.html",
-      "permanent": false
-    },
-    {
-      "source": "/sites/:path*",
-      "destination": "/noticias-em-pausa.html",
-      "permanent": false
-    },
-    {
       "source": "/pokemon/",
       "destination": "/pokemon",
       "permanent": true
