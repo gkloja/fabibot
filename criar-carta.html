@@ -15,7 +15,8 @@
 <meta property="og:site_name" content="Fabi Bot">
 <meta property="og:url" content="https://www.fabibot.com.br/figurinhas/criar-carta">
 <meta property="og:image" content="https://www.fabibot.com.br/og-image.jpg">
-<link rel="icon" href="/assets/fabi-logo.webp">
+<link rel="icon" href="/assets/fabi-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Criador de Carta Animada Fabi Bot","url":"https://www.fabibot.com.br/figurinhas/criar-carta","applicationCategory":"DesignApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"1.99","priceCurrency":"BRL","availability":"https://schema.org/InStock"},"description":"Prévia grátis com marca FABI BOT. Crie uma figurinha animada de carta de invocação com foto, voz, nome, frase, ATK, DEF e raridade e receba sem marca diagonal no WhatsApp por R$ 1,99 via Pix; versão parada grátis com crédito."}</script>
 <style>
 :root{--bg:#07040f;--bg2:#120826;--card:#180d33;--ink:#fff8ec;--muted:#cfc3ec;--gold:#ffc94d;--pink:#a855f7;--green:#25d366;--line:rgba(255,255,255,.14);--radius:20px}
@@ -110,20 +111,52 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 @media(max-width:860px){.layout{grid-template-columns:1fr}.stage{position:static}.steps{grid-template-columns:1fr}.top nav a{padding:9px 11px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.consent .finger,.consent-card.consent-alert,.next-highlight{animation:none}}
 </style>
-<link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261227nav1">
-<script defer src="/assets/fabi-figurinhas-nav.js?v=20261227nav1"></script>
+<link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261227nav2">
+<script defer src="/assets/fabi-figurinhas-nav.js?v=20261227nav2"></script>
+<style id="fabi-familia-visual-css">
+/* Mesma família visual de /figurinhas */
+:root{--bg:#10110f;--bg2:#0d1510;--card:#141e17;--ink:#edf4e9;--muted:#a4b1a5;--gold:#f5c542;--pink:#a78bfa;--green:#b6ff5b;--line:#2b3b2f}
+body{font-family:"DM Sans",Inter,ui-sans-serif,system-ui,sans-serif;background:radial-gradient(900px 500px at 85% -5%,rgba(124,58,237,.28),transparent 60%),radial-gradient(700px 420px at -10% 30%,rgba(182,255,91,.10),transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2))}
+header.top{background:rgba(16,17,15,.9);border-bottom:1px solid var(--line)}
+.brand{font-family:"Barlow Condensed",Impact,sans-serif;font-size:24px;letter-spacing:.02em}
+.brand small{font-family:"DM Sans",sans-serif;font-size:9px;letter-spacing:.28em;color:var(--muted)}
+.brand .bot{color:var(--green)}
+.hero{padding:30px 0 6px;text-align:left}
+.hero .eyebrow{color:var(--green);letter-spacing:.16em;font-size:11px}
+h1{font-family:"Barlow Condensed",Impact,sans-serif;text-transform:uppercase;font-size:clamp(44px,9vw,76px);line-height:.94;letter-spacing:.01em}
+h1 .hl{color:var(--green);text-shadow:none}
+.hero p{margin:0;max-width:640px;font-size:15.5px}
+.badge{background:rgba(182,255,91,.12);border-color:rgba(182,255,91,.45);color:#dfffbd}
+.model-card{background:var(--card);border-color:var(--line);border-radius:22px}
+.model-card[aria-pressed="true"]{border-color:var(--green);background:rgba(182,255,91,.08);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.model-card[aria-pressed="true"] small{color:#dfffbd}
+.stage .frame,.panel{background:var(--card);border-color:var(--line);border-radius:24px}
+.tabs button,.editor-tools button{background:#1b2a20;color:var(--muted);border:1px solid var(--line);border-radius:14px}
+.tabs button[aria-selected="true"],#btnMove[aria-pressed="true"]{background:var(--green);color:#101b0f;border-color:var(--green)}
+.btn-result,.btn-main{background:var(--green);color:#101b0f;box-shadow:0 12px 28px rgba(182,255,91,.25);border-radius:999px}
+.btn-wa,.btn-link{background:#25d366;color:#062b16;border-radius:999px}
+.btn-voice{background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:999px}
+input[type=text],input[type=email],select,textarea{background:#0d1510;border-color:var(--line);border-radius:14px}
+.upload{background:#0d1510;border-color:rgba(182,255,91,.5);border-radius:18px}
+.touch-hint{background:#1b2a20;border-color:var(--line)}
+.touch-hint.move-on{border-color:var(--green);background:rgba(182,255,91,.10);color:#dfffbd}
+canvas#editor.move-mode{outline-color:rgba(182,255,91,.8)}
+.step,.faq details{background:var(--card);border-color:var(--line);border-radius:18px}
+.step b{color:var(--green)}
+a{color:var(--green)}
+</style>
 </head>
 <body>
 <header class="top"><div class="shell top-in">
-<a class="brand" href="/figurinhas"><img src="/assets/fabi-favicon.png" alt="" width="42" height="42"><span>FABI BOT<small>FIGURINHAS</small></span></a>
-<nav data-fabi-desktop-nav aria-label="Navegação de figurinhas"><a href="/figurinhas#modelos">Modelos com foto</a><a href="/figurinhas#catalogo">Loja</a><a href="/criar-figurinha">Creator · ganhe 80%</a><button type="button" data-fabi-create-open aria-haspopup="dialog">＋ Criar</button></nav>
+<a class="brand" href="/figurinhas"><img src="/assets/fabi-favicon.png" alt="" width="42" height="42"><span>FABI<span class="bot">BOT</span><small>FIGURINHAS</small></span></a>
+<nav data-fabi-desktop-nav aria-label="Navegação de figurinhas"><a href="/figurinhas/criar-carta">Modelos prontos</a><a href="/figurinhas#catalogo">Figurinhas</a><a href="/criar-figurinha">Creator · ganhe 80%</a><button type="button" data-fabi-create-open aria-haspopup="dialog">＋ Criar</button></nav>
 </div></header>
 
 <main class="shell">
 <section class="hero">
-<div class="eyebrow">Figurinhas da Fabi · dois modelos animados com som 🃏📺</div>
-<h1>SUA FOTO NA<br><span class="hl">FIGURINHA ANIMADA!</span></h1>
-<p>Toque em <strong>“📷 Adicionar foto”</strong>, ajuste e depois em <strong>“▶ Ver resultado”</strong> para ver a <strong>prévia grátis com marca FABI BOT</strong>: escolha a <strong>Carta de Invocação</strong> sombria ou o <strong>Jornal da Fabi</strong>, com a sua foto na notícia, a apresentadora lendo a sua manchete e os apresentadores rindo. Gostou? Receba a figurinha <strong>animada com áudio, sem marca diagonal, direto no WhatsApp por <span data-price>R$ 1,99</span> via Pix</strong>. A versão parada é grátis, com crédito.</p>
+<div class="eyebrow">🎭 Modelos prontos · é só colocar a foto</div>
+<h1>Modelo pronto,<br><span class="hl">sua foto dentro.</span></h1>
+<p>Escolha a <strong>Carta de Invocação</strong> ou o <strong>Jornal da Fabi</strong>, toque em <strong>“📷 Adicionar foto”</strong> e veja a <strong>prévia grátis com marca FABI BOT</strong>. Gostou? Receba <strong>animada com áudio, sem marca diagonal, no WhatsApp por <span data-price>R$ 1,99</span> via Pix</strong>. A versão parada é grátis, com crédito.</p>
 <span class="badge">Prévia grátis com marca · sem marca diagonal <span data-price>R$ 1,99</span> no Pix · parada grátis</span>
 </section>
 
@@ -273,7 +306,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 
 <footer><div class="shell footer-in">
 <span>© <span id="year">2026</span> Fabi Bot · Cartas da Fabi — arte original e voz sombria, sem afiliação com franquias de cartas.</span>
-<nav><a href="/figurinhas">Loja</a><a href="/figurinhas/oficial">Fabi Oficial</a><a href="/criar-figurinha">Publicar e ganhar 80%</a><a href="/grupos">Grupos</a><a href="/politica-de-devolucao">Devolução</a></nav>
+<nav><a href="/figurinhas">Figurinhas</a><a href="/figurinhas/oficial">Fabi Oficial</a><a href="/criar-figurinha">Criar do meu vídeo e ganhar 80%</a><a href="/grupos">Grupos</a><a href="/politica-de-devolucao">Devolução</a></nav>
 </div></footer>
 
 <script>

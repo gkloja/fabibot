@@ -19,7 +19,7 @@ html:has(body.has-fabi-figurinhas-nav){scroll-padding-bottom:112px}
 .fabi-fig-nav__criar.is-active{background:linear-gradient(145deg,#c4b5fd,#8b5cf6 55%,#ec4899);color:#fff}
 .fabi-fig-nav__criar.is-active::after{display:none}
 body.fabi-fig-nav-oculta .fabi-fig-nav{transform:translate(-50%,150%);opacity:0;pointer-events:none}
-.fabi-fig-desktop{display:none;align-items:center;gap:18px;font-family:"DM Sans",Inter,ui-sans-serif,system-ui,sans-serif}
+.fabi-fig-desktop{display:none!important;align-items:center;gap:18px;font-family:"DM Sans",Inter,ui-sans-serif,system-ui,sans-serif}
 .fabi-fig-desktop a,.fabi-fig-desktop button{border:0;background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap;padding:8px 2px}
 .fabi-fig-desktop a:hover,.fabi-fig-desktop button:hover{color:var(--fnav-green)}
 .fabi-fig-desktop .is-active{color:var(--fnav-green)}
@@ -45,6 +45,6 @@ body.fabi-fig-nav-oculta .fabi-fig-nav{transform:translate(-50%,150%);opacity:0;
 .fabi-fig-choice__models{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px 66px}
 .fabi-fig-choice__models a{padding:11px 12px;border:1px dashed var(--fnav-line);border-radius:14px;color:var(--fnav-text);font-size:12px;font-weight:900;text-align:center;text-decoration:none}
 .fabi-fig-choice__models a:hover{border-color:var(--fnav-green);color:var(--fnav-green)}
-@media(min-width:861px){body.has-fabi-figurinhas-nav{padding-bottom:0}.fabi-fig-nav{display:none}.fabi-fig-desktop{display:flex}.fabi-fig-sheet{margin:auto}}
+@media(min-width:861px){body.has-fabi-figurinhas-nav{padding-bottom:0}.fabi-fig-nav{display:none}.fabi-fig-desktop{display:flex!important}.fabi-fig-sheet{margin:auto}}
 @media(max-width:420px){.fabi-fig-sheet__inner{padding:18px}.fabi-fig-choice{grid-template-columns:auto 1fr;padding:14px}.fabi-fig-choice__price{grid-column:2;justify-self:start}.fabi-fig-choice__models{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.fabi-fig-nav,.fabi-fig-nav__item,.fabi-fig-choice{transition:none}}

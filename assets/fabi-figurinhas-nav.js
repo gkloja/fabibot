@@ -16,7 +16,7 @@
   };
   const href = {
     inicio: isStore ? '#inicio' : '/figurinhas',
-    modelos: isStore ? '#modelos' : '/figurinhas#modelos',
+    modelos: '/figurinhas/criar-carta',
     loja: isStore ? '#catalogo' : '/figurinhas#catalogo',
     carrinho: '/figurinhas?carrinho=1#catalogo'
   };
@@ -38,7 +38,7 @@
     '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.inicio + '" data-fnav="inicio"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.inicio + '</svg><span>Início</span></a>' +
     '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.modelos + '" data-fnav="modelos"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.modelos + '</svg><span>Modelos</span></a>' +
     '<button class="fabi-fig-nav__item fabi-fig-nav__criar fabi-nav5__item fabi-nav5__criar" type="button" data-fnav="criar" data-fabi-create-open aria-haspopup="dialog" aria-label="Criar figurinha: escolher modelo com foto ou publicar e ganhar 80%"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.criar + '</svg><span>Criar</span></button>' +
-    '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.loja + '" data-fnav="loja"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.loja + '</svg><span>Loja</span></a>' +
+    '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.loja + '" data-fnav="loja"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.loja + '</svg><span>Figurinhas</span></a>' +
     (isStore
       ? '<button class="fabi-fig-nav__item fabi-nav5__item" id="navCartButton" type="button" data-fnav="carrinho" aria-haspopup="dialog" aria-controls="cartDialog" aria-label="Abrir carrinho"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.carrinho + '</svg><span>Carrinho</span><b class="fabi-fig-nav__badge fabi-nav5__badge" id="navCartCount" hidden>0</b></button>'
       : '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.carrinho + '" data-fnav="carrinho" aria-label="Abrir carrinho na loja"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.carrinho + '</svg><span>Carrinho</span><b class="fabi-fig-nav__badge fabi-nav5__badge" id="navCartCount" hidden>0</b></a>');
@@ -51,16 +51,16 @@
     '<div class="fabi-fig-sheet__inner"><div class="fabi-fig-sheet__grab" aria-hidden="true"></div>' +
     '<div class="fabi-fig-sheet__top"><div><p class="fabi-fig-sheet__eyebrow">CRIAR NA FABI BOT</p><h2 id="fabiCreateSheetTitle">Qual é a sua ideia?</h2></div>' +
     '<button class="fabi-fig-sheet__close" type="button" data-fabi-create-close aria-label="Fechar">×</button></div>' +
-    '<p class="fabi-fig-sheet__sub">Faça uma figurinha com a sua foto ou publique a sua criação para a comunidade comprar.</p>' +
-    '<a class="fabi-fig-choice fabi-fig-choice--modelo" href="/figurinhas/criar-carta"><span class="fabi-fig-choice__icon" aria-hidden="true">📸</span><span><strong>Criar com minha foto</strong><small>Modelos animados com voz, prévia grátis e entrega no WhatsApp.</small></span><span class="fabi-fig-choice__price">R$ 1,99</span></a>' +
+    '<p class="fabi-fig-sheet__sub">Dois jeitos de criar: usar um modelo pronto com a sua foto, ou criar do seu próprio vídeo e ganhar vendendo.</p>' +
+    '<a class="fabi-fig-choice fabi-fig-choice--modelo" href="/figurinhas/criar-carta"><span class="fabi-fig-choice__icon" aria-hidden="true">🎭</span><span><strong>Usar modelo pronto com minha foto</strong><small>Carta de Invocação ou Jornal da Fabi já prontos: é só colocar a foto. Prévia grátis, entrega no WhatsApp.</small></span><span class="fabi-fig-choice__price">R$ 1,99</span></a>' +
     '<div class="fabi-fig-choice__models"><a href="/figurinhas/criar-carta?modelo=carta">🃏 Carta de Invocação</a><a href="/figurinhas/criar-carta?modelo=jornal">📺 Jornal da Fabi</a></div>' +
-    '<a class="fabi-fig-choice" href="/criar-figurinha"><span class="fabi-fig-choice__icon" aria-hidden="true">💸</span><span><strong>Publicar e ganhar 80%</strong><small>Crie. Publique. Ganhe. Com áudio a R$ 0,25, você recebe R$ 0,20 por venda; saque a partir de R$ 1,00.</small></span><span class="fabi-fig-choice__price">80%</span></a>' +
+    '<a class="fabi-fig-choice" href="/criar-figurinha"><span class="fabi-fig-choice__icon" aria-hidden="true">🎬</span><span><strong>Criar do meu vídeo e ganhar 80%</strong><small>Envie seu vídeo, crie sua figurinha, publique e ganhe 80% por venda (R$ 0,25 → R$ 0,20; saque de R$ 1,00).</small></span><span class="fabi-fig-choice__price">80%</span></a>' +
     '<a class="fabi-fig-choice" href="' + href.loja + '"><span class="fabi-fig-choice__icon" aria-hidden="true">🛍️</span><span><strong>Comprar figurinhas prontas</strong><small>Oficiais, comunidade e packs para receber no WhatsApp.</small></span><span class="fabi-fig-choice__price">desde R$ 0,15</span></a>' +
     '</div>';
 
   function desktopHTML() {
-    return '<a href="' + href.modelos + '" data-fnav="modelos">Modelos com foto</a>' +
-      '<a href="' + href.loja + '" data-fnav="loja">Loja</a>' +
+    return '<a href="' + href.modelos + '" data-fnav="modelos">Modelos prontos</a>' +
+      '<a href="' + href.loja + '" data-fnav="loja">Figurinhas</a>' +
       '<a href="/criar-figurinha" data-fnav="criar">Creator · ganhe 80%</a>' +
       '<button class="fabi-fig-desktop__criar" type="button" data-fabi-create-open aria-haspopup="dialog">＋ Criar</button>';
   }
