@@ -297,6 +297,10 @@
       "destination": "/api/figurinhas-seo?mode=category&slug=:slug"
     },
     {
+      "source": "/api/figurinhas/carta",
+      "destination": "http://br2.bronxyshost.com:4009/api/figurinhas/carta"
+    },
+    {
       "source": "/figurinhas/criar-carta",
       "destination": "/criar-carta.html"
     },
