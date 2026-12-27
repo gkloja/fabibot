@@ -336,6 +336,34 @@ function sitemap(rows, packs) {
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${SITE}/figurinhas</loc></url>${official}${packUrls}${categories}${urls}</urlset>`;
 }
 
+// Feed Google Merchant Center (TSV): mesmos filtros de qualidade do sitemap
+// (sem adulto, sem título genérico, sem duplicada). Produto digital: frete
+// zerado com rótulo digital, sem GTIN (identifier_exists=no).
+function merchantFeed(rows, packs) {
+  const keep = indexableIds(rows);
+  const clean = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+  const lines = [['id','title','description','link','image_link','availability','price','brand','condition','google_product_category','product_type','identifier_exists','shipping','shipping_label','adult'].join('\t')];
+  const push = (id, title, description, link, image, priceText, category) => {
+    if (!image) return;
+    lines.push([id, clean(title).slice(0,150), clean(description).slice(0,5000), link, image, 'in_stock', priceText + ' BRL', 'Fabi Bot', 'new', 'Media > Digital Goods', 'Figurinhas para WhatsApp > ' + clean(category || 'geral'), 'no', 'BR:::0.00 BRL', 'digital', 'no'].join('\t'));
+  };
+  for (const item of rows) {
+    if (!keep.has(String(item.id))) continue;
+    const name = String(item.nome || '').trim();
+    const title = /figurinha/i.test(name) ? name : `${name} — Figurinha animada ${item.temAudio ? 'com áudio ' : ''}para WhatsApp`;
+    const desc = `${String(item.descricao || item.description || '').trim() || 'Figurinha animada para WhatsApp da Fabi Bot.'} Categoria ${item.categoria || 'geral'}. Entrega digital: pague por PIX e resgate com código no privado de qualquer número conectado à Fabi Bot. Sem frete.`;
+    push(String(item.id), title, desc, `${SITE}/figurinhas/${encodeURIComponent(item.id)}`, posterUrl(item, String(item.id)), price(item), item.categoria);
+  }
+  for (const pack of packs || []) {
+    const members = pack.stickerIds.map(id => rows.find(r => String(r.id) === id)).filter(Boolean);
+    if (!members.length || members.some(isAdultItem)) continue;
+    const { packCents } = packPriceCents(pack, rows);
+    const cover = members.find(m => String(m.id) === String(pack.coverId)) || members[0];
+    push(pack.id, `${pack.name} — Pack de figurinhas`, `${pack.description || pack.name} ${members.length} figurinhas com 15% de desconto. Entrega digital por PIX e resgate no WhatsApp. Sem frete.`, `${SITE}/figurinhas/pack/${encodeURIComponent(pack.id)}`, posterUrl(cover, String(cover.id)), (packCents/100).toFixed(2), pack.category);
+  }
+  return lines.join('\n') + '\n';
+}
+
 module.exports = async (req, res) => {
   try {
     const rows = await loadCatalog();
@@ -344,6 +372,12 @@ module.exports = async (req, res) => {
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
       return res.status(200).send(sitemap(rows, packs));
+    }
+    if (String(req.query.mode || '') === 'merchant') {
+      const packs = await loadPacks().catch(() => []);
+      res.setHeader('Content-Type', 'text/tab-separated-values; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
+      return res.status(200).send(merchantFeed(rows, packs));
     }
     if (String(req.query.mode || '') === 'pack') {
       const packs = await loadPacks().catch(() => []);

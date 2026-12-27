@@ -277,6 +277,10 @@
       "destination": "/api/fabi-sticker-boost?route=webhook"
     },
     {
+      "source": "/feed-figurinhas.tsv",
+      "destination": "/api/figurinhas-seo?mode=merchant"
+    },
+    {
       "source": "/sitemap-figurinhas.xml",
       "destination": "/api/figurinhas-seo?mode=sitemap"
     },
