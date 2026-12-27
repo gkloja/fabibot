@@ -373,6 +373,10 @@
       "destination": "/termos.html"
     },
     {
+      "source": "/politica-de-devolucao",
+      "destination": "/politica-de-devolucao.html"
+    },
+    {
       "source": "/como-proteger-grupo-whatsapp",
       "destination": "/como-proteger-grupo-whatsapp.html"
     },
