@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Criar Carta Animada de Figurinha — Eu Invoco o Corno Manso | Fabi Bot</title>
+<meta name="description" content="Coloque uma foto, personalize nome, frase, ATK, DEF e raridade e baixe sua carta de invocação animada em WebP 512×512 pronta para o WhatsApp. Grátis para testar, sem enviar a foto para servidor.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#17102b">
+<link rel="canonical" href="https://www.fabibot.com.br/figurinhas/criar-carta">
+<meta property="og:title" content="Eu invoco… o Corno Manso! Crie sua carta animada">
+<meta property="og:description" content="Foto + nome + ATK/DEF = figurinha animada de carta de invocação para mandar no grupo.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Fabi Bot">
+<meta property="og:url" content="https://www.fabibot.com.br/figurinhas/criar-carta">
+<meta property="og:image" content="https://www.fabibot.com.br/og-image.jpg">
+<link rel="icon" href="/assets/fabi-logo.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Criador de Carta Animada Fabi Bot","url":"https://www.fabibot.com.br/figurinhas/criar-carta","applicationCategory":"DesignApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"description":"Crie uma figurinha animada de carta de invocação com foto, nome, frase, ATK, DEF e raridade, exportada em WebP 512x512 para WhatsApp."}</script>
+<style>
+:root{--bg:#120b24;--bg2:#1d1238;--card:#221747;--ink:#fff8ec;--muted:#cfc3ec;--gold:#ffc94d;--pink:#ff5d8f;--green:#25d366;--line:rgba(255,255,255,.14);--radius:20px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -5%,#4b2a86 0,transparent 60%),radial-gradient(700px 420px at -10% 30%,#5c1d4e 0,transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);min-height:100vh}
+a{color:var(--gold)} .shell{width:min(1120px,100% - 32px);margin-inline:auto}
+header.top{position:sticky;top:0;z-index:20;background:rgba(18,11,36,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:14px;padding:12px 0}.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:900;letter-spacing:.04em}.brand img{width:38px;height:38px;border-radius:10px}.brand small{display:block;font-size:10px;letter-spacing:.28em;color:var(--gold)}
+.top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.top nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px;border:1px solid var(--line);border-radius:999px}.top nav a.cta{background:var(--gold);color:#241300;border-color:var(--gold)}
+.hero{padding:38px 0 10px;text-align:center}.eyebrow{letter-spacing:.3em;font-size:12px;font-weight:800;color:var(--pink);text-transform:uppercase}
+h1{font-size:clamp(34px,7vw,64px);line-height:1.02;margin:10px 0 12px;font-weight:950}h1 .hl{color:var(--gold);text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.hero p{color:var(--muted);max-width:640px;margin:0 auto;font-size:17px;line-height:1.55}.badge{display:inline-block;margin-top:16px;background:rgba(37,211,102,.15);border:1px solid rgba(37,211,102,.5);color:#8ff0b3;padding:7px 14px;border-radius:999px;font-weight:800;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:26px;padding:28px 0 10px;align-items:start}
+.stage{position:sticky;top:84px;text-align:center}.stage .frame{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+canvas#preview{width:100%;max-width:400px;height:auto;border-radius:18px;touch-action:none;cursor:grab;background:#0d0820}canvas#preview:active{cursor:grabbing}
+.hint{color:var(--muted);font-size:13px;margin:12px 4px 0;line-height:1.5}
+.panel{background:rgba(34,23,71,.72);border:1px solid var(--line);border-radius:var(--radius);padding:22px;backdrop-filter:blur(8px)}
+.panel h2{margin:0 0 4px;font-size:20px}.panel .sub{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.5}
+label.f{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;margin:16px 0 7px}label.f span{color:var(--muted);font-weight:600}
+input[type=text],select,textarea{width:100%;background:#150d30;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:13px 14px;font-size:16px;font-family:inherit}
+textarea{resize:vertical;min-height:56px}input[type=range]{width:100%;accent-color:var(--gold);height:32px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.val{color:var(--gold);font-variant-numeric:tabular-nums}
+.upload{display:flex;align-items:center;gap:14px;background:#150d30;border:2px dashed rgba(255,201,77,.55);border-radius:16px;padding:16px;cursor:pointer}.upload:hover{border-color:var(--gold)}
+.upload .ico{font-size:30px}.upload b{display:block}.upload small{color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+.switch{display:flex;align-items:center;gap:12px;background:#150d30;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;font-weight:800}
+.switch input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.consent{display:flex;gap:12px;align-items:flex-start;background:rgba(255,93,143,.1);border:1px solid rgba(255,93,143,.45);border-radius:14px;padding:14px 16px;margin-top:20px;font-size:14px;line-height:1.55;cursor:pointer}
+.consent input{width:22px;height:22px;accent-color:var(--pink);flex:none;margin-top:1px}
+.actions{display:grid;gap:10px;margin-top:18px}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;padding:16px 18px;font-size:16px;font-weight:900;min-height:56px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-main{background:linear-gradient(180deg,#ffd873,var(--gold));color:#241300;box-shadow:0 10px 26px rgba(255,201,77,.3)}
+.btn-wa{background:var(--green);color:#062b16}.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.status{min-height:22px;font-size:14px;color:#8ff0b3;font-weight:700;margin-top:12px;line-height:1.5}.status.err{color:#ff9db8}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:26px 0 8px}.step{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:18px}.step b{color:var(--gold);display:block;margin-bottom:6px}.step p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.faq{padding:22px 0 40px}.faq h2{text-align:center}.faq details{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:10px}.faq summary{font-weight:800;cursor:pointer}.faq p{color:var(--muted);line-height:1.6}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px}.footer-in{display:flex;gap:18px;flex-wrap:wrap;align-items:center}footer nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}footer a{color:var(--ink);text-decoration:none;font-weight:700}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.stage{position:static}.steps{grid-template-columns:1fr}.top nav a{padding:9px 11px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="shell top-in">
+<a class="brand" href="/figurinhas"><img src="/assets/fabi-logo.webp" alt=""><span>FABI BOT<small>FIGURINHAS</small></span></a>
+<nav><a href="/figurinhas">Loja de figurinhas</a><a href="/criar-figurinha">Criar figurinha</a><a class="cta" href="/grupos">Grupos</a></nav>
+</div></header>
+
+<main class="shell">
+<section class="hero">
+<div class="eyebrow">Cartas da Fabi · novo</div>
+<h1>EU INVOCO…<br><span class="hl">O CORNO MANSO!</span></h1>
+<p>Coloque a foto de quem merece ser invocado, ajuste nome, frase, ATK e DEF, e baixe a figurinha <strong>animada</strong> pronta para mandar no grupo. A foto é processada só no seu aparelho — nada é enviado para servidor.</p>
+<span class="badge">Grátis para testar · WebP animado 512×512 · pronto pro WhatsApp</span>
+</section>
+
+<div class="layout">
+<section class="stage" aria-label="Prévia da carta">
+<div class="frame"><canvas id="preview" width="512" height="512" aria-label="Prévia animada da sua carta. Arraste para posicionar a foto."></canvas></div>
+<p class="hint">👆 Arraste a foto direto na carta para posicionar. Use o zoom para enquadrar o rosto bem no centro da invocação.</p>
+</section>
+
+<section class="panel" aria-label="Personalizar carta">
+<h2>Monte sua carta</h2>
+<p class="sub">Tudo muda na prévia em tempo real. Quando estiver perfeita, baixe a animada e mande no grupo.</p>
+
+<label class="upload" for="photoInput"><span class="ico">🃏</span><span><b id="uploadTitle">Escolher a foto do invocado</b><small>JPG, PNG ou WebP. A foto fica só no seu navegador e some ao fechar a página.</small></span></label>
+<input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+
+<div class="grid2">
+<div><label class="f" for="zoom">Zoom da foto <span class="val" id="zoomVal"></span></label><input id="zoom" type="range" min="60" max="260" value="100"></div>
+<div><label class="f" for="rotate">Girar foto <span class="val" id="rotateVal"></span></label><input id="rotate" type="range" min="-30" max="30" value="0"></div>
+</div>
+
+<label class="f" for="titleSel">Título da carta</label>
+<select id="titleSel">
+<option selected>CORNO MANSO</option><option>REI DO CHURRASCO</option><option>SUMIDO LENDÁRIO</option>
+<option>MESTRE DA DESCULPA</option><option>CHEFE FINAL</option><option>LENDA VIVA</option>
+<option>RAINHA DO DRAMA</option><option>JOGADOR CARO</option><option>TRABALHADOR CANSADO</option>
+<option>ELE PAGOU A CONTA</option>
+</select>
+
+<label class="f" for="nameInput">Nome do invocado <span>(opcional)</span></label>
+<input id="nameInput" type="text" maxlength="24" placeholder="Ex.: Zé da Esquina" autocomplete="off">
+
+<label class="f" for="phraseInput">Frase da carta</label>
+<textarea id="phraseInput" maxlength="90">Invocado em modo manso. Não ataca, não defende… só aceita e sorri.</textarea>
+
+<div class="grid2">
+<div><label class="f" for="atk">⚔️ ATK <span class="val" id="atkVal"></span></label><input id="atk" type="range" min="0" max="9999" step="50" value="1200"></div>
+<div><label class="f" for="def">🛡️ DEF <span class="val" id="defVal"></span></label><input id="def" type="range" min="0" max="9999" step="50" value="800"></div>
+</div>
+
+<div class="grid2">
+<div><label class="f" for="raritySel">Raridade</label>
+<select id="raritySel"><option value="comum">Comum</option><option value="rara">Rara</option><option value="lendaria" selected>Lendária</option><option value="mitica">Mítica</option></select></div>
+<div><label class="f" for="levelSel">Nível</label>
+<select id="levelSel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option><option>8</option><option>9</option><option>10</option></select></div>
+</div>
+
+<label class="f">Efeitos</label>
+<label class="switch"><input type="checkbox" id="horns" checked> 😈 Chifrinhos no invocado</label>
+
+<label class="consent"><input type="checkbox" id="consent"><span>Confirmo que sou maior de 18 anos e que a foto é minha ou de alguém que autorizou a brincadeira. Não use foto de menor de idade.</span></label>
+
+<div class="actions">
+<button class="btn-main" id="btnAnimated" type="button">✨ Baixar figurinha ANIMADA (WebP)</button>
+<button class="btn-wa" id="btnShare" type="button">Compartilhar no WhatsApp</button>
+<div class="grid2">
+<button class="btn-ghost" id="btnStatic" type="button">Baixar versão parada</button>
+<button class="btn-ghost" id="btnRandom" type="button">🎲 Sortear atributos</button>
+</div>
+</div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+</div>
+
+<section class="steps" aria-label="Como funciona">
+<div class="step"><b>1 · Escolha a foto</b><p>Do amigo, do chefe, de você mesmo. Arraste e dê zoom até o rosto ficar no centro da carta.</p></div>
+<div class="step"><b>2 · Personalize</b><p>Título, nome, frase, ATK, DEF, raridade e chifrinhos. A prévia anima igualzinho ao arquivo final.</p></div>
+<div class="step"><b>3 · Mande no grupo</b><p>Baixe o WebP animado 512×512 e adicione como figurinha no WhatsApp. Depois é só invocar.</p></div>
+</section>
+
+<section class="faq">
+<h2>Perguntas rápidas</h2>
+<details><summary>A foto fica guardada no site?</summary><p>Não. A carta é desenhada e exportada inteiramente no seu navegador. A foto não é enviada para servidor, não entra em galeria pública e some ao fechar a página.</p></details>
+<details><summary>Como coloco a figurinha no WhatsApp?</summary><p>Baixe o arquivo WebP animado e use um aplicativo de figurinhas do seu aparelho para adicionar à sua coleção, ou compartilhe o arquivo direto para uma conversa. O tamanho 512×512 já é o padrão do WhatsApp.</p></details>
+<details><summary>Posso usar a foto de qualquer pessoa?</summary><p>Use apenas a sua foto ou a de alguém que autorizou a brincadeira, e nunca foto de menor de idade. A graça é entre amigos — sem humilhar ninguém de verdade.</p></details>
+<details><summary>Tem outras cartas além do Corno Manso?</summary><p>Sim: Rei do Churrasco, Sumido Lendário, Mestre da Desculpa, Chefe Final e mais. Troque o título no formulário e crie a coleção inteira com a mesma foto.</p></details>
+</section>
+</main>
+
+<footer><div class="shell footer-in">
+<span>© <span id="year">2026</span> Fabi Bot · Cartas da Fabi — arte original, sem afiliação com franquias de cartas.</span>
+<nav><a href="/figurinhas">Loja</a><a href="/figurinhas/oficial">Fabi Oficial</a><a href="/criar-figurinha">Criar figurinha</a><a href="/grupos">Grupos</a><a href="/politica-de-devolucao">Devolução</a></nav>
+</div></footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("preview"),ctx=canvas.getContext("2d");
+const S=512,LOOP=2400;
+const state={img:null,ox:0,oy:0};
+const RARITY={
+ comum:{label:"COMUM",a:"#8d99ae",b:"#e8edf5",deep:"#232a38",glow:"rgba(180,195,220,.55)"},
+ rara:{label:"RARA",a:"#2ea8ff",b:"#bdeaff",deep:"#0b2a4a",glow:"rgba(80,190,255,.6)"},
+ lendaria:{label:"LENDÁRIA",a:"#ffb02e",b:"#ffe9a8",deep:"#4a2a05",glow:"rgba(255,190,60,.65)"},
+ mitica:{label:"MÍTICA",a:"#ff5d8f",b:"#ffd3e4",deep:"#4a0f2c",glow:"rgba(255,93,143,.65)"}
+};
+function vals(){return{
+ title:$("titleSel").value,name:$("nameInput").value.trim(),phrase:$("phraseInput").value.trim(),
+ atk:+$("atk").value,def:+$("def").value,rarity:RARITY[$("raritySel").value],level:+$("levelSel").value,
+ horns:$("horns").checked,zoom:+$("zoom").value/100,rot:+$("rotate").value*Math.PI/180}}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function ease(t){return 1-Math.pow(1-t,3)} function clamp01(t){return Math.max(0,Math.min(1,t))}
+function wrap(c,text,x,y,maxW,lh,maxLines){const words=text.split(/\s+/);let line="",lines=[];
+ for(const w of words){const test=line?line+" "+w:w;if(c.measureText(test).width>maxW&&line){lines.push(line);line=w}else line=test}
+ if(line)lines.push(line);lines=lines.slice(0,maxLines);
+ lines.forEach((l,i)=>c.fillText(l,x,y+i*lh));return lines.length}
+function sparkle(c,x,y,r,a){c.save();c.globalAlpha=a;c.fillStyle="#fff3c4";c.beginPath();
+ c.moveTo(x,y-r);c.quadraticCurveTo(x,y,x+r,y);c.quadraticCurveTo(x,y,x,y+r);c.quadraticCurveTo(x,y,x-r,y);c.quadraticCurveTo(x,y,x,y-r);c.fill();c.restore()}
+function drawPhoto(c,v,px,py,pw,ph){
+ c.save();rr(c,px,py,pw,ph,18);c.clip();
+ const g=c.createLinearGradient(px,py,px,py+ph);g.addColorStop(0,"#3a2566");g.addColorStop(1,"#170d33");
+ c.fillStyle=g;c.fillRect(px,py,pw,ph);
+ if(state.img){const img=state.img,scale=Math.max(pw/img.naturalWidth,ph/img.naturalHeight)*v.zoom;
+  c.translate(px+pw/2+state.ox,py+ph/2+state.oy);c.rotate(v.rot);
+  c.drawImage(img,-img.naturalWidth*scale/2,-img.naturalHeight*scale/2,img.naturalWidth*scale,img.naturalHeight*scale);
+ }else{ // placeholder: silhueta convidando a escolher foto
+  c.fillStyle="rgba(255,255,255,.16)";c.beginPath();c.arc(px+pw/2,py+ph*.42,58,0,7);c.fill();
+  c.beginPath();c.ellipse(px+pw/2,py+ph*1.02,105,72,0,Math.PI,0);c.fill();
+  c.fillStyle="#ffe9a8";c.font="900 25px system-ui,sans-serif";c.textAlign="center";
+  c.fillText("SUA FOTO AQUI",px+pw/2,py+ph-18);
+ }
+ c.restore();
+ if(v.horns){const pop=ease(clamp01((drawPhoto.t-.45)/.18));if(pop>0){
+  c.save();c.translate(px+pw/2,py+20);c.scale(pop,pop);
+  for(const s of[-1,1]){c.save();c.translate(s*72,0);c.rotate(s*.5);
+   const hg=c.createLinearGradient(0,10,0,-58);hg.addColorStop(0,"#7a1020");hg.addColorStop(1,"#ff4d5e");
+   c.fillStyle=hg;c.beginPath();c.moveTo(-17,12);c.quadraticCurveTo(-6,-34,10,-60);c.quadraticCurveTo(16,-28,17,12);c.quadraticCurveTo(0,2,-17,12);c.fill();
+   c.strokeStyle="rgba(0,0,0,.35)";c.lineWidth=3;c.stroke();c.restore()}
+  c.restore()}}
+}
+drawPhoto.t=1;
+function draw(c,t){ // t: 0..1 no loop
+ const v=vals();drawPhoto.t=t;
+ c.clearRect(0,0,S,S);
+ // fundo da figurinha
+ const bg=c.createRadialGradient(256,210,60,256,256,380);bg.addColorStop(0,"#33205f");bg.addColorStop(1,"#120b24");
+ c.fillStyle=bg;c.fillRect(0,0,S,S);
+ for(let i=0;i<26;i++){const x=(i*97)%512,y=(i*61)%512,tw=.25+.55*Math.abs(Math.sin(t*6.28+i));
+  sparkle(c,x,y,3+(i%3)*2,tw*.7)}
+ const intro=ease(clamp01(t/.22)),scale=.72+.28*intro,rot=(1-intro)*-.14+Math.sin(t*6.28)*.008;
+ const bob=Math.sin(t*6.28*2)*4*intro;
+ c.save();c.translate(256,262+bob);c.rotate(rot);c.scale(scale,scale);c.translate(-256,-262);
+ c.shadowColor=v.rarity.glow;c.shadowBlur=34*intro;
+ const border=c.createLinearGradient(60,30,452,482);border.addColorStop(0,v.rarity.b);border.addColorStop(.5,v.rarity.a);border.addColorStop(1,v.rarity.deep);
+ rr(c,62,26,388,460,30);c.fillStyle=border;c.fill();c.shadowBlur=0;
+ rr(c,76,40,360,432,22);const inner=c.createLinearGradient(0,40,0,472);inner.addColorStop(0,"#2b1a52");inner.addColorStop(1,"#170d33");
+ c.fillStyle=inner;c.fill();c.strokeStyle="rgba(255,255,255,.25)";c.lineWidth=2;c.stroke();
+ // título
+ c.textAlign="center";c.fillStyle="#fff8ec";
+ let fs=40;c.font="950 "+fs+"px system-ui,sans-serif";
+ while(c.measureText(v.title).width>330&&fs>20){fs-=2;c.font="950 "+fs+"px system-ui,sans-serif"}
+ c.shadowColor="rgba(0,0,0,.5)";c.shadowBlur=0;c.shadowOffsetY=3;
+ c.fillText(v.title,256,88);c.shadowOffsetY=0;
+ // nível (estrelas)
+ c.font="20px system-ui,sans-serif";c.fillStyle=v.rarity.a;
+ c.fillText("★".repeat(v.level),256,116);
+ // foto
+ drawPhoto(c,v,102,128,308,196);
+ rr(c,102,128,308,196,18);c.strokeStyle=v.rarity.a;c.lineWidth=4;c.stroke();
+ // nome
+ if(v.name){c.fillStyle="#ffe9a8";let nfs=27;c.font="900 "+nfs+"px system-ui,sans-serif";
+  while(c.measureText(v.name).width>330&&nfs>15){nfs-=2;c.font="900 "+nfs+"px system-ui,sans-serif"}
+  c.fillText(v.name,256,356)}
+ // frase
+ c.fillStyle="#e7defc";c.font="italic 600 19px system-ui,sans-serif";
+ wrap(c,v.phrase||"Invocado!",256,v.name?380:368,330,23,2);
+ // ATK / DEF com contagem
+ const count=ease(clamp01((t-.25)/.35));
+ c.font="950 30px system-ui,sans-serif";
+ c.fillStyle="#ff8fa8";c.textAlign="left";c.fillText("⚔ "+Math.round(v.atk*count),96,452);
+ c.fillStyle="#8fd0ff";c.textAlign="right";c.fillText("🛡 "+Math.round(v.def*count),416,452);
+ c.textAlign="center";
+ // raridade + marca
+ c.fillStyle=v.rarity.a;c.font="900 15px system-ui,sans-serif";
+ c.fillText("◆ "+v.rarity.label+" ◆",256,430);
+ c.fillStyle="rgba(255,248,236,.75)";c.font="800 14px system-ui,sans-serif";
+ c.fillText("fabibot.com.br",256,505);
+ // brilho varrendo
+ const shine=((t*1.4)%1.4)-.2;
+ if(shine>0&&shine<1){c.save();rr(c,62,26,388,460,30);c.clip();
+  const sx=40+shine*440,sg=c.createLinearGradient(sx-70,0,sx+70,0);
+  sg.addColorStop(0,"rgba(255,255,255,0)");sg.addColorStop(.5,"rgba(255,255,255,.28)");sg.addColorStop(1,"rgba(255,255,255,0)");
+  c.fillStyle=sg;c.save();c.translate(256,256);c.rotate(.35);c.fillRect(sx-326,-340,140,680);c.restore();c.restore()}
+ c.restore();
+ // selo INVOCADO!
+ const stamp=clamp01((t-.55)/.12);
+ if(stamp>0){const sp=1.9-.9*ease(stamp),fade=t>.93?clamp01((1-t)/.07):1;
+  c.save();c.translate(256,238);c.rotate(-.16);c.scale(sp,sp);c.globalAlpha=fade;
+  c.font="950 54px system-ui,sans-serif";c.textAlign="center";
+  c.lineWidth=10;c.strokeStyle="#7a1020";c.strokeText("INVOCADO!",0,18);
+  c.fillStyle="#ffd23e";c.fillText("INVOCADO!",0,18);c.restore()}
+ // flash da invocação
+ const flash=t<.3?Math.max(0,.55*(1-t/.3)):0;
+ if(flash>0){c.fillStyle="rgba(255,240,200,"+flash+")";c.fillRect(0,0,S,S)}
+}
+let start=performance.now();
+function loop(now){draw(ctx,((now-start)%LOOP)/LOOP);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+// controles
+function syncLabels(){$("zoomVal").textContent=$("zoom").value+"%";$("rotateVal").textContent=$("rotate").value+"°";
+ $("atkVal").textContent=(+$("atk").value).toLocaleString("pt-BR");$("defVal").textContent=(+$("def").value).toLocaleString("pt-BR")}
+["zoom","rotate","atk","def"].forEach(id=>$(id).addEventListener("input",syncLabels));syncLabels();
+$("year").textContent=new Date().getFullYear();
+$("photoInput").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{state.img=img;state.ox=0;state.oy=0;$("uploadTitle").textContent="Foto escolhida ✓ Toque para trocar";
+  setStatus("Foto encaixada! Arraste na carta para posicionar.");URL.revokeObjectURL(url)};
+ img.onerror=()=>setStatus("Não consegui abrir essa imagem. Tente outra foto.",true);
+ img.src=url});
+let drag=null;
+canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.clientY,ox:state.ox,oy:state.oy};canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener("pointermove",e=>{if(!drag)return;const r=canvas.getBoundingClientRect(),k=S/r.width;
+ state.ox=drag.ox+(e.clientX-drag.x)*k;state.oy=drag.oy+(e.clientY-drag.y)*k});
+["pointerup","pointercancel"].forEach(ev=>canvas.addEventListener(ev,()=>drag=null));
+$("btnRandom").addEventListener("click",()=>{$("atk").value=Math.round((300+Math.random()*9200)/50)*50;
+ $("def").value=Math.round((300+Math.random()*9200)/50)*50;syncLabels();setStatus("Atributos sorteados! ⚔️🛡️")});
+
+function setStatus(msg,err){const el=$("status");el.textContent=msg;el.classList.toggle("err",!!err)}
+function requireConsent(){if(!$("consent").checked){setStatus("Marque a confirmação de maioridade e autorização da foto para baixar.",true);
+ $("consent").focus();return false}return true}
+function frameBlob(t,quality){return new Promise(res=>{const c=document.createElement("canvas");c.width=c.height=S;
+ draw(c.getContext("2d"),t);c.toBlob(b=>res(b),"image/webp",quality)})}
+// --- muxer WebP animado: junta quadros WebP estáticos num ANIM/ANMF ---
+function u24le(n){return[n&255,(n>>8)&255,(n>>16)&255]} function u32le(n){return[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255]}
+function chunk(fourcc,data){const out=[...fourcc].map(ch=>ch.charCodeAt(0)).concat(u32le(data.length),data);
+ if(data.length%2)out.push(0);return out}
+async function frameChunks(blob){const buf=new Uint8Array(await blob.arrayBuffer());let off=12;const parts=[];
+ while(off+8<=buf.length){const id=String.fromCharCode(...buf.slice(off,off+4));
+  const size=buf[off+4]|buf[off+5]<<8|buf[off+6]<<16|buf[off+7]<<24;
+  if(id==="VP8 "||id==="VP8L"||id==="ALPH")parts.push(...buf.slice(off,off+8+size+(size%2)));
+  off+=8+size+(size%2)}
+ return parts}
+async function animatedBlob(frames,durationMs,quality){
+ const anmf=[];
+ for(let i=0;i<frames;i++){const blob=await frameBlob(i/frames,quality);
+  if(!blob)throw new Error("webp");const data=await frameChunks(blob);
+  const head=[...u24le(0),...u24le(0),...u24le(S-1),...u24le(S-1),...u24le(durationMs),1];
+  anmf.push(...chunk("ANMF",head.concat(data)))}
+ const vp8x=chunk("VP8X",[2,0,0,0,...u24le(S-1),...u24le(S-1)]);
+ const anim=chunk("ANIM",[0,0,0,0,0,0]);
+ const body=[..."WEBP"].map(ch=>ch.charCodeAt(0)).concat(vp8x,anim,anmf);
+ const riff=[..."RIFF"].map(ch=>ch.charCodeAt(0)).concat(u32le(body.length),body);
+ return new Blob([new Uint8Array(riff)],{type:"image/webp"})}
+async function makeAnimated(){const tries=[[20,120,.72],[18,135,.6],[16,150,.5],[14,170,.42],[12,200,.34],[10,240,.28]];
+ for(const[frames,dur,q]of tries){const blob=await animatedBlob(frames,dur,q);
+  if(blob.size<=490000)return blob}
+ return animatedBlob(8,300,.22)}
+async function makeStatic(){for(const q of[.88,.76,.62,.48]){const b=await frameBlob(.78,q);
+  if(b&&b.size<=98000)return b}return frameBlob(.78,.36)}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function slug(){return($("titleSel").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-"))}
+async function busy(btn,fn){const old=btn.textContent;btn.disabled=true;btn.textContent="Invocando… ✨";
+ try{await fn()}catch(e){setStatus("Algo falhou ao gerar a figurinha. Tente de novo.",true)}
+ btn.disabled=false;btn.textContent=old}
+$("btnAnimated").addEventListener("click",e=>{if(!requireConsent())return;
+ busy(e.currentTarget,async()=>{const blob=await makeAnimated();
+  download(blob,"carta-"+slug()+"-animada.webp");
+  setStatus("Carta animada baixada! "+Math.round(blob.size/1024)+" KB, 512×512. Adicione como figurinha e invoque no grupo 🃏")})});
+$("btnStatic").addEventListener("click",e=>{if(!requireConsent())return;
+ busy(e.currentTarget,async()=>{const blob=await makeStatic();
+  download(blob,"carta-"+slug()+".webp");
+  setStatus("Versão parada baixada! "+Math.round(blob.size/1024)+" KB.")})});
+$("btnShare").addEventListener("click",e=>{if(!requireConsent())return;
+ busy(e.currentTarget,async()=>{const blob=await makeAnimated();
+  const file=new File([blob],"carta-"+slug()+"-animada.webp",{type:"image/webp"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"Eu invoco… "+$("titleSel").value+"!"});
+   setStatus("Compartilhado! Agora é só invocar no grupo 🃏");
+  }else{download(blob,file.name);
+   setStatus("Seu aparelho não compartilha arquivo direto daqui — baixei a figurinha para você enviar.",false)}})});
+// gancho de teste automatizado (?teste=1): gera animada+estática e expõe tamanhos
+if(new URLSearchParams(location.search).has("teste")){(async()=>{
+ try{const a=await makeAnimated(),s=await makeStatic();
+  document.title="TESTE_OK animada="+a.size+" estatica="+s.size;
+  const d=document.createElement("div");d.id="teste-resultado";
+  d.textContent="TESTE_OK animada="+a.size+" estatica="+s.size;document.body.appendChild(d);
+ }catch(err){document.title="TESTE_ERRO "+err.message}})()}
+</script>
+</body>
+</html>

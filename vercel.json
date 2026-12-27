@@ -297,6 +297,10 @@
       "destination": "/api/figurinhas-seo?mode=category&slug=:slug"
     },
     {
+      "source": "/figurinhas/criar-carta",
+      "destination": "/criar-carta.html"
+    },
+    {
       "source": "/figurinhas/:id",
       "destination": "/api/figurinhas-seo?id=:id"
     },
