@@ -1,1 +1,10 @@
-{"dependencies":{"sharp":"^0.35.6"},"engines":{"node":">=20.9.0"},"name":"fabibot","private":true}
+{
+  "dependencies": {
+    "sharp": "0.33.5"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "name": "fabibot",
+  "private": true
+}
