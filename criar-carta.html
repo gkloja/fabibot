@@ -38,6 +38,7 @@ canvas#editor.move-mode:active{cursor:grabbing}
 .editor-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.editor-tools button{min-height:52px;padding:10px 6px;font-size:14px;background:#241047;color:var(--ink);border:1px solid var(--line)}
 .editor-tools button:disabled{opacity:.42;cursor:not-allowed}
 #btnMove[aria-pressed="true"]{background:linear-gradient(180deg,#ffd873,var(--gold));color:#241300;border-color:var(--gold)}
+#btnRemovePhoto{grid-column:1/-1;color:#ffb3c2;border-color:rgba(255,93,143,.55)}
 .grid-toggle{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:12px;font-weight:800;font-size:14px;cursor:pointer}.grid-toggle input{width:22px;height:22px;accent-color:var(--gold)}
 [hidden]{display:none!important}
 .hint{color:var(--muted);font-size:13px;margin:12px 4px 0;line-height:1.5}
@@ -63,7 +64,11 @@ textarea{resize:vertical;min-height:56px}input[type=range]{width:100%;accent-col
 .consent input{width:38px;height:38px;accent-color:var(--green);flex:none;cursor:pointer}
 .consent .consent-txt{font-size:17px;font-weight:900;line-height:1.4}
 .consent .consent-txt small{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:3px}
-.consent-ok{display:none;margin-top:10px;background:var(--green);color:#062b16;font-weight:950;border-radius:999px;padding:8px 14px;text-align:center}
+.consent-ok{display:none;width:100%;margin-top:12px;background:var(--green);color:#062b16;font-weight:950;font-size:17px;border-radius:999px;padding:14px 16px;text-align:center;min-height:56px;box-shadow:0 10px 26px rgba(37,211,102,.35)}
+.consent-ok:active{transform:scale(.985)}
+.consent-ok:focus-visible,.next-highlight{outline:4px solid #fff;outline-offset:3px}
+.next-highlight{animation:nextPulse .55s ease-in-out 4;position:relative;z-index:2}
+@keyframes nextPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,201,77,0)}50%{box-shadow:0 0 0 12px rgba(255,201,77,.45)}}
 .consent-card.accepted .consent-ok{display:block}
 .consent-hint{display:none;margin-top:12px;background:#ff5d8f;color:#fff;font-weight:950;font-size:17px;border-radius:12px;padding:12px;text-align:center}
 .consent-hint.show{display:block}
@@ -95,7 +100,7 @@ a.btn-link{display:flex;align-items:center;justify-content:center;text-decoratio
 .faq{padding:22px 0 40px}.faq h2{text-align:center}.faq details{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:10px}.faq summary{font-weight:800;cursor:pointer}.faq p{color:var(--muted);line-height:1.6}
 footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:14px}.footer-in{display:flex;gap:18px;flex-wrap:wrap;align-items:center}footer nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}footer a{color:var(--ink);text-decoration:none;font-weight:700}
 @media(max-width:860px){.layout{grid-template-columns:1fr}.stage{position:static}.steps{grid-template-columns:1fr}.top nav a{padding:9px 11px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.consent .finger,.consent-card.consent-alert{animation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.consent .finger,.consent-card.consent-alert,.next-highlight{animation:none}}
 </style>
 </head>
 <body>
@@ -108,7 +113,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 <section class="hero">
 <div class="eyebrow">Cartas da Fabi · invocação sombria 🌩️</div>
 <h1>EU INVOCO…<br><span class="hl">O CORNO MANSO!</span></h1>
-<p>Envie a foto, toque em <strong>“▶ Ver resultado”</strong> e veja a <strong>prévia grátis com marca FABI BOT</strong>: o invocador encapuzado surge na névoa, a voz sombria ecoa e a carta aparece. Gostou? Receba a figurinha <strong>animada com áudio, sem marca diagonal, direto no WhatsApp por <span data-price>R$ 1,99</span> via Pix</strong>. A versão parada é grátis, com crédito.</p>
+<p>Toque em <strong>“📷 Adicionar foto”</strong>, ajuste e depois em <strong>“▶ Ver resultado”</strong> para ver a <strong>prévia grátis com marca FABI BOT</strong>: o invocador encapuzado surge na névoa, a voz sombria ecoa e a carta aparece. Gostou? Receba a figurinha <strong>animada com áudio, sem marca diagonal, direto no WhatsApp por <span data-price>R$ 1,99</span> via Pix</strong>. A versão parada é grátis, com crédito.</p>
 <span class="badge">Prévia grátis com marca · sem marca diagonal <span data-price>R$ 1,99</span> no Pix · parada grátis</span>
 </section>
 
@@ -116,10 +121,10 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 <section class="stage" aria-label="Prévia da invocação">
 <div class="frame">
 <div class="tabs" role="tablist" aria-label="Modo de prévia">
-<button id="tabEditor" type="button" role="tab" aria-selected="true">🖼️ 1 · Ajustar a foto</button>
-<button id="tabPreview" type="button" role="tab" aria-selected="false">▶ 2 · Ver resultado</button>
+<button id="tabEditor" type="button" role="tab" aria-selected="true">📷 1 · Adicionar foto</button>
+<button id="tabPreview" type="button" role="tab" aria-selected="false">📷 2 · Adicionar foto</button>
 </div>
-<p class="touch-hint" id="touchHint">↕️ Pode rolar a página por cima da carta. Envie uma foto para liberar o ajuste.</p>
+<p class="touch-hint" id="touchHint">📷 Toque em “Adicionar foto” para começar. A página rola normalmente por cima da carta.</p>
 <canvas id="editor" width="512" height="512" aria-label="Editor da carta. Sem foto, a página rola normalmente. Com foto, toque em Mover foto para arrastar e usar dois dedos para zoom."></canvas>
 <canvas id="preview" width="512" height="512" hidden aria-label="Prévia animada grátis com marca FABI BOT: o invocador sombrio invoca e a carta aparece."></canvas>
 <div class="editor-tools" id="editorTools">
@@ -127,22 +132,23 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 <button id="btnCenter" type="button">◎ Centralizar</button>
 <button id="btnStraighten" type="button">↺ Endireitar</button>
 <button id="btnFill" type="button">▣ Preencher</button>
+<button id="btnRemovePhoto" type="button" hidden>🗑️ Remover foto</button>
 </div>
 <label class="grid-toggle" id="gridToggleWrap"><input type="checkbox" id="gridToggle" checked> Mostrar grade de alinhamento</label>
 </div>
-<button class="btn-result" id="btnVoice" type="button">▶ Ver resultado</button>
+<button class="btn-result" id="btnVoice" type="button" data-state="add-photo">📷 Adicionar foto</button>
 <div class="result-cta" id="resultCta" hidden>
 <button class="btn-wa" id="btnCtaPay" type="button">Receber no WhatsApp • <span data-price>R$ 1,99</span></button>
 <p>👆 Esta prévia é <strong>grátis e leva a marca diagonal FABI BOT</strong>. Pagando <strong data-price>R$ 1,99</strong> no Pix, você recebe no WhatsApp a figurinha <strong>animada com áudio e sem marca diagonal</strong> (só o crédito pequeno no rodapé). A versão parada continua grátis, com crédito.</p>
 </div>
-<p class="hint" id="stageHint">↕️ <strong>A página rola normalmente por cima da carta.</strong> Depois de enviar a foto, toque em “Mover foto” para arrastar/pinçar; toque de novo para liberar a rolagem.</p>
+<p class="hint" id="stageHint">📷 <strong>Comece tocando em “Adicionar foto”.</strong> A página rola normalmente por cima da carta.</p>
 </section>
 
 <section class="panel" aria-label="Personalizar carta">
 <h2>1 · Monte sua carta</h2>
-<p class="sub">Envie e ajuste a foto, depois toque em <strong>“▶ Ver resultado”</strong> para ver a prévia grátis com marca. Se gostar, o passo 3 entrega a animada com áudio, sem marca diagonal, no seu WhatsApp.</p>
+<p class="sub">Toque em <strong>“📷 Adicionar foto”</strong>, ajuste e depois em <strong>“▶ Ver resultado”</strong> para ver a prévia grátis com marca. Se gostar, o passo 3 entrega a animada com áudio, sem marca diagonal, no seu WhatsApp.</p>
 
-<label class="upload" for="photoInput"><span class="ico">🃏</span><span><b id="uploadTitle">Escolher a foto do invocado</b><small>JPG, PNG ou WebP. A foto é processada no seu navegador; ela só sai do aparelho se você gerar o Pix do passo 3 (aí vai a figurinha pronta, para a Fabi te devolver após o pagamento).</small></span></label>
+<label class="upload" id="uploadBox" for="photoInput"><span class="ico">🃏</span><span><b id="uploadTitle">Escolher a foto do invocado</b><small>JPG, PNG ou WebP. A foto é processada no seu navegador; ela só sai do aparelho se você gerar o Pix do passo 3 (aí vai a figurinha pronta, para a Fabi te devolver após o pagamento).</small></span></label>
 <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 
 <div class="grid2">
@@ -181,7 +187,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 
 <div class="consent-card" id="consentCard">
 <label class="consent" for="consent"><span class="finger" aria-hidden="true">👉</span><input type="checkbox" id="consent"><span class="consent-txt">Confirmo: tenho 18+ e a foto é minha ou autorizada<small>Toque na caixinha para confirmar. Não use foto de menor de idade nem de quem não autorizou a brincadeira.</small></span></label>
-<div class="consent-ok" id="consentOk">✓ Confirmado! Agora é só receber 👇</div>
+<button class="consent-ok" id="consentOk" type="button">✓ Confirmado! Agora adicione a foto 👆</button>
 <div class="consent-hint" id="consentHint" role="alert">👉 Toque aqui para confirmar</div>
 </div>
 
@@ -192,15 +198,15 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 <label class="f" for="payerEmail">Seu e-mail para o Pix <span>(comprovante da cobrança)</span></label>
 <input id="payerEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com">
 <div class="actions">
-<button class="btn-wa" id="btnWa" type="button">Receber no WhatsApp • <span data-price>R$ 1,99</span></button>
+<button class="btn-wa" id="btnWa" type="button">📷 Adicionar foto primeiro</button>
 </div>
 <p>Sem pagar, você pode baixar o vídeo grátis <strong>com marca FABI BOT</strong> ou a versão parada grátis com crédito, aqui embaixo.</p>
 </section>
 
 <div class="actions">
-<button class="btn-ghost" id="btnVideo" type="button">🎬 Baixar vídeo grátis COM marca FABI BOT</button>
+<button class="btn-ghost" id="btnVideo" type="button">📷 Adicionar foto para baixar o vídeo grátis</button>
 <div class="grid2">
-<button class="btn-ghost" id="btnStatic" type="button">Baixar parada grátis (com crédito)</button>
+<button class="btn-ghost" id="btnStatic" type="button">📷 Adicionar foto para baixar a parada</button>
 <button class="btn-ghost" id="btnRandom" type="button">🎲 Sortear atributos</button>
 </div>
 </div>
@@ -213,7 +219,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 
 <section class="steps" aria-label="Como funciona">
 <div class="step"><b>1 · Envie e ajuste a foto</b><p>Do amigo, do chefe, de você mesmo. No editor da carta, arraste, dê zoom com dois dedos e alinhe o rosto na grade — sem marca diagonal, para ajustar tranquilo.</p></div>
-<div class="step"><b>2 · ▶ Ver resultado (grátis, com marca)</b><p>Toque em “Ver resultado”: a voz sombria chama o título, o portal abre e a carta surge até o selo INVOCADO! A prévia leva a marca diagonal FABI BOT.</p></div>
+<div class="step"><b>2 · ▶ Ver resultado (grátis, com marca)</b><p>Depois de adicionar a foto, o botão principal vira “Ver resultado”: a voz sombria chama o título, o portal abre e a carta surge até o selo INVOCADO! A prévia leva a marca diagonal FABI BOT.</p></div>
 <div class="step"><b>3 · Receber no WhatsApp · <span data-price>R$ 1,99</span></b><p>Confirme o 18+/autorização, informe seu e-mail e pague o Pix. Confirmado o pagamento, aparece seu código: mande pra Fabi e receba a animada com áudio, sem marca diagonal.</p></div>
 </section>
 
@@ -610,7 +616,8 @@ function drawWatermark(c){
 function draw(c,t,watermark){const v=vals();c.clearRect(0,0,S,S);const f=FASE1/LOOP;
  if(t<f)drawSummoner(c,t/f,v);else drawCard(c,(t-f)/(1-f),v);
  if(watermark)drawWatermark(c)}
-let start=performance.now(),paused=false,mode="editor";
+let start=performance.now(),paused=false,mode="editor",resultSeen=false,checkoutPaidCode=false;
+let checkoutBusy=false,pollTimer=null,checkoutRequestId=null,checkoutOrderId=null,pollDeadline=0; // declarados cedo: updateFlowState lê no carregamento
 const editorCanvas=$("editor"),ectx=editorCanvas.getContext("2d");
 function drawEditor(){ectx.clearRect(0,0,S,S);drawCard(ectx,1,vals(),true)}
 function updateTouchMode(){
@@ -619,27 +626,70 @@ function updateTouchMode(){
  const btn=$("btnMove");btn.disabled=!hasPhoto;btn.setAttribute("aria-pressed",move);
  btn.textContent=move?"↕️ Rolar a página":"✋ Mover foto";
  const hint=$("touchHint");hint.classList.toggle("move-on",move);
- hint.textContent=!hasPhoto?"↕️ Pode rolar a página por cima da carta. Envie uma foto para liberar o ajuste.":
+ hint.textContent=!hasPhoto?"📷 Toque em “Adicionar foto” para começar. A página rola normalmente por cima da carta.":
   move?"✋ Modo mover ligado: arraste a foto e pince para zoom. Toque em “Rolar a página” para liberar.":
   "↕️ Rolagem liberada. Toque em “Mover foto” quando quiser arrastar ou pinçar.";
  $("stageHint").innerHTML=mode!=="editor"?"🌩️ Prévia grátis de 10s <strong>com marca FABI BOT</strong>: voz uma vez, efeito de revelação quando a foto surge e carta em tela por 6,6s. Pagando "+PRICE_TXT+", a entregue no WhatsApp vai <strong>sem marca diagonal</strong>.":
-  !hasPhoto?"↕️ <strong>A página rola normalmente por cima da carta.</strong> Envie uma foto para liberar o ajuste.":
-  move?"✋ <strong>Ajustando a foto:</strong> arraste, pince para zoom e alinhe o rosto na grade. Depois toque em “▶ Ver resultado”.":
-  "↕️ <strong>Rolagem liberada.</strong> Toque em “Mover foto” para voltar a arrastar/pinçar na carta.";
- if(mode==="editor")drawEditor()}
+   !hasPhoto?"📷 <strong>Comece tocando em “Adicionar foto”.</strong> A página rola normalmente por cima da carta.":
+   move?"✋ <strong>Ajustando a foto:</strong> arraste, pince para zoom e alinhe o rosto na grade. Depois toque em “▶ Ver resultado”.":
+   "↕️ <strong>Rolagem liberada.</strong> Toque em “Mover foto” para voltar a arrastar/pinçar, ou em “▶ Ver resultado”.";
+  ["btnCenter","btnStraighten","btnFill","zoom","rotate"].forEach(id=>{$(id).disabled=!hasPhoto});
+  updateFlowState();
+  if(mode==="editor")drawEditor()}
 function setMoveMode(on,announce=true){
  state.moveMode=!!on&&!!state.img;updateTouchMode();
  if(announce&&state.img)setStatus(state.moveMode?"✋ Modo mover ligado: arraste e pince na carta.":"↕️ Rolagem da página liberada.")}
-function showResultCta(){const cta=$("resultCta");if(cta)cta.hidden=false}
-function setMode(next){mode=next;const ed=next==="editor";
- if(!ed)showResultCta();
- if(!ed)state.moveMode=false;
+function hasPhoto(){return !!state.img}
+function highlightNext(el){if(!el)return;el.classList.remove("next-highlight");void el.offsetWidth;
+  el.classList.add("next-highlight");clearTimeout(el.__highlightTimer);
+  el.__highlightTimer=setTimeout(()=>el.classList.remove("next-highlight"),2600)}
+function goToNext(el,block){if(!el)return;el.scrollIntoView({behavior:"smooth",block:block||"center"});
+  highlightNext(el)}
+function openPhotoPicker(){setMode("editor");
+  setStatus("Escolha a foto do invocado 📷 Depois de ajustar, o botão vira “▶ Ver resultado”.");
+  $("photoInput").click()}
+function requirePhoto(){if(hasPhoto())return true;
+  setStatus("Primeiro adicione a foto 📷 Sem foto não tem carta para invocar.",true);
+  openPhotoPicker();return false}
+function payButtonLabel(){
+  if(checkoutPaidCode&&resultSeen)return "Receber outra carta • "+PRICE_TXT;
+  if(typeof checkoutOrderId!=="undefined"&&checkoutOrderId)return "Verificar pagamento de novo";
+  if(!hasPhoto())return "📷 Adicionar foto primeiro";
+  if(!resultSeen)return "▶ Ver resultado primeiro";
+  return "Receber no WhatsApp • "+PRICE_TXT}
+function updateFlowState(){
+  const photo=hasPhoto(),main=$("btnVoice"),deliveryShown=$("delivery").classList.contains("show");
+  main.textContent=photo?"▶ Ver resultado":"📷 Adicionar foto";
+  main.dataset.state=photo?"see-result":"add-photo";
+  main.setAttribute("aria-label",photo?"Ver resultado: tocar a invocação com a foto adicionada":"Adicionar foto para começar");
+  $("tabEditor").textContent=photo?"🖼️ 1 · Ajustar a foto":"📷 1 · Adicionar foto";
+  $("tabPreview").textContent=photo?"▶ 2 · Ver resultado":"📷 2 · Adicionar foto";
+  $("resultCta").hidden=!(photo&&resultSeen);
+  $("btnRemovePhoto").hidden=!photo;
+  $("btnVideo").textContent=photo?"🎬 Baixar vídeo grátis COM marca FABI BOT":"📷 Adicionar foto para baixar o vídeo grátis";
+  $("btnStatic").textContent=photo?"Baixar parada grátis (com crédito)":"📷 Adicionar foto para baixar a parada";
+  if(!checkoutBusy&&!pollTimer)$("btnWa").innerHTML=payButtonLabel();
+  $("consentOk").textContent=deliveryShown?"✓ Confirmado! Toque para ir ao Pix/código 👇":
+   !photo?"✓ Confirmado! Agora adicione a foto 👆":
+   !resultSeen?"✓ Confirmado! Agora veja o resultado 👆":
+   "✓ Confirmado! Agora é só receber 👇";
+  window.__flowState=()=>({hasPhoto:photo,resultSeen,mode,
+   consent:$("consent").checked,mainLabel:main.textContent,mainState:main.dataset.state,
+   tabPreviewLabel:$("tabPreview").textContent,ctaHidden:$("resultCta").hidden,
+   consentOkText:$("consentOk").textContent,btnWaLabel:$("btnWa").textContent.trim()})}
+function invalidateResult(){if(!resultSeen)return;resultSeen=false;checkoutPaidCode=false;updateFlowState()}
+function showResultCta(){updateFlowState()}
+function setMode(next){
+  if(next==="preview"&&!hasPhoto()){requirePhoto();highlightNext($("btnVoice"));return false}
+  mode=next;const ed=next==="editor";
+  if(!ed){resultSeen=true;state.moveMode=false}
  $("editor").hidden=!ed;$("preview").hidden=ed;$("touchHint").hidden=!ed;
  $("editorTools").hidden=!ed;$("gridToggleWrap").hidden=!ed;
  $("tabEditor").setAttribute("aria-selected",ed);$("tabPreview").setAttribute("aria-selected",!ed);
- updateTouchMode();
- if(ed)drawEditor();else restartSequence()}
-$("tabEditor").addEventListener("click",()=>setMode("editor"));
+  updateTouchMode();updateFlowState();
+  if(ed)drawEditor();else restartSequence();
+  return true}
+$("tabEditor").addEventListener("click",()=>{if(!hasPhoto()){openPhotoPicker();return}setMode("editor")});
 $("tabPreview").addEventListener("click",()=>setMode("preview"));
 let editorKey="";
 function loop(now){if(!paused){
@@ -652,15 +702,20 @@ function restartSequence(){start=performance.now()}
 // controles
 function syncLabels(){$("zoomVal").textContent=$("zoom").value+"%";$("rotateVal").textContent=$("rotate").value+"°";
  $("atkVal").textContent=(+$("atk").value).toLocaleString("pt-BR");$("defVal").textContent=(+$("def").value).toLocaleString("pt-BR")}
-["zoom","rotate","atk","def"].forEach(id=>$(id).addEventListener("input",syncLabels));syncLabels();
+["zoom","rotate","atk","def"].forEach(id=>$(id).addEventListener("input",()=>{syncLabels();if(mode==="editor")invalidateResult()}));syncLabels();
+["titleSel","nameInput","phraseInput","raritySel","levelSel","horns"].forEach(id=>{
+ const el=$(id);["input","change"].forEach(ev=>el.addEventListener(ev,()=>{if(mode==="editor")invalidateResult()}))});
 $("year").textContent=new Date().getFullYear();
 $("photoInput").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;
  const url=URL.createObjectURL(f),img=new Image();
- img.onload=()=>{state.img=img;state.ox=0;state.oy=0;$("zoom").value=100;$("rotate").value=0;syncLabels();
-  $("uploadTitle").textContent="Foto escolhida ✓ Toque para trocar";setMode("editor");setMoveMode(true,false);
-  document.querySelector(".stage").scrollIntoView({behavior:"smooth",block:"start"});
-  setStatus("Foto na carta! Modo mover ligado: arraste e endireite. Toque em “Rolar a página” para liberar.");URL.revokeObjectURL(url)};
- img.onerror=()=>setStatus("Não consegui abrir essa imagem. Tente outra foto.",true);
+  img.onload=()=>{state.img=img;state.ox=0;state.oy=0;$("zoom").value=100;$("rotate").value=0;syncLabels();
+   resultSeen=false;checkoutPaidCode=false;
+   $("uploadTitle").textContent="Foto escolhida ✓ Toque para trocar";setMode("editor");setMoveMode(true,false);
+   document.querySelector(".stage").scrollIntoView({behavior:"smooth",block:"start"});
+   setStatus("Foto na carta! Ajuste arrastando/pinçando e depois toque em “▶ Ver resultado”.");URL.revokeObjectURL(url)};
+  img.onerror=()=>{updateFlowState();
+   setStatus(state.img?"Não consegui abrir essa imagem — sua foto anterior continua na carta. Toque em “▶ Ver resultado” ou tente trocar de novo.":
+    "Não consegui abrir essa imagem. Toque em “📷 Adicionar foto” e tente outra.",true)};
  img.src=url});
 function attachDrag(el){const pointers=new Map();let drag=null,pinch=null;
  el.addEventListener("pointerdown",e=>{if(!state.img||!state.moveMode)return;e.preventDefault();el.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -671,8 +726,8 @@ function attachDrag(el){const pointers=new Map();let drag=null,pinch=null;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=el.getBoundingClientRect(),k=S/r.width;
   if(pinch&&pointers.size===2){const p=[...pointers.values()],
     d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-   if(pinch.d>0){$("zoom").value=Math.max(60,Math.min(260,Math.round(pinch.zoom*d/pinch.d)));syncLabels()}}
-  else if(drag){state.ox=drag.ox+(e.clientX-drag.x)*k;state.oy=drag.oy+(e.clientY-drag.y)*k}});
+   if(pinch.d>0){$("zoom").value=Math.max(60,Math.min(260,Math.round(pinch.zoom*d/pinch.d)));syncLabels();invalidateResult()}}
+  else if(drag){state.ox=drag.ox+(e.clientX-drag.x)*k;state.oy=drag.oy+(e.clientY-drag.y)*k;invalidateResult()}});
  const end=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinch=null;
   if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y,ox:state.ox,oy:state.oy}}
   else if(!pointers.size)drag=null};
@@ -681,12 +736,19 @@ function attachDrag(el){const pointers=new Map();let drag=null,pinch=null;
   $("zoom").value=Math.max(60,Math.min(260,+$("zoom").value+(e.deltaY<0?8:-8)));syncLabels()},{passive:false})}
 attachDrag(editorCanvas); // preview fica com touch-action:pan-y e nunca prende a rolagem
 $("btnMove").addEventListener("click",()=>setMoveMode(!state.moveMode));
-updateTouchMode();
-$("btnCenter").addEventListener("click",()=>{state.ox=0;state.oy=0;setStatus("Foto centralizada na moldura ◎")});
-$("btnStraighten").addEventListener("click",()=>{$("rotate").value=0;syncLabels();setStatus("Foto endireitada ↺ Use Girar foto para ajuste fino.")});
-$("btnFill").addEventListener("click",()=>{state.ox=0;state.oy=0;$("zoom").value=100;$("rotate").value=0;syncLabels();setStatus("Foto preenchendo a moldura ▣")});
+$("btnRemovePhoto").addEventListener("click",()=>{
+  state.img=null;state.moveMode=false;state.ox=0;state.oy=0;resultSeen=false;checkoutPaidCode=false;
+  $("photoInput").value="";$("uploadTitle").textContent="Escolher a foto do invocado";
+  if(!checkoutBusy&&!pollTimer)checkoutRequestId=null;
+  setMode("editor");updateTouchMode();
+  goToNext($("btnVoice"));
+  setStatus("Foto removida. Toque em “📷 Adicionar foto” para começar de novo.")});
+updateTouchMode();updateFlowState();
+$("btnCenter").addEventListener("click",()=>{if(!requirePhoto())return;state.ox=0;state.oy=0;invalidateResult();setStatus("Foto centralizada na moldura ◎ Depois toque em “▶ Ver resultado”.")});
+$("btnStraighten").addEventListener("click",()=>{if(!requirePhoto())return;$("rotate").value=0;syncLabels();invalidateResult();setStatus("Foto endireitada ↺ Use Girar foto para ajuste fino e depois “▶ Ver resultado”.")});
+$("btnFill").addEventListener("click",()=>{if(!requirePhoto())return;state.ox=0;state.oy=0;$("zoom").value=100;$("rotate").value=0;syncLabels();invalidateResult();setStatus("Foto preenchendo a moldura ▣ Depois toque em “▶ Ver resultado”.")});
 $("btnRandom").addEventListener("click",()=>{$("atk").value=Math.round((300+Math.random()*9200)/50)*50;
- $("def").value=Math.round((300+Math.random()*9200)/50)*50;syncLabels();setStatus("Atributos sorteados! ⚔️🛡️")});
+  $("def").value=Math.round((300+Math.random()*9200)/50)*50;syncLabels();if(mode==="editor")invalidateResult();setStatus("Atributos sorteados! ⚔️🛡️")});
 function setStatus(msg,err){const el=$("status");el.textContent=msg;el.classList.toggle("err",!!err)}
 function requireConsent(){
  if($("consent").checked)return true;
@@ -701,12 +763,29 @@ $("consent").addEventListener("change",e=>{
  const ok=e.target.checked;
  $("consentCard").classList.toggle("accepted",ok);
  $("consentCard").classList.remove("consent-alert");
- if(ok){$("consentHint").classList.remove("show");
-  setStatus("✓ Confirmado! Agora toque em “Receber no WhatsApp” ou baixe a versão grátis com marca.")}});
+  updateFlowState();
+  if(ok){$("consentHint").classList.remove("show");
+   setStatus(!hasPhoto()?"✓ Confirmado! Agora toque em “📷 Adicionar foto” para começar.":
+    !resultSeen?"✓ Confirmado! Agora toque em “▶ Ver resultado” para ver a prévia com marca.":
+    "✓ Confirmado! Toque no botão verde aqui em cima ou em “Receber no WhatsApp” no passo 3.")}});
+$("consentOk").addEventListener("click",()=>{
+  if(!$("consent").checked)return;
+  if($("delivery").classList.contains("show")){
+   goToNext($("delivery"));setStatus("É aqui 👇 Pague o Pix ou mande o código pra Fabi no WhatsApp.");return}
+  if(!hasPhoto()){
+   goToNext($("btnVoice"));
+   setStatus("É aqui 👆 Toque em “📷 Adicionar foto” para escolher a foto do invocado.");return}
+  if(!resultSeen){
+   goToNext($("btnVoice"));
+   setStatus("É aqui 👆 Toque em “▶ Ver resultado” para ver a prévia grátis com marca.");return}
+  goToNext($("checkoutStep"),"start");highlightNext($("btnWa"));
+  setStatus("É aqui 👇 Confira seu e-mail e toque em “Receber no WhatsApp • "+PRICE_TXT+"” para gerar o Pix.");
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($("payerEmail").value.trim()))
+   setTimeout(()=>{try{$("payerEmail").focus({preventScroll:true})}catch(e){}},650)});
 function slug(){return($("titleSel").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-"))}
 async function busy(btn,fn,label){const old=btn.textContent;btn.disabled=true;btn.textContent=label||"Invocando nas trevas… 🌩️";
  try{await fn()}catch(e){setStatus("Algo falhou ao gerar. Tente de novo.",true)}
- btn.disabled=false;btn.textContent=old}
+ btn.disabled=false;btn.textContent=old;updateFlowState()}
 function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
@@ -735,7 +814,8 @@ async function playVoice(extraDest){const title=$("titleSel").value;setMode("pre
    u.lang="pt-BR";u.rate=.82;u.pitch=.35;setTimeout(()=>speechSynthesis.speak(u),120);return true}
   return false}}
 $("btnVoice").addEventListener("click",async e=>{
- showResultCta();
+  if(!hasPhoto()){openPhotoPicker();return}
+  showResultCta();
  document.querySelector(".stage").scrollIntoView({behavior:"smooth",block:"start"});
  const ok=await playVoice(); // troca para a prévia (com marca), reinicia a sequência e toca o áudio
  setStatus(ok?"▶ "+((VOZES[$("titleSel").value]||{}).text||"")+" — prévia grátis com marca; sem marca diagonal é "+PRICE_TXT+" no Pix 👇":"Não consegui tocar o áudio neste aparelho, mas a prévia está rodando com marca.",!ok)});
@@ -845,11 +925,11 @@ async function makeVideo(){ // vídeo grátis: grava o canvas da prévia, que se
  rec.stop();await done;
  const ext=mime.startsWith("video/mp4")?"mp4":"webm";
  return{blob:new Blob(parts,{type:mime.split(";")[0]}),ext,mime}}
-$("btnStatic").addEventListener("click",e=>{if(!requireConsent())return;
+$("btnStatic").addEventListener("click",e=>{if(!requirePhoto())return;if(!requireConsent())return;
  busy(e.currentTarget,async()=>{const blob=await makeStatic();
   download(blob,"carta-"+slug()+".webp");
   setStatus("Versão parada grátis baixada (com crédito Fabi Bot)! "+Math.round(blob.size/1024)+" KB. A animada com som, sem marca diagonal, é "+PRICE_TXT+" no passo 3 👆")})});
-$("btnVideo").addEventListener("click",e=>{if(!requireConsent())return;
+$("btnVideo").addEventListener("click",e=>{if(!requirePhoto())return;if(!requireConsent())return;
  busy(e.currentTarget,async()=>{setStatus("Gravando o vídeo grátis COM marca FABI BOT, voz sombria e trovões… não feche a página 🎬");
   try{const{blob,ext}=await makeVideo();
    download(blob,"carta-"+slug()+"-com-som-e-marca."+ext);
@@ -863,12 +943,12 @@ async function blobToB64(blob){const buf=new Uint8Array(await blob.arrayBuffer()
  return btoa(bin)}
 function escHtml(v){return String(v==null?"":v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 function showDelivery(html,fail){const d=$("delivery");d.innerHTML=html;
- d.classList.add("show");d.classList.toggle("fail",!!fail);
+ d.classList.add("show");d.classList.toggle("fail",!!fail);updateFlowState();
  d.scrollIntoView({behavior:"smooth",block:"nearest"})}
 function newRequestId(){
  if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
  return "carta-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)}
-let checkoutBusy=false,checkoutRequestId=null,checkoutOrderId=null,pollTimer=null,pollDeadline=0;
+/* variáveis de checkout declaradas junto do estado do fluxo, acima */
 window.__checkoutState=()=>({busy:checkoutBusy,requestId:checkoutRequestId,orderId:checkoutOrderId,polling:!!pollTimer,price:PRICE});
 /* Mudou a carta/e-mail antes de gerar: pedido novo. Retry do mesmo pedido
    (sem mudar nada) reutiliza o requestId para o backend não duplicar. */
@@ -876,8 +956,8 @@ window.__checkoutState=()=>({busy:checkoutBusy,requestId:checkoutRequestId,order
  const el=$(id);if(el)el.addEventListener("input",()=>{if(!checkoutBusy&&!pollTimer)checkoutRequestId=null});
  if(el)el.addEventListener("change",()=>{if(!checkoutBusy&&!pollTimer)checkoutRequestId=null})});
 function setPayButtons(disabled,label){
- const wa=$("btnWa");wa.disabled=disabled;
- wa.innerHTML=label||("Receber no WhatsApp • "+PRICE_TXT);
+  const wa=$("btnWa");wa.disabled=disabled;
+  wa.innerHTML=label||payButtonLabel();
  const cta=$("btnCtaPay");if(cta)cta.disabled=disabled}
 function stopPolling(){if(pollTimer){clearTimeout(pollTimer);pollTimer=null}}
 function freeMarkedButtons(){
@@ -885,12 +965,12 @@ function freeMarkedButtons(){
  '<button class="btn-ghost" id="dlStaticFail" type="button">Baixar parada grátis (com crédito)</button></div>'}
 function wireFreeMarkedButtons(){
  const v=$("dlVideoFail"),st=$("dlStaticFail");
- if(v)v.addEventListener("click",ev=>busy(ev.currentTarget,async()=>{
+ if(v)v.addEventListener("click",ev=>{if(!requirePhoto())return;busy(ev.currentTarget,async()=>{
    const{blob,ext}=await makeVideo();download(blob,"carta-"+slug()+"-com-som-e-marca."+ext);
-   setStatus("Vídeo grátis com marca baixado!")},"Gravando… 🎬"));
- if(st)st.addEventListener("click",ev=>busy(ev.currentTarget,async()=>{
+   setStatus("Vídeo grátis com marca baixado!")},"Gravando… 🎬")});
+ if(st)st.addEventListener("click",ev=>{if(!requirePhoto())return;busy(ev.currentTarget,async()=>{
    const blob=await makeStatic();download(blob,"carta-"+slug()+".webp");
-   setStatus("Versão parada grátis baixada (com crédito).")}))}
+   setStatus("Versão parada grátis baixada (com crédito).")})})}
 function showCheckoutFail(msg){
  stopPolling();checkoutBusy=false;setPayButtons(false);
  showDelivery("<h3>🛠️ Não consegui gerar o Pix agora</h3>"+
@@ -921,7 +1001,7 @@ function isPaid(data){
  return false}
 function showPaidCode(data){
  stopPolling();checkoutBusy=false;checkoutRequestId=null;checkoutOrderId=null;
- setPayButtons(false,"Receber outra carta • "+PRICE_TXT);
+ checkoutPaidCode=true;setPayButtons(false,"Receber outra carta • "+PRICE_TXT);updateFlowState();
  const code=data.code;
  const wa=(typeof data.wa==="string"&&data.wa.startsWith("https://wa.me/"))?data.wa:
   ("https://wa.me/"+FABI_WA+"?text="+encodeURIComponent("Olá! Paguei minha carta ("+PRICE_TXT+"). Código: "+code));
@@ -974,8 +1054,12 @@ function showPixPanel(data){
   catch(err){const ta=$("pixCopy");ta.focus();ta.select();setStatus("Selecione e copie o código Pix acima.",true)}});
  setStatus("QR Code gerado! Pague "+PRICE_TXT+" no Pix e aguarde a confirmação aqui ⏳")}
 async function startCheckout(){
- if(checkoutBusy||pollTimer)return; // clique duplo não gera dois pedidos
- if(!requireConsent())return;
+  if(checkoutBusy||pollTimer)return; // clique duplo não gera dois pedidos
+  if(!hasPhoto()){goToNext($("btnVoice"));
+   setStatus("Primeiro adicione a foto 📷 Toque em “📷 Adicionar foto” e depois veja o resultado.",true);return}
+  if(!resultSeen){goToNext($("btnVoice"));
+   setStatus("Antes de receber, toque em “▶ Ver resultado” para ver a prévia grátis com marca 👆",true);return}
+  if(!requireConsent())return;
  const emailEl=$("payerEmail"),payerEmail=emailEl.value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payerEmail)){
   setStatus("Informe um e-mail válido para o Pix (comprovante da cobrança).",true);
@@ -1025,8 +1109,11 @@ async function startCheckout(){
    :"Algo falhou ao gerar sua carta. Tente de novo.")}}
 $("btnWa").addEventListener("click",()=>startCheckout());
 $("btnCtaPay").addEventListener("click",()=>{
- if(!requireConsent())return;
- $("checkoutStep").scrollIntoView({behavior:"smooth",block:"start"});
+  if(!hasPhoto()||!resultSeen){goToNext($("btnVoice"));
+   setStatus(hasPhoto()?"Toque em “▶ Ver resultado” para ver a prévia antes de receber 👆":
+    "Primeiro adicione a foto 📷",true);return}
+  if(!requireConsent())return;
+  goToNext($("checkoutStep"),"start");highlightNext($("btnWa"));
  setStatus("Passo 3: confirme seu e-mail e toque em “Receber no WhatsApp” para gerar o Pix de "+PRICE_TXT+".")});
 
 // gancho de teste automatizado (?teste=1)
