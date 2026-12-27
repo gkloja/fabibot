@@ -114,7 +114,7 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 <body>
 <header class="top"><div class="shell top-in">
 <a class="brand" href="/figurinhas"><img src="/assets/fabi-logo.webp" alt=""><span>FABI BOT<small>FIGURINHAS</small></span></a>
-<nav><a href="/figurinhas">Loja de figurinhas</a><a href="/criar-figurinha">Criar figurinha</a><a class="cta" href="/grupos">Grupos</a></nav>
+<nav><a href="/figurinhas#catalogo">🛍️ Loja</a><a href="/figurinhas#modelos">🃏 Modelos</a><a href="/criar-figurinha">Criar figurinha</a><a class="cta" href="/grupos">Grupos</a></nav>
 </div></header>
 
 <main class="shell">
@@ -986,6 +986,11 @@ function setModel(next){
  document.querySelector(".stage").scrollIntoView({behavior:"smooth",block:"start"})}
 $("modelCarta").addEventListener("click",()=>setModel("carta"));
 $("modelJornal").addEventListener("click",()=>setModel("jornal"));
+// deep link da loja: /figurinhas/criar-carta?modelo=carta|jornal
+{const modeloUrl=new URLSearchParams(location.search).get("modelo");
+ if(modeloUrl==="jornal"||modeloUrl==="carta"){const alvo=modeloUrl;const rolar=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(){};setModel(alvo);Element.prototype.scrollIntoView=rolar;
+  history.replaceState(null,"",location.pathname);}}
 $("headlineSel").addEventListener("change",e=>{$("headlineInput").value=e.target.value;invalidateResult()});
 updateTouchMode();updateFlowState();
 $("btnCenter").addEventListener("click",()=>{if(!requirePhoto())return;state.ox=0;state.oy=0;invalidateResult();setStatus("Foto centralizada na moldura ◎ Depois toque em “▶ Ver resultado”.")});

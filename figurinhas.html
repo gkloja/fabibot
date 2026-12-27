@@ -5,14 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Figurinhas para WhatsApp com Áudio e Animadas | Fabi Bot</title>
-  <meta name="description" content="Figurinhas animadas para WhatsApp com e sem áudio a partir de R$ 0,15: veja a prévia, monte packs com 15% de desconto, pague por PIX e receba no WhatsApp.">
+  <meta name="description" content="Figurinhas animadas para WhatsApp a partir de R$ 0,15 e modelos personalizados com a sua foto por R$ 1,99: Carta de Invocação e Jornal da Fabi com áudio. Pague por PIX e receba no WhatsApp.">
   <meta name="keywords" content="figurinhas com áudio para WhatsApp, figurinhas animadas, packs de figurinhas, stickers com som">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="theme-color" content="#f4f6ef" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#10110f" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://www.fabibot.com.br/figurinhas">
   <meta property="og:title" content="Figurinhas que falam por você. — Fabi Bot">
-  <meta property="og:description" content="Veja as figurinhas animadas, pague R$ 0,15 sem áudio ou R$ 0,25 com áudio e resgate no privado do WhatsApp.">
+  <meta property="og:description" content="Figurinhas prontas a partir de R$ 0,15 ou crie com a sua foto nos modelos Carta de Invocação e Jornal da Fabi por R$ 1,99. Receba no WhatsApp.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Fabi Bot">
@@ -128,6 +128,132 @@
 
 
   <link rel="stylesheet" href="/assets/fabi-group-promo.css?v=2">
+<style id="fabi-redesign-css">
+/* ===== Redesign 2026-12-27: loja + modelos unificados ===== */
+:root{--fabi-purple:#8b5cf6;--fabi-purple-deep:#4c1d95;--fabi-red:#e11d48;--fabi-gold:#f5c542}
+html{scroll-padding-top:96px}
+section[id]{scroll-margin-top:88px}
+/* hero: título sem cortar no mobile */
+.hero h1{font-size:clamp(46px,12.8vw,104px);line-height:.94}
+.hero{padding-top:clamp(18px,4vw,44px)}
+.hero-description{max-width:34rem}
+/* duas rotas claras */
+.hero-routes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 6px;max-width:640px}
+.hero-route{position:relative;display:grid;gap:4px;padding:16px 16px 14px;border-radius:20px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-align:left;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.hero-route:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(0,0,0,.22)}
+.hero-route:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.hero-route__icon{font-size:26px;line-height:1}
+.hero-route strong{font-size:16px;line-height:1.15;letter-spacing:-.01em}
+.hero-route small{color:var(--muted);font-size:12px;line-height:1.4}
+.hero-route__price{justify-self:start;margin-top:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.02em}
+.hero-route--loja{border-color:color-mix(in srgb,var(--green) 55%,var(--line))}
+.hero-route--loja .hero-route__price{background:var(--green);color:#101b0f}
+:root[data-theme="light"] .hero-route--loja .hero-route__price{color:#fff}
+@media(prefers-color-scheme:light){:root:not([data-theme]) .hero-route--loja .hero-route__price{color:#fff}}
+.hero-route--criar{background:linear-gradient(135deg,#2a1454,#4c1d95 58%,#7c2d5e);border-color:#a78bfa66;color:#fff}
+.hero-route--criar small{color:#ddd6fe}
+.hero-route--criar .hero-route__price{background:#f5c542;color:#3b2a00}
+.hero-route__go{position:absolute;right:14px;bottom:12px;font-weight:950;color:var(--green)}
+.hero-route--criar .hero-route__go{color:#f5c542}
+.hero-mini{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;align-items:center}
+.hero-mini .text-button,.hero-mini .tutorial-trigger{min-height:44px}
+/* ===== seção de modelos ===== */
+.modelos{margin:34px auto 6px}
+.modelos__head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;margin-bottom:16px}
+.modelos__head h2{margin:4px 0 0;font-family:var(--display-font);font-size:clamp(34px,6vw,54px);line-height:.95;letter-spacing:.01em;text-transform:uppercase}
+.modelos__head h2 span{color:var(--green)}
+.modelos__head p{margin:0;color:var(--muted);max-width:30rem;font-size:14px}
+.modelos__novo{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:var(--fabi-red);color:#fff;font-size:10px;font-weight:950;letter-spacing:.12em}
+.modelos__grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.modelo-card{position:relative;display:grid;grid-template-rows:auto 1fr auto;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--surface);color:var(--text);transition:transform .22s ease,box-shadow .22s ease}
+.modelo-card:hover{transform:translateY(-4px);box-shadow:0 24px 50px rgba(0,0,0,.28)}
+.modelo-card:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.modelo-card__arte{position:relative;aspect-ratio:16/10;overflow:hidden}
+.modelo-card__corpo{padding:16px 18px 6px;display:grid;gap:6px;align-content:start}
+.modelo-card__corpo h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.modelo-card__corpo p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.modelo-card__selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.modelo-card__selos span{padding:3px 9px;border-radius:999px;border:1px solid var(--line);font-size:10.5px;font-weight:800;color:var(--muted)}
+.modelo-card__rodape{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 18px}
+.modelo-card__preco{display:grid;line-height:1.1}
+.modelo-card__preco b{font-size:22px;letter-spacing:-.02em}
+.modelo-card__preco small{color:var(--muted);font-size:11px}
+.modelo-card__cta{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 18px;border-radius:999px;background:var(--green);color:#101b0f;font-weight:950;font-size:14px;white-space:nowrap}
+:root[data-theme="light"] .modelo-card__cta{color:#fff}
+@media(prefers-color-scheme:light){:root:not([data-theme]) .modelo-card__cta{color:#fff}}
+/* arte: carta de invocação */
+.arte-carta{background:radial-gradient(120% 130% at 78% -10%,#6d28d9 0%,#2a1454 46%,#120826 100%);color:#fff}
+.arte-carta .lua{position:absolute;right:9%;top:10%;width:52px;height:52px;border-radius:50%;background:#fef9c3;box-shadow:0 0 34px #fde68acc}
+.arte-carta .mini-carta{position:absolute;left:50%;top:52%;width:min(118px,34%);aspect-ratio:3/4.1;transform:translate(-50%,-56%) rotate(-5deg);border-radius:12px;background:linear-gradient(165deg,#3b1470,#1c0b3d);border:2px solid #f5c542;box-shadow:0 18px 34px rgba(0,0,0,.55);display:grid;grid-template-rows:auto 1fr auto;padding:8px;gap:6px;animation:fabiFlutua 3.6s ease-in-out infinite}
+.arte-carta .mini-carta b{font-family:var(--display-font);font-size:15px;letter-spacing:.06em;color:#f5c542;text-align:center}
+.arte-carta .foto{border-radius:8px;background:linear-gradient(160deg,#f2b879,#b45309);display:grid;place-items:center;font-size:40px}
+.arte-carta .mini-carta small{display:flex;justify-content:space-between;font-size:9px;font-weight:900;color:#ddd6fe}
+.arte-carta .chifres{position:absolute;left:50%;top:2%;z-index:2;transform:translateX(-50%);font-size:30px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+.arte-carta .invoco{position:absolute;left:14px;bottom:12px;padding:6px 12px;border-radius:10px;background:#00000088;border:1px solid #a78bfa88;font-family:var(--display-font);letter-spacing:.08em;font-size:15px}
+.arte-carta .invoco b{color:#f87171}
+/* arte: jornal da fabi */
+.arte-jornal{background:linear-gradient(160deg,#0b2a4a,#123f6e 55%,#0a1f38);color:#fff}
+.arte-jornal .ao-vivo{position:absolute;left:14px;top:12px;padding:4px 10px;border-radius:6px;background:var(--fabi-red);font-size:10px;font-weight:950;letter-spacing:.14em}
+.arte-jornal .caixa-foto{position:absolute;left:7%;top:20%;width:34%;aspect-ratio:1;border:3px solid #fff;border-radius:10px;background:linear-gradient(160deg,#f2b879,#b45309);display:grid;place-items:center;font-size:44px;box-shadow:0 14px 28px rgba(0,0,0,.45);animation:fabiFlutua 3.6s ease-in-out infinite reverse}
+.arte-jornal .caixa-foto small{position:absolute;left:0;right:0;bottom:-22px;text-align:center;font-size:9px;font-weight:950;letter-spacing:.1em;color:#bfdbfe}
+.arte-jornal .apresentadores{position:absolute;right:6%;top:16%;font-size:52px;letter-spacing:2px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.arte-jornal .bancada{position:absolute;left:0;right:0;bottom:44px;height:16px;background:linear-gradient(90deg,#1d4ed8,#38bdf8,#1d4ed8)}
+.arte-jornal .tarja{position:absolute;left:0;right:0;bottom:0;padding:9px 14px;background:linear-gradient(90deg,#be123c,#e11d48 60%,#9f1239);font-family:var(--display-font);font-size:clamp(13px,2.2vw,18px);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes fabiFlutua{0%,100%{margin-top:0}50%{margin-top:-7px}}
+/* passos dos modelos */
+.modelos__passos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.modelos__passo{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--surface)}
+.modelos__passo b{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:var(--green);color:#101b0f;font-size:15px}
+:root[data-theme="light"] .modelos__passo b{color:#fff}
+@media(prefers-color-scheme:light){:root:not([data-theme]) .modelos__passo b{color:#fff}}
+.modelos__passo strong{display:block;font-size:14px}
+.modelos__passo small{color:var(--muted);font-size:12px;line-height:1.45}
+.modelos__nota{margin:12px 2px 0;color:var(--muted);font-size:12px}
+.modelos__nota a{color:var(--green);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+/* ===== menu inferior novo (5 destinos) ===== */
+.fabi-nav5{position:fixed;z-index:10120;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:2px;width:min(480px,calc(100vw - 20px));padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px)*0);border:1px solid var(--line);border-radius:22px;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--muted);box-shadow:0 18px 46px rgba(0,0,0,.35);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);transition:transform .25s ease,opacity .25s ease}
+.fabi-nav5__item{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:52px;padding:5px 2px;border:0;border-radius:16px;background:transparent;color:inherit;font:inherit;font-size:10px;font-weight:850;line-height:1.1;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .18s ease,color .18s ease}
+.fabi-nav5__item svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
+.fabi-nav5__item:hover{color:var(--text)}
+.fabi-nav5__item:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.fabi-nav5__item.is-active{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.fabi-nav5__item.is-active::after{content:"";position:absolute;bottom:4px;width:18px;height:3px;border-radius:99px;background:var(--green)}
+.fabi-nav5__badge{position:absolute;top:2px;right:calc(50% - 20px);min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--fabi-red);color:#fff;font-size:10px;font-weight:950}
+.fabi-nav5__badge[hidden]{display:none}
+.fabi-nav5__criar{justify-self:center;width:58px;height:58px;margin-top:-26px;border-radius:19px;background:linear-gradient(145deg,#a78bfa,#7c3aed 55%,#db2777);color:#fff;box-shadow:0 12px 26px rgba(124,58,237,.5),inset 0 1px 0 #ffffff66;font-size:10px}
+.fabi-nav5__criar svg{width:26px;height:26px;stroke-width:2.2}
+.fabi-nav5__criar:hover{color:#fff;transform:translateY(-2px)}
+.fabi-nav5__criar.is-active{background:linear-gradient(145deg,#c4b5fd,#8b5cf6 55%,#ec4899);color:#fff}
+.fabi-nav5__criar.is-active::after{display:none}
+body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+@media(min-width:861px){.fabi-nav5{display:none}}
+@media(max-width:860px){body.has-fabi-bottom-nav{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}html{scroll-padding-bottom:104px}}
+/* topo: navegação desktop com modelos em destaque */
+.desktop-nav{gap:22px}.desktop-nav a{white-space:nowrap}.desktop-nav a.nav-criar{color:var(--green);font-weight:900}
+.connect-link{white-space:nowrap}
+@media(max-width:1320px){.header-actions .saved-button span{display:none}}
+@media(max-width:1180px){.desktop-nav{gap:16px;font-size:12.5px}}
+.mobile-menu a{display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.mobile-menu a small{color:var(--muted);font-weight:700}
+/* catálogo: respiro e cards */
+.catalog-section{margin-top:36px}
+.sticker-card,.pack-card{border-radius:20px}
+.catalog-tabs .catalog-tab{min-height:52px}
+.origin-switch__button,.filter-chip{min-height:44px}
+.search-field input{min-height:48px}
+@media(max-width:760px){
+  .hero-routes{grid-template-columns:1fr 1fr;gap:10px}
+  .hero-route{padding:14px 13px 12px}
+  .hero-route strong{font-size:14.5px}
+  .modelos__grid{grid-template-columns:1fr}
+  .modelos__passos{grid-template-columns:1fr}
+  .modelo-card__arte{aspect-ratio:16/9}
+  .hero-stage{margin-top:8px}
+}
+@media(max-width:400px){.hero-route small{display:none}.hero-route{min-height:104px}}
+@media(prefers-reduced-motion:reduce){.arte-carta .mini-carta,.arte-jornal .caixa-foto{animation:none}.hero-route,.modelo-card,.fabi-nav5{transition:none}}
+</style>
+
   <script defer src="/assets/fabi-group-promo.js?v=2"></script>
 </head>
 <body class="has-fabi-bottom-nav">
@@ -162,9 +288,11 @@
         <span>FABI<span class="brand-bot">BOT</span><small>FIGURINHAS</small></span>
       </a>
       <nav class="desktop-nav" aria-label="Navegação principal">
-        <a class="active" href="#catalogo">Explorar</a>
+        <a href="#modelos">Modelos com foto</a>
+        <a class="active" href="#catalogo">Loja</a>
+        <a href="#criador">Creator</a>
         <a href="#como-funciona">Como usar</a>
-        <a href="#duvidas">Dúvidas</a>
+        <a class="nav-criar" href="/figurinhas/criar-carta">＋ Criar com foto</a>
       </nav>
       <div class="header-actions">
         <button class="saved-button" id="savedButton" type="button" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg><span>Favoritas</span><b id="savedCount">0</b></button>
@@ -175,34 +303,64 @@
       </div>
     </div>
     <nav class="mobile-menu" id="mobileMenu" aria-label="Navegação no celular" hidden>
-      <a href="#catalogo">Explorar figurinhas</a><a href="#como-funciona">Como usar</a><a href="#duvidas">Dúvidas</a><a href="/conectar">Conectar Fabi Bot</a>
+      <a href="#modelos">🃏 Modelos com sua foto <small>R$ 1,99</small></a>
+      <a href="#catalogo">🛍️ Loja de figurinhas <small>desde R$ 0,15</small></a>
+      <a href="/figurinhas/criar-carta">📷 Criar com minha foto <small>Carta ou Jornal</small></a>
+      <a href="#criador">💸 Fabi Creator <small>ganhe 80%</small></a>
+      <a href="#como-funciona">Como receber</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a href="/conectar">Conectar Fabi Bot</a>
     </nav>
   </header>
 
-  <nav class="fabi-bottom-nav" aria-label="Navegação principal">
-    <a class="fabi-bottom-nav__item" href="/figurinhas" aria-current="page">
+  <nav class="fabi-nav5" aria-label="Navegação principal">
+    <a class="fabi-nav5__item" href="#inicio" data-nav="inicio">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
       <span>Início</span>
     </a>
-    <a class="fabi-bottom-nav__item fabi-bottom-nav__create" href="/criar-figurinha">
-      <span class="fabi-bottom-nav__create-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    <a class="fabi-nav5__item" href="#modelos" data-nav="modelos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="13" height="16" rx="2"/><path d="M16 5l5 3v11a2 2 0 0 1-2 2h-3M7 10h5M7 14h5"/></svg>
+      <span>Modelos</span>
+    </a>
+    <a class="fabi-nav5__item fabi-nav5__criar" href="/figurinhas/criar-carta" aria-label="Criar figurinha com minha foto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       <span>Criar</span>
     </a>
-    <button class="fabi-bottom-nav__item fabi-bottom-nav__profile creator-profile-button" id="creatorProfileButton" type="button" aria-label="Abrir meu perfil de criador" aria-haspopup="dialog" aria-controls="fabiCreator" aria-expanded="false">
-      <img id="headerCreatorAvatar" src="/assets/fabi-logo.webp" alt="" loading="lazy" decoding="async">
-      <span id="headerCreatorLabel">Perfil</span>
+    <a class="fabi-nav5__item" href="#catalogo" data-nav="catalogo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.2 12a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 7Zm4 0a4 4 0 0 1 8 0"/></svg>
+      <span>Loja</span>
+    </a>
+    <button class="fabi-nav5__item" id="navCartButton" type="button" aria-haspopup="dialog" aria-controls="cartDialog" aria-label="Abrir carrinho">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.3a2 2 0 0 0 1.9-1.4L21 9H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+      <span>Carrinho</span>
+      <b class="fabi-nav5__badge" id="navCartCount" hidden>0</b>
     </button>
   </nav>
 
   <main>
-    <section class="hero shell" aria-labelledby="heroTitle">
+    <section class="hero shell" id="inicio" aria-labelledby="heroTitle">
       <div class="hero-copy">
         <p class="eyebrow"><span class="status-dot"></span> A CONVERSA MERECE UMA REAÇÃO À ALTURA</p>
         <h1 id="heroTitle">FIGURINHAS<br>QUE <span class="hero-highlight">FALAM</span><br>POR VOCÊ<span class="title-dot">.</span></h1>
-        <p class="hero-description">Tem coisa que só uma figurinha resolve.<br>Veja a animação, descubra se tem som e monte seu carrinho.</p>
-        <div class="hero-actions">
-          <a class="button" href="#catalogo">Encontrar minha figurinha<svg class="icon"><use href="#i-arrow"/></svg></a>
-          <button class="button button-secondary tutorial-trigger" type="button" data-action="tutorial"><svg class="icon"><use href="#i-play"/></svg>Como receber?</button>
+        <p class="hero-description">Compre figurinhas prontas com som ou <strong>crie a sua com foto</strong> nos modelos animados da Fabi. Você escolhe o caminho:</p>
+        <div class="hero-routes">
+          <a class="hero-route hero-route--loja" href="#catalogo">
+            <span class="hero-route__icon" aria-hidden="true">🛍️</span>
+            <strong>Comprar figurinhas prontas</strong>
+            <small>Oficiais, comunidade e packs com prévia animada e som.</small>
+            <span class="hero-route__price">desde R$ 0,15</span>
+            <span class="hero-route__go" aria-hidden="true">→</span>
+          </a>
+          <a class="hero-route hero-route--criar" href="#modelos">
+            <span class="hero-route__icon" aria-hidden="true">📸</span>
+            <strong>Criar com minha foto</strong>
+            <small>Carta de Invocação ou Jornal da Fabi, animadas e com voz.</small>
+            <span class="hero-route__price">R$ 1,99 · prévia grátis</span>
+            <span class="hero-route__go" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="hero-mini">
+          <button class="text-button tutorial-trigger" type="button" data-action="tutorial"><svg class="icon"><use href="#i-play"/></svg>Como receber?</button>
           <button class="text-button" type="button" id="surpriseButton"><svg class="icon"><use href="#i-shuffle"/></svg>Me surpreenda</button>
         </div>
         <div class="hero-proof"><span class="proof-icon"><svg class="icon"><use href="#i-sound"/></svg></span><span><strong id="heroCount">Seu próximo meme está aqui</strong><small>Sem áudio R$ 0,15 · COM SOM R$ 0,25</small></span></div>
@@ -216,7 +374,60 @@
       </div>
     </section>
 
-    <section class="creator-spotlight shell" aria-labelledby="creatorSpotlightTitle">
+    <section class="modelos shell" id="modelos" aria-labelledby="modelosTitle">
+      <div class="modelos__head">
+        <div>
+          <span class="modelos__novo">✨ NOVO · COM A SUA FOTO</span>
+          <h2 id="modelosTitle">Modelos <span>personalizados.</span></h2>
+        </div>
+        <p>Coloque a foto de quem você quiser no modelo, veja a prévia animada com som de graça e receba a figurinha no WhatsApp.</p>
+      </div>
+      <div class="modelos__grid">
+        <a class="modelo-card" href="/figurinhas/criar-carta?modelo=carta" aria-label="Criar Carta de Invocação com foto por R$ 1,99">
+          <div class="modelo-card__arte arte-carta" aria-hidden="true">
+            <span class="lua"></span>
+            <span class="chifres">😈</span>
+            <div class="mini-carta"><b>CORNO MANSO</b><div class="foto">🧑</div><small><span>⚔️ ATK 8000</span><span>🛡️ DEF 9000</span></small></div>
+            <span class="invoco">EU INVOCO… <b>O CORNO MANSO!</b></span>
+          </div>
+          <div class="modelo-card__corpo">
+            <h3>🃏 Carta de Invocação</h3>
+            <p>A voz sombria chama o título, o portal abre e a carta com a foto surge até o selo <strong>INVOCADO!</strong> Escolha Corno Manso, Rei do Churrasco, Sumido Lendário e mais.</p>
+            <div class="modelo-card__selos"><span>🔊 Voz sombria</span><span>✨ Animada</span><span>📷 Sua foto na carta</span></div>
+          </div>
+          <div class="modelo-card__rodape">
+            <span class="modelo-card__preco"><b>R$ 1,99</b><small>animada com áudio · Pix</small></span>
+            <span class="modelo-card__cta">📷 Adicionar foto</span>
+          </div>
+        </a>
+        <a class="modelo-card" href="/figurinhas/criar-carta?modelo=jornal" aria-label="Criar Jornal da Fabi com foto por R$ 1,99">
+          <div class="modelo-card__arte arte-jornal" aria-hidden="true">
+            <span class="ao-vivo">● AO VIVO</span>
+            <div class="caixa-foto">🧑<small>SUA IMAGEM AQUI</small></div>
+            <span class="apresentadores">🤖🤣</span>
+            <span class="bancada"></span>
+            <span class="tarja">Homem sofre preconceito por ser muito bonito</span>
+          </div>
+          <div class="modelo-card__corpo">
+            <h3>📺 Jornal da Fabi</h3>
+            <p>Sua foto entra na caixa da notícia, a <strong>apresentadora lê a sua manchete em voz alta</strong> e os apresentadores caem na risada antes do zoom final.</p>
+            <div class="modelo-card__selos"><span>🎙️ Lê a manchete</span><span>🤣 Risadas</span><span>🔍 Zoom na foto</span></div>
+          </div>
+          <div class="modelo-card__rodape">
+            <span class="modelo-card__preco"><b>R$ 1,99</b><small>animada com áudio · Pix</small></span>
+            <span class="modelo-card__cta">📷 Adicionar foto</span>
+          </div>
+        </a>
+      </div>
+      <div class="modelos__passos" aria-label="Como funciona criar com foto">
+        <div class="modelos__passo"><b>1</b><span><strong>📷 Adicione a foto</strong><small>Escolha o modelo e ajuste a foto no editor, direto no navegador.</small></span></div>
+        <div class="modelos__passo"><b>2</b><span><strong>▶ Veja o resultado</strong><small>Prévia animada com som, grátis e com marca FABI BOT.</small></span></div>
+        <div class="modelos__passo"><b>3</b><span><strong>📲 Receba no WhatsApp</strong><small>Pague R$ 1,99 no Pix e receba sem marca diagonal, com áudio.</small></span></div>
+      </div>
+      <p class="modelos__nota">Prefere figurinha pronta? <a href="#catalogo">Ver a loja ↓</a> · Quer vender as suas? <a href="#criador">Conheça o Fabi Creator</a> · A versão parada do modelo é grátis, com crédito.</p>
+    </section>
+
+    <section class="creator-spotlight shell" id="criador" aria-labelledby="creatorSpotlightTitle">
       <button class="creator-spotlight__toggle" id="creatorToggle" type="button" aria-expanded="false" aria-controls="creatorPanel">
         <span class="creator-spotlight__icon" aria-hidden="true"><svg class="icon"><use href="#i-sound"/></svg></span>
         <span class="creator-spotlight__text">
@@ -312,9 +523,15 @@
       <details><summary>O pagamento funciona se eu fechar a página?<span>+</span></summary><p>O PIX pendente pode ser recuperado neste navegador. Depois da aprovação, o código fica salvo aqui até você apagar os dados do site. Copie-o e envie a qualquer número conectado à Fabi Bot.</p></details>
       <details><summary>Onde ficam minhas favoritas?<span>+</span></summary><p>Elas são salvas apenas neste navegador. Não exigem login, não são enviadas ao bot e podem desaparecer se você limpar os dados do site ou trocar de aparelho.</p></details>
       <details><summary>O que é a Fabi Oficial e o que é a Comunidade?<span>+</span></summary><p>As figurinhas Fabi Oficial são as criações da própria Fabi Bot — todas com áudio e com o selo FABI OFICIAL no cartão. As da Comunidade são criações publicadas por criadores pelo Fabi Creator; também têm áudio, custam R$ 0,25 e o criador recebe 80% de cada venda confirmada. Você escolhe a origem no controle “Origem” acima da vitrine.</p></details>
-      <details><summary>Como funcionam os packs?<span>+</span></summary><p>Packs publicados reúnem de 2 a 30 figurinhas e custam 15% menos que a soma avulsa; o valor final do PIX é calculado pelo servidor. Depois da aprovação, você recebe todas as figurinhas do pack no WhatsApp, com o mesmo código de resgate das figurinhas avulsas.</p></details>
+      <details><summary>Como funcionam os modelos com foto?<span>+</span></summary>
+<p>Escolha a Carta de Invocação ou o Jornal da Fabi, adicione uma foto e veja a prévia animada com som de graça (com marca FABI BOT). Gostou? Pague R$ 1,99 no Pix e receba a figurinha animada com áudio, sem marca diagonal, no WhatsApp. A versão parada é grátis, com crédito.</p>
+</details>
+<details>
+<summary>Como funcionam os packs?<span>+</span></summary><p>Packs publicados reúnem de 2 a 30 figurinhas e custam 15% menos que a soma avulsa; o valor final do PIX é calculado pelo servidor. Depois da aprovação, você recebe todas as figurinhas do pack no WhatsApp, com o mesmo código de resgate das figurinhas avulsas.</p></details>
     </div></section>
-  <nav class="seo-links shell" aria-label="Explore figurinhas"><a href="/figurinhas/oficial">Figurinhas Fabi Oficial</a><a href="/figurinhas/categoria/humor">Figurinhas de humor</a><a href="/figurinhas/categoria/reacao">Figurinhas de reação</a><a href="/figurinhas/categoria/romantica">Figurinhas românticas</a><a href="/figurinhas/categoria/musica">Figurinhas de música</a><a href="/figurinhas/categoria/futebol">Figurinhas de futebol</a><a href="/criar-figurinha">Criar figurinha com áudio</a><a href="/figurinhas/criar-carta">Criar carta animada com foto</a><a href="/blog/como-fazer-figurinha-com-audio-whatsapp/">Como fazer figurinha com áudio</a><a href="/grupos">Grupos de WhatsApp</a></nav></main>
+  <nav class="seo-links shell" aria-label="Explore figurinhas"><a href="/figurinhas/oficial">Figurinhas Fabi Oficial</a><a href="/figurinhas/categoria/humor">Figurinhas de humor</a><a href="/figurinhas/categoria/reacao">Figurinhas de reação</a><a href="/figurinhas/categoria/romantica">Figurinhas românticas</a><a href="/figurinhas/categoria/musica">Figurinhas de música</a><a href="/figurinhas/categoria/futebol">Figurinhas de futebol</a><a href="/criar-figurinha">Criar figurinha com áudio</a><a href="/figurinhas/criar-carta?modelo=carta">Carta de Invocação com foto</a>
+<a href="/figurinhas/criar-carta?modelo=jornal">Jornal da Fabi com foto</a>
+<a href="#modelos">Modelos personalizados</a><a href="/blog/como-fazer-figurinha-com-audio-whatsapp/">Como fazer figurinha com áudio</a><a href="/grupos">Grupos de WhatsApp</a></nav></main>
 
   
 <!-- ADSENSE: bloco "Fabi bot" (slot 6774118174) -->
@@ -328,7 +545,7 @@
         <div class="footer-trust"><span>PIX via Mercado Pago</span><span>Entrega no WhatsApp</span><span>Projeto independente</span></div>
       </div>
       <div class="footer-grid">
-        <section class="footer-column"><h3>Explorar</h3><a href="/figurinhas">Figurinhas com áudio</a><a href="/criar-figurinha">Criar figurinha</a><a href="/figurinhas/criar-carta">Criar carta animada</a><a href="/grupos#explorar">Grupos e comunidades</a><a href="/">Página inicial</a></section>
+        <section class="footer-column"><h3>Explorar</h3><a href="/figurinhas">Figurinhas com áudio</a><a href="/criar-figurinha">Criar figurinha</a><a href="/figurinhas/criar-carta?modelo=carta">Carta de Invocação</a><a href="/figurinhas/criar-carta?modelo=jornal">Jornal da Fabi</a><a href="/grupos#explorar">Grupos e comunidades</a><a href="/">Página inicial</a></section>
         <section class="footer-column"><h3>Recursos e guias</h3><a href="/comandos">Comandos da Fabi</a><a href="/como-conectar-bot-whatsapp">Como conectar</a><a href="/como-proteger-grupo-whatsapp">Proteger grupo</a><a href="/downloads">Downloads</a></section>
         <section class="footer-column"><h3>Comunidade</h3><a href="/grupos">Catálogo Fabi Grupos</a><a href="/bot-para-grupos-whatsapp/">Bot para grupos</a><a href="https://wa.me/5521975176938" target="_blank" rel="noopener">Chamar a Fabi no WhatsApp</a><a href="/contato">Falar com a equipe</a></section>
         <section class="footer-column"><h3>Transparência</h3><a href="/sobre">Sobre a Fabi Bot</a><a href="/contato">Contato e suporte</a><a href="/privacidade">Privacidade</a><a href="/termos">Termos de uso</a><a href="/politica-de-devolucao">Devolução e reembolso</a></section>
@@ -457,6 +674,67 @@
       try { painel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
     }
   });
+})();
+</script>
+<script id="fabi-redesign-js">
+(function(){
+  var nav=document.querySelector('.fabi-nav5');
+  if(!nav) return;
+  var itens=[].slice.call(nav.querySelectorAll('[data-nav]'));
+  var secoes=itens.map(function(el){return {el:el,alvo:document.getElementById(el.getAttribute('data-nav'))};}).filter(function(s){return s.alvo;});
+  function ativar(id){
+    itens.forEach(function(el){
+      var ativo=el.getAttribute('data-nav')===id;
+      el.classList.toggle('is-active',ativo);
+      if(ativo) el.setAttribute('aria-current','true'); else el.removeAttribute('aria-current');
+    });
+  }
+  // estado ativo conforme a seção visível
+  if('IntersectionObserver' in window && secoes.length){
+    var visiveis={};
+    var obs=new IntersectionObserver(function(entradas){
+      entradas.forEach(function(e){ visiveis[e.target.id]=e.isIntersecting; });
+      var atual='inicio';
+      secoes.forEach(function(s){ if(visiveis[s.alvo.id]) atual=s.alvo.id; });
+      ativar(atual);
+    },{rootMargin:'-30% 0px -55% 0px'});
+    secoes.forEach(function(s){ obs.observe(s.alvo); });
+  }
+  ativar(location.hash==='#modelos'?'modelos':location.hash==='#catalogo'?'catalogo':'inicio');
+  // carrinho do menu inferior abre o mesmo diálogo da loja + badge sincronizado
+  var btnCarrinho=document.getElementById('navCartButton');
+  var btnTopo=document.getElementById('cartButton');
+  if(btnCarrinho&&btnTopo) btnCarrinho.addEventListener('click',function(){ btnTopo.click(); });
+  var badge=document.getElementById('navCartCount');
+  var contador=document.getElementById('cartCount');
+  function sincronizarBadge(){
+    if(!badge||!contador) return;
+    var n=parseInt(contador.textContent,10)||0;
+    badge.textContent=String(n);
+    badge.hidden=n===0;
+  }
+  if(contador&&'MutationObserver' in window) new MutationObserver(sincronizarBadge).observe(contador,{childList:true,characterData:true,subtree:true});
+  sincronizarBadge();
+  // some com modal aberto ou teclado virtual (não captura toques do checkout)
+  function atualizarVisibilidade(){
+    var modal=document.querySelector('dialog[open]');
+    document.body.classList.toggle('fabi-nav-oculta',!!modal||document.body.classList.contains('modal-open'));
+  }
+  if('MutationObserver' in window){
+    new MutationObserver(atualizarVisibilidade).observe(document.body,{attributes:true,attributeFilter:['class']});
+    document.querySelectorAll('dialog').forEach(function(d){
+      new MutationObserver(atualizarVisibilidade).observe(d,{attributes:true,attributeFilter:['open']});
+    });
+  }
+  if(window.visualViewport){
+    var alturaCheia=window.visualViewport.height;
+    window.visualViewport.addEventListener('resize',function(){
+      alturaCheia=Math.max(alturaCheia,window.visualViewport.height);
+      var teclado=window.visualViewport.height<alturaCheia-160;
+      document.body.classList.toggle('fabi-nav-oculta',teclado||!!document.querySelector('dialog[open]'));
+    });
+  }
+  atualizarVisibilidade();
 })();
 </script>
   <!-- O estúdio de criação é controlado por assets/creator-studio.js. -->
