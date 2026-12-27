@@ -67,7 +67,7 @@
       timer = setTimeout(() => { controller.abort(); reject(new Error('O servidor demorou demais para responder. Tente novamente.')); }, timeoutMs);
     });
     const work = async () => {
-      const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store', credentials: 'omit' });
+      const response = await fetch(url, { ...options, signal: controller.signal, cache: options.cache || 'no-store', credentials: 'omit' });
       const bytes = await limitedBytes(response, 2 * 1024 * 1024, controller.signal);
       let payload;
       try { payload = JSON.parse(new TextDecoder().decode(bytes)); }
@@ -87,7 +87,7 @@
     } finally { clearTimeout(timer); }
   }
 
-  async function jsonRequest(url) { return request(url); }
+  async function jsonRequest(url, options) { return request(url, options || {}); }
 
   function normalizeCatalog(raw) {
     const rows = Array.isArray(raw) ? raw : (raw && (raw.figurinhas || raw.data));
@@ -126,14 +126,20 @@
   }
 
   async function snapshotCatalog() {
-    try { return normalizeCatalog(await jsonRequest(localUrl(config.snapshotPath))); }
+    try { return normalizeCatalog(await jsonRequest(localUrl(config.snapshotPath), { cache: 'default' })); }
     catch (_) { return []; }
   }
 
-  async function catalog() {
+  async function catalog(onSnapshot) {
+    const snapshotRequest = snapshotCatalog();
+    if (typeof onSnapshot === 'function') {
+      snapshotRequest.then(items => { if (items.length) { try { onSnapshot(items); } catch (_) {} } });
+    }
     try {
-      const liveItems = normalizeCatalog(await jsonRequest(proxyUrl('/figurinhas_loja.json')));
-      const snapshotItems = await snapshotCatalog();
+      const [liveItems, snapshotItems] = await Promise.all([
+        jsonRequest(proxyUrl('/figurinhas_loja.json')).then(normalizeCatalog),
+        snapshotRequest
+      ]);
       const snapshotById = new Map(snapshotItems.map(item => [item.id, item]));
       const items = liveItems.map(item => {
         const snapshot = snapshotById.get(item.id);
@@ -184,7 +190,7 @@
   }
 
   async function mediaIndex() {
-    try { const data = await jsonRequest(localUrl(config.mediaIndexPath)); return data && typeof data === 'object' && !Array.isArray(data) ? data : {}; }
+    try { const data = await jsonRequest(localUrl(config.mediaIndexPath), { cache: 'default' }); return data && typeof data === 'object' && !Array.isArray(data) ? data : {}; }
     catch (_) { return {}; }
   }
 

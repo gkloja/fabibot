@@ -43,23 +43,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/creator-page.css?v=20261128a">
   <link rel="stylesheet" href="/assets/creator-experience.css?v=20261130creator2">
-  <link rel="stylesheet" href="/assets/fabi-bottom-nav.css?v=20261129a">
+  <link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261227nav1">
   <script defer src="/assets/loja-config.js?v=20261130prices1"></script>
   <script defer src="/assets/loja-api.js?v=20261130creator2"></script>
   <script defer src="/assets/creator-page.js?v=20261130creator7"></script>
+  <script defer src="/assets/fabi-figurinhas-nav.js?v=20261227nav1"></script>
 </head>
 <body class="has-fabi-bottom-nav">
   <a class="skip-link" href="#studio">Pular para o estúdio</a>
   <header class="site-header">
     <div class="page-wrap header-inner">
       <a class="brand" href="/figurinhas" aria-label="Fabi Bot — voltar para a vitrine">
-        <img src="/assets/fabi-logo.webp" alt="" width="42" height="42">
+        <img src="/assets/fabi-favicon.png" alt="" width="42" height="42">
         <span><strong>FABI<span>BOT</span></strong><small>ESTÚDIO DE FIGURINHAS</small></span>
       </a>
       <nav class="top-nav" aria-label="Navegação principal">
-        <a href="/figurinhas">Vitrine</a>
-        <a href="#comunidade">Comunidade</a>
-        <a class="header-collection-link" href="#myCreationsSection">Minha coleção</a>
+        <span data-fabi-desktop-nav></span>
+        <a class="header-collection-link" href="#myCreationsSection">👛 Carteira</a>
+        <button id="authOpenButton" class="nav-account" type="button" aria-label="Entrar ou abrir meu perfil">Perfil <small id="headerUser" class="header-user" hidden></small></button>
         <button id="themeToggle" class="theme-toggle" type="button" aria-label="Tema atual: sistema. Clique para usar o tema claro." title="Tema atual: sistema">
           <span id="themeIcon" class="theme-icon" aria-hidden="true">◐</span><span id="themeLabel">Sistema</span>
         </button>
@@ -67,21 +68,6 @@
     </div>
   </header>
 
-  <nav class="fabi-bottom-nav" aria-label="Navegação principal">
-    <a class="fabi-bottom-nav__item" href="/figurinhas">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
-      <span>Início</span>
-    </a>
-    <a class="fabi-bottom-nav__item fabi-bottom-nav__create" href="#videoStep" aria-current="page">
-      <span class="fabi-bottom-nav__create-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
-      <span>Criar</span>
-    </a>
-    <button id="authOpenButton" class="fabi-bottom-nav__item fabi-bottom-nav__profile" type="button" aria-label="Entrar ou abrir meu perfil">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0m8-10a5 5 0 1 0 0-10 5 5 0 0 0 0 10z"/></svg>
-      <span>Perfil</span>
-      <small id="headerUser" class="header-user" hidden></small>
-    </button>
-  </nav>
 
   <nav class="breadcrumbs page-wrap" aria-label="Trilha de navegação">
     <ol>
@@ -115,7 +101,7 @@
       </div>
     </section>
     <section class="my-creations-section creator-dashboard" id="myCreationsSection" aria-labelledby="myCreationsTitle">
-        <div class="my-creations-heading"><div><p class="eyebrow">SUA JORNADA DE CRIADOR</p><h3 id="myCreationsTitle" tabindex="-1">Crie. Publique. Ganhe.</h3><p>Você cria e publica; quando alguém compra sua figurinha, <strong>80% da venda confirmada vira saldo para você</strong>. Depois, cadastre o Pix e solicite a conferência manual pelo WhatsApp.</p></div><span class="collection-mark" aria-hidden="true">✦</span></div>
+        <div class="my-creations-heading"><div><p class="eyebrow">SUA JORNADA DE CRIADOR</p><h3 id="myCreationsTitle" tabindex="-1">Crie. Publique. Ganhe 80%.</h3><p>Você cria e publica; quando alguém compra sua figurinha, <strong>80% da venda confirmada vira saldo para você</strong>. Depois, cadastre o Pix e solicite a conferência manual pelo WhatsApp.</p></div><span class="collection-mark" aria-hidden="true">✦</span></div>
         <div id="myCreationsGuest" class="my-creations-guest"><p>Entre na sua conta de criador para acompanhar as figurinhas que você publicou.</p><button id="myCreationsSignIn" class="button button-primary" type="button">Entrar e ver minha coleção</button></div>
         <div id="myCreationsPanel" class="my-creations-panel" hidden>
           <div class="my-creations-toolbar"><p id="myCreationsSummary">Sincronizando sua coleção…</p><button id="myCreationsRefresh" class="refresh-button" type="button">Atualizar</button></div>

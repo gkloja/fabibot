@@ -21,7 +21,8 @@
   const boostPlanLabels = { 1: '1 dia', 2: '2 dias', 7: '7 dias', 14: '14 dias', 30: '1 mês' };
   const boostPlanPrices = { 1: 100, 2: 180, 7: 500, 14: 900, 30: 1500 };
   const boostOrderKey = 'fabi_sticker_pending_boost_v1';
-  const state = { items: [], index: {}, packs: [], packsLoaded: false, boosts: new Map(), catalogMode: 'stickers', filter: 'all', origin: 'official', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: config.pageSize, packLimit: config.pageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '', boostOrderId: '', boostPollTimer: null, boostPollAttempts: 0, boostStickerId: '' };
+  const firstPageSize = matchMedia('(max-width: 760px)').matches ? 12 : config.pageSize;
+  const state = { items: [], index: {}, packs: [], packsLoaded: false, boosts: new Map(), catalogMode: 'stickers', filter: 'all', origin: 'official', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: firstPageSize, packLimit: firstPageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '', boostOrderId: '', boostPollTimer: null, boostPollAttempts: 0, boostStickerId: '' };
   try {
     const saved = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
     if (Array.isArray(saved)) state.favorites = new Set(saved.filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(id)).slice(0, 2000));
@@ -149,7 +150,7 @@
     }
     if (!catalogVideoObserver) catalogVideoObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => entry.isIntersecting ? activate(entry.target) : deactivate(entry.target));
-    }, { rootMargin: '180px 0px', threshold: 0.01 });
+    }, { rootMargin: '60px 0px', threshold: 0.01 });
     videos.forEach(video => catalogVideoObserver.observe(video));
   }
   function disposeCatalogVideos(scope) {
@@ -724,21 +725,11 @@
     state.loading = true;
     $('#reloadButton').disabled = true;
     $('#connectionBox').className = 'connection-box loading';
-    $('#connectionText').textContent = 'Conectando ao catálogo do bot…';
+    $('#connectionText').textContent = state.items.length ? 'Atualizando o catálogo ao vivo…' : 'Carregando a vitrine rápida…';
     $('#catalogGrid').setAttribute('aria-busy', 'true');
-    const communityRequest = api.creatorCatalog().catch(() => []);
-    const [result, index, packs, boosts] = await Promise.all([api.catalog(), api.mediaIndex(), api.packs(), api.activeBoosts().catch(() => [])]);
-    if (requestGeneration !== catalogGeneration) return;
-    state.items = assignVisitOrder(result.items);
-    state.index = index;
-    state.packs = packs;
-    state.boosts = new Map(boosts.filter(boost => boost && typeof boost.id === 'string' && Number.isFinite(Date.parse(boost.endsAt)) && Date.parse(boost.endsAt) > Date.now()).map(boost => [boost.id, boost]));
-    state.packsLoaded = true;
-    state.source = result.source;
-    state.loading = false;
-    $('#reloadButton').disabled = false;
-    const querySticker = new URLSearchParams(location.search).get('sticker');
-    const openBoostOnLoad = new URLSearchParams(location.search).get('boost') === '1';
+    const params = new URLSearchParams(location.search);
+    const querySticker = params.get('sticker');
+    const openBoostOnLoad = params.get('boost') === '1';
     const pathParts = location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
     const pathSticker = pathParts.length >= 2 && pathParts[0].toLowerCase() === 'figurinhas' ? decodeURIComponent(pathParts[1]) : '';
     const rawRequestedSticker = String(querySticker || pathSticker || '').trim();
@@ -746,7 +737,8 @@
       ? rawRequestedSticker
       : 'creator_' + rawRequestedSticker;
     let requestedStickerOpened = false;
-    const renderLoadedCatalog = () => {
+    let liveDone = false;
+    const renderLoadedCatalog = (result) => {
       const communityCount = state.items.filter(item => item.source === 'community').length;
       const time = new Date(result.loadedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
       $('#connectionBox').className = 'connection-box ' + (result.source === 'snapshot' ? 'warning' : result.source === 'error' ? 'error' : '');
@@ -761,26 +753,71 @@
       renderHero();
       renderCart();
     };
-    renderLoadedCatalog();
-    if (requestedSticker && state.items.some(item => item.id === requestedSticker)) {
-      if (openBoostOnLoad) openBoost(requestedSticker);
-      else openPreview(requestedSticker);
-      requestedStickerOpened = true;
-    }
-    // ?pack=<id> abre o dialog do pack (como ?sticker= abre a prévia).
-    const requestedPack = new URLSearchParams(location.search).get('pack');
-    if (!requestedStickerOpened && requestedPack && state.packs.some(pack => pack.id === requestedPack)) {
-      openPack(requestedPack);
-    }
-    communityRequest.then(community => {
-      if (requestGeneration !== catalogGeneration) return;
-      state.items = assignVisitOrder(state.items.filter(item => item.source !== 'community').concat(community));
-      renderLoadedCatalog();
+    const maybeOpenRequested = () => {
       if (!requestedStickerOpened && requestedSticker && state.items.some(item => item.id === requestedSticker)) {
         if (openBoostOnLoad) openBoost(requestedSticker);
         else openPreview(requestedSticker);
         requestedStickerOpened = true;
       }
+    };
+    // Packs, boosts e comunidade não seguram a primeira vitrine.
+    const packsRequest = api.packs().catch(() => []);
+    const boostsRequest = api.activeBoosts().catch(() => []);
+    const communityRequest = api.creatorCatalog().catch(() => []);
+    const indexRequest = api.mediaIndex().catch(() => ({}));
+    indexRequest.then(index => { if (requestGeneration === catalogGeneration) state.index = index; });
+    // 1) Vitrine rápida do snapshot local (pré-carregado) enquanto o bot responde.
+    const catalogRequest = api.catalog(snapshotItems => {
+      if (requestGeneration !== catalogGeneration || liveDone || state.items.length) return;
+      state.items = assignVisitOrder(snapshotItems);
+      state.source = 'snapshot';
+      indexRequest.then(index => {
+        if (requestGeneration !== catalogGeneration || liveDone) return;
+        state.index = index;
+        renderLoadedCatalog({ source: 'snapshot', loadedAt: Date.now(), error: 'Atualizando ao vivo…' });
+        $('#connectionText').textContent = 'Vitrine rápida carregada · atualizando preços e novidades ao vivo…';
+        maybeOpenRequested();
+      });
+    });
+    // 2) Catálogo ao vivo substitui o snapshot assim que chega.
+    const [result, index] = await Promise.all([catalogRequest, indexRequest]);
+    if (requestGeneration !== catalogGeneration) return;
+    liveDone = true;
+    const communityKept = state.items.filter(item => item.source === 'community');
+    state.items = assignVisitOrder(result.items.concat(communityKept));
+    state.index = index;
+    state.source = result.source;
+    state.loading = false;
+    $('#reloadButton').disabled = false;
+    renderLoadedCatalog(result);
+    maybeOpenRequested();
+    if (params.get('carrinho') === '1') openCart();
+    packsRequest.then(packs => {
+      if (requestGeneration !== catalogGeneration) return;
+      state.packs = packs;
+      state.packsLoaded = true;
+      renderHero();
+      renderCart();
+      if (state.catalogMode === 'packs') render();
+      const requestedPack = params.get('pack');
+      if (!requestedStickerOpened && requestedPack && state.packs.some(pack => pack.id === requestedPack)) openPack(requestedPack);
+    });
+    boostsRequest.then(boosts => {
+      if (requestGeneration !== catalogGeneration) return;
+      state.boosts = new Map(boosts.filter(boost => boost && typeof boost.id === 'string' && Number.isFinite(Date.parse(boost.endsAt)) && Date.parse(boost.endsAt) > Date.now()).map(boost => [boost.id, boost]));
+      if (state.boosts.size) { render(); renderHero(); }
+    });
+    communityRequest.then(community => {
+      if (requestGeneration !== catalogGeneration || !community.length) return;
+      const aplicar = () => {
+        if (requestGeneration !== catalogGeneration) return;
+        state.items = assignVisitOrder(state.items.filter(item => item.source !== 'community').concat(community));
+        renderLoadedCatalog(result);
+        maybeOpenRequested();
+      };
+      // Comunidade entra depois da primeira pintura, sem travar a loja oficial.
+      if (state.origin === 'official' && 'requestIdleCallback' in window) requestIdleCallback(aplicar, { timeout: 2500 });
+      else aplicar();
     });
   }
 
@@ -791,7 +828,7 @@
     const categories = catalogCategories();
     $('#categorySelect').innerHTML = '<option value="all">Todas as categorias</option>' + categories.map(category => '<option value="' + escape(category) + '">' + escape(category.charAt(0).toUpperCase() + category.slice(1)) + '</option>').join('');
     $('#categorySelect').value = 'all';
-    state.limit = config.pageSize;
+    state.limit = firstPageSize;
     render();
   }
 
@@ -807,7 +844,7 @@
     if (origin !== 'official' && origin !== 'community' && origin !== 'all') return;
     state.origin = origin;
     state.category = 'all';
-    state.limit = config.pageSize;
+    state.limit = firstPageSize;
     const categories = catalogCategories();
     $('#categorySelect').innerHTML = '<option value="all">Todas as categorias</option>' + categories.map(category => '<option value="' + escape(category) + '">' + escape(category.charAt(0).toUpperCase() + category.slice(1)) + '</option>').join('');
     $('#categorySelect').value = 'all';
@@ -1300,6 +1337,9 @@
       return total + (pack ? packPriceCents(pack) : 0);
     }, 0);
     $('#cartCount').textContent = String(lines.length);
+    const navBadge = document.getElementById('navCartCount');
+    if (navBadge) { navBadge.textContent = String(lines.length); navBadge.hidden = lines.length === 0; }
+    document.dispatchEvent(new CustomEvent('fabi-cart-changed'));
     $('#cartEmpty').hidden = lines.length > 0;
     $('#cartSummary').hidden = lines.length === 0;
     $('#checkoutButton').disabled = lines.length === 0 || units.size > 40 || state.source !== 'live';
@@ -1714,11 +1754,11 @@
   document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setFilter(button.dataset.filter)));
   document.querySelectorAll('[data-origin]').forEach(button => button.addEventListener('click', () => setOrigin(button.dataset.origin)));
   $('#savedButton').addEventListener('click', () => { setFilter(state.filter === 'favorites' ? 'all' : 'favorites'); $('#catalogo').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
-  $('#searchInput').addEventListener('input', event => { state.query = event.target.value; state.limit = config.pageSize; state.packLimit = config.pageSize; render(); });
+  $('#searchInput').addEventListener('input', event => { state.query = event.target.value; state.limit = firstPageSize; state.packLimit = firstPageSize; render(); });
   $('#searchClear').addEventListener('click', () => { state.query = ''; $('#searchInput').value = ''; render(); $('#searchInput').focus(); });
-  $('#categorySelect').addEventListener('change', event => { state.category = event.target.value; state.limit = config.pageSize; state.packLimit = config.pageSize; render(); });
+  $('#categorySelect').addEventListener('change', event => { state.category = event.target.value; state.limit = firstPageSize; state.packLimit = firstPageSize; render(); });
   $('#sortSelect').addEventListener('change', event => { state.sort = event.target.value; render(); });
-  $('#resetButton').addEventListener('click', () => { state.filter = 'all'; state.origin = 'official'; state.category = 'all'; state.query = ''; state.limit = config.pageSize; state.packLimit = config.pageSize; $('#searchInput').value = ''; $('#categorySelect').value = 'all'; syncOriginButtons(); render(); });
+  $('#resetButton').addEventListener('click', () => { state.filter = 'all'; state.origin = 'official'; state.category = 'all'; state.query = ''; state.limit = firstPageSize; state.packLimit = firstPageSize; $('#searchInput').value = ''; $('#categorySelect').value = 'all'; syncOriginButtons(); render(); });
   $('#loadMoreButton').addEventListener('click', () => { if (state.catalogMode === 'packs') state.packLimit += config.pageSize; else state.limit += config.pageSize; render(); });
   document.querySelectorAll('[data-catalog-tab]').forEach(button => button.addEventListener('click', () => {
     const mode = button.dataset.catalogTab;
@@ -1827,7 +1867,7 @@
       });
     }
   });
-  window.addEventListener('fabi-creator-published', () => { state.limit = config.pageSize; loadCatalog(); });
+  window.addEventListener('fabi-creator-published', () => { state.limit = firstPageSize; loadCatalog(); });
   $('#currentYear').textContent = String(new Date().getFullYear());
   restoreTheme();
   restorePendingOrder();
