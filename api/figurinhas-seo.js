@@ -336,9 +336,11 @@ function sitemap(rows, packs) {
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>${SITE}/figurinhas</loc></url>${official}${packUrls}${categories}${urls}</urlset>`;
 }
 
-// Feed Google Merchant Center (TSV): mesmos filtros de qualidade do sitemap
-// (sem adulto, sem título genérico, sem duplicada). Produto digital: frete
-// zerado com rótulo digital, sem GTIN (identifier_exists=no).
+// Feed Google Merchant Center (TSV): SÓ figurinhas oficiais + packs
+// (decisão do Gabriel 2026-12-26 — comunidade fora, ele controla qualidade
+// e título do que assina no Shopping), mesmos filtros de qualidade do
+// sitemap (sem adulto, sem título genérico, sem duplicada). Produto
+// digital: frete zerado com rótulo digital, sem GTIN (identifier_exists=no).
 function merchantFeed(rows, packs) {
   const keep = indexableIds(rows);
   const clean = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
@@ -348,6 +350,7 @@ function merchantFeed(rows, packs) {
     lines.push([id, clean(title).slice(0,150), clean(description).slice(0,5000), link, image, 'in_stock', priceText + ' BRL', 'Fabi Bot', 'new', 'Media > Digital Goods', 'Figurinhas para WhatsApp > ' + clean(category || 'geral'), 'no', 'BR:::0.00 BRL', 'digital', 'no'].join('\t'));
   };
   for (const item of rows) {
+    if (item.source === 'community') continue;
     if (!keep.has(String(item.id))) continue;
     const name = String(item.nome || '').trim();
     const title = /figurinha/i.test(name) ? name : `${name} — Figurinha animada ${item.temAudio ? 'com áudio ' : ''}para WhatsApp`;
@@ -356,7 +359,7 @@ function merchantFeed(rows, packs) {
   }
   for (const pack of packs || []) {
     const members = pack.stickerIds.map(id => rows.find(r => String(r.id) === id)).filter(Boolean);
-    if (!members.length || members.some(isAdultItem)) continue;
+    if (!members.length || members.some(m => m.source === 'community') || members.some(isAdultItem)) continue;
     const { packCents } = packPriceCents(pack, rows);
     const cover = members.find(m => String(m.id) === String(pack.coverId)) || members[0];
     push(pack.id, `${pack.name} — Pack de figurinhas`, `${pack.description || pack.name} ${members.length} figurinhas com 15% de desconto. Entrega digital por PIX e resgate no WhatsApp. Sem frete.`, `${SITE}/figurinhas/pack/${encodeURIComponent(pack.id)}`, posterUrl(cover, String(cover.id)), (packCents/100).toFixed(2), pack.category);
