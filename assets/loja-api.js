@@ -13,7 +13,7 @@
   function proxyUrl(path) {
     const target = new URL(path, backend);
     const allowedMedia = target.pathname === '/figurinhas_packs.json' || /^\/figurinhas_loja(?:\.json|\/[a-zA-Z0-9_-]+\.(?:webp|ogg))$|^\/figurinhas_media\/[a-zA-Z0-9_-]+\.(?:mp4|webp)$|^\/figurinhas_creator\/[a-zA-Z0-9_-]+\.(?:mp4|webp)$/i.test(target.pathname);
-    const allowedStoreApi = /^\/api\/figurinhas\/(?:gerar-pix|favoritar|visualizar|verificar-pagamento\/[a-f0-9-]{36})$/i.test(target.pathname);
+    const allowedStoreApi = /^\/api\/figurinhas\/(?:gerar-pix|favoritar|visualizar|avaliar|verificar-pagamento\/[a-f0-9-]{36})$/i.test(target.pathname);
     if (target.origin !== backend.origin || (!allowedMedia && !allowedStoreApi) || target.search || target.hash) throw new Error('Caminho de mídia ou checkout não permitido.');
     return config.proxy.replace(/\/$/, '') + '/' + backend.host + '/proxy?url=' + encodeURIComponent(target.href);
   }
@@ -360,6 +360,13 @@
     return payload;
   }
 
+  async function submitReview(orderId, reviewToken, productId, rating, comment, name) {
+    return jsonApi('/api/figurinhas/avaliar', 'POST', {
+      orderId: String(orderId), reviewToken: String(reviewToken), productId: String(productId),
+      rating: Number(rating), comment: String(comment || '').slice(0, 500), name: String(name || '').slice(0, 40)
+    });
+  }
+
   async function checkStickerPayment(orderId) {
     const id = String(orderId || '');
     if (!/^[a-f0-9-]{36}$/i.test(id)) throw new Error('Identificador de pagamento inválido.');
@@ -391,5 +398,5 @@
     return request('/api/figurinhas/boost/verificar-pagamento/' + encodeURIComponent(id), { method: 'GET' }, 15000);
   }
 
-  window.FabiStickerApi = { catalog, packs, creatorCatalog, mediaIndex, normalizeCatalog, normalizePacks, proxyUrl, localUrl, mediaUrl, staticMedia, tutorialUrl, createStickerOrder, recordFavorite, recordView, checkStickerPayment, activeBoosts, createBoostOrder, checkBoostPayment, creatorIdentity, creatorWallet, creatorPix, creatorSavePix, creatorPayoutRequest, creatorClaimLink };
+  window.FabiStickerApi = { catalog, packs, creatorCatalog, mediaIndex, normalizeCatalog, normalizePacks, proxyUrl, localUrl, mediaUrl, staticMedia, tutorialUrl, createStickerOrder, recordFavorite, recordView, checkStickerPayment, submitReview, activeBoosts, createBoostOrder, checkBoostPayment, creatorIdentity, creatorWallet, creatorPix, creatorSavePix, creatorPayoutRequest, creatorClaimLink };
 })();

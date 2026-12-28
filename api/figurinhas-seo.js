@@ -25,6 +25,96 @@ function mediaUrl(item, kind) {
 function posterUrl(item, id) {
   return mediaUrl(item, 'poster') || (item && item.source === 'community' ? '' : publicMediaUrl(`/figurinhas_media/${id}-poster.webp`));
 }
+
+// Texto público limpo: nome completo (sem cortar no meio da palavra) e
+// descrição profissional. O áudio da figurinha pode ser irreverente, mas
+// título/descrição/schema/feed não precisam repetir palavrão — vale para
+// todo o catálogo e para figurinhas novas do salvarfig/Creator, sem
+// passo manual por produto.
+function cleanPublicText(value) {
+  let text = String(value || '').replace(/\s+/g, ' ').trim();
+  text = text
+    .replace(/\b(?:esta|está|essa) poha\b/gi, 'esta figurinha')
+    .replace(/\bcompra a poha\b/gi, 'compre esta figurinha')
+    .replace(/\bcago\b/gi, 'faço')
+    .replace(/\b(?:poha|porra|caralho|merda|buceta|puta que pariu)\b/gi, '')
+    .replace(/\b(?:foda-se|fdp|viado)\b/gi, '')
+    .replace(/\s+([,.;:!?"])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  return text;
+}
+function cleanName(value, fallback) {
+  const name = cleanPublicText(value) || fallback || 'Figurinha da Fabi Bot';
+  return wordTruncate(name, 120);
+}
+function wordTruncate(text, max) {
+  const value = String(text || '').trim();
+  if (value.length <= max) return value;
+  const cut = value.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.-]+$/, '').trim() + '…';
+}
+function merchantImageUrl(item, id) {
+  // Imagem 1000x1000 (mesma do Merchant) para schema/OG de oficiais;
+  // comunidade usa o poster próprio.
+  if (!item || item.source === 'community') return posterUrl(item, id);
+  return posterUrl(item, id) ? `${SITE}/figurinhas_media_merchant/${encodeURIComponent(id)}-poster-1000.webp` : '';
+}
+// Avaliações reais publicadas (backend da loja). Sem avaliação real do
+// produto, o schema simplesmente omite aggregateRating/review — nunca
+// nota inventada. Falha de rede = página sem avaliação, sem quebrar.
+async function loadReviews() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch(`${BACKEND.replace(/\/$/, '')}/api/figurinhas/avaliacoes`, {
+      headers: { accept: 'application/json' }, signal: controller.signal
+    });
+    if (!response.ok) return {};
+    const payload = await response.json();
+    return payload && payload.products && typeof payload.products === 'object' ? payload.products : {};
+  } catch (_) {
+    return {};
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+function ratingSchema(summary) {
+  if (!summary || !(Number(summary.count) > 0)) return {};
+  const reviews = (Array.isArray(summary.reviews) ? summary.reviews : []).slice(0, 5).map(review => ({
+    '@type': 'Review',
+    author: { '@type': 'Person', name: cleanPublicText(review.author) || 'Comprador verificado' },
+    reviewRating: { '@type': 'Rating', ratingValue: String(Math.min(5, Math.max(1, Number(review.rating) || 0))), bestRating: '5', worstRating: '1' },
+    ...(review.comment ? { reviewBody: cleanPublicText(review.comment).slice(0, 500) } : {}),
+    ...(review.createdAt ? { datePublished: String(review.createdAt).slice(0, 10) } : {})
+  }));
+  return {
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: String(summary.average), reviewCount: String(summary.count),
+      bestRating: '5', worstRating: '1'
+    },
+    ...(reviews.length ? { review: reviews } : {})
+  };
+}
+function starsHtml(rating) {
+  const full = Math.round(Math.min(5, Math.max(0, Number(rating) || 0)));
+  return '★★★★★'.slice(0, full) + '☆☆☆☆☆'.slice(0, 5 - full);
+}
+function reviewsSectionHtml(summary) {
+  if (!summary || !(Number(summary.count) > 0)) return '';
+  const items = (Array.isArray(summary.reviews) ? summary.reviews : []).slice(0, 10).map(review => `
+      <li class="review-item"><span class="review-stars" aria-label="${esc(String(review.rating))} de 5 estrelas">${starsHtml(review.rating)}</span>
+      <strong>${esc(cleanPublicText(review.author) || 'Comprador verificado')}</strong>
+      <span class="review-verified">compra verificada</span>
+      ${review.comment ? `<p>${esc(cleanPublicText(review.comment))}</p>` : ''}</li>`).join('');
+  return `<section class="reviews" aria-labelledby="reviews-title"><h2 id="reviews-title">Avaliações de quem comprou</h2>
+    <p class="reviews-summary"><span class="review-stars">${starsHtml(summary.average)}</span> <b>${esc(String(summary.average).replace('.', ','))}</b> · ${esc(String(summary.count))} ${Number(summary.count) === 1 ? 'avaliação real' : 'avaliações reais'}</p>
+    <ul class="review-list">${items}</ul></section>`;
+}
+const reviewsCss = `.reviews{margin:56px 0 8px;padding-top:28px;border-top:1px solid var(--line)}.reviews h2{margin:0 0 10px;font-size:clamp(24px,4vw,34px);letter-spacing:-.05em}.reviews-summary{margin:0 0 16px;color:var(--muted)}.review-stars{color:#e8a400;letter-spacing:2px}.review-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.review-item{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.review-item p{margin:6px 0 0;color:var(--muted)}.review-verified{margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--surface-soft);color:var(--deep);font-size:10px;font-weight:800}`;
+
 function categorySlug(value) {
   return String(value || 'geral').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 }
@@ -117,21 +207,22 @@ function recommendedRows(rows, currentId, boosts) {
     }).slice(0, 3);
 }
 
-function page(item, recommendations = [], boosts = new Map(), indexable = true) {
+function page(item, recommendations = [], boosts = new Map(), indexable = true, reviews = {}) {
   const id = String(item.id);
-  const description = String(item.descricao || item.description || `${item.temAudio ? 'Figurinha com áudio' : 'Figurinha sem áudio'} para WhatsApp da Fabi Bot.`).trim().slice(0, 300);
+  const description = wordTruncate(cleanPublicText(item.descricao || item.description) || `${item.temAudio ? 'Figurinha com áudio' : 'Figurinha sem áudio'} para WhatsApp da Fabi Bot.`, 300);
   const category = String(item.categoria || 'geral');
-  const titleBase = String(item.nome || description).trim().slice(0, 38);
+  const titleBase = cleanName(item.nome || description);
   const title = /figurinha/i.test(titleBase) ? `${titleBase} | Fabi Bot` : `${titleBase} — Figurinha para WhatsApp | Fabi Bot`;
   const tags = Array.isArray(item.tags) ? item.tags.map(String).filter(Boolean).slice(0, 8) : [];
   const character = String(item.personagem || '').trim();
   const priceText = `R$ ${price(item).replace('.', ',')}`;
-  const metaDescription = `${description} Categoria ${category}. ${item.temAudio ? 'Com áudio' : 'Sem áudio'} por ${priceText}.`.slice(0, 155);
+  const metaDescription = wordTruncate(`${description} Categoria ${category}. ${item.temAudio ? 'Com áudio' : 'Sem áudio'} por ${priceText}.`, 155);
   const canonical = `${SITE}/figurinhas/${encodeURIComponent(id)}`;
   const example = mediaUrl(item, 'example');
   const preview = mediaUrl(item, 'preview');
   const poster = posterUrl(item, id);
-  const socialImage = poster || `${SITE}/assets/fabi-logo.webp`;
+  const socialImage = merchantImageUrl(item, id) || `${SITE}/assets/fabi-logo.webp`;
+  const socialImageSize = item.source === 'community' ? '480' : '1000';
   const imageAlt = `Prévia da figurinha ${titleBase} da Fabi Bot`;
   // Digital delivery by WhatsApp: do not declare physical shipping or freight.
   const offer = {
@@ -145,7 +236,7 @@ function page(item, recommendations = [], boosts = new Map(), indexable = true) 
     },
     seller: { '@type': 'Organization', name: 'Fabi Bot', url: SITE }
   };
-  const schema = { '@context': 'https://schema.org', '@type': 'Product', name: titleBase, description, category, keywords: tags.join(', '), sku: id, url: canonical, image: [socialImage], brand: { '@type': 'Brand', name: 'Fabi Bot', logo: `${SITE}/assets/fabi-logo.webp` }, offers: offer };
+  const schema = { '@context': 'https://schema.org', '@type': 'Product', name: titleBase, description, category, keywords: tags.join(', '), sku: id, url: canonical, image: [socialImage], ...ratingSchema(reviews[id]), brand: { '@type': 'Brand', name: 'Fabi Bot', logo: `${SITE}/assets/fabi-logo.webp` }, offers: offer };
   const breadcrumb = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Figurinhas', item: `${SITE}/figurinhas` }, { '@type': 'ListItem', position: 2, name: titleBase, item: canonical }] };
   const video = example || preview;
   const imageMarkup = poster
@@ -173,16 +264,16 @@ function page(item, recommendations = [], boosts = new Map(), indexable = true) 
   const mediaBlock = `<figure class="media-frame">${playerMarkup}<span class="media-chip">${item.temAudio ? 'COM ÁUDIO' : 'PRÉVIA ORIGINAL'}</span><figcaption>${esc(titleBase)} — ${mediaCaption}</figcaption></figure>`;
   const recommendationCards = recommendations.map(recommended => {
     const recId = String(recommended.id);
-    const name = String(recommended.nome || 'Figurinha Fabi Bot').trim();
+    const name = cleanName(recommended.nome, 'Figurinha Fabi Bot');
     const recImage = posterUrl(recommended, recId) || `${SITE}/assets/fabi-logo.webp`;
     const boosted = boosts.has(recId);
     const sales = metric(recommended, 'compras', 'salesCount');
     return `<a class="recommendation-card" href="${SITE}/figurinhas/${encodeURIComponent(recId)}" aria-label="Ver ${esc(name)}${boosted ? ', figurinha turbinada' : ''}"><span class="recommendation-image"><img src="${esc(recImage)}" alt="Prévia de ${esc(name)}" width="220" height="220" loading="lazy"><span class="recommendation-status${boosted ? ' is-boosted' : ''}">${boosted ? '✦ TURBINADA' : itemLabel(recommended)}</span></span><span class="recommendation-info"><strong>${esc(name)}</strong><span class="recommendation-meta">${sales ? `${sales} ${sales === 1 ? 'compra' : 'compras'}` : 'Explore esta reação'} <b>${`R$ ${price(recommended).replace('.', ',')}`}</b></span></span></a>`;
   }).join('');
   const recommendationSection = recommendations.length ? `<section class="recommendations" aria-labelledby="recommendations-title"><div class="recommendation-heading"><div><p class="eyebrow">CONTINUE DESCOBRINDO</p><h2 id="recommendations-title">Outras que combinam com você</h2><p>Turbinadas em destaque; depois, as mais escolhidas da loja.</p></div><a class="all-stickers-link" href="/figurinhas">Ver a vitrine <span aria-hidden="true">↗</span></a></div><div class="recommendation-grid">${recommendationCards}</div></section>` : '';
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(metaDescription)}"><meta name="keywords" content="${esc(tags.join(', '))}"><meta name="robots" content="${indexable ? 'index,follow,max-image-preview:large' : 'noindex,follow'}"><meta name="theme-color" content="#f4f7f0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1510" media="(prefers-color-scheme: dark)"><link rel="canonical" href="${esc(canonical)}"><link rel="icon" type="image/png" href="${SITE}/assets/fabi-favicon.png"><link rel="apple-touch-icon" href="${SITE}/apple-touch-icon.png">${poster ? `<link rel="preload" as="image" href="${esc(poster)}" fetchpriority="high">` : ''}<meta property="og:type" content="product"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Fabi Bot"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(metaDescription)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(socialImage)}"><meta property="og:image:secure_url" content="${esc(socialImage)}"><meta property="og:image:type" content="image/webp"><meta property="og:image:width" content="480"><meta property="og:image:height" content="480"><meta property="og:image:alt" content="${esc(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(metaDescription)}"><meta name="twitter:image" content="${esc(socialImage)}"><meta name="twitter:image:alt" content="${esc(imageAlt)}"><script type="application/ld+json">${jsonLd(schema)}</script><script type="application/ld+json">${jsonLd(breadcrumb)}</script><style>
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(metaDescription)}"><meta name="keywords" content="${esc(tags.join(', '))}"><meta name="robots" content="${indexable ? 'index,follow,max-image-preview:large' : 'noindex,follow'}"><meta name="theme-color" content="#f4f7f0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1510" media="(prefers-color-scheme: dark)"><link rel="canonical" href="${esc(canonical)}"><link rel="icon" type="image/png" href="${SITE}/assets/fabi-favicon.png"><link rel="apple-touch-icon" href="${SITE}/apple-touch-icon.png">${poster ? `<link rel="preload" as="image" href="${esc(poster)}" fetchpriority="high">` : ''}<meta property="og:type" content="product"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Fabi Bot"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(metaDescription)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(socialImage)}"><meta property="og:image:secure_url" content="${esc(socialImage)}"><meta property="og:image:type" content="image/webp"><meta property="og:image:width" content="${socialImageSize}"><meta property="og:image:height" content="${socialImageSize}"><meta property="og:image:alt" content="${esc(imageAlt)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(metaDescription)}"><meta name="twitter:image" content="${esc(socialImage)}"><meta name="twitter:image:alt" content="${esc(imageAlt)}"><script type="application/ld+json">${jsonLd(schema)}</script><script type="application/ld+json">${jsonLd(breadcrumb)}</script><style>
 :root{color-scheme:light dark;--ink:#152018;--paper:#f4f7f0;--surface:#fff;--surface-soft:#edf3e9;--green:#b6ff5b;--deep:#163c27;--muted:#637268;--line:#dce6d9;--shadow:0 24px 70px #18351f13}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#e1ffd0 0,transparent 28rem),radial-gradient(ellipse at 95% 25%,#e9f3ff 0,transparent 24rem),var(--paper);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.detail-header,.detail-main,.detail-footer{width:min(1160px,calc(100% - 48px));margin-inline:auto}.detail-header{display:flex;justify-content:space-between;align-items:center;padding:24px 0 18px}.detail-brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none}.detail-brand img{width:46px;height:46px;border-radius:15px;box-shadow:0 7px 18px #163c2720}.detail-brand strong{display:block;font-size:18px;letter-spacing:-.06em;line-height:1}.detail-brand strong span{color:#428e25}.detail-brand small{display:block;margin-top:4px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.19em}.detail-back,.all-stickers-link{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--surface) 76%,transparent);color:var(--ink);font-weight:800;text-decoration:none;transition:transform .18s ease,border-color .18s ease}.detail-back:hover,.all-stickers-link:hover{transform:translateY(-2px);border-color:#85b95d}.crumbs{display:flex;align-items:center;gap:9px;margin:10px 0 24px;color:var(--muted);font-size:12px}.crumbs a{color:inherit;text-decoration:none}.crumbs a:hover{color:var(--deep);text-decoration:underline}.crumbs span[aria-hidden]{opacity:.55}.detail-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:clamp(36px,7vw,88px);align-items:center}.media-column{min-width:0}.media-frame{position:relative;overflow:hidden;margin:0;padding:11px;border:1px solid color-mix(in srgb,var(--line) 78%,transparent);border-radius:32px;background:var(--surface);box-shadow:var(--shadow)}.main-example-video,.brand-poster{display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:23px;background:var(--surface-soft);object-fit:cover}.sticker-art-link{position:relative;display:grid;place-items:center;overflow:hidden;width:100%;aspect-ratio:1;border-radius:23px;background:radial-gradient(circle at 50% 42%,#e9ffd7 0,#f3f8ed 48%,#e5eee0 100%)}.media-player{position:relative;overflow:hidden;width:100%;aspect-ratio:1;border-radius:23px;background:var(--surface-soft)}.media-player .sticker-art-link{height:100%;border-radius:inherit}.media-player .main-example-video{width:100%;height:100%;border-radius:inherit}.media-player video[hidden]{display:none!important}.media-player.is-playing .sticker-art-link,.media-player.is-playing .sticker-play-button{display:none}.sticker-play-button{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:10px;padding:9px 15px 9px 9px;border:1px solid #ffffff8c;border-radius:999px;background:#101b13dc;color:#fff;font:850 12px/1 ui-sans-serif,system-ui,sans-serif;white-space:nowrap;box-shadow:0 10px 28px #06140d55;backdrop-filter:blur(12px);cursor:pointer;transition:transform .18s ease,background .18s ease}.sticker-play-button:hover{transform:translate(-50%,-50%) scale(1.04);background:#102318f2}.sticker-play-button:focus-visible{outline:3px solid var(--green);outline-offset:3px}.play-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--green);color:#163c27;font-size:13px;padding-left:2px}.main-sticker-image{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:contain}.image-expand-hint{position:absolute;right:14px;bottom:14px;padding:7px 10px;border:1px solid #ffffff66;border-radius:999px;background:#101b13c9;color:#fff;font-size:10px;font-weight:850;opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s ease}.sticker-art-link:hover .image-expand-hint,.sticker-art-link:focus-visible .image-expand-hint{opacity:1;transform:none}.brand-poster{display:grid;place-items:center;align-content:center;gap:14px;padding:24px;background:radial-gradient(circle at 50% 38%,#dfffad 0,#b6ff5b 24%,#103b25 78%);color:#fff;text-align:center}.brand-poster img{width:min(42%,180px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:30px;box-shadow:0 18px 45px #07190c66}.preview-caption{font-size:10px;font-weight:950;letter-spacing:.2em}.media-chip{position:absolute;top:25px;left:25px;padding:8px 12px;border:1px solid #ffffff55;border-radius:999px;background:#101b13cc;color:#dfffad;font-size:9px;font-weight:950;letter-spacing:.1em;backdrop-filter:blur(14px)}.media-frame figcaption{padding:12px 8px 4px;color:var(--muted);font-size:12px}.product-copy{max-width:510px}.eyebrow{margin:0 0 11px;color:#3b6d20;font-size:10px;font-weight:950;letter-spacing:.18em}.badge-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:19px}.badge{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;background:var(--green);color:#162414;font-size:10px;font-weight:950;letter-spacing:.08em}.badge-dot{width:6px;height:6px;border-radius:50%;background:#428e25;box-shadow:0 0 0 3px #428e2522}.sku{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em}h1{max-width:620px;margin:0;font-size:clamp(42px,6.1vw,76px);line-height:.97;letter-spacing:-.075em;text-wrap:balance}.intro{margin:21px 0 0;color:var(--muted);font-size:17px;line-height:1.65}.product-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.product-meta span{padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--muted);font-size:11px}.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.tag{padding:5px 9px;border-radius:999px;background:var(--surface-soft);color:var(--deep);font-size:10px;font-weight:750}.purchase-card{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:27px;padding:19px;border:1px solid color-mix(in srgb,var(--green) 48%,var(--line));border-radius:23px;background:linear-gradient(115deg,color-mix(in srgb,var(--green) 14%,var(--surface)),var(--surface) 74%);box-shadow:0 15px 40px #1b39150b}.price-label{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.purchase-card strong{display:block;margin-top:2px;font-size:34px;line-height:1;letter-spacing:-.06em}.purchase-note{display:block;margin-top:7px;color:var(--muted);font-size:10px}.detail-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 17px;border-radius:999px;background:var(--deep);color:#fff;font-size:12px;font-weight:900;text-decoration:none;white-space:nowrap;transition:transform .18s ease,filter .18s ease}.detail-button:hover{transform:translateY(-2px);filter:brightness(1.12)}.detail-button span{color:var(--green);font-size:18px}.store-note{margin:12px 4px 0;color:var(--muted);font-size:11px}.recommendations{margin:68px 0 62px;padding-top:30px;border-top:1px solid var(--line)}.recommendation-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:19px}.recommendation-heading .eyebrow{margin-bottom:7px}.recommendation-heading h2{margin:0;font-size:clamp(25px,4vw,38px);line-height:1.05;letter-spacing:-.06em}.recommendation-heading p:not(.eyebrow){margin:8px 0 0;color:var(--muted);font-size:13px}.recommendation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.recommendation-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;padding:10px;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);text-decoration:none;box-shadow:0 12px 32px #142e1a0a;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}.recommendation-card:hover,.recommendation-card:focus-visible{transform:translateY(-4px);border-color:#9ac873;box-shadow:0 18px 42px #142e1a15}.recommendation-image{position:relative;display:block;overflow:hidden;aspect-ratio:1;border-radius:15px;background:var(--surface-soft)}.recommendation-image img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s ease}.recommendation-card:hover .recommendation-image img{transform:scale(1.035)}.recommendation-status{position:absolute;left:9px;top:9px;padding:6px 8px;border:1px solid #ffffff5c;border-radius:999px;background:#15251adb;color:#eef9e8;font-size:8px;font-weight:950;letter-spacing:.08em;backdrop-filter:blur(10px)}.recommendation-status.is-boosted{background:var(--green);color:#172313}.recommendation-info{display:block;padding:12px 3px 3px}.recommendation-info strong{display:block;overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.recommendation-meta{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:var(--muted);font-size:10px}.recommendation-meta b{color:var(--deep);font-size:11px}.detail-footer{padding:22px 0 38px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.detail-footer p{margin:7px 0 0}.detail-footer a{color:var(--deep);font-weight:850;text-decoration:none}.detail-footer a:hover{text-decoration:underline}.detail-footer .footer-links{display:flex;flex-wrap:wrap;gap:15px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(prefers-color-scheme:dark){:root{--ink:#edf4e9;--paper:#0d1510;--surface:#141e17;--surface-soft:#1b2a20;--deep:#213b28;--muted:#a4b1a5;--line:#2b3b2f;--shadow:0 24px 70px #0005}body{background:radial-gradient(ellipse at 8% 0%,#213720 0,transparent 30rem),radial-gradient(ellipse at 95% 25%,#182b3b 0,transparent 24rem),var(--paper)}.eyebrow{color:#b6ff5b}.detail-brand strong span{color:var(--green)}.product-meta span{color:#bdcabb}.tag{color:#d7edcd}.recommendation-meta b,.detail-footer a{color:#c7efad}.recommendation-card:hover,.recommendation-card:focus-visible{border-color:#67934b}.purchase-card{box-shadow:0 15px 40px #0003}}@media(hover:none){.image-expand-hint{opacity:1;transform:none}}@media(max-width:800px){.detail-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}.purchase-card{align-items:flex-start;flex-direction:column}.recommendation-grid{gap:11px}.recommendation-card{padding:8px;border-radius:18px}.recommendation-info strong{font-size:12px}}@media(max-width:620px){.detail-header,.detail-main,.detail-footer{width:calc(100% - 30px)}.detail-header{padding-top:17px}.detail-brand img{width:40px;height:40px}.detail-back{padding:9px 11px;font-size:11px}.crumbs{margin:8px 0 19px}.detail-layout{grid-template-columns:1fr;gap:25px}.media-frame{padding:8px;border-radius:25px}.main-example-video,.brand-poster{border-radius:18px}.sticker-art-link,.media-player{border-radius:18px}.media-chip{top:18px;left:18px}.product-copy{max-width:none}.product-copy h1{font-size:clamp(42px,12vw,64px)}.intro{margin-top:14px;font-size:15px}.purchase-card{align-items:center;flex-direction:row;padding:15px}.purchase-card strong{font-size:30px}.detail-button{min-height:44px;padding:0 13px;font-size:11px}.recommendations{margin:46px 0 42px;padding-top:23px}.recommendation-heading{align-items:flex-start;flex-direction:column;gap:13px}.recommendation-heading h2{font-size:30px}.recommendation-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.recommendation-card:last-child:nth-child(odd){grid-column:1/-1;max-width:calc(50% - 5px)}.recommendation-info strong{font-size:13px}.recommendation-meta{font-size:9px}.recommendation-meta b{font-size:10px}}@media(max-width:380px){.detail-back{font-size:10px}.purchase-card{align-items:flex-start;flex-direction:column}.detail-button{width:100%}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
-</style><link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261227nav2"><script defer src="/assets/fabi-figurinhas-nav.js?v=20261227nav2"></script><script defer src="/assets/fabi-analytics.js?v=20261228ga1"></script></head><body><header class="detail-header"><a class="detail-brand" href="/figurinhas" aria-label="Voltar para a loja de figurinhas"><img src="${SITE}/assets/fabi-favicon.png" alt="" width="46" height="46"><span><strong>FABI<span>BOT</span></strong><small>LOJA DE FIGURINHAS</small></span></a><nav data-fabi-desktop-nav aria-label="Navegação de figurinhas"></nav><a class="detail-back" href="/figurinhas"><span aria-hidden="true">←</span> Explorar a vitrine</a></header><main class="detail-main"><nav class="crumbs" aria-label="Trilha de navegação"><a href="/">Início</a><span aria-hidden="true">/</span><a href="/figurinhas">Figurinhas</a><span aria-hidden="true">/</span><span aria-current="page">${esc(titleBase)}</span></nav><div class="detail-layout"><section class="product-copy" aria-labelledby="sticker-title"><p class="eyebrow">REAÇÕES COM PERSONALIDADE · FABI BOT</p><div class="badge-row"><span class="badge"><span class="badge-dot" aria-hidden="true"></span>${item.temAudio ? 'ANIMADA COM SOM' : 'FIGURINHA ORIGINAL'}</span><span class="sku">CÓDIGO ${esc(id)}</span></div><h1 id="sticker-title">${esc(titleBase)}</h1><p class="intro">${esc(description)}</p><div class="product-meta"><span>${item.temAudio ? 'Áudio incluído' : 'Sem áudio'}</span><span>Categoria · ${esc(category)}</span>${character ? `<span>Tema · ${esc(character)}</span>` : ''}</div>${tags.length ? `<div class="tags" aria-label="Palavras-chave">${tags.map(tag => `<span class="tag">#${esc(tag)}</span>`).join('')}</div>` : ''}<div class="purchase-card"><div><span class="price-label">Preço atual na loja</span><strong>${esc(priceText)}</strong><span class="purchase-note">${item.temAudio ? 'Com áudio · valor por figurinha' : 'Valor por figurinha'}</span></div><a class="detail-button" href="/figurinhas?sticker=${encodeURIComponent(id)}">Ver na vitrine <span aria-hidden="true">↗</span></a></div><p class="store-note">Entrega digital: após a confirmação do PIX, a página libera um código que você envia no WhatsApp da Fabi Bot para receber a figurinha.</p><p class="store-note">O direito de arrependimento pode ser exercido no prazo legal de 7 dias. <a href="/termos#figurinhas-digitais" style="color:inherit;font-weight:800">Veja as condições completas</a>. Problemas no pedido? <a href="https://wa.me/5521989047220?text=Preciso%20de%20ajuda%20com%20minha%20compra%20de%20figurinhas" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:800">Fale com o suporte</a>.</p></section><section class="media-column" aria-label="Prévia da figurinha">${mediaBlock}</section></div>${recommendationSection}</main><footer class="detail-footer"><div class="footer-links"><a href="/figurinhas">← Voltar para todas as figurinhas</a><a href="/criar-figurinha">Publicar e ganhar 80% no Fabi Creator</a><a href="/figurinhas/criar-carta">Criar com minha foto · R$ 1,99</a></div><p>Fabi Bot · figurinhas para dar voz às suas conversas no WhatsApp.</p></footer>${playerScript}</body></html>`;
+${reviewsCss}</style><link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261227nav2"><script defer src="/assets/fabi-figurinhas-nav.js?v=20261227nav2"></script><script defer src="/assets/fabi-analytics.js?v=20261228ga1"></script></head><body><header class="detail-header"><a class="detail-brand" href="/figurinhas" aria-label="Voltar para a loja de figurinhas"><img src="${SITE}/assets/fabi-favicon.png" alt="" width="46" height="46"><span><strong>FABI<span>BOT</span></strong><small>LOJA DE FIGURINHAS</small></span></a><nav data-fabi-desktop-nav aria-label="Navegação de figurinhas"></nav><a class="detail-back" href="/figurinhas"><span aria-hidden="true">←</span> Explorar a vitrine</a></header><main class="detail-main"><nav class="crumbs" aria-label="Trilha de navegação"><a href="/">Início</a><span aria-hidden="true">/</span><a href="/figurinhas">Figurinhas</a><span aria-hidden="true">/</span><span aria-current="page">${esc(titleBase)}</span></nav><div class="detail-layout"><section class="product-copy" aria-labelledby="sticker-title"><p class="eyebrow">REAÇÕES COM PERSONALIDADE · FABI BOT</p><div class="badge-row"><span class="badge"><span class="badge-dot" aria-hidden="true"></span>${item.temAudio ? 'ANIMADA COM SOM' : 'FIGURINHA ORIGINAL'}</span><span class="sku">CÓDIGO ${esc(id)}</span></div><h1 id="sticker-title">${esc(titleBase)}</h1><p class="intro">${esc(description)}</p><div class="product-meta"><span>${item.temAudio ? 'Áudio incluído' : 'Sem áudio'}</span><span>Categoria · ${esc(category)}</span>${character ? `<span>Tema · ${esc(character)}</span>` : ''}</div>${tags.length ? `<div class="tags" aria-label="Palavras-chave">${tags.map(tag => `<span class="tag">#${esc(tag)}</span>`).join('')}</div>` : ''}<div class="purchase-card"><div><span class="price-label">Preço atual na loja</span><strong>${esc(priceText)}</strong><span class="purchase-note">${item.temAudio ? 'Com áudio · valor por figurinha' : 'Valor por figurinha'}</span></div><a class="detail-button" href="/figurinhas?sticker=${encodeURIComponent(id)}">Ver na vitrine <span aria-hidden="true">↗</span></a></div><p class="store-note">Entrega digital: após a confirmação do PIX, a página libera um código que você envia no WhatsApp da Fabi Bot para receber a figurinha.</p><p class="store-note">O direito de arrependimento pode ser exercido no prazo legal de 7 dias. <a href="/termos#figurinhas-digitais" style="color:inherit;font-weight:800">Veja as condições completas</a>. Problemas no pedido? <a href="https://wa.me/5521989047220?text=Preciso%20de%20ajuda%20com%20minha%20compra%20de%20figurinhas" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:800">Fale com o suporte</a>.</p></section><section class="media-column" aria-label="Prévia da figurinha">${mediaBlock}</section></div>${reviewsSectionHtml(reviews[id])}${recommendationSection}</main><footer class="detail-footer"><div class="footer-links"><a href="/figurinhas">← Voltar para todas as figurinhas</a><a href="/criar-figurinha">Publicar e ganhar 80% no Fabi Creator</a><a href="/figurinhas/criar-carta">Criar com minha foto · R$ 1,99</a></div><p>Fabi Bot · figurinhas para dar voz às suas conversas no WhatsApp.</p></footer>${playerScript}</body></html>`;
 }
 
 function itemLabel(item) {
@@ -201,26 +292,26 @@ function categoryRows(rows) {
   return [...counts.values()].filter(category => category.items.length >= 3);
 }
 
-const collectionCss = `:root{--ink:#11140f;--paper:#f5f7ee;--green:#b6ff5b;--deep:#103b25;--muted:#687463;--line:#dce4d5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#dfffad,transparent 28rem),var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}.wrap{width:min(1180px,calc(100% - 40px));margin:auto}.header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0}.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}.brand img{width:44px;height:44px;border-radius:13px}.brand strong{display:block;font-size:18px;letter-spacing:-.06em;line-height:1}.brand strong span{color:#48a928}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.18em}.back{color:var(--deep);font-weight:800;text-decoration:none}.hero{padding:48px 0 32px}.eyebrow{margin:0 0 12px;color:#4a8c2b;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.hero h1{max-width:760px;margin:0;font-size:clamp(42px,7vw,76px);line-height:.94;letter-spacing:-.07em}.hero p{max-width:650px;margin:20px 0 0;color:var(--muted);font-size:18px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-bottom:70px}.sticker-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:10px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 12px 30px #19351b0b;transition:transform .18s ease,box-shadow .18s ease}.sticker-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px #19351b18}.sticker-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#e9f1e4}.sticker-card__kind{align-self:flex-start;margin:10px 0 5px;padding:4px 7px;border-radius:999px;background:#e8f7d8;color:#3d7e2d;font-size:8px;font-weight:950;letter-spacing:.08em}.sticker-card strong{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.sticker-card small{display:-webkit-box;overflow:hidden;margin-top:4px;color:var(--muted);font-size:11px;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}.footer{padding:24px 0 50px;border-top:1px solid var(--line);color:var(--muted)}.footer a{color:var(--deep);font-weight:800}@media(max-width:820px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.wrap{width:calc(100% - 28px)}.header{align-items:flex-start;flex-direction:column}.hero{padding-top:28px}.hero h1{font-size:clamp(42px,14vw,68px)}.hero p{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sticker-card{padding:8px;border-radius:16px}.sticker-card strong{font-size:12px}.sticker-card small{font-size:10px}}`;
+const collectionCss = reviewsCss + `:root{--ink:#11140f;--paper:#f5f7ee;--green:#b6ff5b;--deep:#103b25;--muted:#687463;--line:#dce4d5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#dfffad,transparent 28rem),var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}.wrap{width:min(1180px,calc(100% - 40px));margin:auto}.header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0}.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}.brand img{width:44px;height:44px;border-radius:13px}.brand strong{display:block;font-size:18px;letter-spacing:-.06em;line-height:1}.brand strong span{color:#48a928}.brand small{display:block;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:.18em}.back{color:var(--deep);font-weight:800;text-decoration:none}.hero{padding:48px 0 32px}.eyebrow{margin:0 0 12px;color:#4a8c2b;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.hero h1{max-width:760px;margin:0;font-size:clamp(42px,7vw,76px);line-height:.94;letter-spacing:-.07em}.hero p{max-width:650px;margin:20px 0 0;color:var(--muted);font-size:18px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-bottom:70px}.sticker-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:10px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 12px 30px #19351b0b;transition:transform .18s ease,box-shadow .18s ease}.sticker-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px #19351b18}.sticker-card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#e9f1e4}.sticker-card__kind{align-self:flex-start;margin:10px 0 5px;padding:4px 7px;border-radius:999px;background:#e8f7d8;color:#3d7e2d;font-size:8px;font-weight:950;letter-spacing:.08em}.sticker-card strong{overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}.sticker-card small{display:-webkit-box;overflow:hidden;margin-top:4px;color:var(--muted);font-size:11px;line-height:1.35;-webkit-box-orient:vertical;-webkit-line-clamp:2}.footer{padding:24px 0 50px;border-top:1px solid var(--line);color:var(--muted)}.footer a{color:var(--deep);font-weight:800}@media(max-width:820px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.wrap{width:calc(100% - 28px)}.header{align-items:flex-start;flex-direction:column}.hero{padding-top:28px}.hero h1{font-size:clamp(42px,14vw,68px)}.hero p{font-size:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sticker-card{padding:8px;border-radius:16px}.sticker-card strong{font-size:12px}.sticker-card small{font-size:10px}}`;
 
 function stickerCardHtml(item) {
   const id = String(item.id);
-  const name = String(item.nome || 'Figurinha da Fabi Bot');
+  const name = cleanName(item.nome, 'Figurinha da Fabi Bot');
   const poster = posterUrl(item, id);
-  return `<a class="sticker-card" href="${SITE}/figurinhas/${encodeURIComponent(id)}"><img src="${esc(poster)}" alt="Prévia da figurinha ${esc(name)}" width="180" height="180" loading="lazy"><span class="sticker-card__kind">${item.temAudio ? 'COM ÁUDIO' : 'SEM ÁUDIO'}</span><strong>${esc(name)}</strong><small>${esc(String(item.descricao || item.description || 'Figurinha para WhatsApp'))}</small></a>`;
+  return `<a class="sticker-card" href="${SITE}/figurinhas/${encodeURIComponent(id)}"><img src="${esc(poster)}" alt="Prévia da figurinha ${esc(name)}" width="180" height="180" loading="lazy"><span class="sticker-card__kind">${item.temAudio ? 'COM ÁUDIO' : 'SEM ÁUDIO'}</span><strong>${esc(name)}</strong><small>${esc(cleanPublicText(item.descricao || item.description) || 'Figurinha para WhatsApp')}</small></a>`;
 }
 
 // Página de coleção genérica (categoria, pack, oficial): mesmo cabeçalho,
 // hero, grade e rodapé das páginas de categoria que já existiam.
 function collectionPage({ canonical, title, description, eyebrow, heading, introHtml, gridLabel, cardsHtml, extraHtml, schema, indexable = true }) {
-  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${indexable ? 'index,follow,max-image-preview:large' : 'noindex,follow'}"><link rel="canonical" href="${esc(canonical)}"><link rel="icon" href="${SITE}/assets/fabi-favicon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Fabi Bot"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${SITE}/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Figurinhas para WhatsApp — Fabi Bot"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${SITE}/og-image.jpg"><meta name="twitter:image:alt" content="Figurinhas para WhatsApp — Fabi Bot"><script type="application/ld+json">${jsonLd(schema)}</script><style>${collectionCss}</style><link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261227nav2"><script defer src="/assets/fabi-figurinhas-nav.js?v=20261227nav2"></script><script defer src="/assets/fabi-analytics.js?v=20261228ga1"></script></head><body><header class="header wrap"><a class="brand" href="${SITE}/figurinhas"><img src="${SITE}/assets/fabi-favicon.png" alt="Fabi Bot" width="44" height="44"><span><strong>FABI<span>BOT</span></strong><small>FIGURINHAS</small></span></a><nav data-fabi-desktop-nav aria-label="Navegação de figurinhas"></nav><a class="back" href="${SITE}/figurinhas">← Voltar para a vitrine</a></header><main class="wrap"><section class="hero" aria-labelledby="category-title"><p class="eyebrow">${esc(eyebrow)}</p><h1 id="category-title">${esc(heading)}</h1><p>${introHtml}</p></section>${extraHtml || ''}<section class="grid" aria-label="${esc(gridLabel)}">${cardsHtml}</section></main><footer class="footer"><div class="wrap"><a href="${SITE}/criar-figurinha">Publicar e ganhar 80% no Fabi Creator</a> · <a href="${SITE}/figurinhas/criar-carta">Criar com minha foto · R$ 1,99</a> · <a href="${SITE}/grupos">Grupos de WhatsApp para entrar</a> · <a href="${SITE}/">Bot para grupos de WhatsApp</a><p>Fabi Bot · figurinhas com personalidade para suas conversas no WhatsApp.</p></div></footer></body></html>`;
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta name="robots" content="${indexable ? 'index,follow,max-image-preview:large' : 'noindex,follow'}"><link rel="canonical" href="${esc(canonical)}"><link rel="icon" href="${SITE}/assets/fabi-favicon.png"><meta property="og:type" content="website"><meta property="og:site_name" content="Fabi Bot"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${SITE}/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Figurinhas para WhatsApp — Fabi Bot"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${SITE}/og-image.jpg"><meta name="twitter:image:alt" content="Figurinhas para WhatsApp — Fabi Bot"><script type="application/ld+json">${jsonLd(schema)}</script><style>${collectionCss}</style><link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261227nav2"><script defer src="/assets/fabi-figurinhas-nav.js?v=20261227nav2"></script><script defer src="/assets/fabi-analytics.js?v=20261228ga1"></script></head><body><header class="header wrap"><a class="brand" href="${SITE}/figurinhas"><img src="${SITE}/assets/fabi-favicon.png" alt="Fabi Bot" width="44" height="44"><span><strong>FABI<span>BOT</span></strong><small>FIGURINHAS</small></span></a><nav data-fabi-desktop-nav aria-label="Navegação de figurinhas"></nav><a class="back" href="${SITE}/figurinhas">← Voltar para a vitrine</a></header><main class="wrap"><section class="hero" aria-labelledby="category-title"><p class="eyebrow">${esc(eyebrow)}</p><h1 id="category-title">${esc(heading)}</h1><p>${introHtml}</p></section><section class="grid" aria-label="${esc(gridLabel)}">${cardsHtml}</section>${extraHtml || ''}</main><footer class="footer"><div class="wrap"><a href="${SITE}/criar-figurinha">Publicar e ganhar 80% no Fabi Creator</a> · <a href="${SITE}/figurinhas/criar-carta">Criar com minha foto · R$ 1,99</a> · <a href="${SITE}/grupos">Grupos de WhatsApp para entrar</a> · <a href="${SITE}/">Bot para grupos de WhatsApp</a><p>Fabi Bot · figurinhas com personalidade para suas conversas no WhatsApp.</p></div></footer></body></html>`;
 }
 
 function categoryPage(category) {
   const canonical = `${SITE}/figurinhas/categoria/${encodeURIComponent(category.slug)}`;
   const title = `Figurinhas de ${category.name} para WhatsApp | Fabi Bot`;
   const description = `Encontre figurinhas ${category.name.toLowerCase()} para WhatsApp na Fabi Bot. Veja prévias animadas${category.items.some(item => item.temAudio) ? ' e opções com áudio' : ''} e escolha sua reação.`.slice(0, 155);
-  const itemList = category.items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: String(item.nome || item.id), url: `${SITE}/figurinhas/${encodeURIComponent(item.id)}` }));
+  const itemList = category.items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: cleanName(item.nome, String(item.id)), url: `${SITE}/figurinhas/${encodeURIComponent(item.id)}` }));
   const schema = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', name: title, description, url: canonical, isPartOf: { '@type': 'WebSite', name: 'Fabi Bot', url: `${SITE}/` } },
     { '@type': 'ItemList', name: `Figurinhas de ${category.name}`, numberOfItems: itemList.length, itemListElement: itemList }
@@ -254,18 +345,18 @@ function packPriceCents(pack, rows) {
 // como as figurinhas avulsas), por isso vai como Product com Offer; a
 // composição vai num ItemList separado no mesmo @graph, para o Google
 // enxergar as figurinhas do pack sem JS.
-function packPage(pack, members, rows) {
+function packPage(pack, members, rows, reviews = {}) {
   const canonical = `${SITE}/figurinhas/pack/${encodeURIComponent(pack.id)}`;
   const { singlesCents, packCents } = packPriceCents(pack, rows);
   const priceText = (packCents / 100).toFixed(2);
-  const name = String(pack.name || 'Pack de figurinhas').trim().slice(0, 60);
+  const name = cleanName(pack.name, 'Pack de figurinhas');
   const title = `${name} | Fabi Bot`;
-  const description = `${pack.description || name + ' — pack de figurinhas para WhatsApp.'} ${members.length} figurinhas por ${formatBRL(packCents)} (15% off).`.slice(0, 155);
+  const description = wordTruncate(`${cleanPublicText(pack.description) || name + ' — pack de figurinhas para WhatsApp.'} ${members.length} figurinhas por ${formatBRL(packCents)} (15% off).`, 155);
   const cover = members.find(item => String(item.id) === String(pack.coverId)) || members[0];
-  const coverImage = cover ? posterUrl(cover, String(cover.id)) : '';
-  const itemList = members.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: String(item.nome || item.id), url: `${SITE}/figurinhas/${encodeURIComponent(item.id)}` }));
+  const coverImage = cover ? merchantImageUrl(cover, String(cover.id)) : '';
+  const itemList = members.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: cleanName(item.nome, String(item.id)), url: `${SITE}/figurinhas/${encodeURIComponent(item.id)}` }));
   const schema = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'Product', name, description, category: String(pack.category || 'geral'), sku: pack.id, url: canonical, image: coverImage ? [coverImage] : [`${SITE}/assets/fabi-logo.webp`], brand: { '@type': 'Brand', name: 'Fabi Bot', logo: `${SITE}/assets/fabi-logo.webp` }, offers: { '@type': 'Offer', price: priceText, priceCurrency: 'BRL', availability: 'https://schema.org/InStock', url: canonical, hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'BR', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 7 }, seller: { '@type': 'Organization', name: 'Fabi Bot', url: SITE } } },
+    { '@type': 'Product', name, description, category: String(pack.category || 'geral'), sku: pack.id, url: canonical, image: coverImage ? [coverImage] : [`${SITE}/assets/fabi-logo.webp`], ...ratingSchema(reviews[pack.id]), brand: { '@type': 'Brand', name: 'Fabi Bot', logo: `${SITE}/assets/fabi-logo.webp` }, offers: { '@type': 'Offer', price: priceText, priceCurrency: 'BRL', availability: 'https://schema.org/InStock', url: canonical, hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'BR', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 7 }, seller: { '@type': 'Organization', name: 'Fabi Bot', url: SITE } } },
     { '@type': 'ItemList', name: `Figurinhas do pack ${name}`, numberOfItems: itemList.length, itemListElement: itemList },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Figurinhas', item: `${SITE}/figurinhas` }, { '@type': 'ListItem', position: 2, name, item: canonical }] }
   ] };
@@ -277,7 +368,7 @@ function packPage(pack, members, rows) {
     introHtml: intro,
     gridLabel: `Figurinhas do pack ${name}`,
     cardsHtml: members.map(stickerCardHtml).join(''),
-    extraHtml: `<p style="margin:0 0 26px"><a href="/figurinhas?pack=${encodeURIComponent(pack.id)}" style="color:#103b25;font-weight:800">Ver o pack na vitrine ↗</a> · <a href="/figurinhas" style="color:#103b25;font-weight:800">Explorar avulsas</a></p>`,
+    extraHtml: reviewsSectionHtml(reviews[pack.id]) + `<p style="margin:0 0 26px"><a href="/figurinhas?pack=${encodeURIComponent(pack.id)}" style="color:#103b25;font-weight:800">Ver o pack na vitrine ↗</a> · <a href="/figurinhas" style="color:#103b25;font-weight:800">Explorar avulsas</a></p>`,
     schema
   });
 }
@@ -286,7 +377,7 @@ function officialPage(officials) {
   const canonical = `${SITE}/figurinhas/oficial`;
   const title = 'Figurinhas Fabi Oficial para WhatsApp | Fabi Bot';
   const description = `${officials.length} figurinhas oficiais da Fabi Bot para WhatsApp — todas com áudio, criadas pela Fabi. Veja prévias animadas e escolha sua reação.`.slice(0, 155);
-  const itemList = officials.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: String(item.nome || item.id), url: `${SITE}/figurinhas/${encodeURIComponent(item.id)}` }));
+  const itemList = officials.map((item, index) => ({ '@type': 'ListItem', position: index + 1, name: cleanName(item.nome, String(item.id)), url: `${SITE}/figurinhas/${encodeURIComponent(item.id)}` }));
   const schema = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'CollectionPage', name: title, description, url: canonical, isPartOf: { '@type': 'WebSite', name: 'Fabi Bot', url: `${SITE}/` } },
     { '@type': 'ItemList', name: 'Figurinhas Fabi Oficial', numberOfItems: itemList.length, itemListElement: itemList }
@@ -324,8 +415,8 @@ function sitemap(rows, packs) {
   const urls = rows.filter(item => keep.has(String(item.id))).map(item => {
     const id = String(item.id);
     const pageUrl = `${SITE}/figurinhas/${encodeURIComponent(id)}`;
-    const title = String(item.nome || item.description || id).trim();
-    const poster = posterUrl(item, id);
+    const title = cleanName(item.nome || item.description, id);
+    const poster = merchantImageUrl(item, id);
     const image = poster ? `<image:image><image:loc>${esc(poster)}</image:loc><image:title>${esc(title)}</image:title></image:image>` : '';
     const lastmod = esc(item.atualizadoEm || item.criadoEm || new Date().toISOString());
     return `<url><loc>${pageUrl}</loc><lastmod>${lastmod}</lastmod>${image}</url>`;
@@ -341,11 +432,7 @@ function sitemap(rows, packs) {
 // e título do que assina no Shopping), mesmos filtros de qualidade do
 // sitemap (sem adulto, sem título genérico, sem duplicada). Produto
 // digital: frete zerado com rótulo digital, sem GTIN (identifier_exists=no).
-function merchantImageUrl(item, id) {
-  // Merchant Center exige imagem >= 500x500 (posters têm 480px ou menos);
-  // /api/merchant-image gera 1000x1000 sem distorcer, para qualquer oficial.
-  return posterUrl(item, id) ? `${SITE}/figurinhas_media_merchant/${encodeURIComponent(id)}-poster-1000.webp` : '';
-}
+// merchantImageUrl definido junto aos helpers de texto/schema (1000x1000).
 function merchantFeed(rows, packs) {
   const keep = indexableIds(rows);
   const clean = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
@@ -357,9 +444,9 @@ function merchantFeed(rows, packs) {
   for (const item of rows) {
     if (item.source === 'community') continue;
     if (!keep.has(String(item.id))) continue;
-    const name = String(item.nome || '').trim();
+    const name = cleanName(item.nome, String(item.id));
     const title = /figurinha/i.test(name) ? name : `${name} — Figurinha animada ${item.temAudio ? 'com áudio ' : ''}para WhatsApp`;
-    const desc = `${String(item.descricao || item.description || '').trim() || 'Figurinha animada para WhatsApp da Fabi Bot.'} Categoria ${item.categoria || 'geral'}. Entrega digital: pague por PIX e resgate com código no privado de qualquer número conectado à Fabi Bot. Sem frete.`;
+    const desc = `${cleanPublicText(item.descricao || item.description) || 'Figurinha animada para WhatsApp da Fabi Bot.'} Categoria ${item.categoria || 'geral'}. Entrega digital: pague por PIX e resgate com código no privado de qualquer número conectado à Fabi Bot. Sem frete.`;
     push(String(item.id), title, desc, `${SITE}/figurinhas/${encodeURIComponent(item.id)}`, merchantImageUrl(item, String(item.id)), price(item), item.categoria);
   }
   for (const pack of packs || []) {
@@ -367,7 +454,7 @@ function merchantFeed(rows, packs) {
     if (!members.length || members.some(m => m.source === 'community') || members.some(isAdultItem)) continue;
     const { packCents } = packPriceCents(pack, rows);
     const cover = members.find(m => String(m.id) === String(pack.coverId)) || members[0];
-    push(pack.id, `${pack.name} — Pack de figurinhas`, `${pack.description || pack.name} ${members.length} figurinhas com 15% de desconto. Entrega digital por PIX e resgate no WhatsApp. Sem frete.`, `${SITE}/figurinhas/pack/${encodeURIComponent(pack.id)}`, merchantImageUrl(cover, String(cover.id)), (packCents/100).toFixed(2), pack.category);
+    push(pack.id, `${cleanName(pack.name, pack.id)} — Pack de figurinhas`, `${cleanPublicText(pack.description) || cleanName(pack.name, pack.id)} ${members.length} figurinhas com 15% de desconto. Entrega digital por PIX e resgate no WhatsApp. Sem frete.`, `${SITE}/figurinhas/pack/${encodeURIComponent(pack.id)}`, merchantImageUrl(cover, String(cover.id)), (packCents/100).toFixed(2), pack.category);
   }
   return lines.join('\n') + '\n';
 }
@@ -394,7 +481,7 @@ module.exports = async (req, res) => {
       const members = pack.stickerIds.map(id => rows.find(row => String(row.id) === id)).filter(Boolean);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=900');
-      return res.status(200).send(packPage(pack, members, rows));
+      return res.status(200).send(packPage(pack, members, rows, await loadReviews()));
     }
     if (String(req.query.mode || '') === 'official') {
       const officials = rows.filter(item => item && item.source !== 'community' && !isAdultItem(item));
@@ -416,7 +503,7 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120, stale-while-revalidate=60');
     const boosts = await loadActiveBoosts();
     const recommendations = recommendedRows(rows, item.id, boosts);
-    return res.status(200).send(page(item, recommendations, boosts, indexableIds(rows).has(String(item.id))));
+    return res.status(200).send(page(item, recommendations, boosts, indexableIds(rows).has(String(item.id)), await loadReviews()));
   } catch (_) {
     return res.status(503).send('Catálogo temporariamente indisponível.');
   }

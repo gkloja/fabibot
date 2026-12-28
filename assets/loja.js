@@ -22,7 +22,7 @@
   const boostPlanPrices = { 1: 100, 2: 180, 7: 500, 14: 900, 30: 1500 };
   const boostOrderKey = 'fabi_sticker_pending_boost_v1';
   const firstPageSize = matchMedia('(max-width: 760px)').matches ? 12 : config.pageSize;
-  const state = { items: [], index: {}, packs: [], packsLoaded: false, boosts: new Map(), catalogMode: 'stickers', filter: 'all', origin: 'official', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: firstPageSize, packLimit: firstPageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '', boostOrderId: '', boostPollTimer: null, boostPollAttempts: 0, boostStickerId: '' };
+  const state = { items: [], index: {}, packs: [], packsLoaded: false, boosts: new Map(), catalogMode: 'stickers', filter: 'all', origin: 'official', query: '', category: 'all', sort: 'random', visitOrder: new Map(), limit: firstPageSize, packLimit: firstPageSize, favorites: new Set(), cart: new Set(), current: null, currentPack: null, source: 'loading', loading: false, activeTab: 'preview', toastTimer: null, lastFocused: null, lastPackFocused: null, previewGeneration: 0, mediaGeneration: 0, exampleVideoFailed: false, activeOrderId: '', pollTimer: null, redeemedStatusTimer: null, pollAttempts: 0, pendingQr: '', pendingCopy: '', redeemCode: '', reviewToken: '', reviewProducts: [], reviewedProducts: new Set(), boostOrderId: '', boostPollTimer: null, boostPollAttempts: 0, boostStickerId: '' };
   try {
     const saved = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
     if (Array.isArray(saved)) state.favorites = new Set(saved.filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(id)).slice(0, 2000));
@@ -1422,6 +1422,9 @@
       state.pendingQr = saved.qrCode || '';
       state.pendingCopy = saved.copyPaste || '';
       state.redeemCode = typeof saved.redeemCode === 'string' ? saved.redeemCode : '';
+      state.reviewToken = typeof saved.reviewToken === 'string' ? saved.reviewToken : '';
+      state.reviewProducts = Array.isArray(saved.reviewProducts) ? saved.reviewProducts : [];
+      state.reviewedProducts = new Set(Array.isArray(saved.reviewedProductIds) ? saved.reviewedProductIds.map(String) : []);
       if (state.redeemCode) {
         void refreshRedeemStatus();
         state.redeemedStatusTimer = setInterval(refreshRedeemStatus, 15000);
@@ -1438,21 +1441,99 @@
     } catch (_) { /* History is optional and never blocks new purchases. */ }
   }
 
+
+  // Avaliação real de comprador: aparece após pagamento confirmado, uma por
+  // produto do pedido (oficial, Creator ou pack — inclusive produtos novos).
+  function captureReviewInvite(result) {
+    if (!result || typeof result !== 'object') return;
+    if (typeof result.reviewToken === 'string' && result.reviewToken) state.reviewToken = result.reviewToken;
+    if (Array.isArray(result.reviewProducts) && result.reviewProducts.length) state.reviewProducts = result.reviewProducts;
+    if (Array.isArray(result.reviewedProductIds)) result.reviewedProductIds.forEach(id => state.reviewedProducts.add(String(id)));
+    persistReviewInvite();
+    renderReviewBox();
+  }
+  function persistReviewInvite() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(orderKey) || 'null') || {};
+      localStorage.setItem(orderKey, JSON.stringify({ ...saved, orderId: state.activeOrderId,
+        redeemCode: state.redeemCode || saved.redeemCode || '', reviewToken: state.reviewToken,
+        reviewProducts: state.reviewProducts, reviewedProductIds: [...state.reviewedProducts] }));
+    } catch (_) { /* Avaliação é opcional; nunca trava a compra. */ }
+  }
+  function renderReviewBox() {
+    const box = $('#reviewBox');
+    if (!box) return;
+    const pending = state.reviewProducts.filter(product => !state.reviewedProducts.has(String(product.productId)));
+    if (!state.reviewToken || !pending.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<h4>⭐ Avalie sua compra</h4><p>Sua avaliação real aparece na página da figurinha e ajuda outras pessoas. Nome só se você quiser.</p>'
+      + pending.map(product => `<div class="review-item" data-product="${escape(product.productId)}">
+          <strong>${escape(product.name || product.productId)}</strong>
+          <div class="review-stars" role="radiogroup" aria-label="Nota para ${escape(product.name || product.productId)}">
+            ${[1,2,3,4,5].map(n => `<button type="button" data-rating="${n}" aria-label="${n} estrela${n > 1 ? 's' : ''}">★</button>`).join('')}
+          </div>
+          <textarea maxlength="500" rows="2" placeholder="Comentário (opcional)"></textarea>
+          <input maxlength="40" placeholder="Seu nome (opcional)">
+          <button class="button button-full" type="button" data-submit-review>Enviar avaliação</button>
+          <p class="review-status" aria-live="polite"></p>
+        </div>`).join('')
+      + '<button class="inline-button" type="button" id="dismissReview">Agora não</button>';
+    box.querySelectorAll('.review-item').forEach(item => {
+      let rating = 0;
+      const stars = [...item.querySelectorAll('[data-rating]')];
+      stars.forEach(button => button.addEventListener('click', () => {
+        rating = Number(button.dataset.rating);
+        stars.forEach(star => star.classList.toggle('on', Number(star.dataset.rating) <= rating));
+      }));
+      item.querySelector('[data-submit-review]').addEventListener('click', async event => {
+        const status = item.querySelector('.review-status');
+        if (!rating) { status.textContent = 'Escolha de 1 a 5 estrelas.'; return; }
+        event.target.disabled = true;
+        try {
+          const result = await api.submitReview(state.activeOrderId, state.reviewToken, item.dataset.product, rating,
+            item.querySelector('textarea').value, item.querySelector('input').value);
+          state.reviewedProducts.add(String(item.dataset.product));
+          persistReviewInvite();
+          status.textContent = result.status === 'pendente'
+            ? 'Obrigado! Sua avaliação foi recebida e passará por uma conferência rápida.'
+            : 'Obrigado! Avaliação publicada.';
+          setTimeout(renderReviewBox, 1600);
+        } catch (error) {
+          status.textContent = error.message || 'Não foi possível enviar agora.';
+          event.target.disabled = false;
+        }
+      });
+    });
+    const dismiss = $('#dismissReview');
+    if (dismiss) dismiss.addEventListener('click', () => { box.hidden = true; });
+  }
+
   async function refreshRedeemStatus() {
     if (!state.activeOrderId || !state.redeemCode) return false;
     try {
       const result = await api.checkStickerPayment(state.activeOrderId);
+      captureReviewInvite(result);
       if (result && (result.redeemed === true || result.status === 'redeemed')) {
         rememberRedeemedOrder();
         clearInterval(state.redeemedStatusTimer);
         state.redeemedStatusTimer = null;
         clearInterval(state.pollTimer);
         state.pollTimer = null;
-        state.activeOrderId = ''; state.pendingQr = ''; state.pendingCopy = ''; state.redeemCode = '';
-        try { localStorage.removeItem(orderKey); } catch (_) {}
+        state.pendingQr = ''; state.pendingCopy = ''; state.redeemCode = '';
+        persistReviewInvite();
         $('#redeemCodeBox').hidden = true;
-        $('#checkoutPanel').hidden = true;
         renderCart();
+        const pendingReviews = state.reviewProducts.filter(product => !state.reviewedProducts.has(String(product.productId)));
+        if (state.reviewToken && pendingReviews.length) {
+          $('#checkoutPanel').hidden = false;
+          $('#checkoutTitle').textContent = 'Figurinhas recebidas! 🎉';
+          $('#checkoutStatus').textContent = 'Resgate concluído. Que tal avaliar sua compra? Leva 10 segundos.';
+          renderReviewBox();
+        } else {
+          state.activeOrderId = '';
+          try { localStorage.removeItem(orderKey); } catch (_) {}
+          $('#checkoutPanel').hidden = true;
+        }
         toast('Resgate concluído. O código foi arquivado no histórico.');
         return true;
       }
@@ -1561,6 +1642,7 @@
     state.pollAttempts += 1;
     try {
       const result = await api.checkStickerPayment(state.activeOrderId);
+      captureReviewInvite(result);
       const code = result.redeemCode || result.code;
       if (result.approved === true && typeof code === 'string' && /^FABI-[A-F0-9]{20,32}$/.test(code)) { showRedeemCode(code); return; }
       $('#checkoutStatus').textContent = result.status === 'rejected' ? 'O pagamento não foi aprovado. Gere um novo PIX pelo carrinho.' : 'Aguardando confirmação do Mercado Pago…';
