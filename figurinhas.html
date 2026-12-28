@@ -36,10 +36,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/loja.css?v=20261226claro1">
+  <link rel="stylesheet" href="/assets/loja.css?v=20261228compartilhar1">
   <script defer src="/assets/loja-config.js?v=20261130prices1"></script>
   <script defer src="/assets/loja-api.js?v=20261228afiliados1"></script>
-  <script defer src="/assets/loja.js?v=20261228afiliados1"></script>
+  <script defer src="/assets/loja.js?v=20261228compartilhar1"></script>
   <script defer src="/assets/fabi-figurinhas-nav.js?v=20261228afiliados1"></script>
 <style id="fabi-channel-notice-css">.fabi-channel-notice{display:flex;align-items:center;gap:13px;margin:18px auto 0;padding:13px 16px;max-width:1180px;border:1px solid #25d36666;border-radius:17px;background:linear-gradient(105deg,#0c2b1c,#10251b);color:#effff4;box-shadow:0 10px 24px #09211522}.fabi-channel-notice__icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#25d366;color:#062b18;font-weight:950}.fabi-channel-notice__copy{min-width:0;display:flex;flex-direction:column;gap:2px}.fabi-channel-notice__copy strong{font-size:14px;line-height:1.25}.fabi-channel-notice__copy span{font-size:11px;line-height:1.4;color:#c9f4d6}.fabi-channel-notice a{margin-left:auto;white-space:nowrap;border-radius:999px;padding:8px 12px;background:#25d366;color:#062b18;text-decoration:none;font-size:11px;font-weight:900}.fabi-channel-notice a:hover{filter:brightness(1.08)}@media(max-width:620px){.fabi-channel-notice{margin:14px 14px 0;align-items:flex-start;flex-wrap:wrap}.fabi-channel-notice a{margin-left:47px;margin-top:-3px}}.review-box{margin-top:16px;padding:16px;border:1px solid var(--line,#dce6d9);border-radius:16px}.review-box h4{margin:0 0 6px}.review-item{margin-top:14px}.review-stars{display:flex;gap:4px}.review-stars button{font-size:28px;line-height:1;background:none;border:0;cursor:pointer;color:#c9c9c9;padding:4px}.review-stars button.on{color:#e8a400}.review-box textarea,.review-box input{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line,#dce6d9);font:inherit}.review-status{font-size:13px;margin-top:8px}</style>
 <style id="fabi-floating-sticker-ad-css">
@@ -530,7 +530,7 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
     <div class="pack-dialog__shell">
       <header class="pack-dialog__header"><div><p class="eyebrow">CONHEÇA O PACK</p><h2 id="packDialogTitle">Pack de figurinhas</h2><p id="packDialogMeta" class="pack-dialog__meta"></p></div><button class="icon-button" type="button" id="closePack" aria-label="Fechar detalhes do pack"><svg class="icon"><use href="#i-close"/></svg></button></header>
       <div class="pack-dialog__intro"><p id="packDialogDescription"></p><div id="packDialogBadges" class="pack-dialog__badges"></div></div>
-      <div class="pack-dialog__layout"><section><div class="pack-dialog__section-head"><span>FIGURINHAS DO PACK</span><small>Toque para ver</small></div><div id="packDialogShowcase" class="pack-dialog__showcase"></div><p id="packDialogAvailability" class="pack-dialog__availability" role="status"></p></section><aside class="pack-dialog__buy"><p class="eyebrow">CONDIÇÃO ESPECIAL</p><span class="pack-dialog__save">15% DE ECONOMIA</span><strong id="packDialogPrice">R$ 0,00</strong><small>sobre a soma das figurinhas avulsas</small><button class="button button-full" type="button" id="packDialogAdd">Adicionar pack ao carrinho</button><button class="button button-secondary button-full" type="button" id="packDialogShare" style="margin-top:8px">Compartilhar e ganhar 20%</button><p>Você recebe todas as figurinhas originais no WhatsApp depois do PIX aprovado.</p></aside></div>
+      <div class="pack-dialog__layout"><section><div class="pack-dialog__section-head"><span>FIGURINHAS DO PACK</span><small>Toque para ver</small></div><div id="packDialogShowcase" class="pack-dialog__showcase"></div><p id="packDialogAvailability" class="pack-dialog__availability" role="status"></p></section><aside class="pack-dialog__buy"><p class="eyebrow">CONDIÇÃO ESPECIAL</p><span class="pack-dialog__save">15% DE ECONOMIA</span><strong id="packDialogPrice">R$ 0,00</strong><small>sobre a soma das figurinhas avulsas</small><button class="button button-full" type="button" id="packDialogAdd">Adicionar pack ao carrinho</button><button class="share-pack-button" type="button" id="packDialogShare">🔗 Compartilhar e ganhar 20%</button><p class="pack-share-hint">Compartilhe seu link: se alguém comprar o pack, você ganha 20% na carteira.</p><p>Você recebe todas as figurinhas originais no WhatsApp depois do PIX aprovado.</p></aside></div>
     </div>
   </dialog>
   <dialog class="preview-dialog" id="previewDialog" aria-labelledby="previewTitle">
@@ -547,7 +547,8 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
         <div id="previewBadges" class="preview-badges"></div>
         <p id="previewMeta" class="preview-meta"></p>
         <button class="button button-full" type="button" id="previewAddToCart">Adicionar ao carrinho</button>
-        <button class="boost-preview-button" id="previewBoostButton" type="button" data-action="boost-open" data-id="">✦ Turbinar esta figurinha</button>
+        <button class="share-preview-button" id="previewShareMain" type="button" data-share="native">🔗 Compartilhar e ganhar 20%</button>
+        <p class="preview-share-hint" id="previewShareHint">Se alguém comprar pelo seu link, você ganha 20% na carteira.</p>
         <section class="preview-creator" id="previewCreator" hidden>
           <div class="preview-creator__avatar"><img id="previewCreatorAvatar" src="/assets/fabi-logo.webp" alt="" loading="lazy" decoding="async"></div>
           <div class="preview-creator__copy"><small>CRIADO PELA COMUNIDADE</small><strong id="previewCreatorName">Criador Fabi</strong><button type="button" id="previewCreatorProfile">Ver perfil do criador <span aria-hidden="true">↗</span></button></div>
@@ -560,6 +561,7 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
           <button class="preview-share__button" type="button" data-share="x" aria-label="Compartilhar no X" title="X"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">X</span></button>
           <button class="preview-share__button" type="button" data-share="native" aria-label="Mais opções de compartilhamento" title="Mais opções"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span class="sr-only">Mais opções</span></button>
         </div>
+        <button class="boost-preview-mini" id="previewBoostButton" type="button" data-action="boost-open" data-id="">✦ Turbinar esta figurinha</button>
         <button class="preview-save text-button" type="button" id="previewSave" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>Salvar nas favoritas</button>
         <p class="preview-help">O selo COM SOM indica áudio nativo. O vídeo de exemplo leva marca Fabi Bot; o navegador não oferece download direto, mas nenhuma prévia online é impossível de copiar. Use os controles do próprio vídeo para reproduzir.</p>
         <div class="watermark-notice"><strong>Marca da vitrine.</strong> “Fabi Bot” aparece apenas sobre a prévia para proteger a galeria. A figurinha enviada pelo WhatsApp é o arquivo original, sem marca-d’água.</div>

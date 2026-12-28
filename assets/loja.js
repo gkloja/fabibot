@@ -388,8 +388,8 @@
       '<span class="audio-badge ' + (item.temAudio ? 'has-audio' : 'no-audio') + '">' + icon(item.temAudio ? 'sound' : 'play') + (item.temAudio ? 'COM SOM' : 'SEM ÁUDIO') + '</span>' +
       '<button class="card-cart-button" type="button" data-action="cart-add" data-id="' + escape(item.id) + '" aria-pressed="' + inCart + '">' + (inCart ? 'No carrinho ✓' : '+ Carrinho') + '</button></div>' +
       '<div class="card-stats"><span>' + icon('eye') + escape(String(item.visualizacoes || 0)) + ' visualizações</span><span>' + icon('heart') + escape(String(item.favoritos || 0)) + '</span><span>' + icon('cart') + escape(String(item.compras || 0)) + '</span></div>' +
-      '<div class="card-links"><button class="card-view-button" type="button" data-action="preview" data-id="' + escape(item.id) + '">Ver detalhes' + icon('arrow') + '</button><button class="card-share-button" type="button" data-action="share" data-id="' + escape(item.id) + '">Compartilhar</button><a class="card-seo-link" href="/figurinhas/' + encodeURIComponent(item.id) + '">Página pública</a></div>' +
-      '<button class="boost-card-action" type="button" data-action="boost-open" data-id="' + escape(item.id) + '">' + (boosted ? 'Turbinar por mais tempo' : '✦ Turbinar esta figurinha') + '</button></div></article>';
+      '<div class="card-links"><button class="card-view-button" type="button" data-action="preview" data-id="' + escape(item.id) + '">Ver detalhes' + icon('arrow') + '</button><a class="card-seo-link" href="/figurinhas/' + encodeURIComponent(item.id) + '">Página pública</a><button class="boost-card-mini" type="button" data-action="boost-open" data-id="' + escape(item.id) + '" title="Turbinar esta figurinha">' + (boosted ? '✦ Turbinar +' : '✦ Turbinar') + '</button></div>' +
+      '<button class="share-card-action" type="button" data-action="share" data-id="' + escape(item.id) + '">' + (item.source === 'community' ? '🔗 Compartilhar figurinha' : '🔗 Compartilhar e ganhar 20%') + '</button></div></article>';
   }
 
   function stopHoverVideos() {
@@ -1201,6 +1201,10 @@
     $('#previewAddToCart').setAttribute('aria-pressed', String(state.cart.has('sticker:' + item.id)));
     $('#previewAddToCart').textContent = state.cart.has('sticker:' + item.id) ? 'No carrinho · ' + priceLabel(item) : 'Adicionar ao carrinho · ' + priceLabel(item);
     $('#previewBoostButton').dataset.id = item.id;
+    const shareMain = $('#previewShareMain');
+    if (shareMain) shareMain.textContent = item.source === 'community' ? '🔗 Compartilhar figurinha' : '🔗 Compartilhar e ganhar 20%';
+    const shareHint = $('#previewShareHint');
+    if (shareHint) shareHint.textContent = item.source === 'community' ? 'Figurinha da comunidade: o criador ganha 80% da venda.' : 'Se alguém comprar pelo seu link, você ganha 20% na carteira.';
     updateSavedCount();
     updateCartButtons();
     const initialTab = productMedia.example || audioDemoAvailable ? 'example' : 'preview';
