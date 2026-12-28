@@ -257,8 +257,8 @@
       "destination": "http://br2.bronxyshost.com:4009/figurinhas_creator/:path*"
     },
     {
-      "source": "/figurinhas_media_merchant/:file",
-      "destination": "/api/merchant-image?file=:file"
+      "source": "/figurinhas_media_merchant/:id([a-zA-Z0-9_-]+)-poster-1000.webp",
+      "destination": "https://wsrv.nl/?url=www.fabibot.com.br/figurinhas_media/:id-poster.webp&w=1000&h=1000&fit=contain&bg=white&output=webp"
     },
     {
       "source": "/figurinhas_media/:path*",

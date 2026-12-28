@@ -311,6 +311,29 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
 .creator-compact__cta:focus-visible,.creator-compact__wallet:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:680px){.creator-compact{flex-wrap:wrap;gap:12px;padding:15px 16px}.creator-compact__icon{flex-basis:44px;width:44px;height:44px;font-size:22px}.creator-compact__actions{width:100%}.creator-compact__cta{flex:1;justify-content:center}}
 </style>
+<style id="fabi-modelos-tamanho-figurinha-css">
+/* ===== Modelos no tamanho de card de figurinha (Gabriel 28/12) ===== */
+.modelos{margin:14px auto 0}
+.modelos__head{margin-bottom:8px;gap:2px 12px}
+.modelos__head h2{font-size:clamp(21px,5.4vw,28px)}
+.modelos__head p{font-size:11.5px}
+.modelos__novo{padding:3px 8px;font-size:9px}
+.modelos__grid{grid-template-columns:1fr 1fr;gap:10px;max-width:580px;margin-inline:auto}
+.modelo-card{border-radius:16px}
+.modelo-card__arte{aspect-ratio:1/1;max-height:none}
+.modelo-video__selo{left:6px;top:6px;padding:2px 7px;font-size:8px}
+.modelo-video__som{right:6px;bottom:6px;min-height:36px;padding:7px 10px;font-size:10.5px}
+.modelo-video__play{min-height:40px;padding:9px 14px;font-size:12px}
+.modelo-card__corpo{padding:8px 10px 0;gap:0}
+.modelo-card__corpo h3{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modelo-card__corpo p{display:none}
+.modelo-card__rodape{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px 10px}
+.modelo-card__preco b{font-size:15px}
+.modelo-card__preco small{display:none}
+.modelo-card__cta{min-height:40px;padding:9px 12px;font-size:12px}
+@media(max-width:760px){.modelos__grid{gap:10px}.modelo-card__arte{aspect-ratio:1/1}}
+@media(max-width:430px){.modelos__head p{display:none}}
+</style>
 </head>
 <body class="has-fabi-bottom-nav">
   <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -417,7 +440,7 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
           </div>
           <div class="modelo-card__rodape">
             <span class="modelo-card__preco"><b>R$ 1,99</b><small>com áudio · Pix</small></span>
-            <a class="modelo-card__cta" href="/figurinhas/criar-carta?modelo=carta">📷 Adicionar foto</a>
+            <a class="modelo-card__cta" href="/figurinhas/criar-carta?modelo=carta">📷 Usar foto</a>
           </div>
         </article>
         <article class="modelo-card" data-modelo-exemplo="jornal">
@@ -437,7 +460,7 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
           </div>
           <div class="modelo-card__rodape">
             <span class="modelo-card__preco"><b>R$ 1,99</b><small>com áudio · Pix</small></span>
-            <a class="modelo-card__cta" href="/figurinhas/criar-carta?modelo=jornal">📷 Adicionar foto</a>
+            <a class="modelo-card__cta" href="/figurinhas/criar-carta?modelo=jornal">📷 Usar foto</a>
           </div>
         </article>
       </div>
