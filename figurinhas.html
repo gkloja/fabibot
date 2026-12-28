@@ -274,6 +274,29 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
 @media(max-width:430px){.hero-routes{grid-template-columns:1fr 1fr;gap:9px}.hero-route{padding:13px 12px}.hero-route strong{font-size:14px}.hero-route small{display:block;font-size:11px}.hero-route--creator small{font-size:11.5px}}
 @media(prefers-reduced-motion:reduce){.modelo-video__el{transition:none}}
 </style>
+<style id="fabi-modelos-compactos-css">
+/* ===== Modelos compactos (print Gabriel 23:45): menos espaço na principal ===== */
+.modelos{margin:18px auto 0}
+.modelos__head{align-items:center;gap:2px 14px;margin-bottom:10px}
+.modelos__head h2{font-size:clamp(24px,6vw,34px)}
+.modelos__head p{font-size:12.5px}
+.modelos__grid{grid-template-columns:1fr 1fr;gap:10px;max-width:860px;margin-inline:auto}
+.modelo-card{border-radius:18px}
+.modelo-card__arte{aspect-ratio:16/8;max-height:220px}
+.modelo-video__selo{left:8px;top:8px;padding:3px 8px;font-size:8.5px}
+.modelo-video__som{right:8px;bottom:8px;min-height:40px;padding:8px 11px;font-size:11px}
+.modelo-video__play{min-height:44px;padding:10px 16px;font-size:13px}
+.modelo-card__corpo{padding:10px 12px 0;gap:3px}
+.modelo-card__corpo h3{font-size:16px}
+.modelo-card__corpo p{font-size:12px;line-height:1.35}
+.modelo-card__rodape{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px 12px}
+.modelo-card__preco{display:flex;align-items:baseline;gap:7px}
+.modelo-card__preco b{font-size:17px;white-space:nowrap}
+.modelo-card__preco small{font-size:10.5px}
+.modelo-card__cta{justify-content:center;min-height:44px;padding:10px 12px;font-size:13px}
+@media(max-width:760px){.modelos__grid{grid-template-columns:1fr 1fr;gap:10px}.modelo-card__arte{aspect-ratio:5/4;max-height:none}.modelo-card__corpo h3{font-size:14.5px}}
+@media(max-width:360px){.modelo-card__cta{font-size:12px;padding:10px 6px}.modelo-card__corpo p{display:none}}
+</style>
 <style id="fabi-creator-compact-css">
 .creator-compact{display:flex;align-items:center;gap:16px;margin:22px auto 4px;padding:16px 20px;border:1px solid #b6ff5b55;border-radius:20px;background:linear-gradient(105deg,#0d2115,#17301f 58%,#24154b);color:#f7fff2}
 .creator-compact__icon{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:16px;background:#b6ff5b;font-size:26px}
@@ -372,10 +395,10 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
     <section class="modelos shell" id="modelos" aria-labelledby="modelosTitle">
       <div class="modelos__head">
         <div>
-          <span class="modelos__novo">✨ NOVO · COM A SUA FOTO</span>
+          <span class="modelos__novo">✨ NOVO</span>
           <h2 id="modelosTitle">Modelos <span>personalizados.</span></h2>
         </div>
-        <p>Coloque a foto de quem você quiser no modelo, veja a prévia animada com som de graça e receba a figurinha no WhatsApp.</p>
+        <p>Sua foto no modelo · prévia grátis com som · recebe no WhatsApp</p>
       </div>
       <div class="modelos__grid">
         <article class="modelo-card" data-modelo-exemplo="carta">
@@ -390,11 +413,10 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
           </div>
           <div class="modelo-card__corpo">
             <h3>🃏 Carta de Invocação</h3>
-            <p>A voz sombria chama o título, o portal abre e a carta com a foto surge até o selo <strong>INVOCADO!</strong> Escolha Corno Manso, Rei do Churrasco, Sumido Lendário e mais.</p>
-            <div class="modelo-card__selos"><span>🔊 Voz sombria</span><span>✨ Animada</span><span>📷 Sua foto na carta</span></div>
+            <p>Sua foto invocada com voz sombria.</p>
           </div>
           <div class="modelo-card__rodape">
-            <span class="modelo-card__preco"><b>R$ 1,99</b><small>animada com áudio · Pix</small></span>
+            <span class="modelo-card__preco"><b>R$ 1,99</b><small>com áudio · Pix</small></span>
             <a class="modelo-card__cta" href="/figurinhas/criar-carta?modelo=carta">📷 Adicionar foto</a>
           </div>
         </article>
@@ -411,11 +433,10 @@ body.fabi-nav-oculta .fabi-nav5{transform:translate(-50%,140%);opacity:0;pointer
           </div>
           <div class="modelo-card__corpo">
             <h3>📺 Jornal da Fabi</h3>
-            <p>Sua foto entra na caixa da notícia, a <strong>apresentadora lê a sua manchete em voz alta</strong> e os apresentadores caem na risada antes do zoom final.</p>
-            <div class="modelo-card__selos"><span>🎙️ Lê a manchete</span><span>🤣 Risadas</span><span>🔍 Zoom na foto</span></div>
+            <p>Sua foto na notícia, manchete falada.</p>
           </div>
           <div class="modelo-card__rodape">
-            <span class="modelo-card__preco"><b>R$ 1,99</b><small>animada com áudio · Pix</small></span>
+            <span class="modelo-card__preco"><b>R$ 1,99</b><small>com áudio · Pix</small></span>
             <a class="modelo-card__cta" href="/figurinhas/criar-carta?modelo=jornal">📷 Adicionar foto</a>
           </div>
         </article>
