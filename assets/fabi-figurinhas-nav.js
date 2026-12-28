@@ -1,4 +1,4 @@
-/* Navegação compartilhada: loja, hub Criar (modelos + meu vídeo), Creator e páginas públicas. */
+/* Navegação compartilhada: loja, modelos, Creator (/criar-figurinha) e páginas públicas. */
 (function () {
   'use strict';
   if (window.__fabiFigurinhasNav) return;
@@ -9,42 +9,45 @@
   const configuredActive = script && script.dataset.active;
   const icons = {
     inicio: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
-    carteira: '<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1"/>',
+    modelos: '<rect x="3" y="5" width="13" height="16" rx="2"/><path d="M16 5l5 3v11a2 2 0 0 1-2 2h-3M7 10h5M7 14h5"/>',
     criar: '<path d="M12 5v14M5 12h14"/>',
     loja: '<path d="M4 7h16l-1.2 12a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 7Zm4 0a4 4 0 0 1 8 0"/>',
     carrinho: '<path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.3a2 2 0 0 0 1.9-1.4L21 9H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>'
   };
   const href = {
     inicio: isStore ? '#inicio' : '/figurinhas',
-    criar: '/figurinhas/criar',
+    modelos: '/figurinhas/criar-carta',
+    criar: '/criar-figurinha',
     carteira: '/criar-figurinha#myCreationsSection',
     loja: isStore ? '#catalogo' : '/figurinhas#catalogo',
     carrinho: '/figurinhas?carrinho=1#catalogo'
   };
   function inferredActive() {
     if (configuredActive) return configuredActive;
-    if (path === '/figurinhas/criar' || path === '/figurinhas/criar-carta' || path === '/criar-figurinha') return 'criar';
+    if (path === '/figurinhas/criar-carta') return 'modelos';
+    if (path === '/criar-figurinha') return 'criar';
     if (/^\/figurinhas\/(oficial|categoria\/|pack\/)/.test(path) || /^\/figurinhas\/[a-zA-Z0-9_-]+$/.test(path)) return 'loja';
     if (isStore && location.hash === '#catalogo') return 'loja';
     if (isStore && location.hash === '#criador') return 'criar';
     return isStore ? 'inicio' : 'loja';
   }
-  if (isStore && location.hash === '#modelos') location.replace('/figurinhas/criar#modelos');
+  if (isStore && location.hash === '#modelos') location.replace('/criar-figurinha#modelos');
   let active = inferredActive();
   const nav = document.createElement('nav');
   nav.className = 'fabi-fig-nav fabi-nav5';
   nav.setAttribute('aria-label', 'Navegação de figurinhas');
   nav.innerHTML =
     '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.inicio + '" data-fnav="inicio"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.inicio + '</svg><span>Início</span></a>' +
+    '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.modelos + '" data-fnav="modelos"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.modelos + '</svg><span>Modelos</span></a>' +
+    '<a class="fabi-fig-nav__item fabi-fig-nav__criar fabi-nav5__item fabi-nav5__criar" href="' + href.criar + '" data-fnav="criar" aria-label="Criar figurinha do seu vídeo e ganhar 80%"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.criar + '</svg><span>Criar</span></a>' +
     '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.loja + '" data-fnav="loja"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.loja + '</svg><span>Figurinhas</span></a>' +
-    '<a class="fabi-fig-nav__item fabi-fig-nav__criar fabi-nav5__item fabi-nav5__criar" href="' + href.criar + '" data-fnav="criar" aria-label="Criar: modelos com sua foto ou criar do seu vídeo e ganhar 80%"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.criar + '</svg><span>Criar</span></a>' +
-    '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.carteira + '" data-fnav="carteira"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.carteira + '</svg><span>Carteira</span></a>' +
     (isStore
       ? '<button class="fabi-fig-nav__item fabi-nav5__item" id="navCartButton" type="button" data-fnav="carrinho" aria-haspopup="dialog" aria-controls="cartDialog" aria-label="Abrir carrinho"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.carrinho + '</svg><span>Carrinho</span><b class="fabi-fig-nav__badge fabi-nav5__badge" id="navCartCount" hidden>0</b></button>'
       : '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.carrinho + '" data-fnav="carrinho" aria-label="Abrir carrinho na loja"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.carrinho + '</svg><span>Carrinho</span><b class="fabi-fig-nav__badge fabi-nav5__badge" id="navCartCount" hidden>0</b></a>');
 
   function desktopHTML() {
     return '<a href="' + href.loja + '" data-fnav="loja">Figurinhas</a>' +
+      '<a href="' + href.modelos + '" data-fnav="modelos">Modelos prontos</a>' +
       '<a href="' + href.carteira + '" data-fnav="carteira">Carteira</a>' +
       '<a class="fabi-fig-desktop__criar" href="' + href.criar + '" data-fnav="criar">＋ Criar</a>';
   }

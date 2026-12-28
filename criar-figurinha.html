@@ -43,12 +43,37 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/creator-page.css?v=20261128a">
   <link rel="stylesheet" href="/assets/creator-experience.css?v=20261130creator2">
-  <link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261228criar1">
+  <link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261228criar2">
   <script defer src="/assets/loja-config.js?v=20261130prices1"></script>
   <script defer src="/assets/loja-api.js?v=20261130creator2"></script>
   <script defer src="/assets/creator-page.js?v=20261130creator7"></script>
-  <script defer src="/assets/fabi-figurinhas-nav.js?v=20261228criar1"></script>
-<script defer src="/assets/fabi-analytics.js?v=20261228ga1"></script></head>
+  <script defer src="/assets/fabi-figurinhas-nav.js?v=20261228criar2"></script>
+<script defer src="/assets/fabi-analytics.js?v=20261228ga1"></script>
+  <style>
+    .modelos-mini{margin-top:18px}
+    .modelos-mini__box{border:1px solid var(--line,#2b3b2f);border-radius:16px;background:var(--surface,transparent);overflow:hidden}
+    .modelos-mini__resumo{display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;list-style:none;min-height:52px}
+    .modelos-mini__resumo::-webkit-details-marker{display:none}
+    .modelos-mini__icone{font-size:22px}
+    .modelos-mini__texto{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+    .modelos-mini__texto b{font-size:14px;line-height:1.25}
+    .modelos-mini__texto small{opacity:.75;font-size:11.5px;line-height:1.3}
+    .modelos-mini__ver{font-weight:800;font-size:13px;white-space:nowrap;color:var(--green,#3f8f1f)}
+    .modelos-mini__box[open ] .modelos-mini__ver span{display:inline-block;transform:rotate(180deg)}
+    .modelos-mini__grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 14px 16px;max-width:520px;margin:0 auto}
+    .modelo-mini{border:1px solid var(--line,#2b3b2f);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+    .modelo-mini__arte{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#101b0f}
+    .modelo-mini__arte video{width:100%;height:100%;object-fit:cover;display:block}
+    .modelo-mini__selo{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:9px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border-radius:99px}
+    .modelo-mini__som{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;border:0;font-size:11px;font-weight:700;padding:6px 10px;border-radius:99px;cursor:pointer;min-height:32px}
+    .modelo-mini h3{font-size:15px;margin:2px 0 0}
+    .modelo-mini p{font-size:12.5px;opacity:.78;margin:0;flex:1}
+    .modelo-mini__rodape{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .modelo-mini__rodape a{background:var(--green,#3f8f1f);color:var(--green-ink,#fff);font-weight:800;font-size:13px;text-decoration:none;padding:9px 12px;border-radius:99px;white-space:nowrap}
+    @media (max-width:480px){.modelos-mini__ver{font-size:12px}}
+    @media (max-width:380px){.modelos-mini__texto small{display:none}}
+  </style>
+</head>
 <body class="has-fabi-bottom-nav">
   <a class="skip-link" href="#studio">Pular para o estúdio</a>
   <header class="site-header">
@@ -99,6 +124,38 @@
         <div class="art-note"><span class="note-icon" aria-hidden="true">✦</span><span><b>Uma reação original</b><small>pronta para a conversa</small></span></div>
         <span class="art-stamp">FABI BOT · CRIADORES</span>
       </div>
+    </section>
+
+    <section class="page-wrap modelos-mini" id="modelos" aria-label="Modelos prontos com sua foto">
+      <details class="modelos-mini__box">
+        <summary class="modelos-mini__resumo">
+          <span class="modelos-mini__icone" aria-hidden="true">🎭</span>
+          <span class="modelos-mini__texto"><b>Ou use um modelo pronto com sua foto</b><small>Carta · Jornal · R$ 1,99 com áudio</small></span>
+          <span class="modelos-mini__ver">Ver <span aria-hidden="true">▾</span></span>
+        </summary>
+        <div class="modelos-mini__grid">
+          <article class="modelo-mini" data-modelo-video="carta">
+            <div class="modelo-mini__arte">
+              <video muted loop playsinline preload="none" width="320" height="320" aria-label="Exemplo real da Carta de Invocação"></video>
+              <span class="modelo-mini__selo">▶ EXEMPLO REAL</span>
+              <button class="modelo-mini__som" type="button" aria-pressed="false" aria-label="Ouvir o exemplo da Carta de Invocação">🔇 Ouvir</button>
+            </div>
+            <h3>🃏 Carta de Invocação</h3>
+            <p>Sua foto invocada com voz sombria.</p>
+            <div class="modelo-mini__rodape"><b>R$ 1,99</b><a href="/figurinhas/criar-carta?modelo=carta">📷 Usar foto</a></div>
+          </article>
+          <article class="modelo-mini" data-modelo-video="jornal">
+            <div class="modelo-mini__arte">
+              <video muted loop playsinline preload="none" width="320" height="320" aria-label="Exemplo real do Jornal da Fabi"></video>
+              <span class="modelo-mini__selo">▶ EXEMPLO REAL</span>
+              <button class="modelo-mini__som" type="button" aria-pressed="false" aria-label="Ouvir o exemplo do Jornal da Fabi">🔇 Ouvir</button>
+            </div>
+            <h3>📺 Jornal da Fabi</h3>
+            <p>Sua foto na notícia, manchete falada.</p>
+            <div class="modelo-mini__rodape"><b>R$ 1,99</b><a href="/figurinhas/criar-carta?modelo=jornal">📷 Usar foto</a></div>
+          </article>
+        </div>
+      </details>
     </section>
     <section class="my-creations-section creator-dashboard" id="myCreationsSection" aria-labelledby="myCreationsTitle">
         <div class="my-creations-heading"><div><p class="eyebrow">SUA JORNADA DE CRIADOR</p><h3 id="myCreationsTitle" tabindex="-1">Crie. Publique. Ganhe 80%.</h3><p>Você cria e publica; quando alguém compra sua figurinha, <strong>80% da venda confirmada vira saldo para você</strong>. Depois, cadastre o Pix e solicite a conferência manual pelo WhatsApp.</p></div><span class="collection-mark" aria-hidden="true">✦</span></div>
@@ -336,5 +393,66 @@
       <small>Assim que terminar, vamos levar você até o botão de resgate.</small>
     </div>
   </dialog>
+
+  <script>
+    // Modelos prontos (bloco pequeno): vídeo só carrega ao expandir; pausa fora da tela.
+    (function () {
+      'use strict';
+      var box = document.querySelector('.modelos-mini__box');
+      if (!box) return;
+      var caixas = [].slice.call(box.querySelectorAll('[data-modelo-video]'));
+      var carregados = {};
+      function js(src) {
+        if (carregados[src]) return Promise.resolve();
+        carregados[src] = 1;
+        return new Promise(function (resolve) {
+          var el = document.createElement('script');
+          el.src = src; el.onload = resolve; el.onerror = resolve;
+          document.body.appendChild(el);
+        });
+      }
+      function tocar(caixa) {
+        var modelo = caixa.getAttribute('data-modelo-video');
+        js('/assets/modelo-exemplo-' + modelo + '.js?v=20261227ex1').then(function () {
+          var dados = (window.FABI_MODELO_EXEMPLOS || {})[modelo];
+          var video = caixa.querySelector('video');
+          if (!dados || !video) return;
+          if (!video.src) { video.poster = dados.poster; video.src = dados.video; }
+          if (box.open && caixa.dataset.visivel !== '0') { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+        });
+      }
+      function pausarTodos() { caixas.forEach(function (c) { c.querySelector('video').pause(); }); }
+      box.addEventListener('toggle', function () {
+        if (box.open) caixas.forEach(tocar); else pausarTodos();
+      });
+      caixas.forEach(function (caixa) {
+        var video = caixa.querySelector('video');
+        var som = caixa.querySelector('.modelo-mini__som');
+        som.addEventListener('click', function () {
+          var ligar = video.muted;
+          caixas.forEach(function (outra) {
+            var v = outra.querySelector('video'); var b = outra.querySelector('.modelo-mini__som');
+            v.muted = true; b.setAttribute('aria-pressed', 'false'); b.textContent = '🔇 Ouvir';
+          });
+          video.muted = !ligar;
+          som.setAttribute('aria-pressed', ligar ? 'true' : 'false');
+          som.textContent = ligar ? '🔊 Som ligado' : '🔇 Ouvir';
+          if (ligar) tocar(caixa);
+        });
+      });
+      if ('IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entradas) {
+          entradas.forEach(function (e) {
+            e.target.dataset.visivel = e.isIntersecting ? '1' : '0';
+            if (!e.isIntersecting) e.target.querySelector('video').pause();
+            else if (box.open) tocar(e.target);
+          });
+        }, { threshold: .18 });
+        caixas.forEach(function (c) { obs.observe(c); });
+      }
+      document.addEventListener('visibilitychange', function () { if (document.hidden) pausarTodos(); });
+      if (location.hash === '#modelos') { box.open = true; }
+    })();
+  </script>
 </body>
 </html>

@@ -248,12 +248,17 @@
     },
     {
       "source": "/criar.html",
-      "destination": "/figurinhas/criar",
+      "destination": "/criar-figurinha",
       "permanent": true
     },
     {
       "source": "/figurinhas/criar/",
-      "destination": "/figurinhas/criar",
+      "destination": "/criar-figurinha",
+      "permanent": true
+    },
+    {
+      "source": "/figurinhas/criar",
+      "destination": "/criar-figurinha",
       "permanent": true
     }
   ],
@@ -313,10 +318,6 @@
     {
       "source": "/figurinhas/criar-carta",
       "destination": "/criar-carta.html"
-    },
-    {
-      "source": "/figurinhas/criar",
-      "destination": "/criar.html"
     },
     {
       "source": "/api/figurinhas/carta/gerar-pix",
