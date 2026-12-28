@@ -1260,6 +1260,18 @@
   function shareSticker(kind, item) {
     const selected = item || state.current;
     if (!selected) return;
+    /* Com carteira, o link carrega a comissão de 20%; sem carteira, o modal
+       de ativação abre primeiro e o compartilhamento continua depois. */
+    if (window.FabiCarteira && typeof window.FabiCarteira.share === 'function') {
+      window.FabiCarteira.share({
+        url: location.origin + '/figurinhas?sticker=' + encodeURIComponent(selected.id),
+        text: 'Olha essa figurinha da Fabi Bot: ' + selected.nome,
+        title: selected.nome + ' | Fabi Bot',
+        via: kind,
+        tipo: selected.source === 'community' ? 'creator' : 'oficial'
+      });
+      return;
+    }
     const url = location.origin + '/figurinhas?sticker=' + encodeURIComponent(selected.id);
     const text = 'Olha essa figurinha da Fabi Bot: ' + selected.nome;
     const statusNode = $('#previewStatus');
@@ -1290,6 +1302,23 @@
     if (kind === 'facebook') return openShareWindow('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url));
     if (kind === 'x') return openShareWindow('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url));
     fallbackShare();
+  }
+
+  function sharePack() {
+    const pack = state.currentPack;
+    if (!pack) return;
+    const url = location.origin + '/figurinhas/pack/' + encodeURIComponent(pack.id);
+    const text = 'Olha esse pack de figurinhas da Fabi Bot: ' + pack.name;
+    if (window.FabiCarteira && typeof window.FabiCarteira.share === 'function') {
+      window.FabiCarteira.share({ url, text, title: pack.name + ' | Fabi Bot', via: 'native', tipo: 'pack' });
+      return;
+    }
+    if (navigator.share) {
+      const pending = navigator.share({ title: pack.name + ' | Fabi Bot', text, url });
+      if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+    } else if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(() => toast('Link do pack copiado.')).catch(() => toast('Não foi possível copiar o link do pack.'));
+    }
   }
 
   function updateCartButtons() {
@@ -1670,7 +1699,7 @@
     $('#checkoutStatus').textContent = 'Solicitando o PIX ao servidor seguro…';
     try {
       const lineItems = [...state.cart].map(key => parseCartKey(key)).filter(Boolean);
-      const result = await api.createStickerOrder(lineItems, email, requestId);
+      const result = await api.createStickerOrder(lineItems, email, requestId, window.FabiCarteira?.checkoutAttribution?.());
       const orderId = result.orderId || result.transactionId;
       const qrCode = String(result.qrCode || result.qr_code || '');
       const copyPaste = String(result.copyPaste || result.copy_paste || '');
@@ -1879,6 +1908,7 @@
     const rect = $('#packDialog').getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('#packDialog').close();
   });
+  $('#packDialogShare')?.addEventListener('click', sharePack);
   $('#packDialogAdd').addEventListener('click', () => {
     if (!state.currentPack) return;
     addPackToCart(state.currentPack.id);

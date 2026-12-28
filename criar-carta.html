@@ -111,8 +111,8 @@ footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);f
 @media(max-width:860px){.layout{grid-template-columns:1fr}.stage{position:static}.steps{grid-template-columns:1fr}.top nav a{padding:9px 11px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.consent .finger,.consent-card.consent-alert,.next-highlight{animation:none}}
 </style>
-<link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261227nav2">
-<script defer src="/assets/fabi-figurinhas-nav.js?v=20261227nav2"></script>
+<link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261228afiliados1">
+<script defer src="/assets/fabi-figurinhas-nav.js?v=20261228afiliados1"></script>
 <style id="fabi-familia-visual-css">
 /* Mesma família visual de /figurinhas */
 :root{--bg:#10110f;--bg2:#0d1510;--card:#141e17;--ink:#edf4e9;--muted:#a4b1a5;--gold:#f5c542;--pink:#a78bfa;--green:#b6ff5b;--line:#2b3b2f}
@@ -164,6 +164,7 @@ a{color:var(--green)}
 <button class="model-card" id="modelCarta" type="button" aria-pressed="true"><span class="thumb">🃏</span><b>Carta de Invocação</b><small>O invocador sombrio chama o Corno Manso e a carta com a foto surge do portal.</small></button>
 <button class="model-card" id="modelJornal" type="button" aria-pressed="false"><span class="thumb">📺</span><b>Jornal da Fabi</b><small>Sua foto entra na caixa da notícia, a tarja sobe e os apresentadores caem na risada.</small></button>
 </section>
+<p style="margin:12px 0 0"><button type="button" data-fabi-share-modelo="atual" style="border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;padding:11px 18px;border-radius:999px;cursor:pointer;min-height:44px">↗ Compartilhar este modelo e ganhar 20%</button></p>
 
 <div class="layout">
 <section class="stage" aria-label="Prévia da invocação">
@@ -1019,7 +1020,7 @@ $("modelJornal").addEventListener("click",()=>setModel("jornal"));
 {const modeloUrl=new URLSearchParams(location.search).get("modelo");
  if(modeloUrl==="jornal"||modeloUrl==="carta"){const alvo=modeloUrl;const rolar=Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView=function(){};setModel(alvo);Element.prototype.scrollIntoView=rolar;
-  history.replaceState(null,"",location.pathname);}}
+  {const u=new URL(location.href);u.searchParams.delete("modelo");history.replaceState(null,"",u.pathname+(u.searchParams.toString()?"?"+u.searchParams.toString():"")+u.hash);}}}
 $("headlineSel").addEventListener("change",e=>{$("headlineInput").value=e.target.value;invalidateResult()});
 updateTouchMode();updateFlowState();
 $("btnCenter").addEventListener("click",()=>{if(!requirePhoto())return;state.ox=0;state.oy=0;invalidateResult();setStatus("Foto centralizada na moldura ◎ Depois toque em “▶ Ver resultado”.")});
@@ -1595,7 +1596,7 @@ async function startCheckout(){
   try{const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),60000);
    resp=await fetch("/api/figurinhas/carta/gerar-pix",{method:"POST",
     headers:{"Content-Type":"application/json"},signal:ctl.signal,
-    body:JSON.stringify({webp:await blobToB64(webp),ogg:oggB64,titulo:title,payerEmail,requestId:checkoutRequestId})});
+    body:JSON.stringify({webp:await blobToB64(webp),ogg:oggB64,titulo:title,payerEmail,requestId:checkoutRequestId,...(window.FabiCarteira?.checkoutAttribution?.()||{})})});
    clearTimeout(timer);
    data=await resp.json().catch(()=>null);
   }catch(err){

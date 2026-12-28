@@ -13,7 +13,7 @@
   function proxyUrl(path) {
     const target = new URL(path, backend);
     const allowedMedia = target.pathname === '/figurinhas_packs.json' || /^\/figurinhas_loja(?:\.json|\/[a-zA-Z0-9_-]+\.(?:webp|ogg))$|^\/figurinhas_media\/[a-zA-Z0-9_-]+\.(?:mp4|webp)$|^\/figurinhas_creator\/[a-zA-Z0-9_-]+\.(?:mp4|webp)$/i.test(target.pathname);
-    const allowedStoreApi = /^\/api\/figurinhas\/(?:gerar-pix|favoritar|visualizar|avaliar|verificar-pagamento\/[a-f0-9-]{36})$/i.test(target.pathname);
+    const allowedStoreApi = /^\/api\/figurinhas\/(?:gerar-pix|favoritar|visualizar|avaliar|verificar-pagamento\/[a-f0-9-]{36}|carteira|carteira\/ativar|carteira\/sacar|ref\/clique)$/i.test(target.pathname);
     if (target.origin !== backend.origin || (!allowedMedia && !allowedStoreApi) || target.search || target.hash) throw new Error('Caminho de mídia ou checkout não permitido.');
     return config.proxy.replace(/\/$/, '') + '/' + backend.host + '/proxy?url=' + encodeURIComponent(target.href);
   }
@@ -260,7 +260,7 @@
     }, 30000);
   }
 
-  async function createStickerOrder(items, payerEmail, requestId) {
+  async function createStickerOrder(items, payerEmail, requestId, attribution) {
     if (!Array.isArray(items) || items.length < 1 || items.length > 40) throw new Error('Selecione até 40 itens para o pedido.');
     const lineItems = items.map(item => {
       if (typeof item === 'string') return { type: 'sticker', id: item };
@@ -272,7 +272,14 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new Error('Informe um e-mail válido para o pagamento.');
     const idempotencyRequest = String(requestId || '');
     if (!/^[a-f0-9-]{36}$/i.test(idempotencyRequest)) throw new Error('A solicitação do PIX expirou. Tente novamente.');
-    return jsonApi('/api/figurinhas/gerar-pix', 'POST', { items: lineItems, payerEmail: email, requestId: idempotencyRequest });
+    const body = { items: lineItems, payerEmail: email, requestId: idempotencyRequest };
+    /* Afiliados: ref = quem indicou (atribuição salva); buyerRef = próprio
+       código do comprador, para o backend barrar auto-indicação. */
+    const ref = attribution && String(attribution.ref || '');
+    const buyerRef = attribution && String(attribution.buyerRef || '');
+    if (/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(ref)) body.ref = ref;
+    if (/^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$/.test(buyerRef)) body.buyerRef = buyerRef;
+    return jsonApi('/api/figurinhas/gerar-pix', 'POST', body);
   }
 
   async function recordFavorite(id, action, clientToken) { return jsonApi('/api/figurinhas/favoritar', 'POST', { id: String(id), action: action === 'remove' ? 'remove' : 'add', clientToken: String(clientToken) }); }
@@ -398,5 +405,33 @@
     return request('/api/figurinhas/boost/verificar-pagamento/' + encodeURIComponent(id), { method: 'GET' }, 15000);
   }
 
-  window.FabiStickerApi = { catalog, packs, creatorCatalog, mediaIndex, normalizeCatalog, normalizePacks, proxyUrl, localUrl, mediaUrl, staticMedia, tutorialUrl, createStickerOrder, recordFavorite, recordView, checkStickerPayment, submitReview, activeBoosts, createBoostOrder, checkBoostPayment, creatorIdentity, creatorWallet, creatorPix, creatorSavePix, creatorPayoutRequest, creatorClaimLink };
+  /* Carteira de afiliados (o modal em fabi-carteira.js usa o mesmo proxy;
+     estes métodos expõem o contrato para quem já usa a loja-api). */
+  async function carteiraAtivar(payload) {
+    const body = {};
+    const name = cleanText(payload && payload.name, 60);
+    const creatorCode = cleanText(payload && payload.creatorCode, 40);
+    if (name) body.name = name;
+    if (creatorCode) body.creatorCode = creatorCode;
+    return jsonApi('/api/figurinhas/carteira/ativar', 'POST', body);
+  }
+  async function carteiraDados(walletToken) {
+    return jsonApi('/api/figurinhas/carteira', 'POST', { walletToken: String(walletToken || '') });
+  }
+  async function carteiraSacar(walletToken, pixType, pixKey) {
+    return jsonApi('/api/figurinhas/carteira/sacar', 'POST', {
+      walletToken: String(walletToken || ''),
+      pixType: cleanText(pixType, 20),
+      pixKey: cleanText(pixKey, 120)
+    });
+  }
+  async function refClique(ref, productId, productName) {
+    return jsonApi('/api/figurinhas/ref/clique', 'POST', {
+      ref: cleanText(ref, 40),
+      productId: cleanText(productId, 80),
+      productName: cleanText(productName, 120)
+    });
+  }
+
+  window.FabiStickerApi = { catalog, packs, creatorCatalog, mediaIndex, normalizeCatalog, normalizePacks, proxyUrl, localUrl, mediaUrl, staticMedia, tutorialUrl, createStickerOrder, recordFavorite, recordView, checkStickerPayment, submitReview, activeBoosts, createBoostOrder, checkBoostPayment, creatorIdentity, creatorWallet, creatorPix, creatorSavePix, creatorPayoutRequest, creatorClaimLink, carteiraAtivar, carteiraDados, carteiraSacar, refClique };
 })();

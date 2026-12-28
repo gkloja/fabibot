@@ -43,11 +43,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/creator-page.css?v=20261128a">
   <link rel="stylesheet" href="/assets/creator-experience.css?v=20261130creator2">
-  <link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261228criar2">
+  <link rel="stylesheet" href="/assets/fabi-figurinhas-nav.css?v=20261228afiliados1">
   <script defer src="/assets/loja-config.js?v=20261130prices1"></script>
-  <script defer src="/assets/loja-api.js?v=20261130creator2"></script>
+  <script defer src="/assets/loja-api.js?v=20261228afiliados1"></script>
   <script defer src="/assets/creator-page.js?v=20261130creator7"></script>
-  <script defer src="/assets/fabi-figurinhas-nav.js?v=20261228criar2"></script>
+  <script defer src="/assets/fabi-figurinhas-nav.js?v=20261228afiliados1"></script>
 <script defer src="/assets/fabi-analytics.js?v=20261228ga1"></script>
   <style>
     .modelos-mini{margin-top:18px}
@@ -71,6 +71,7 @@
     .modelo-mini__rodape b{white-space:nowrap}
     .modelo-mini__rodape{display:flex;align-items:center;justify-content:space-between;gap:8px}
     .modelo-mini__rodape a{background:var(--green,#3f8f1f);color:var(--green-ink,#fff);font-weight:800;font-size:13px;text-decoration:none;padding:9px 12px;border-radius:99px;white-space:nowrap}
+    .modelo-mini__share{border:1px solid var(--line,#2b3b2f);background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:800;padding:9px 12px;border-radius:99px;cursor:pointer;min-height:40px}.modelo-mini__share:hover{border-color:var(--green,#3f8f1f);color:var(--green,#3f8f1f)}
     @media (max-width:480px){.modelos-mini__ver{font-size:12px}}
     @media (max-width:380px){.modelos-mini__texto small{display:none}}
   </style>
@@ -85,7 +86,7 @@
       </a>
       <nav class="top-nav" aria-label="Navegação principal">
         <span data-fabi-desktop-nav></span>
-        <a class="header-collection-link" href="#myCreationsSection">👛 Carteira</a>
+        <a class="header-collection-link" href="#myCreationsSection" data-fabi-carteira>👛 Carteira</a>
         <button id="authOpenButton" class="nav-account" type="button" aria-label="Entrar ou abrir meu perfil">Perfil <small id="headerUser" class="header-user" hidden></small></button>
         <button id="themeToggle" class="theme-toggle" type="button" aria-label="Tema atual: sistema. Clique para usar o tema claro." title="Tema atual: sistema">
           <span id="themeIcon" class="theme-icon" aria-hidden="true">◐</span><span id="themeLabel">Sistema</span>
@@ -143,7 +144,7 @@
             </div>
             <h3>🃏 Carta de Invocação</h3>
             <p>Sua foto invocada com voz sombria.</p>
-            <div class="modelo-mini__rodape"><b>R$ 1,99</b><a href="/figurinhas/criar-carta?modelo=carta">📷 Usar foto</a></div>
+            <div class="modelo-mini__rodape"><b>R$ 1,99</b><a href="/figurinhas/criar-carta?modelo=carta">📷 Usar foto</a></div><button class="modelo-mini__share" type="button" data-fabi-share-modelo="carta">↗ Compartilhar e ganhar 20%</button>
           </article>
           <article class="modelo-mini" data-modelo-video="jornal">
             <div class="modelo-mini__arte">
@@ -153,7 +154,7 @@
             </div>
             <h3>📺 Jornal da Fabi</h3>
             <p>Sua foto na notícia, manchete falada.</p>
-            <div class="modelo-mini__rodape"><b>R$ 1,99</b><a href="/figurinhas/criar-carta?modelo=jornal">📷 Usar foto</a></div>
+            <div class="modelo-mini__rodape"><b>R$ 1,99</b><a href="/figurinhas/criar-carta?modelo=jornal">📷 Usar foto</a></div><button class="modelo-mini__share" type="button" data-fabi-share-modelo="jornal">↗ Compartilhar e ganhar 20%</button>
           </article>
         </div>
       </details>
