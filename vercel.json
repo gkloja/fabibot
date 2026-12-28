@@ -245,6 +245,16 @@
       "source": "/como-funciona-o-ranking.html",
       "destination": "/como-funciona-o-ranking",
       "permanent": true
+    },
+    {
+      "source": "/criar.html",
+      "destination": "/figurinhas/criar",
+      "permanent": true
+    },
+    {
+      "source": "/figurinhas/criar/",
+      "destination": "/figurinhas/criar",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -303,6 +313,10 @@
     {
       "source": "/figurinhas/criar-carta",
       "destination": "/criar-carta.html"
+    },
+    {
+      "source": "/figurinhas/criar",
+      "destination": "/criar.html"
     },
     {
       "source": "/api/figurinhas/carta/gerar-pix",

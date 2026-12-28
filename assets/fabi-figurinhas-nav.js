@@ -1,4 +1,4 @@
-/* Navegação compartilhada: loja, modelos, Creator e páginas públicas. */
+/* Navegação compartilhada: loja, hub Criar (modelos + meu vídeo), Creator e páginas públicas. */
 (function () {
   'use strict';
   if (window.__fabiFigurinhasNav) return;
@@ -9,60 +9,44 @@
   const configuredActive = script && script.dataset.active;
   const icons = {
     inicio: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
-    modelos: '<rect x="3" y="5" width="13" height="16" rx="2"/><path d="M16 5l5 3v11a2 2 0 0 1-2 2h-3M7 10h5M7 14h5"/>',
+    carteira: '<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1"/>',
     criar: '<path d="M12 5v14M5 12h14"/>',
     loja: '<path d="M4 7h16l-1.2 12a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 7Zm4 0a4 4 0 0 1 8 0"/>',
     carrinho: '<path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.3a2 2 0 0 0 1.9-1.4L21 9H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/>'
   };
   const href = {
     inicio: isStore ? '#inicio' : '/figurinhas',
-    modelos: '/figurinhas/criar-carta',
+    criar: '/figurinhas/criar',
+    carteira: '/criar-figurinha#myCreationsSection',
     loja: isStore ? '#catalogo' : '/figurinhas#catalogo',
     carrinho: '/figurinhas?carrinho=1#catalogo'
   };
   function inferredActive() {
     if (configuredActive) return configuredActive;
-    if (path === '/figurinhas/criar-carta') return 'modelos';
-    if (path === '/criar-figurinha') return 'criar';
+    if (path === '/figurinhas/criar' || path === '/figurinhas/criar-carta' || path === '/criar-figurinha') return 'criar';
     if (/^\/figurinhas\/(oficial|categoria\/|pack\/)/.test(path) || /^\/figurinhas\/[a-zA-Z0-9_-]+$/.test(path)) return 'loja';
-    if (isStore && location.hash === '#modelos') return 'modelos';
     if (isStore && location.hash === '#catalogo') return 'loja';
     if (isStore && location.hash === '#criador') return 'criar';
     return isStore ? 'inicio' : 'loja';
   }
+  if (isStore && location.hash === '#modelos') location.replace('/figurinhas/criar#modelos');
   let active = inferredActive();
   const nav = document.createElement('nav');
   nav.className = 'fabi-fig-nav fabi-nav5';
   nav.setAttribute('aria-label', 'Navegação de figurinhas');
   nav.innerHTML =
     '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.inicio + '" data-fnav="inicio"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.inicio + '</svg><span>Início</span></a>' +
-    '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.modelos + '" data-fnav="modelos"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.modelos + '</svg><span>Modelos</span></a>' +
-    '<button class="fabi-fig-nav__item fabi-fig-nav__criar fabi-nav5__item fabi-nav5__criar" type="button" data-fnav="criar" data-fabi-create-open aria-haspopup="dialog" aria-label="Criar figurinha: escolher modelo com foto ou publicar e ganhar 80%"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.criar + '</svg><span>Criar</span></button>' +
     '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.loja + '" data-fnav="loja"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.loja + '</svg><span>Figurinhas</span></a>' +
+    '<a class="fabi-fig-nav__item fabi-fig-nav__criar fabi-nav5__item fabi-nav5__criar" href="' + href.criar + '" data-fnav="criar" aria-label="Criar: modelos com sua foto ou criar do seu vídeo e ganhar 80%"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.criar + '</svg><span>Criar</span></a>' +
+    '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.carteira + '" data-fnav="carteira"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.carteira + '</svg><span>Carteira</span></a>' +
     (isStore
       ? '<button class="fabi-fig-nav__item fabi-nav5__item" id="navCartButton" type="button" data-fnav="carrinho" aria-haspopup="dialog" aria-controls="cartDialog" aria-label="Abrir carrinho"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.carrinho + '</svg><span>Carrinho</span><b class="fabi-fig-nav__badge fabi-nav5__badge" id="navCartCount" hidden>0</b></button>'
       : '<a class="fabi-fig-nav__item fabi-nav5__item" href="' + href.carrinho + '" data-fnav="carrinho" aria-label="Abrir carrinho na loja"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons.carrinho + '</svg><span>Carrinho</span><b class="fabi-fig-nav__badge fabi-nav5__badge" id="navCartCount" hidden>0</b></a>');
 
-  const sheet = document.createElement('dialog');
-  sheet.className = 'fabi-fig-sheet';
-  sheet.id = 'fabiCreateSheet';
-  sheet.setAttribute('aria-labelledby', 'fabiCreateSheetTitle');
-  sheet.innerHTML =
-    '<div class="fabi-fig-sheet__inner"><div class="fabi-fig-sheet__grab" aria-hidden="true"></div>' +
-    '<div class="fabi-fig-sheet__top"><div><p class="fabi-fig-sheet__eyebrow">CRIAR NA FABI BOT</p><h2 id="fabiCreateSheetTitle">Qual é a sua ideia?</h2></div>' +
-    '<button class="fabi-fig-sheet__close" type="button" data-fabi-create-close aria-label="Fechar">×</button></div>' +
-    '<p class="fabi-fig-sheet__sub">Dois jeitos de criar: usar um modelo pronto com a sua foto, ou criar do seu próprio vídeo e ganhar vendendo.</p>' +
-    '<a class="fabi-fig-choice fabi-fig-choice--modelo" href="/figurinhas/criar-carta"><span class="fabi-fig-choice__icon" aria-hidden="true">🎭</span><span><strong>Usar modelo pronto com minha foto</strong><small>Carta de Invocação ou Jornal da Fabi já prontos: é só colocar a foto. Prévia grátis, entrega no WhatsApp.</small></span><span class="fabi-fig-choice__price">R$ 1,99</span></a>' +
-    '<div class="fabi-fig-choice__models"><a href="/figurinhas/criar-carta?modelo=carta">🃏 Carta de Invocação</a><a href="/figurinhas/criar-carta?modelo=jornal">📺 Jornal da Fabi</a></div>' +
-    '<a class="fabi-fig-choice" href="/criar-figurinha"><span class="fabi-fig-choice__icon" aria-hidden="true">🎬</span><span><strong>Criar do meu vídeo e ganhar 80%</strong><small>Envie seu vídeo, crie sua figurinha, publique e ganhe 80% por venda (R$ 0,25 → R$ 0,20; saque de R$ 1,00).</small></span><span class="fabi-fig-choice__price">80%</span></a>' +
-    '<a class="fabi-fig-choice" href="' + href.loja + '"><span class="fabi-fig-choice__icon" aria-hidden="true">🛍️</span><span><strong>Comprar figurinhas prontas</strong><small>Oficiais, comunidade e packs para receber no WhatsApp.</small></span><span class="fabi-fig-choice__price">desde R$ 0,15</span></a>' +
-    '</div>';
-
   function desktopHTML() {
-    return '<a href="' + href.modelos + '" data-fnav="modelos">Modelos prontos</a>' +
-      '<a href="' + href.loja + '" data-fnav="loja">Figurinhas</a>' +
-      '<a href="/criar-figurinha" data-fnav="criar">Creator · ganhe 80%</a>' +
-      '<button class="fabi-fig-desktop__criar" type="button" data-fabi-create-open aria-haspopup="dialog">＋ Criar</button>';
+    return '<a href="' + href.loja + '" data-fnav="loja">Figurinhas</a>' +
+      '<a href="' + href.carteira + '" data-fnav="carteira">Carteira</a>' +
+      '<a class="fabi-fig-desktop__criar" href="' + href.criar + '" data-fnav="criar">＋ Criar</a>';
   }
   function syncActive() {
     document.querySelectorAll('[data-fnav]').forEach(el => {
@@ -90,12 +74,7 @@
     document.body.classList.toggle('fabi-fig-nav-oculta', dialogOpen || editing);
     document.body.classList.toggle('fabi-nav-oculta', dialogOpen || editing);
   }
-  function openSheet() {
-    if (!sheet.open) sheet.showModal();
-    syncVisibility();
-    const first = sheet.querySelector('.fabi-fig-choice');
-    if (first) first.focus();
-  }
+  function openCreate() { location.href = href.criar; }
   function mount() {
     if (!document.body) return;
     document.body.classList.add('has-fabi-figurinhas-nav', 'has-fabi-bottom-nav');
@@ -103,13 +82,10 @@
       el.classList.add('fabi-fig-desktop');
       el.innerHTML = desktopHTML();
     });
-    document.body.append(nav, sheet);
-    document.querySelectorAll('[data-fabi-create-open]').forEach(el => el.addEventListener('click', openSheet));
+    document.body.append(nav);
+    document.querySelectorAll('[data-fabi-create-open]').forEach(el => el.addEventListener('click', openCreate));
     const navCart = document.getElementById('navCartButton');
     if (isStore && navCart) navCart.addEventListener('click', () => { const top = document.getElementById('cartButton'); if (top) top.click(); });
-    sheet.querySelector('[data-fabi-create-close]').addEventListener('click', () => sheet.close());
-    sheet.addEventListener('click', event => { if (event.target === sheet) sheet.close(); });
-    sheet.addEventListener('close', syncVisibility);
     document.addEventListener('focusin', syncVisibility);
     document.addEventListener('focusout', () => setTimeout(syncVisibility, 80));
     new MutationObserver(syncVisibility).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['open', 'class'] });
@@ -117,7 +93,7 @@
     window.addEventListener('focus', syncCart);
     document.addEventListener('fabi-cart-changed', syncCart);
     if (isStore && 'IntersectionObserver' in window) {
-      const sections = [['inicio', 'inicio'], ['modelos', 'modelos'], ['criador', 'criar'], ['catalogo', 'loja']]
+      const sections = [['inicio', 'inicio'], ['criador', 'criar'], ['catalogo', 'loja']]
         .map(([id, key]) => [document.getElementById(id), key]).filter(([el]) => el);
       const observer = new IntersectionObserver(entries => {
         entries.forEach(entry => {
@@ -132,5 +108,5 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true });
   else mount();
-  window.FabiFigurinhasNav = { openCreate: openSheet, syncCart, setActive(value) { active = value; syncActive(); } };
+  window.FabiFigurinhasNav = { openCreate, syncCart, setActive(value) { active = value; syncActive(); } };
 })();
