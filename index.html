@@ -8789,6 +8789,57 @@ body.light-mode .close-user-modal:hover { background: #d1d5db; }
             </div>
 
             <div id="areaAdmin" style="display:none;">
+            <style>/* Copiar configurações de outro grupo */
+.fz-copiar-card{margin:0 0 18px;padding:16px;border-radius:14px;border:1px solid rgba(139,92,246,.4);background:linear-gradient(145deg,rgba(139,92,246,.12),rgba(15,23,42,.45))}
+.fz-copiar-card h3{margin:0 0 6px;font-size:15px}
+.fz-copiar-card p{margin:0 0 12px;font-size:13px;opacity:.9;line-height:1.55}
+.fz-copiar-abrir{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:11px 18px;border:0;border-radius:12px;cursor:pointer;font:800 14px system-ui;color:#fff;background:linear-gradient(135deg,#6a48e4,#8b5fea);box-shadow:0 6px 18px rgba(106,72,228,.3)}
+.fz-copiar-overlay{position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,16,.72);padding:0}
+@media(min-width:640px){.fz-copiar-overlay{align-items:center;padding:20px}}
+.fz-copiar-box{width:100%;max-width:560px;max-height:92dvh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;background:#0f172a;color:#e2e8f0;border:1px solid rgba(139,92,246,.45);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+@media(min-width:640px){.fz-copiar-box{border-radius:18px}}
+.fz-copiar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 10px;font:800 16px system-ui}
+.fz-copiar-x{flex:0 0 38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;font-size:15px;cursor:pointer}
+.fz-copiar-body{overflow-y:auto;padding:4px 18px 18px;font:14px/1.55 system-ui}
+.fz-copiar-sub{margin:6px 0 12px;opacity:.92}
+.fz-copiar-busca{width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit;font:14px system-ui}
+.fz-copiar-lista{display:grid;gap:8px}
+.fz-copiar-grupo{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:11px 12px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;text-align:left;cursor:pointer;font:14px system-ui}
+.fz-copiar-grupo:active{border-color:#8b5fea}
+.fz-copiar-avatar{flex:0 0 44px;width:44px;height:44px;border-radius:50%;object-fit:cover}
+.fz-copiar-avatar.ini{display:grid;place-items:center;background:linear-gradient(135deg,#6a48e4,#25d366);color:#fff;font-weight:800}
+.fz-copiar-grupo-txt{display:grid;gap:2px;min-width:0;flex:1}
+.fz-copiar-grupo-txt b{overflow-wrap:anywhere}
+.fz-copiar-grupo-txt small{opacity:.75;font-size:12px}
+.fz-copiar-seta{font-size:22px;opacity:.6}
+.fz-copiar-fluxo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;padding:12px;border-radius:12px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35)}
+.fz-copiar-familia{display:flex;gap:11px;align-items:flex-start;padding:12px;margin-top:10px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);cursor:pointer}
+.fz-copiar-familia input{width:21px;height:21px;margin-top:2px;accent-color:#8b5fea;flex:0 0 auto}
+.fz-copiar-fam-txt{display:grid;gap:2px}
+.fz-copiar-fam-txt small{opacity:.78;font-size:12.5px}
+.fz-copiar-difs{margin:6px 0 2px 18px;padding:0;font-size:13px;opacity:.94}
+.fz-copiar-difs li{margin:3px 0;overflow-wrap:anywhere}
+.fz-copiar-on{color:#4ade80;font-weight:700}.fz-copiar-off{color:#f87171;font-weight:700}
+.fz-copiar-pro{color:#fbbf24;font-weight:700;font-size:12px}
+.fz-copiar-aviso{margin-top:14px;padding:12px;border-radius:12px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.09);font-size:13px;line-height:1.55}
+.fz-copiar-aviso.erro{border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.1)}
+.fz-copiar-sucesso{margin-top:8px;padding:14px;border-radius:12px;border:1px solid rgba(74,222,128,.45);background:rgba(74,222,128,.1);font-weight:700}
+.fz-copiar-loading{padding:26px 6px;text-align:center;opacity:.9}
+.fz-copiar-acoes{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.fz-copiar-btn{flex:1;min-width:150px;min-height:48px;padding:12px 16px;border:0;border-radius:12px;cursor:pointer;font:800 14px system-ui;color:#fff;background:linear-gradient(135deg,#6a48e4,#8b5fea)}
+.fz-copiar-btn.secundario{background:transparent;border:1px solid rgba(255,255,255,.28);color:inherit}
+.fz-copiar-btn:disabled{opacity:.55;cursor:wait}
+body.light-mode .fz-copiar-box{background:#fff;color:#1e293b}
+body.light-mode .fz-copiar-card{background:linear-gradient(145deg,rgba(139,92,246,.1),#fff)}
+body.light-mode .fz-copiar-grupo,body.light-mode .fz-copiar-familia{background:#f8fafc;border-color:#e2e8f0}
+body.light-mode .fz-copiar-busca{background:#fff;border-color:#cbd5e1}
+body.light-mode .fz-copiar-btn.secundario{border-color:#94a3b8}
+</style>
+            <div class="fz-copiar-card">
+                <h3>📋 Copiar configurações de outro grupo</h3>
+                <p>Seu grupo caiu ou foi suspenso? Copie as funções, proteções e boas-vindas do grupo anterior para este, sem ativar tudo de novo na mão.</p>
+                <button type="button" class="fz-copiar-abrir" onclick="fzCopiarAbrir()">📋 Copiar configurações de outro grupo</button>
+            </div>
             <form method="POST" action="#" id="configForm" onsubmit="event.preventDefault(); return false;">
                               <div class="fz-horario-toggle-row">
     <label class="fz-horario-switch">
@@ -9890,6 +9941,248 @@ async function cfgSalvarTodas() {
     if (typeof Swal !== "undefined") Swal.fire("Erro", (e && e.message) || "Falha ao salvar.", "error");
   }
 }
+
+// ===== COPIAR CONFIGURAÇÕES DE OUTRO GRUPO (2026-12-28) =====
+// Grupo caiu/foi suspenso -> grupo novo copia funções do anterior.
+// Backend valida permissão nos dois grupos, plano, backup e desfazer.
+let fzCopiarEstado = { destino: '', origens: [], origem: null, preview: null, backupId: null };
+
+function fzCopiarEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fzCopiarIniciais(nome) {
+  const p = String(nome || 'G').trim().split(/\s+/).filter(Boolean);
+  return ((p[0] || 'G')[0] + (p[1] ? p[1][0] : '')).toUpperCase();
+}
+function fzCopiarData(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  } catch (_) { return ''; }
+}
+async function fzCopiarApi(path, extra) {
+  const body = Object.assign({}, (typeof cfgAuthBody === 'function' ? cfgAuthBody() : {}), extra || {});
+  try { await Promise.race([fz33AssegurarGrupoToken(), new Promise(r => setTimeout(r, 600))]); } catch (_) {}
+  body.fabiGrupoToken = sessionStorage.getItem('fabi_group_token') || body.fabiGrupoToken || '';
+  const { resp, data } = await fabiApiFetch(path, {
+    method: 'POST',
+    headers: { 'X-User-Numero': body.contaNumero || '', 'X-User-Nome': body.nome || body.nomeConta || '' },
+    body
+  });
+  if (resp.status === 404) {
+    const e = new Error('A cópia de configurações está ativando no servidor — tente de novo após o próximo reinício da robô.');
+    e.ativando = true;
+    throw e;
+  }
+  if (!resp.ok || !data || data.success === false) {
+    throw new Error((data && data.message) || ('Falha na solicitação (' + resp.status + ').'));
+  }
+  return data;
+}
+function fzCopiarModal() {
+  let m = document.getElementById('fzCopiarModal');
+  if (m) return m;
+  m = document.createElement('div');
+  m.id = 'fzCopiarModal';
+  m.className = 'fz-copiar-overlay';
+  m.setAttribute('role', 'dialog');
+  m.setAttribute('aria-modal', 'true');
+  m.setAttribute('aria-label', 'Copiar configurações de outro grupo');
+  m.innerHTML = '<div class="fz-copiar-box"><div class="fz-copiar-head">' +
+    '<strong>📋 Copiar configurações de outro grupo</strong>' +
+    '<button type="button" class="fz-copiar-x" aria-label="Fechar" onclick="fzCopiarFechar()">✕</button></div>' +
+    '<div class="fz-copiar-body" id="fzCopiarBody"></div></div>';
+  m.addEventListener('click', e => { if (e.target === m) fzCopiarFechar(); });
+  document.body.appendChild(m);
+  return m;
+}
+function fzCopiarFechar() {
+  const m = document.getElementById('fzCopiarModal');
+  if (m) m.remove();
+  document.removeEventListener('keydown', fzCopiarEscKey);
+}
+function fzCopiarEscKey(e) { if (e.key === 'Escape') fzCopiarFechar(); }
+function fzCopiarCorpo(html) {
+  const b = document.getElementById('fzCopiarBody');
+  if (b) b.innerHTML = html;
+}
+function fzCopiarErro(e, voltar) {
+  fzCopiarCorpo('<div class="fz-copiar-aviso erro">⚠️ ' + fzCopiarEsc(e && e.message || 'Algo deu errado.') + '</div>' +
+    '<div class="fz-copiar-acoes"><button type="button" class="fz-copiar-btn secundario" onclick="' + (voltar || 'fzCopiarFechar()') + '">Voltar</button></div>');
+}
+
+async function fzCopiarAbrir() {
+  const destino = (typeof cfgPainelObterGrupoSelecionado === 'function') ? cfgPainelObterGrupoSelecionado() : '';
+  if (!destino) {
+    if (typeof Swal !== 'undefined') Swal.fire('Atenção', 'Selecione primeiro o grupo que vai receber as configurações.', 'warning');
+    return;
+  }
+  fzCopiarEstado = { destino, origens: [], origem: null, preview: null, backupId: null };
+  fzCopiarModal();
+  document.addEventListener('keydown', fzCopiarEscKey);
+  const nomeDestino = (document.getElementById('fz30NomeGrupo') || {}).textContent || 'grupo selecionado';
+  fzCopiarCorpo('<p class="fz-copiar-sub">As configurações vão para <b>' + fzCopiarEsc(nomeDestino) + '</b>. Escolha o grupo de onde copiar — pode ser um grupo antigo que caiu, mesmo sem a robô nele, desde que você seja administrador dele.</p>' +
+    '<div class="fz-copiar-loading">⏳ Buscando seus grupos…</div>');
+  try {
+    const data = await fzCopiarApi('/api/grupo-config/copiar/origens', { grupoDestinoID: destino });
+    fzCopiarEstado.origens = Array.isArray(data.origens) ? data.origens : [];
+    fzCopiarListaOrigens('');
+  } catch (e) { fzCopiarErro(e); }
+}
+
+function fzCopiarListaOrigens(termo) {
+  const t = String(termo || '').toLowerCase();
+  const lista = fzCopiarEstado.origens.filter(g => !t || String(g.nome || '').toLowerCase().includes(t));
+  let html = '<p class="fz-copiar-sub">De qual grupo você quer copiar as configurações?</p>' +
+    '<input type="search" id="fzCopiarBusca" class="fz-copiar-busca" placeholder="🔎 Buscar grupo pelo nome…" value="' + fzCopiarEsc(termo || '') + '" oninput="fzCopiarListaOrigens(this.value)">';
+  if (!lista.length) {
+    html += '<div class="fz-copiar-aviso">Nenhum grupo encontrado. Só aparecem grupos em que você é administrador ou em que uma robô sua é administradora.</div>';
+  }
+  html += '<div class="fz-copiar-lista">' + lista.map(g => {
+    const resumo = g.configResumo || {};
+    const meta = [];
+    if (g.participantes) meta.push(g.participantes + ' membros');
+    if (resumo.total) meta.push((resumo.ligadas || 0) + ' de ' + resumo.total + ' funções ligadas');
+    const quando = fzCopiarData(resumo.atualizadoEm);
+    if (quando) meta.push('configurado em ' + quando);
+    if (!g.botPresente) meta.push('robô fora do grupo');
+    const avatar = g.foto
+      ? '<img class="fz-copiar-avatar" src="' + fzCopiarEsc(g.foto) + '" alt="" onerror="this.outerHTML=\'<span class=&quot;fz-copiar-avatar ini&quot;>' + fzCopiarEsc(fzCopiarIniciais(g.nome)) + '</span>\'">'
+      : '<span class="fz-copiar-avatar ini">' + fzCopiarEsc(fzCopiarIniciais(g.nome)) + '</span>';
+    return '<button type="button" class="fz-copiar-grupo" onclick="fzCopiarEscolher(\'' + fzCopiarEsc(g.grupoID) + '\')">' + avatar +
+      '<span class="fz-copiar-grupo-txt"><b>' + fzCopiarEsc(g.nome || 'Grupo sem nome') + '</b><small>' + fzCopiarEsc(meta.join(' · ')) + '</small></span>' +
+      '<span class="fz-copiar-seta">›</span></button>';
+  }).join('') + '</div>';
+  fzCopiarCorpo(html);
+  const busca = document.getElementById('fzCopiarBusca');
+  if (busca && termo) { busca.focus(); busca.setSelectionRange(busca.value.length, busca.value.length); }
+}
+
+async function fzCopiarEscolher(origemID) {
+  fzCopiarEstado.origem = fzCopiarEstado.origens.find(g => String(g.grupoID) === String(origemID)) || { grupoID: origemID };
+  fzCopiarCorpo('<div class="fz-copiar-loading">⏳ Comparando as configurações…</div>');
+  try {
+    const data = await fzCopiarApi('/api/grupo-config/copiar/preview', {
+      grupoDestinoID: fzCopiarEstado.destino, grupoOrigemID: origemID
+    });
+    fzCopiarEstado.preview = data;
+    fzCopiarPrevia();
+  } catch (e) { fzCopiarErro(e, 'fzCopiarListaOrigens(\'\')'); }
+}
+
+function fzCopiarValor(v) {
+  if (v === true) return '<span class="fz-copiar-on">ligado</span>';
+  if (v === false) return '<span class="fz-copiar-off">desligado</span>';
+  return fzCopiarEsc(v == null || v === '' ? '—' : v);
+}
+
+function fzCopiarPrevia() {
+  const p = fzCopiarEstado.preview || {};
+  const origem = p.origem || {}, destino = p.destino || {}, resumo = p.resumo || {};
+  let html = '<div class="fz-copiar-fluxo"><b>' + fzCopiarEsc(origem.nome || 'Grupo de origem') + '</b> <span>→</span> <b>' + fzCopiarEsc(destino.nome || 'Grupo atual') + '</b></div>' +
+    '<p class="fz-copiar-sub">' + (resumo.ligadasOrigem || 0) + ' funções ligadas na origem · ' + (resumo.totalDiferencas || 0) + ' diferença(s) para o grupo atual. Escolha o que copiar:</p>';
+  (p.familias || []).forEach(f => {
+    const difs = f.diferencas || [];
+    html += '<label class="fz-copiar-familia"><input type="checkbox" class="fz-copiar-fam-check" value="' + fzCopiarEsc(f.id) + '" checked>' +
+      '<span class="fz-copiar-fam-txt"><b>' + fzCopiarEsc(f.nome) + '</b>' +
+      '<small>' + (f.ligadasOrigem || 0) + ' ligada(s) na origem' + (difs.length ? ' · ' + difs.length + ' mudança(s) aqui' : ' · sem mudanças') + '</small></span></label>';
+    if (difs.length) {
+      html += '<ul class="fz-copiar-difs">' + difs.map(d =>
+        '<li>' + fzCopiarEsc(d.nome) + ': ' + fzCopiarValor(d.destino) + ' → ' + fzCopiarValor(d.origem) +
+        (d.bloqueadaPlano ? ' <span class="fz-copiar-pro">🔒 Pro</span>' : '') + '</li>').join('') + '</ul>';
+    }
+  });
+  const textos = p.textos || [];
+  if (textos.length) {
+    const temAlerta = textos.some(t => t.alerta);
+    html += '<label class="fz-copiar-familia"><input type="checkbox" id="fzCopiarTextos" ' + (temAlerta ? '' : 'checked') + '>' +
+      '<span class="fz-copiar-fam-txt"><b>✉️ Textos de boas-vindas e saída</b><small>' +
+      (temAlerta ? '⚠️ Algum texto cita link ou o nome do grupo antigo — confira antes de incluir.' : 'Legendas configuradas no grupo de origem.') +
+      '</small></span></label>' +
+      '<ul class="fz-copiar-difs">' + textos.map(t =>
+        '<li><b>' + fzCopiarEsc(t.nome) + ':</b> “' + fzCopiarEsc(t.valor) + '”' +
+        (t.alerta ? ' <span class="fz-copiar-pro">⚠️ ' + fzCopiarEsc(t.motivoAlerta || 'revisar') + '</span>' : '') + '</li>').join('') + '</ul>';
+  }
+  if ((p.bloqueadas || []).length) {
+    html += '<div class="fz-copiar-aviso">🔒 Este grupo é <b>Fabi Free</b>: ' + p.bloqueadas.length +
+      ' função(ões) Pro da origem não serão ativadas (' + fzCopiarEsc(p.bloqueadas.map(b => b.nome).join(', ')) + ').</div>';
+  }
+  html += '<div class="fz-copiar-aviso">Não copia membros, administradores, punições, estatísticas nem Golds — só as configurações. Guardamos uma cópia da configuração atual para você desfazer se quiser.</div>' +
+    '<div class="fz-copiar-acoes"><button type="button" class="fz-copiar-btn secundario" onclick="fzCopiarListaOrigens(\'\')">Voltar</button>' +
+    '<button type="button" class="fz-copiar-btn" id="fzCopiarAplicarBtn" onclick="fzCopiarConfirmar()">Copiar para este grupo</button></div>';
+  fzCopiarCorpo(html);
+}
+
+function fzCopiarConfirmar() {
+  const familias = Array.from(document.querySelectorAll('.fz-copiar-fam-check:checked')).map(c => c.value);
+  const incluirTextos = !!(document.getElementById('fzCopiarTextos') || {}).checked;
+  if (!familias.length && !incluirTextos) {
+    if (typeof Swal !== 'undefined') Swal.fire('Atenção', 'Escolha pelo menos uma parte para copiar.', 'warning');
+    return;
+  }
+  const destinoNome = ((fzCopiarEstado.preview || {}).destino || {}).nome || 'grupo atual';
+  const aplicar = () => fzCopiarAplicar(familias, incluirTextos);
+  if (typeof Swal !== 'undefined') {
+    Swal.fire({
+      icon: 'question',
+      title: 'Sobrescrever as configurações?',
+      html: 'As partes escolhidas vão substituir as configurações atuais de <b>' + fzCopiarEsc(destinoNome) + '</b>. Você pode desfazer logo depois.',
+      showCancelButton: true, confirmButtonText: 'Sim, copiar', cancelButtonText: 'Cancelar'
+    }).then(r => { if (r.isConfirmed) aplicar(); });
+  } else if (window.confirm('Sobrescrever as configurações de ' + destinoNome + '?')) aplicar();
+}
+
+async function fzCopiarAplicar(familias, incluirTextos) {
+  const btn = document.getElementById('fzCopiarAplicarBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Copiando…'; }
+  try {
+    const data = await fzCopiarApi('/api/grupo-config/copiar', {
+      grupoDestinoID: fzCopiarEstado.destino,
+      grupoOrigemID: (fzCopiarEstado.origem || {}).grupoID,
+      familias, incluirTextos
+    });
+    fzCopiarEstado.backupId = data.backupId || null;
+    const aplicadas = data.aplicadas || [], bloqueadas = data.bloqueadas || [];
+    let html = '<div class="fz-copiar-sucesso">✅ ' + fzCopiarEsc(data.message || 'Configurações copiadas!') + '</div>' +
+      '<p class="fz-copiar-sub">' + aplicadas.length + ' ajuste(s) aplicado(s) e conferido(s) no servidor.</p>';
+    if (aplicadas.length) {
+      html += '<ul class="fz-copiar-difs">' + aplicadas.slice(0, 40).map(a =>
+        '<li>' + fzCopiarEsc(a.nome) + ': ' + fzCopiarValor(a.valor) + '</li>').join('') + '</ul>';
+    }
+    if (bloqueadas.length) {
+      html += '<div class="fz-copiar-aviso">🔒 Não ativadas neste plano: ' + fzCopiarEsc(bloqueadas.map(b => b.nome).join(', ')) + '.</div>';
+    }
+    html += '<div class="fz-copiar-acoes">' +
+      (fzCopiarEstado.backupId ? '<button type="button" class="fz-copiar-btn secundario" onclick="fzCopiarDesfazer()">↩️ Desfazer cópia</button>' : '') +
+      '<button type="button" class="fz-copiar-btn" onclick="fzCopiarFecharERecarregar()">Ver configurações</button></div>';
+    fzCopiarCorpo(html);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Copiar para este grupo'; }
+    fzCopiarErro(e, 'fzCopiarPrevia()');
+  }
+}
+
+async function fzCopiarDesfazer() {
+  fzCopiarCorpo('<div class="fz-copiar-loading">⏳ Restaurando a configuração anterior…</div>');
+  try {
+    const data = await fzCopiarApi('/api/grupo-config/copiar/desfazer', {
+      grupoDestinoID: fzCopiarEstado.destino, backupId: fzCopiarEstado.backupId
+    });
+    fzCopiarCorpo('<div class="fz-copiar-sucesso">↩️ ' + fzCopiarEsc(data.message || 'Configuração anterior restaurada.') + '</div>' +
+      '<div class="fz-copiar-acoes"><button type="button" class="fz-copiar-btn" onclick="fzCopiarFecharERecarregar()">Ver configurações</button></div>');
+  } catch (e) { fzCopiarErro(e); }
+}
+
+function fzCopiarFecharERecarregar() {
+  const destino = fzCopiarEstado.destino;
+  fzCopiarFechar();
+  if (destino && typeof cfgCarregarConfigGrupo === 'function') cfgCarregarConfigGrupo(destino);
+  if (destino && typeof carregarHorarioGrupo === 'function') { try { carregarHorarioGrupo(destino); } catch (_) {} }
+  if (typeof fzCarregarPalavras === 'function') { try { fzCarregarPalavras(destino); } catch (_) {} }
+}
+// ===== FIM COPIAR CONFIGURAÇÕES =====
 
 
 // V30 — atalhos usam ?grupo=ID@g.us, sem token de acesso embutido.
