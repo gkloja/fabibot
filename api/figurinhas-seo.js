@@ -432,14 +432,28 @@ function sitemap(rows, packs) {
 // e título do que assina no Shopping), mesmos filtros de qualidade do
 // sitemap (sem adulto, sem título genérico, sem duplicada). Produto
 // digital: frete zerado com rótulo digital, sem GTIN (identifier_exists=no).
+// Marca própria/fabricante = lojista: brand + mpn próprio único (o código
+// interno do produto/pack, igual ao id) + identifier_exists=no, sem GTIN
+// inventado. Categoria Google 5032 = Software > Digital Goods & Currency
+// ('Media > Digital Goods' não existe na taxonomia).
 // merchantImageUrl definido junto aos helpers de texto/schema (1000x1000).
 function merchantFeed(rows, packs) {
   const keep = indexableIds(rows);
   const clean = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
-  const lines = [['id','title','description','link','image_link','availability','price','brand','condition','google_product_category','product_type','identifier_exists','shipping','shipping_label','adult'].join('\t')];
+  // Palavrão óbvio que o cleanPublicText não cobre, sanitizado SÓ no feed
+  // (nome/descrição no site não mudam). Mapa conservador: só termos
+  // inequívocos, sem apagar gíria/humor do meme.
+  const cleanMerchantText = v => clean(v)
+    .replace(/\bvai se (?:fuder|foder)\b/gi, 'vai se danar')
+    .replace(/\bfilho da puta\b/gi, '')
+    .replace(/\b(?:fuder|foder|fudendo|fodendo|fudeu|fodeu|fudido|fodido|fudida|fodida|puta|puto|cuzão|cuzao|arrombado|arrombada)\b/gi, '')
+    .replace(/\s+([,.;:!?"])/g, '$1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  const lines = [['id','title','description','link','image_link','availability','price','brand','mpn','condition','google_product_category','product_type','identifier_exists','shipping','shipping_label','adult'].join('\t')];
   const push = (id, title, description, link, image, priceText, category) => {
     if (!image) return;
-    lines.push([id, clean(title).slice(0,150), clean(description).slice(0,5000), link, image, 'in_stock', priceText + ' BRL', 'Fabi Bot', 'new', 'Media > Digital Goods', 'Figurinhas para WhatsApp > ' + clean(category || 'geral'), 'no', 'BR:::0.00 BRL', 'digital', 'no'].join('\t'));
+    lines.push([id, cleanMerchantText(title).slice(0,150), cleanMerchantText(description).slice(0,5000), link, image, 'in_stock', priceText + ' BRL', 'Fabi Bot', id, 'new', '5032', 'Figurinhas para WhatsApp > ' + clean(category || 'geral'), 'no', 'BR:::0.00 BRL', 'digital', 'no'].join('\t'));
   };
   for (const item of rows) {
     if (item.source === 'community') continue;
