@@ -450,25 +450,41 @@ function merchantFeed(rows, packs) {
     .replace(/\s+([,.;:!?"])/g, '$1')
     .replace(/\s{2,}/g, ' ')
     .trim();
-  const lines = [['id','title','description','link','image_link','availability','price','brand','mpn','condition','google_product_category','product_type','identifier_exists','shipping','shipping_label','adult'].join('\t')];
-  const push = (id, title, description, link, image, priceText, category) => {
+  const categoryLabels = { humor: 'Humor', romantica: 'Romântica', reacao: 'Reação', geral: 'Geral', cotidiano: 'Cotidiano', comemoracao: 'Comemoração', elogio: 'Elogio', amizade: 'Amizade', futebol: 'Futebol', fofura: 'Fofura', tristeza: 'Tristeza', musica: 'Música' };
+  const lines = [['id','title','description','link','image_link','availability','price','brand','mpn','condition','google_product_category','product_type','identifier_exists','shipping','shipping_label','adult','included_destination','product_highlight'].join('\t')];
+  const push = (id, title, description, link, image, priceText, category, highlights) => {
     if (!image) return;
-    lines.push([id, cleanMerchantText(title).slice(0,150), cleanMerchantText(description).slice(0,5000), link, image, 'in_stock', priceText + ' BRL', 'Fabi Bot', id, 'new', '5032', 'Figurinhas para WhatsApp > ' + clean(category || 'geral'), 'no', 'BR:::0.00 BRL', 'digital', 'no'].join('\t'));
+    const categoryLabel = categoryLabels[clean(category || 'geral').toLowerCase()] || clean(category || 'geral');
+    const highlightText = (highlights || []).map(h => `'${cleanMerchantText(h).replace(/'/g, '')}'`).join(',');
+    lines.push([id, cleanMerchantText(title).slice(0,150), cleanMerchantText(description).slice(0,5000), link, image, 'in_stock', priceText + ' BRL', 'Fabi Bot', id, 'new', '5032', 'Figurinhas digitais > Figurinhas animadas para WhatsApp > ' + categoryLabel, 'no', 'BR:::0.00 BRL', 'digital', 'no', 'Free_listings', highlightText].join('\t'));
   };
   for (const item of rows) {
     if (item.source === 'community') continue;
     if (!keep.has(String(item.id))) continue;
     const name = cleanName(item.nome, String(item.id));
-    const title = /figurinha/i.test(name) ? name : `${name} — Figurinha animada ${item.temAudio ? 'com áudio ' : ''}para WhatsApp`;
-    const desc = `${cleanPublicText(item.descricao || item.description) || 'Figurinha animada para WhatsApp da Fabi Bot.'} Categoria ${item.categoria || 'geral'}. Entrega digital: pague por PIX e resgate com código no privado de qualquer número conectado à Fabi Bot. Sem frete.`;
-    push(String(item.id), title, desc, `${SITE}/figurinhas/${encodeURIComponent(item.id)}`, merchantImageUrl(item, String(item.id)), price(item), item.categoria);
+    const kind = `Figurinha animada ${item.temAudio ? 'com áudio ' : ''}para WhatsApp`;
+    const title = /figurinha/i.test(name) ? `${name} | Fabi Bot` : `${name} — ${kind} | Fabi Bot`;
+    const desc = `${kind} da Fabi Bot. ${cleanPublicText(item.descricao || item.description) || ''} Entrega digital: pague por PIX e resgate com código no privado de qualquer número conectado à Fabi Bot. Sem frete.`;
+    push(String(item.id), title, desc, `${SITE}/figurinhas/${encodeURIComponent(item.id)}`, merchantImageUrl(item, String(item.id)), price(item), item.categoria, [
+      item.temAudio ? 'Figurinha animada com áudio para WhatsApp' : 'Figurinha animada para WhatsApp',
+      'Entrega digital por código após o Pix',
+      'Sem frete e sem envio físico',
+      'Resgate em qualquer número conectado à Fabi Bot'
+    ]);
   }
   for (const pack of packs || []) {
     const members = pack.stickerIds.map(id => rows.find(r => String(r.id) === id)).filter(Boolean);
     if (!members.length || members.some(m => m.source === 'community') || members.some(isAdultItem)) continue;
     const { packCents } = packPriceCents(pack, rows);
     const cover = members.find(m => String(m.id) === String(pack.coverId)) || members[0];
-    push(pack.id, `${cleanName(pack.name, pack.id)} — Pack de figurinhas`, `${cleanPublicText(pack.description) || cleanName(pack.name, pack.id)} ${members.length} figurinhas com 15% de desconto. Entrega digital por PIX e resgate no WhatsApp. Sem frete.`, `${SITE}/figurinhas/pack/${encodeURIComponent(pack.id)}`, merchantImageUrl(cover, String(cover.id)), (packCents/100).toFixed(2), pack.category);
+    const withAudio = members.filter(m => m.temAudio).length;
+    const packKind = withAudio === members.length ? 'figurinhas animadas com áudio para WhatsApp' : 'figurinhas animadas para WhatsApp';
+    push(pack.id, `${cleanName(pack.name, pack.id)} — Pack com ${members.length} ${packKind} | Fabi Bot`, `Pack com ${members.length} ${packKind} da Fabi Bot, com 15% de desconto. ${cleanPublicText(pack.description) || ''} Entrega digital por PIX e resgate no WhatsApp. Sem frete.`, `${SITE}/figurinhas/pack/${encodeURIComponent(pack.id)}`, merchantImageUrl(cover, String(cover.id)), (packCents/100).toFixed(2), pack.category, [
+      `Pack com ${members.length} figurinhas para WhatsApp`,
+      withAudio === members.length ? 'Todas animadas e com áudio' : 'Figurinhas animadas para conversas',
+      'Entrega digital por código após o Pix',
+      'Sem frete e sem envio físico'
+    ]);
   }
   return lines.join('\n') + '\n';
 }
