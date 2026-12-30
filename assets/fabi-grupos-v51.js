@@ -134,13 +134,14 @@ $('closeModal').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.
 // fica fora do catálogo até o opt-in "Mostrar +18" (localStorage),
 // capa borrada com selo e descrição só atrás do aviso no detalhe.
 const FG_ADULTOS_SEED=['19dac027d5e5483f21cb4bb6'];
-const FG_ADULTO_FORTE=['swing','cuckold','troca de casais','troca de casal','sexo explicito','conteudo adulto','pornografia','porno','xvideos','onlyfans','nudes','nudez','putaria','sex shop','acompanhantes','garotas de programa','+18','18+','somente adultos','proibido para menores','hentai'];
+const FG_ADULTO_FORTE=['swing','cuckold','troca de casais','troca de casal','sexo explicito','conteudo adulto','pornografia','porno','xvideos','onlyfans','nudes','nudez','putaria','sex shop','acompanhantes','garotas de programa','+18','18+','somente adultos','proibido para menores','hentai','cabare'];
 const FG_ADULTO_FRACO=['corno','safado','safada','tesao','sensual','erotico','sexy','libido','fetiche'];
 function fgNormalizar(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function fgGrupoAdulto(g){
  if(!g)return false;
  if(g.adulto===true||g.adult===true||g.nsfw===true||g.maior18===true)return true;
  if(FG_ADULTOS_SEED.includes(String(g.id||'')))return true;
+ if(String(g.name||'').includes('🔞')||String(g.category||'').includes('🔞'))return true;
  const texto=fgNormalizar([g.name,g.description,g.category].filter(Boolean).join(' '));
  if(!texto)return false;
  for(const termo of FG_ADULTO_FORTE){const re=new RegExp('(^|[^a-z0-9])'+termo.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+')+'([^a-z0-9]|$)');if(re.test(texto))return true}
@@ -150,6 +151,10 @@ function fgGrupoAdulto(g){
 function fgMostrarAdultos(){try{return localStorage.getItem('fg_mostrar_adultos')==='1'}catch(_){return false}}
 function fgDefinirMostrarAdultos(v){try{localStorage.setItem('fg_mostrar_adultos',v?'1':'0')}catch(_){}}
 // [grupos-adultos:fim]
+// Lote SEO 2026-12-30: grupo de teste/desativado fora do catalogo publico e
+// descricao sanitizada (codigo vazado class="..." e link de convite cru).
+function fgGrupoTeste(g){return /(^|\s)(teste|testar|desativado)(\s|$|🤖)/i.test(String((g&&g.name)||''))}
+function fgDescricaoLimpa(t){return String(t||'').replace(/class="[^"]*">/g,'').replace(/https?:\/\/chat\.whatsapp\.com\/\S+/g,'').replace(/\s+/g,' ').trim()}
 
 function groupKind(group){return group.type==='channel'?'channel':'group'}
 function communityLabel(group){return groupKind(group)==='channel'?'Canal':'Grupo'}
@@ -204,7 +209,7 @@ function card(group){
  favorite.setAttribute('aria-label',isFavorite(group.id)?'Remover dos favoritos':'Salvar nos favoritos');favorite.title=favorite.getAttribute('aria-label');media.append(favorite);
  const body=el('div','fg53-card-body');
  const cardTitle=el('h3','');const cardLink=document.createElement('a');cardLink.href=detailUrl(group.id);cardLink.textContent=group.name||'Grupo sem nome';cardLink.style.color='inherit';cardLink.style.textDecoration='none';cardTitle.append(cardLink);body.append(cardTitle);
- body.append(el('p','',adulto?'🔞 Comunidade adulta. Descrição disponível apenas na página do grupo, após o aviso +18.':(group.description||'Conheça esta comunidade e venha conversar com a gente.').slice(0,190)));
+ body.append(el('p','',adulto?'🔞 Comunidade adulta. Descrição disponível apenas na página do grupo, após o aviso +18.':(fgDescricaoLimpa(group.description)||'Conheça esta comunidade e venha conversar com a gente.').slice(0,190)));
  const meta=el('div','fg53-card-meta');
  meta.append(el('span','',group.members>0?'👥 '+niceInt(group.members)+' membros':'👥 Comunidade ativa'));
  meta.append(eyeViewsSpan(group.views||group.clicks||0));
@@ -432,7 +437,7 @@ function filteredGroups(){
   const onlyVerified=$('filtroVerificados')?.checked===true;
   const onlyFabi=$('filtroFabi')?.checked===true;
   const mostrarAdultos=fgMostrarAdultos();
-  const list=groups.filter(g=>(mostrarAdultos||!fgGrupoAdulto(g))&&(!onlyFavorites||isFavorite(g.id))&&(!typeFilter||groupKind(g)===typeFilter)&&(!cat||g.category===cat)&&(!onlyVerified||isVerifiedGroup(g))&&(!onlyFabi||isFabiConnected(g))&&(!q||(`${g.name||''} ${g.description||''} ${g.category||''}`).toLocaleLowerCase('pt-BR').includes(q)));
+  const list=groups.filter(g=>!fgGrupoTeste(g)&&(mostrarAdultos||!fgGrupoAdulto(g))&&(!onlyFavorites||isFavorite(g.id))&&(!typeFilter||groupKind(g)===typeFilter)&&(!cat||g.category===cat)&&(!onlyVerified||isVerifiedGroup(g))&&(!onlyFabi||isFabiConnected(g))&&(!q||(`${g.name||''} ${g.description||''} ${g.category||''}`).toLocaleLowerCase('pt-BR').includes(q)));
   list.sort((a,b)=>{
     if(sort==='name')return (a.name||'').localeCompare(b.name||'','pt-BR');
     if(sort==='members')return (b.members||0)-(a.members||0);
@@ -486,7 +491,7 @@ let _fabiAdIndex = 0;
 let _fabiAdClosedUntil = 0;
 
 function getBoostedList(){
-  return (groups || []).filter(g=>isBoosted(g)&&!fgGrupoAdulto(g)).sort((a,b) => Date.parse(b.boostUntil||0) - Date.parse(a.boostUntil||0));
+  return (groups || []).filter(g=>isBoosted(g)&&!fgGrupoAdulto(g)&&!fgGrupoTeste(g)).sort((a,b) => Date.parse(b.boostUntil||0) - Date.parse(a.boostUntil||0));
 }
 
 function showSponsoredAd(group){
@@ -507,7 +512,7 @@ function showSponsoredAd(group){
   }
 
   $('fabiAdName').textContent = group.name || 'Comunidade';
-  $('fabiAdDesc').textContent = (group.description || 'Comunidade impulsionada no catálogo Fabi Grupos.').slice(0, 110);
+  $('fabiAdDesc').textContent = (fgDescricaoLimpa(group.description) || 'Comunidade impulsionada no catálogo Fabi Grupos.').slice(0, 110);
   const meta = $('fabiAdMeta');
   meta.replaceChildren();
   if (group.members > 0) meta.append(el('span', '', '👥 ' + niceInt(group.members)));
@@ -610,8 +615,8 @@ function openDetails(id,fromUrl=false,origem='detalhe'){
  const boosted=Boolean(group.boostUntil&&Date.parse(group.boostUntil)>Date.now());
  $('detailsTitle').textContent=group.name||'Grupo';
  const adultoDetalhe=fgGrupoAdulto(group);
- $('detailsDescription').textContent=adultoDetalhe?'🔞 Conteúdo adulto (+18). A descrição completa pode conter linguagem explícita — toque para revelar apenas se você for maior de idade.':(group.description||'Sem descrição disponível.');
- if(adultoDetalhe){$('detailsDescription').classList.add('fg-adulto-desc-oculta');$('detailsDescription').onclick=()=>{$('detailsDescription').textContent=group.description||'Sem descrição disponível.';$('detailsDescription').classList.remove('fg-adulto-desc-oculta');$('detailsDescription').onclick=null}}else{$('detailsDescription').classList.remove('fg-adulto-desc-oculta');$('detailsDescription').onclick=null}
+ $('detailsDescription').textContent=adultoDetalhe?'🔞 Conteúdo adulto (+18). A descrição completa pode conter linguagem explícita — toque para revelar apenas se você for maior de idade.':(fgDescricaoLimpa(group.description)||'Sem descrição disponível.');
+ if(adultoDetalhe){$('detailsDescription').classList.add('fg-adulto-desc-oculta');$('detailsDescription').onclick=()=>{$('detailsDescription').textContent=fgDescricaoLimpa(group.description)||'Sem descrição disponível.';$('detailsDescription').classList.remove('fg-adulto-desc-oculta');$('detailsDescription').onclick=null}}else{$('detailsDescription').classList.remove('fg-adulto-desc-oculta');$('detailsDescription').onclick=null}
  const verified=Boolean(group.autoPublished||group.verifiedBy==='fabi'||group.verifiedAt);
  $('detailsRules')?.classList.toggle('hidden',!group.rules);
  if($('detailsRulesText'))$('detailsRulesText').textContent=group.rules||'';
