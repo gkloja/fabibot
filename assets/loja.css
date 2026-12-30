@@ -1157,3 +1157,39 @@ button,a,input,select,summary{min-height:0} :focus-visible{outline:3px solid var
 :root[data-theme="light"] .share-card-action,:root[data-theme="light"] .share-preview-button,:root[data-theme="light"] .share-pack-button{background:linear-gradient(105deg,#57a81c,#3c7d10);border-color:#3c7d10;color:#fff}
 :root:not([data-theme="dark"]) .share-card-action,:root:not([data-theme="dark"]) .share-preview-button,:root:not([data-theme="dark"]) .share-pack-button{background:linear-gradient(105deg,#57a81c,#3c7d10);border-color:#3c7d10;color:#fff}
 @media(max-width:600px){.share-card-action{min-height:44px;font-size:10px;padding-inline:5px}}
+
+
+/* Hierarquia de compra (2026-12-30): adquirir manda; compartilhar convida. */
+.card-bottom{align-items:stretch}
+.card-cart-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 13px;border:1px solid #c8ff86;border-radius:11px;background:linear-gradient(135deg,#c3ff69,#8fe63e);color:#101b0f;font-size:11px;font-weight:1000;box-shadow:0 7px 18px #8fe63e2b;cursor:pointer;transition:transform .18s,filter .18s,box-shadow .18s}
+.card-cart-button:hover,.card-cart-button[aria-pressed=true]{background:linear-gradient(135deg,#e5ffc5,#b6ff5b);color:#101b0f;filter:brightness(1.03);transform:translateY(-1px)}
+.card-cart-button:active{transform:scale(.98)}
+.pack-card-bottom .card-cart-button{min-height:46px;padding-inline:16px;font-size:11px}
+.share-card-action{min-height:38px;margin-top:8px;padding:8px 9px;border:1px solid #b6ff5b55;border-radius:10px;background:#b6ff5b0d;color:#dfffc5;font-size:10px;font-weight:900;box-shadow:none}
+.share-card-action:hover{border-color:#b6ff5b99;background:#b6ff5b18;filter:none}
+#previewAddToCart{min-height:64px;font-size:14px;border-radius:17px;box-shadow:0 15px 34px #9dea4538,inset 0 1px 0 #ffffffaa}
+.share-preview-button{min-height:44px;margin-top:8px;padding:10px 13px;border:1px solid #b6ff5b55;border-radius:13px;background:#b6ff5b0d;color:#dfffc5;font-size:11px;font-weight:900;box-shadow:none}
+.share-preview-button:hover{border-color:#b6ff5b99;background:#b6ff5b18;filter:none}
+.preview-share-hint{font-size:9px;opacity:.88}
+.pack-dialog__buy .button{min-height:58px;margin-top:10px;border:1px solid #c8ff86;border-radius:15px;background:linear-gradient(135deg,#c3ff69,#8fe63e);color:#101b0f;font-size:13px;font-weight:1000;box-shadow:0 12px 28px #8fe63e30}
+.pack-dialog__buy .button:hover{background:linear-gradient(135deg,#e5ffc5,#b6ff5b);color:#101b0f}
+.share-pack-button{min-height:42px;margin-top:2px;padding:9px 12px;border:1px solid #b6ff5b55;border-radius:12px;background:#b6ff5b0d;color:#dfffc5;font-size:11px;font-weight:900;box-shadow:none}
+.share-pack-button:hover{border-color:#b6ff5b99;background:#b6ff5b18;filter:none}
+.pack-share-hint{font-size:9px;opacity:.88}
+:root[data-theme="light"] .card-cart-button,:root:not([data-theme="dark"]) .card-cart-button,:root[data-theme="light"] .pack-dialog__buy .button,:root:not([data-theme="dark"]) .pack-dialog__buy .button{background:linear-gradient(135deg,#57a81c,#3c7d10);border-color:#3c7d10;color:#fff;box-shadow:0 9px 22px #3c7d1030}
+:root[data-theme="light"] .card-cart-button:hover,:root:not([data-theme="dark"]) .card-cart-button:hover,:root[data-theme="light"] .card-cart-button[aria-pressed=true],:root:not([data-theme="dark"]) .card-cart-button[aria-pressed=true],:root[data-theme="light"] .pack-dialog__buy .button:hover,:root:not([data-theme="dark"]) .pack-dialog__buy .button:hover{background:linear-gradient(135deg,#65ba24,#478f15);color:#fff}
+:root[data-theme="light"] .share-card-action,:root:not([data-theme="dark"]) .share-card-action,:root[data-theme="light"] .share-preview-button,:root:not([data-theme="dark"]) .share-preview-button,:root[data-theme="light"] .share-pack-button,:root:not([data-theme="dark"]) .share-pack-button{background:#3c7d100d;border-color:#3c7d1055;color:#28620d;box-shadow:none}
+:root[data-theme="light"] .share-card-action:hover,:root:not([data-theme="dark"]) .share-card-action:hover,:root[data-theme="light"] .share-preview-button:hover,:root:not([data-theme="dark"]) .share-preview-button:hover,:root[data-theme="light"] .share-pack-button:hover,:root:not([data-theme="dark"]) .share-pack-button:hover{background:#3c7d1018;border-color:#3c7d1099}
+@media(max-width:600px){
+ .card-cart-button{min-height:44px;padding-inline:10px;font-size:10px}
+ .share-card-action{min-height:38px;font-size:9px}
+ #previewAddToCart{min-height:64px;font-size:14px}
+ .share-preview-button{min-height:44px;font-size:10px}
+ .pack-card-bottom .card-cart-button{min-height:46px;font-size:10px}
+}
+
+.card-bottom{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch}
+.card-bottom .audio-badge{align-self:center}
+.card-bottom .card-cart-button{width:100%;min-width:0}
+.share-card-action{line-height:1.15;letter-spacing:-.01em}
+@media(max-width:600px){.share-card-action{font-size:8.5px;padding-inline:4px}.card-bottom{gap:6px}.card-cart-button{font-size:10px;padding-inline:7px}}

@@ -386,7 +386,7 @@
       '<div class="card-info"><div class="card-kicker"><span>' + (item.source === 'community' ? '<b class="source-badge community">COMUNIDADE</b>' : '<b class="source-badge official">FABI OFICIAL</b>') + '<span>' + escape(item.id.replace('_', ' #')) + '</span></span><span>' + priceLabel(item) + '</span></div>' +
       '<h3 class="card-title" title="' + escape(item.nome) + '">' + escape(item.nome) + '</h3><p class="card-author">por ' + escape(item.author || 'Fabi Bot') + '</p><div class="card-bottom">'+
       '<span class="audio-badge ' + (item.temAudio ? 'has-audio' : 'no-audio') + '">' + icon(item.temAudio ? 'sound' : 'play') + (item.temAudio ? 'COM SOM' : 'SEM ÁUDIO') + '</span>' +
-      '<button class="card-cart-button" type="button" data-action="cart-add" data-id="' + escape(item.id) + '" aria-pressed="' + inCart + '">' + (inCart ? 'No carrinho ✓' : '+ Carrinho') + '</button></div>' +
+      '<button class="card-cart-button" type="button" data-action="cart-add" data-id="' + escape(item.id) + '" aria-pressed="' + inCart + '">' + (inCart ? 'No carrinho ✓' : '🛒 Adquirir') + '</button></div>' +
       '<div class="card-stats"><span>' + icon('eye') + escape(String(item.visualizacoes || 0)) + ' visualizações</span><span>' + icon('heart') + escape(String(item.favoritos || 0)) + '</span><span>' + icon('cart') + escape(String(item.compras || 0)) + '</span></div>' +
       '<div class="card-links"><button class="card-view-button" type="button" data-action="preview" data-id="' + escape(item.id) + '">Ver detalhes' + icon('arrow') + '</button><a class="card-seo-link" href="/figurinhas/' + encodeURIComponent(item.id) + '">Página pública</a><button class="boost-card-mini" type="button" data-action="boost-open" data-id="' + escape(item.id) + '" title="Turbinar esta figurinha">' + (boosted ? '✦ Turbinar +' : '✦ Turbinar') + '</button></div>' +
       '<button class="share-card-action" type="button" data-action="share" data-id="' + escape(item.id) + '">' + (item.source === 'community' ? '🔗 Compartilhar figurinha' : '🔗 Compartilhar e ganhar 20%') + '</button></div></article>';
@@ -478,7 +478,7 @@
       '<h3>' + escape(pack.name) + '</h3><p class="pack-description">' + escape(pack.description || 'Uma coleção pronta para levar suas reações ao WhatsApp.') + '</p>' +
       '<div class="pack-indicators"><span class="audio-badge ' + (hasAudio ? 'has-audio' : 'no-audio') + '">' + icon(hasAudio ? 'sound' : 'play') + (hasAudio ? 'COM SOM' : 'SEM ÁUDIO') + '</span><span class="pack-motion-badge">' + (animated ? icon('play') + 'ANIMADAS' : 'ESTÁTICAS') + '</span></div>' +
       '<div class="pack-price-details"><span>Soma avulsa <s>' + (complete ? formatMoney(regular) : '—') + '</s></span><span>Economize 15% <b>' + (complete ? '−' + formatMoney(regular - packPrice) : '—') + '</b></span></div>' +
-      '<div class="pack-card-bottom"><strong>' + (complete ? formatMoney(packPrice) : '—') + '</strong><button class="card-cart-button" type="button" data-action="pack-add" data-pack-id="' + escape(pack.id) + '" aria-pressed="' + inCart + '"' + (!complete ? ' disabled' : '') + '>' + (inCart ? 'No carrinho ✓' : complete ? '+ Adicionar pack' : 'Itens indisponíveis') + '</button></div></div></article>';
+      '<div class="pack-card-bottom"><strong>' + (complete ? formatMoney(packPrice) : '—') + '</strong><button class="card-cart-button" type="button" data-action="pack-add" data-pack-id="' + escape(pack.id) + '" aria-pressed="' + inCart + '"' + (!complete ? ' disabled' : '') + '>' + (inCart ? 'No carrinho ✓' : complete ? '🛒 Adquirir pack' : 'Itens indisponíveis') + '</button></div></div></article>';
   }
 
   function packStickerHTML(item, index) {
@@ -535,7 +535,7 @@
     const complete = packMembers(pack).length === memberIds(pack).length;
     const inCart = state.cart.has('pack:' + pack.id);
     button.disabled = !complete || inCart;
-    button.textContent = inCart ? 'No carrinho ✓' : complete ? 'Adicionar pack ao carrinho' : 'Itens indisponíveis';
+    button.textContent = inCart ? 'No carrinho ✓' : complete ? '🛒 Adquirir pack' : 'Itens indisponíveis';
     button.setAttribute('aria-pressed', String(inCart));
   }
 
@@ -1199,7 +1199,7 @@
     const audioDemoAvailable = item.temAudio && !!item.arquivoAudio;
     $('#exampleTab').disabled = !(productMedia.example || audioDemoAvailable);
     $('#previewAddToCart').setAttribute('aria-pressed', String(state.cart.has('sticker:' + item.id)));
-    $('#previewAddToCart').textContent = state.cart.has('sticker:' + item.id) ? 'No carrinho · ' + priceLabel(item) : 'Adicionar ao carrinho · ' + priceLabel(item);
+    $('#previewAddToCart').textContent = state.cart.has('sticker:' + item.id) ? 'No carrinho · ' + priceLabel(item) : '🛒 Adquirir figurinha · ' + priceLabel(item);
     $('#previewBoostButton').dataset.id = item.id;
     const shareMain = $('#previewShareMain');
     if (shareMain) shareMain.textContent = item.source === 'community' ? '🔗 Compartilhar figurinha' : '🔗 Compartilhar e ganhar 20%';
@@ -1332,7 +1332,7 @@
       const covered = !inCart && cartStickerIds().has(button.dataset.id);
       button.setAttribute('aria-pressed', String(inCart));
       button.disabled = covered;
-      button.textContent = inCart ? 'No carrinho ✓' : covered ? 'Incluída em pack' : '+ Carrinho';
+      button.textContent = inCart ? 'No carrinho ✓' : covered ? 'Incluída em pack' : '🛒 Adquirir';
     });
     document.querySelectorAll('[data-action="pack-add"]').forEach(button => {
       const key = 'pack:' + button.dataset.packId;
@@ -1343,7 +1343,7 @@
       const covered = !inCart && cartStickerIds().has(state.current.id);
       $('#previewAddToCart').setAttribute('aria-pressed', String(inCart));
       $('#previewAddToCart').disabled = covered;
-      $('#previewAddToCart').textContent = inCart ? 'No carrinho · ' + priceLabel(state.current) : covered ? 'Incluída em pack' : 'Adicionar ao carrinho · ' + priceLabel(state.current);
+      $('#previewAddToCart').textContent = inCart ? 'No carrinho · ' + priceLabel(state.current) : covered ? 'Incluída em pack' : '🛒 Adquirir figurinha · ' + priceLabel(state.current);
     }
   }
 
