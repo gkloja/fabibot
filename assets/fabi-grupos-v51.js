@@ -134,7 +134,7 @@ $('closeModal').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.
 // fica fora do catálogo até o opt-in "Mostrar +18" (localStorage),
 // capa borrada com selo e descrição só atrás do aviso no detalhe.
 const FG_ADULTOS_SEED=['19dac027d5e5483f21cb4bb6'];
-const FG_ADULTO_FORTE=['swing','cuckold','troca de casais','troca de casal','sexo explicito','conteudo adulto','pornografia','porno','xvideos','onlyfans','nudes','nudez','putaria','sex shop','acompanhantes','garotas de programa','+18','18+','somente adultos','proibido para menores','hentai','cabare'];
+const FG_ADULTO_FORTE=['swing','cuckold','troca de casais','troca de casal','sexo explicito','conteudo adulto','pornografia','porno','xvideos','onlyfans','nudes','nudez','putaria','sex shop','acompanhantes','garotas de programa','+18','18+','somente adultos','proibido para menores','hentai','cabare','bokep'];
 const FG_ADULTO_FRACO=['corno','safado','safada','tesao','sensual','erotico','sexy','libido','fetiche'];
 function fgNormalizar(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function fgGrupoAdulto(g){
@@ -153,7 +153,7 @@ function fgDefinirMostrarAdultos(v){try{localStorage.setItem('fg_mostrar_adultos
 // [grupos-adultos:fim]
 // Lote SEO 2026-12-30: grupo de teste/desativado fora do catalogo publico e
 // descricao sanitizada (codigo vazado class="..." e link de convite cru).
-function fgGrupoTeste(g){return /(^|\s)(teste|testar|desativado)(\s|$|🤖)/i.test(String((g&&g.name)||''))}
+function fgGrupoTeste(g){return /(^|\s)(teste|testar|testes|test|desativado)(\s|$|🤖)/i.test(String((g&&g.name)||''))}
 function fgDescricaoLimpa(t){return String(t||'').replace(/class="[^"]*">/g,'').replace(/https?:\/\/chat\.whatsapp\.com\/\S+/g,'').replace(/\s+/g,' ').trim()}
 
 function groupKind(group){return group.type==='channel'?'channel':'group'}
