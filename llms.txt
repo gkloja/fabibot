@@ -10,6 +10,7 @@ Fabi Bot é uma robô brasileira de moderação e brincadeiras para grupos de Wh
 - [Criar figurinha](https://www.fabibot.com.br/criar-figurinha): crie figurinha com imagem e áudio e modelos animados com foto (Carta de Invocação e Jornal da Fabi) por R$ 1,99, com prévia grátis.
 - [Comandos](https://www.fabibot.com.br/comandos): central de comandos da Fabi, com explicação de cada função.
 - [Blog da Fabi](https://www.fabibot.com.br/blog/): guias originais sobre grupos de WhatsApp, moderação e figurinhas.
+- [Criar site, aplicativo e robô](https://www.fabibot.com.br/criar-site): serviço do Cabral para criar site profissional .com.br otimizado para aparecer no Google, transformar em aplicativo publicado na Play Store e montar robô de autoatendimento no WhatsApp 24h. Preço acessível, orçamento sem compromisso pelo WhatsApp. Projetos reais: Marujos Milhas, Fabi Bot e site da Biah Ferreira.
 
 ## Guias do blog
 
