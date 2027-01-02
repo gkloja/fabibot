@@ -268,6 +268,22 @@
       "destination": "/favicon-32x32.png"
     },
     {
+      "source": "/blog/feed",
+      "destination": "/feed.xml"
+    },
+    {
+      "source": "/blog/feed.xml",
+      "destination": "/feed.xml"
+    },
+    {
+      "source": "/rss.xml",
+      "destination": "/feed.xml"
+    },
+    {
+      "source": "/feed",
+      "destination": "/feed.xml"
+    },
+    {
       "source": "/api/creator/:path*",
       "destination": "http://br2.bronxyshost.com:4009/api/creator/:path*"
     },
@@ -596,6 +612,19 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/feed.xml",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/rss+xml; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
         }
       ]
     }

@@ -7309,7 +7309,8 @@ body.light-mode .fabi-v56-upgrade-copy strong{color:#251c43}body.light-mode .fab
   ]
 }
 </script>
-<script defer src="/assets/fabi-analytics.js?v=20261228ga1"></script></head>
+<script defer src="/assets/fabi-analytics.js?v=20261228ga1"></script><link rel="alternate" type="application/rss+xml" title="Blog da Fabi Bot" href="https://www.fabibot.com.br/feed.xml">
+</head>
 <!-- VERSÃO ESTÁTICA HTML — sessão via localStorage (fabi_session); APIs via orange-hill proxy -->
 <body class="dark-mode">
 <a class="fabi-skip-link" href="#introSection">Pular para o conteúdo</a>
@@ -7424,9 +7425,9 @@ body.light-mode .fabi-v56-upgrade-copy strong{color:#251c43}body.light-mode .fab
         <span class="fabi-more-copy"><strong>Avisos da robô</strong><small>Push de sessão e atualizações</small></span>
         <span class="fabi-more-chevron" aria-hidden="true">›</span>
       </button>
-      <a class="bottom-nav-mais-item fabi-more-feature fabi-more-news" href="/noticias">
+      <a class="bottom-nav-mais-item fabi-more-feature fabi-more-news" href="/blog/">
         <span class="fabi-more-icon fabi-more-icon-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h14v16H6a2 2 0 0 1-2-2V4Z"/><path d="M18 8h2v11a1 1 0 0 1-1 1h-1M7 8h8M7 12h4M7 16h8M13 12h2"/></svg></span>
-        <span class="fabi-more-copy"><strong>Fabi Notícias</strong><small>Notícias, podcast e novidades</small></span>
+        <span class="fabi-more-copy"><strong>Blog da Fabi</strong><small>Guias de WhatsApp e novidades</small></span>
         <span class="fabi-more-chevron" aria-hidden="true">›</span>
       </a>
     </div>
@@ -21277,11 +21278,8 @@ function mudarSecao(section, options = {}) {
                 carregarVagas();
             }
             break;
-        case 'noticias': 
-            if (noticiasContainer) {
-                noticiasContainer.style.display = 'block';
-                carregarNoticias();
-            }
+        case 'noticias':
+            window.location.href = '/blog/';
             break;
         case 'perfil': 
             if (perfilContainer) {
@@ -22710,7 +22708,7 @@ window.addEventListener('beforeunload', () => {
 <!-- ============ PASSO 3: HTML (cole dentro do <body>
 <noscript><div class="fabi-nojs-v17" role="alert" style="margin:12px auto;padding:16px;max-width:1000px;border:1px solid #ea580c;border-radius:14px;background:#22170c;color:#fff;font:14px/1.55 system-ui">
 <strong>⚠️ Este navegador está com JavaScript desativado.</strong> Algumas áreas interativas não funcionarão. Abra o site no Chrome ou Safari com JavaScript ativado.
-<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:12px"><a style="color:#a7f3d0" href="/conectar">Conectar WhatsApp</a><a style="color:#a7f3d0" href="/login">Entrar na conta</a><a style="color:#a7f3d0" href="/noticias">Ler notícias</a></div>
+<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:12px"><a style="color:#a7f3d0" href="/conectar">Conectar WhatsApp</a><a style="color:#a7f3d0" href="/login">Entrar na conta</a><a style="color:#a7f3d0" href="/blog/">Ler o blog</a></div>
 </div></noscript>
 ) ============ -->
 
