@@ -264,6 +264,10 @@
   ],
   "rewrites": [
     {
+      "source": "/favicon.ico",
+      "destination": "/favicon-32x32.png"
+    },
+    {
       "source": "/api/creator/:path*",
       "destination": "http://br2.bronxyshost.com:4009/api/creator/:path*"
     },
