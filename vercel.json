@@ -260,12 +260,26 @@
       "source": "/figurinhas/criar",
       "destination": "/criar-figurinha",
       "permanent": true
+    },
+    {
+      "source": "/criar-site.html",
+      "destination": "/criar-site",
+      "permanent": true
+    },
+    {
+      "source": "/criar-site/",
+      "destination": "/criar-site",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/favicon.ico",
       "destination": "/favicon-32x32.png"
+    },
+    {
+      "source": "/criar-site",
+      "destination": "/criar-site.html"
     },
     {
       "source": "/blog/feed",
